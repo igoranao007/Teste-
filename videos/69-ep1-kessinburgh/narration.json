@@ -1,0 +1,98 @@
+{
+ "segments": [
+  {
+   "file": "audio/voz/ep1/mix/69_00.wav",
+   "start": 0,
+   "dur": 6.22,
+   "ganho": -20
+  },
+  {
+   "file": "material/producao/minisserie/referencia/derivados/c69_v1.wav",
+   "start": 6.0,
+   "dur": 8.3,
+   "ganho": -6
+  },
+  {
+   "file": "material/producao/minisserie/referencia/derivados/c69_v2.wav",
+   "start": 7.8,
+   "dur": 8.3,
+   "ganho": -6
+  },
+  {
+   "file": "material/producao/minisserie/referencia/derivados/c69_v3.wav",
+   "start": 9.3,
+   "dur": 8.3,
+   "ganho": -3
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_04.wav",
+   "start": 13.4,
+   "dur": 0.79,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_05.wav",
+   "start": 14.2,
+   "dur": 0.79,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_06.wav",
+   "start": 15.7,
+   "dur": 0.61,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_07.wav",
+   "start": 16.9,
+   "dur": 0.61,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_08.wav",
+   "start": 18.0,
+   "dur": 0.73,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_09.wav",
+   "start": 19.6,
+   "dur": 0.73,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_10.wav",
+   "start": 20.3,
+   "dur": 0.61,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_11.wav",
+   "start": 22.3,
+   "dur": 0.61,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_12.wav",
+   "start": 22.6,
+   "dur": 0.79,
+   "ganho": -16
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_13.wav",
+   "start": 23.0,
+   "dur": 0.38,
+   "ganho": -2
+  },
+  {
+   "file": "audio/voz/ep1/mix/69_14.wav",
+   "start": 25.05,
+   "dur": 0.61,
+   "ganho": -10
+  }
+ ],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
+}

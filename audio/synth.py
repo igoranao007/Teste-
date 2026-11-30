@@ -430,11 +430,15 @@ def fx_grito(d=.8):                         # o GUINCHO do susto: grito distorci
     x = osc('saw', 1, d) * 0 + np.sign(np.sin(ph)) * .6 + .5 * bp(noise(d), 1200, 4200) + .4 * bp(noise(d), 300, 900)
     x = sat(x * 3, 4) * np.clip(t / .01, 0, 1) * np.exp(-np.clip(t - .45, 0, None) / .12)
     return np.round(x * 12) / 12                                                        # bitcrush
+def fx_klaxon(d=6.0, f=196):                # BUZINA militar de alerta (base de Kessinburgh): toques de 0,45 s com pausa, serra + quinta, saturada
+    t = tt(d); g = ((t % .62) < .45).astype(float); g = np.convolve(g, np.ones(N(.01)) / N(.01), mode='same')
+    x = sat(osc('saw', f, d) * .6 + osc('saw', f * 1.5, d) * .4 + .3 * osc('sq', f * .5, d), 2.2) * g
+    return lp(x, 2600) * _janela(t, d, .02, .3)
 def fx_zumbido(d=4.5, f=5200):              # ZUMBIDO no ouvido depois do estrondo (tinnitus): seno agudo que entra rápido e some devagar
     t = tt(d); return osc('sin', f * (1 + .002 * np.sin(2 * np.pi * .7 * t)), d) * np.clip(t / .08, 0, 1) * np.exp(-t / (d * .45))
 SFX.update({
  'respira': (lambda p: fx_respira(p.get('d', 4.0), p.get('ritmo', 1.6), p.get('forte', 1.0)), -20, False), 'lamina': (lambda p: fx_lamina(), -3, True),
- 'vibra': (lambda p: fx_vibra(p.get('d', 1.4)), -16, False), 'zumbido': (lambda p: fx_zumbido(p.get('d', 4.5)), -24, False), 'grito': (lambda p: fx_grito(p.get('d', .8)), -2, True), 'baque_corpo': (lambda p: fx_baque_corpo(), -7, False),
+ 'vibra': (lambda p: fx_vibra(p.get('d', 1.4)), -16, False), 'zumbido': (lambda p: fx_zumbido(p.get('d', 4.5)), -24, False), 'grito': (lambda p: fx_grito(p.get('d', .8)), -2, True), 'klaxon': (lambda p: fx_klaxon(p.get('d', 6.0), p.get('f', 196)), -9, True), 'baque_corpo': (lambda p: fx_baque_corpo(), -7, False),
 })
 SFX.update({
  'motor': (lambda p: fx_motor(p.get('d', 6.0), p.get('abafado', 0), p.get('rpm', 1.0)), -17, False), 'pneus': (lambda p: fx_pneus(p.get('d', 6.0)), -24, True),

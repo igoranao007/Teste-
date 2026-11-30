@@ -234,3 +234,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   "ACESSO EXTERNO DETECTADO" → amarelo + LOCAL DESCOBERTO → corte pra sala; o SUSTO é pro espectador (corte seco pra tela cheia: o Dom
   avança, olhos vermelhos explodindo, guincho) e o Igor volta já caindo; os gestos com IK por cima da animação (braço torto) saíram — o
   Igor de pé fala com a animação de FALA do esqueleto; na 65 o Gusta ficava dentro da câmera por cima do ombro (a imagem verde "estranha").
+- **Sala do Igor (30/11)**: o diretor achou que a v5 "não ficou legal" — **voltar nela depois**.
+- **Cena 69 — KESSINBURGH (30/11)**: plano em `entrega/ep1/PLANO_CENA69_KESSINBURGH.md`; cenário `lib/kessinburgh.js` (bunker CC0 da
+  juggypuggy). ATENÇÃO: o mapa de Barloth está no arquivo `referencia/logo_star_comics.png` e o logo no `mapa_ilha_barloth.png` (nomes trocados).

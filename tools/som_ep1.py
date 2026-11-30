@@ -267,7 +267,34 @@ def cena68():
     c.sirene(0, 40.5, ganho=-21, abafar=32.6, buracos=[(32.2, 32.6)])                                                          # a sirene (CC0) baixa; abafada depois do estrondo
     c.gravar(); return c
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68}
+# ═══ 69 · KESSINBURGH — CASMIRON (base dos renegados anti-caos; SEM FALAS) ═══
+def cena69():
+    c = Cena('69-ep1-kessinburgh', 32); DV = 'material/producao/minisserie/referencia/derivados/'
+    c.cue('drone', 0, d=31, root=28, gain=-10); c.cue('lampada', 0, d=31, rede=60, pisca=0, gain=-14); c.som(SCI + 'loop_ambient_01.ogg', 0, ganho=-20)
+    c.cue('whoosh_slow', 0, gain=-6)                                                       # corte casado do verde da 68 → a farda verde
+    for k in range(11): c.cue('tick', 1.0 + k * .1, gain=-6)                               # KESSINBURGH sendo escrito
+    for k in range(8): c.cue('tick', 2.2 + k * .1, gain=-8)                                # — CASMIRON
+    for t in (.4, 1.4, 2.2, 3.4, 4.8, 5.4, 18.2, 19.0, 20.6, 21.2): c.cue('paper', t, gain=-8)   # o lápis do Dod no papel
+    for k in range(6): c.cue('ui_blip', .8 + k * 2.0, gain=-14)                            # o radar
+    c.cue('radio', 0, d=6, gain=-6); c.cue('radio', 18, d=5, gain=-6)
+    # o computador do Corsa: o áudio dos vídeos sai da caixinha (material de terceiros, fora do git: referencia/derivados)
+    for f, t, g in (('c69_v1.wav', 6.0, -6), ('c69_v2.wav', 7.8, -6), ('c69_v3.wav', 9.3, -3)):
+        if os.path.exists(DV + f): c.segs.append({'file': DV + f, 'start': t, 'dur': 8.3, 'ganho': g})
+    c.cue('click', 7.8, gain=4); c.cue('click', 9.3, gain=4)
+    # colheres nas latas (Zangão a cada 2,3 s, Entrada a cada 2,7 s)
+    for k in range(5):
+        for t0, per in ((0.4, 2.3), (1.2, 2.7)):
+            t = 13.0 + t0 + k * per
+            if t < 24.9: c.som(OGA + 'dishes_0%d.ogg' % (1 + k % 4), t, ganho=-16)
+    for k in range(6): c.cue('tick', 15.0 + k * .5, gain=-12)                               # o relógio que o Entrada olha
+    # o ALERTA
+    c.cue('klaxon', 23.0, d=8.0, gain=-2); c.cue('braam', 23.0, d=4.0, root=31, gain=-4); c.som(SCI + 'terminal_05.ogg', 23.0, ganho=-2)
+    c.som(OGA + 'metal_01.ogg', 25.05, ganho=-10)                                           # a colher bate na lata (param de comer)
+    c.cue('range', 26.2, d=.8, gain=-8); c.cue('range', 27.2, d=.8, gain=-9)                # cadeiras rangendo (Corsa, Dod)
+    c.cue('sobe', 28.0, d=3.0, root=29, sem=3, gain=-6)
+    c.gravar(); return c
+
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69}
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():
