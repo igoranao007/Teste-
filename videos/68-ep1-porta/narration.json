@@ -142,6 +142,30 @@
   },
   {
    "file": "audio/voz/ep1/mix/68_24.wav",
+   "start": 32.6,
+   "dur": 1.23,
+   "ganho": 8
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_25.wav",
+   "start": 32.63,
+   "dur": 0.61,
+   "ganho": 6
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_26.wav",
+   "start": 32.6,
+   "dur": 0.67,
+   "ganho": 8
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_27.wav",
+   "start": 32.6,
+   "dur": 0.56,
+   "ganho": 2
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_28.wav",
    "start": 37.65,
    "dur": 0.73,
    "ganho": -9
@@ -152,5 +176,9 @@
    "dur": 40.5,
    "ganho": -21
   }
- ]
+ ],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
 }

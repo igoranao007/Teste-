@@ -95,7 +95,8 @@ window.SETUP = async () => {
     const vI = fala('68', t, 'igor'), vG = fala('68', t, 'gusta');
     // ═══ IGOR ═══
     let rIg = R_IG0;
-    if (t < 18.6) { Ig.obj.position.set(IG0[0], 0, IG0[1]); Ig.corpo.clip('u_Idle_Loop', t); rIg = R_IG0 + .25 * env(t, 13.4, 14.0, 18.0, 18.6); }
+    const wT = Math.max(.6 * env(t, .9, 1.2, 4.0, 4.4), env(t, 8.3, 8.7, 13.0, 13.5));                 // 30/11: o Igor FALA COM O CORPO (não fica estátua)
+    if (t < 18.6) { Ig.obj.position.set(IG0[0], 0, IG0[1]); Ig.corpo.clip('u_Idle_Loop', t, 'u_Idle_Talking_Loop', wT, t); rIg = R_IG0 + .25 * env(t, 13.4, 14.0, 18.0, 18.6); }
     else if (BK.caminharPor(igorAtor, CAM_IG, t, 18.6, 21.2)) rIg = Ig.obj.rotation.y;
     else { Ig.obj.position.set(IG_BOTAO[0], 0, IG_BOTAO[1]); Ig.corpo.clip(t > T_KAT + .1 ? 'm_idle_alert' : 'u_Idle_Loop', t);
       rIg = angLerp(ang(IG_BOTAO[0], IG_BOTAO[1], GEO.BOTAO[0], GEO.BOTAO[1]), ang(IG_BOTAO[0], IG_BOTAO[1], GEO.PORTA[0], GEO.PORTA[1]), P.suave(PANCADAS[0] + .1, PANCADAS[0] + .7, t)); }
@@ -104,13 +105,16 @@ window.SETUP = async () => {
     const aponta = env(t, .95, 1.3, 3.6, 4.1), aperta = env(t, 28.4, 28.8, 29.35, 29.75), puxa = env(t, 8.4, 8.7, 9.2, 9.6);
     if (aponta > 0) { const o = Ig.corpo.osso('upper_arm.R').getWorldPosition(v3()), alvo = o.clone().add(porta.dentro(0).sub(o).setY(0).normalize().multiplyScalar(.55)).add(v3(0, .12, 0));
       Ig.corpo.alcancar('R', alvo.toArray(), [-.5, -.8, .2], .02); }
+    const mao = env(t, 9.0, 9.4, 12.6, 13.1);                                                          // "Ele vai ficar bem...": mãos abertas, explicando
+    if (mao > 0 && puxa <= 0) { const fr = frente(rIg), ld = direita(rIg), base = Ig.obj.position.clone().add(v3(0, 1.02, 0)).addScaledVector(fr, .28);
+      for (const [s2, sg] of [['R', 1], ['L', -1]]) Ig.corpo.alcancar(s2, base.clone().addScaledVector(ld, sg * (.16 + .05 * Math.sin(t * 2.3 + sg))).add(v3(0, .05 * Math.sin(t * 3.1 + sg * .7), 0)).toArray(), [sg * .6, -.6, 0], .02); }
     if (puxa > 0) Ig.corpo.alcancar('L', Ig.obj.position.clone().add(v3(0, 1.0, 0)).addScaledVector(frente(rIg), .18).toArray(), [.6, -.6, 0], .02);
     if (aperta > 0) { botao.updateMatrixWorld(true); const b = botao.topo().add(v3(0, .03 * (1 - P.suave(T_BOTAO - .1, T_BOTAO, t)) - .015 * env(t, T_BOTAO, T_BOTAO + .05, T_BOTAO + .25, T_BOTAO + .4), 0)); Ig.corpo.alcancar('R', b.toArray(), [-.6, -.7, -.2], .02); }
     botao.apertar(env(t, T_BOTAO, T_BOTAO + .05, T_BOTAO + .25, T_BOTAO + .4));
     Ig.assentar(); Ig.animar(t, { boca: vI, pisca: (t % 3.4) > 3.25 ? 1 : 0 });
-    if (t < 18.6) Ig.cabeca.rotation.x += -.08;
+    if (t < 18.6) Ig.cabeca.rotation.x += -.08 + .07 * vI * Math.sin(t * 5.2); Ig.cabeca.rotation.y += .05 * vI * Math.sin(t * 2.7);
     // ═══ GUSTA ═══
-    const segura = env(t, 14.85, 15.1, 21.2, 21.45);
+    const segura = env(t, 15.0, 15.25, 21.2, 21.45);
     if (t < 14.0) { Gu.obj.position.set(GU0[0], 0, GU0[1]); Gu.obj.rotation.y = ang(GU0[0], GU0[1], IG0[0], IG0[1]) + .2; Gu.pose(t < 2 ? 'm_idle_alert' : 'idle', t + .7); }
     else if (BK.caminharPor(Gu, [GU0, [-.72, 2.02], GU_BARRA], t, 14.0, 14.9)) { }
     else if (t < 21.7) { Gu.obj.position.set(GU_BARRA[0], 0, GU_BARRA[1]); Gu.obj.rotation.y = ang(GU_BARRA[0], GU_BARRA[1], AD_BARRADO[0], AD_BARRADO[1]); Gu.pose('idle', t, 'talk', .4 * fala.peso('68', t, 'gusta'), t); }
@@ -125,16 +129,19 @@ window.SETUP = async () => {
     // ═══ ADRYAN (POV) ═══
     let olharPara;
     const rostoI = Ig.cabeca.getWorldPosition(v3()), rostoG = Gu.osso('spine.005').getWorldPosition(v3()).add(v3(0, .12, 0)), PORTA_C = v3(GEO.PORTA[0], 1.35, GEO.PORTA[1] - .12);
-    if (t < 13.6) {                                                                                   // ouve o Igor; olha a porta que ele aponta e volta; abaixa o olhar
+    if (t < 13.4) {                                                                                   // ouve o Igor; olha a porta que ele aponta e volta; abaixa o olhar
       Ad.obj.position.set(AD0[0], 0, AD0[1]); Ad.pose('idle', t + 30);
       const kp = env(t, 1.9, 2.4, 3.3, 3.8), aIg = ang(AD0[0], AD0[1], IG0[0], IG0[1]);
       const o = olharGira(Ad.obj.position, rostoI.clone().add(v3(0, -.04 - .22 * env(t, 12.6, 13.2, 14, 15), 0)), PORTA_C, kp, -1);
       Ad.obj.rotation.y = angLerp(aIg, o.r, .65); olharPara = o.alvo;
-    } else if (t < 21.7) {                                                                            // decide: vai pra porta; o Gusta entra na frente e segura
-      if (t < 15.0) BK.caminharPor(Ad, [AD0, AD_BARRADO], t, 13.6, 15.0); else { Ad.obj.position.set(AD_BARRADO[0], 0, AD_BARRADO[1]); Ad.pose('idle', t + 30); }
-      Ad.obj.position.z -= .06 * env(t, 14.9, 15.02, 15.15, 15.5);
-      Ad.obj.rotation.y = angLerp(Ad.obj.rotation.y, ang(AD_BARRADO[0], AD_BARRADO[1], GU_BARRA[0], GU_BARRA[1]), P.suave(14.7, 15.1, t));
-      olharPara = PORTA_C.clone().lerp(rostoG, P.suave(14.3, 14.9, t)).add(v3(0, -.25 * env(t, 20.8, 21.2, 21.5, 21.8), 0));   // no fim aceita (olha pra baixo)
+    } else if (t < 13.95) {                                                                           // decide: VIRA pra porta (pelo lado longe do Gusta)
+      Ad.obj.position.set(AD0[0], 0, AD0[1]); Ad.pose('idle', t + 30);
+      const o = olharGira(Ad.obj.position, rostoI.clone().add(v3(0, -.26, 0)), PORTA_C, P.suave(13.4, 13.95, t), -1); Ad.obj.rotation.y = o.r; olharPara = o.alvo;
+    } else if (t < 21.7) {                                                                            // vai pra porta; o Gusta entra na frente e segura
+      if (t < 15.2) BK.caminharPor(Ad, [AD0, AD_BARRADO], t, 13.95, 15.2); else { Ad.obj.position.set(AD_BARRADO[0], 0, AD_BARRADO[1]); Ad.pose('idle', t + 30); }
+      Ad.obj.position.z -= .06 * env(t, 15.05, 15.17, 15.3, 15.65);
+      Ad.obj.rotation.y = angLerp(Ad.obj.rotation.y, ang(AD_BARRADO[0], AD_BARRADO[1], GU_BARRA[0], GU_BARRA[1]), P.suave(14.85, 15.25, t));
+      olharPara = PORTA_C.clone().lerp(rostoG, P.suave(14.45, 15.0, t)).add(v3(0, -.25 * env(t, 20.8, 21.2, 21.5, 21.8), 0));   // no fim aceita (olha pra baixo)
     } else if (t < 24.3) {                                                                            // vão fechar
       if (!BK.caminharPor(Ad, [AD_BARRADO, [.05, 2.25], AD_PORTA], t, 21.7, 22.9)) { Ad.obj.position.set(AD_PORTA[0], 0, AD_PORTA[1]); Ad.pose('idle', t + 30);
         Ad.obj.rotation.y = angLerp(ang(.05, 2.25, AD_PORTA[0], AD_PORTA[1]), ang(AD_PORTA[0], AD_PORTA[1], -.4, 3.4), P.suave(22.9, 23.3, t)); }

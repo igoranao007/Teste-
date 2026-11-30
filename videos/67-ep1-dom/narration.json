@@ -2,41 +2,51 @@
  "segments": [
   {
    "file": "audio/voz/ep1/mix/67_00.wav",
-   "start": 0.5,
+   "start": 4.5,
    "dur": 3.08
   },
   {
    "file": "audio/voz/ep1/mix/67_01.wav",
-   "start": 5.3,
+   "start": 9.3,
    "dur": 5.37
   },
   {
    "file": "audio/voz/ep1/mix/67_02.wav",
-   "start": 12.35,
+   "start": 16.35,
    "dur": 2.92
   },
   {
    "file": "audio/voz/ep1/mix/67_03.wav",
-   "start": 13.15,
+   "start": 17.15,
    "dur": 0.4,
    "ganho": -2
   },
   {
    "file": "audio/voz/ep1/mix/67_04.wav",
-   "start": 13.2,
+   "start": 17.2,
    "dur": 0.35,
    "ganho": -4
   },
   {
    "file": "audio/voz/ep1/mix/67_05.wav",
-   "start": 16.6,
+   "start": 20.6,
    "dur": 2.16
   },
   {
+   "file": "audio/voz/ep1/mix/67_06.wav",
+   "start": 15.88,
+   "dur": 1.74,
+   "ganho": 2
+  },
+  {
    "file": "audio/voz/ep1/mix/67_sirene.wav",
-   "start": 13.5,
+   "start": 17.5,
    "dur": 7.5,
    "ganho": -19
   }
- ]
+ ],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
 }

@@ -2,6 +2,132 @@
  "dur": 11,
  "bpm": 120,
  "fps": 30,
- "music": null,
- "cues": []
+ "music": {
+  "style": "nenhum"
+ },
+ "cues": [
+  {
+   "type": "ui_blip",
+   "t": 0.45
+  },
+  {
+   "type": "ui_blip",
+   "t": 1.65
+  },
+  {
+   "type": "click",
+   "t": 4.4,
+   "gain": 6
+  },
+  {
+   "type": "ui_blip",
+   "t": 4.85
+  },
+  {
+   "type": "chiado",
+   "t": 0,
+   "d": 11,
+   "gain": -4
+  },
+  {
+   "type": "tick",
+   "t": 5.0
+  },
+  {
+   "type": "tick",
+   "t": 5.24
+  },
+  {
+   "type": "tick",
+   "t": 5.48
+  },
+  {
+   "type": "tick",
+   "t": 5.72
+  },
+  {
+   "type": "tick",
+   "t": 5.96
+  },
+  {
+   "type": "tick",
+   "t": 6.2
+  },
+  {
+   "type": "tick",
+   "t": 6.44
+  },
+  {
+   "type": "tick",
+   "t": 6.68
+  },
+  {
+   "type": "tick",
+   "t": 6.92
+  },
+  {
+   "type": "tick",
+   "t": 7.16
+  },
+  {
+   "type": "tick",
+   "t": 7.4
+  },
+  {
+   "type": "tick",
+   "t": 7.64
+  },
+  {
+   "type": "tick",
+   "t": 7.88
+  },
+  {
+   "type": "tick",
+   "t": 8.12
+  },
+  {
+   "type": "tick",
+   "t": 8.36
+  },
+  {
+   "type": "tick",
+   "t": 8.6
+  },
+  {
+   "type": "tick",
+   "t": 8.84
+  },
+  {
+   "type": "tick",
+   "t": 9.08
+  },
+  {
+   "type": "tick",
+   "t": 9.32
+  },
+  {
+   "type": "tick",
+   "t": 9.56
+  },
+  {
+   "type": "tick",
+   "t": 9.8
+  },
+  {
+   "type": "tick",
+   "t": 10.04
+  },
+  {
+   "type": "tick",
+   "t": 10.28
+  },
+  {
+   "type": "tick",
+   "t": 10.52
+  },
+  {
+   "type": "tick",
+   "t": 10.76
+  }
+ ]
 }

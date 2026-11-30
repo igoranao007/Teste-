@@ -15,5 +15,9 @@
    "start": 11.4,
    "dur": 1.84
   }
- ]
+ ],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
 }

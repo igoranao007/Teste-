@@ -1,3 +1,7 @@
 {
- "segments": []
+ "segments": [],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
 }

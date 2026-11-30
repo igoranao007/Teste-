@@ -581,9 +581,10 @@ def build(name):
         g = db(-19 - rms_db(act[np.abs(act) > 1e-4] if np.any(np.abs(act) > 1e-4) else act)) * db(music.get('gain', 0))
         mix.x[:, :mx.shape[1]] += mx[:, :mix.x.shape[1]] * g
     # narração (se houver): cadeia de voz + ducking da trilha
-    nj = os.path.join(vdir, 'narration.json')
+    nj = os.path.join(vdir, 'narration.json'); lim = False
     if os.path.exists(nj):
-        segs = json.load(open(nj))['segments']; voice = np.zeros(mix.x.shape[1]); duck = np.ones(mix.x.shape[1])
+        nd = json.load(open(nj)); segs = nd['segments']; lim = bool(nd.get('limitador')); voice = np.zeros(mix.x.shape[1]); duck = np.ones(mix.x.shape[1])
+        VOZ = nd.get('voz_db', -18); DUCK = nd.get('duck_db', -11)   # EP1 (30/11, diretor: 'falas baixas, nem consigo ouvir'): voz mais alta e o resto abaixa mais
         for sg in segs:
             sr0, v = wavfile.read(os.path.join(ROOT, sg['file'])); v = v.astype(np.float64) / 32768
             if v.ndim > 1: v = v.mean(axis=1)
@@ -591,20 +592,26 @@ def build(name):
             if 'ganho' in sg:   # som de cena (ex.: vídeo no monitor): sem cadeia de voz e sem abaixar a trilha
                 v = v / (np.sqrt(np.mean(v[np.abs(v) > 1e-3] ** 2)) + 1e-9) * db(-18 + sg['ganho'])
                 i = N(sg['start']); j = min(i + len(v), len(voice)); voice[i:j] += v[:j - i]; continue
-            v = peq(hp(v, 85), 3200, 2.5, .8); v = sat(v * 1.4, 1.2); v = v / (np.sqrt(np.mean(v[np.abs(v) > 1e-3] ** 2)) + 1e-9) * db(-18)
+            v = peq(hp(v, 85), 3200, 2.5, .8); v = sat(v * 1.4, 1.2); v = v / (np.sqrt(np.mean(v[np.abs(v) > 1e-3] ** 2)) + 1e-9) * db(VOZ)
             i = N(sg['start']); j = min(i + len(v), len(voice)); voice[i:j] += v[:j - i]
-            a0, a1 = N(max(0, sg['start'] - .15)), N(sg['start'] + sg['dur'] + .25); duck[a0:a1] = db(-11)
+            a0, a1 = N(max(0, sg['start'] - .15)), N(sg['start'] + sg['dur'] + .25); duck[a0:a1] = np.minimum(duck[a0:a1], db(DUCK))
         k = np.ones(N(.12)) / N(.12); duck = np.convolve(duck, k, mode='same')
-        mix.x *= duck; mix.x += np.stack([voice, voice])
+        mix.x *= duck; mix.x += np.stack([voice, voice]); DUCK_SFX = duck if nd.get('duck_sfx') else None
+    else: DUCK_SFX = None
     side = 1
     for c in C:
         k = c['type']
         if k.startswith('m:') or k not in SFX: continue
         fn, tgt, wide = SFX[k]; s = fade(fn(c)); s = s / peak(s) * db(tgt + c.get('gain', 0))
         pan = c.get('pan', (.25 * side if wide else 0)); side = -side
+        if DUCK_SFX is not None and not c.get('sem_duck'):                                       # efeitos de fundo também abaixam sob as falas
+            n = s.shape[-1]; i0 = N(c['t'] + c.get('off', 0)); g = DUCK_SFX[i0:i0 + n]
+            if len(g): g = np.concatenate([g, np.full(n - len(g), g[-1])]); s = s * (g if s.ndim == 1 else g[None, :])
         mix.add(c['t'] + c.get('off', 0), s, 1.0, pan)
     x = mix.x[:, :N(D)]
     p = peak(x)
+    if p > .95 and lim:                                                                         # LIMITADOR suave: o estrondo não puxa a mixagem toda pra baixo
+        th = .5; a = np.abs(x); m = a > th; x[m] = np.sign(x[m]) * (th + (1 - th) * np.tanh((a[m] - th) / (1 - th))); p = peak(x)
     if p > .95: x *= .95 / p; print(f'  guard: {20 * np.log10(.95 / p):.1f} dB')
     x[:, -N(.05):] *= np.linspace(1, 0, N(.05))
     raw = os.path.join(ROOT, 'audio', name + '.raw.wav'); wavfile.write(raw, SR, (x.T * 32767).astype(np.int16))

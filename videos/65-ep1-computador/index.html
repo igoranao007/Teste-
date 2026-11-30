@@ -23,7 +23,7 @@ window.SETUP = async () => {
   const S = P.palco({ fov: 40, cam: [0, 1, 1.75], alvo: [0, 1.02, 0], fundo: '#020604', nevoa: { cor: F.SOMBRA, perto: 3, longe: 11 }, luz: F.LUZ_SALA }), cena = S.scene;
   const sala = await V.salaIgor4(cena), { I, c, Y, lamp, pc, vcr, est, rot, ANG } = sala; await E.computadorNovo(sala); BK.arrumarSala(cena, sala); BK.pastaFichas(cena, Y);
   const hol = new THREE.Group(); hol.rotation.y = ANG; cena.add(hol); const fita = await T.fitaVHS(); hol.add(fita); fita.rotation.x = -Math.PI / 2;
-  const Ad = await E4.ator('adryan'), Gu = await E4.ator('gusta'); cena.add(Ad.obj, Gu.obj); Ad.obj.position.set(...rot(.45, 0, -.95)); Ad.obj.rotation.y = ANG; Gu.obj.position.set(...rot(-.2, 0, -1.15)); Gu.obj.rotation.y = ANG;   // como na versão 1 (os dois se reposicionam durante a tela cheia da 66)
+  const Ad = await E4.ator('adryan'), Gu = await E4.ator('gusta'); cena.add(Ad.obj, Gu.obj); Ad.obj.position.set(...rot(.45, 0, -.95)); Ad.obj.rotation.y = ANG; Gu.obj.position.set(...rot(-.72, 0, -1.02)); Gu.obj.rotation.y = ANG + .25;   // 30/11: fora de trás da cabeça do Igor no close (aparecia só um pedaço dele); como na versão 1 (os dois se reposicionam durante a tela cheia da 66)
   const mal = T.maleta(); cena.add(mal); mal.position.set(BK.GEO.MALETA[0], Y, BK.GEO.MALETA[1]); mal.deitar(1); mal.abrir(1.85); mal.brilho(1);
   const falaV = await V.vozes('ep1'); const boca = TT => falaV('65', TT, 'igor');
   const term = K.terminal(), D = 4.5, B = [-.07, Y + .055, .49];                       // boca do videocassete (coordenada de frente pro computador)
@@ -49,7 +49,8 @@ window.SETUP = async () => {
       m.L = rot(.1 + Math.sin(t * 4.3 + 1) * .035, Y + .075 + tk(2), .2); m.kL = tr;
       m.poloR = rot(-.9, -.3, -.2); m.poloL = rot(.9, -.3, -.2); m.plana = true; m.extra = .04;
       m.pegada = { R: { dedos: rot(0, -.45, 1), indice: rot(1, 0, 0) }, L: { dedos: rot(0, -.45, 1), indice: rot(-1, 0, 0) } }; }   // digitando: palmas pra baixo
-    const fala = boca(TT); I.pose(TT, m); I.animar(TT, { boca: fala, pisca: (TT % 4.1) > 3.95 ? 1 : 0 });
+    const fala = boca(TT); m.inclina = (m.inclina || 0) + .035 * fala * Math.sin(TT * 3.3); I.pose(TT, m); I.animar(TT, { boca: fala, pisca: (TT % 4.1) > 3.95 ? 1 : 0 });
+    I.cabeca.rotation.x += .08 * fala * Math.sin(TT * 5.3); I.cabeca.rotation.y += .07 * fala * Math.sin(TT * 2.9 + 1); I.cabeca.rotation.z += .04 * fala * Math.sin(TT * 3.7);   // fala mexendo a cabeça (não é estátua)
     // a fita fica NA PALMA enquanto ele leva até o videocassete; ao encaixar, passa pro trilho da boca do aparelho (sem flutuar)
     if (TT < D) { I.obj.updateMatrixWorld(true); const c = I.corpo, h = c.osso('hand.R').getWorldPosition(new THREE.Vector3()), md = c.osso('f_middle.01.R');
       const palma = (md ? h.clone().lerp(md.getWorldPosition(new THREE.Vector3()), .6) : h).add(new THREE.Vector3(0, -.03, 0)), trilho = hol.position.clone();

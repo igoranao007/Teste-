@@ -46,7 +46,7 @@ class Cena:
         env = [round(min(1, (e / mx) ** .6 * 1.15) if e / mx > .08 else 0, 2) for e in env]
         self.voz.append({'t': t, 'env': env, 'quem': quem, 'texto': texto})
         self.segs.append({'file': out, 'start': round(t, 3), 'dur': round(len(v) / sr, 2)})
-    def sirene(self, t0, dur, ganho=-6, abaixa=-10, abafar=None):
+    def sirene(self, t0, dur, ganho=-6, abaixa=-10, abafar=None, buracos=()):
         """SIRENE que ABAIXA sozinha durante as falas (manual: diálogo sempre à frente; a sirene sustenta a tensão sem cobrir a fala).
         Chamar DEPOIS de todas as falas da cena."""
         sr = 48000; base = sirene(max(dur, 12.0)); _, x = wavfile.read(base); x = x[:int(sr * dur)].astype(np.float64)
@@ -55,16 +55,22 @@ class Cena:
             a, b = v['t'] - t0 - .2, v['t'] - t0 + len(v['env']) / 30 + .3
             ia, ib = max(0, int(a * sr)), min(len(x), int(b * sr))
             if ib > 0 and ia < len(x): g[ia:ib] = 10 ** (abaixa / 20)
+        for a, b in buracos: g[max(0, int((a - t0) * sr)):max(0, int((b - t0) * sr))] = 10 ** (-30 / 20)   # um respiro de silêncio antes do golpe
         k = np.ones(int(sr * .15)) / int(sr * .15); g = np.convolve(g, k, mode='same')        # rampas suaves (sem "bombear")
         if abafar is not None:                                                                # depois do susto: a sirene fica ABAFADA (ouvido zunindo, no chão)
             from scipy import signal as _sg; ia = max(0, int((abafar - t0) * sr)); y = _sg.sosfilt(_sg.butter(2, 650, 'lowpass', fs=sr, output='sos'), x)
             m = np.clip((np.arange(len(x)) - ia) / (sr * .25), 0, 1); x = x * (1 - m) + y * m * .55
         out = f'audio/voz/ep1/mix/{self.nome[:2]}_sirene.wav'; wavfile.write(out, sr, (x * g).astype(np.int16))
         self.segs.append({'file': out, 'start': round(t0, 3), 'dur': round(len(x) / sr, 2), 'ganho': ganho})
+    def deslocar(self, dt):
+        """empurra tudo o que já foi marcado 'dt' segundos pra frente (abertura nova no começo da cena)"""
+        for c in self.cues: c['t'] = round(c['t'] + dt, 3)
+        for g in self.segs: g['start'] = round(g['start'] + dt, 3)
+        for v in self.voz: v['t'] = round(v['t'] + dt, 3)
     def gravar(self):
         d = f'videos/{self.nome}'
         json.dump({'dur': self.dur, 'bpm': 120, 'fps': 30, 'music': {'style': 'nenhum'}, 'cues': self.cues}, open(f'{d}/cues.json', 'w'), indent=1)
-        json.dump({'segments': self.segs}, open(f'{d}/narration.json', 'w'), indent=1)
+        json.dump({'segments': self.segs, 'voz_db': -12, 'duck_db': -14, 'duck_sfx': True, 'limitador': True}, open(f'{d}/narration.json', 'w'), indent=1)   # 30/11: falas MAIS ALTAS (+6 dB), o resto abaixa mais sob elas
         print(f'{self.nome}: {len(self.cues)} cues, {len(self.segs)} sons/falas')
 
 # ═══ 60 · POSTO ═══ (0–24 s = o plano 43 do v4, com o mesmo som; depois alojamento, pedra e o Adryan saindo)
@@ -199,7 +205,7 @@ def cena66():
 
 # ═══ 67 · O DOM, A QUEDA E A SIRENE ═══
 def cena67():
-    c = Cena('67-ep1-dom', 21)
+    c = Cena('67-ep1-dom', 25)
     c.cue('chiado', 0, d=4.5, gain=-6)
     for k in range(11): c.cue('ui_blip', .1 + k * .33, gain=-4)
     c.cue('whoosh_slow', 3.9, gain=-2); c.cue('chiado', 4.5, d=7.8, gain=-1); c.cue('sobe', 4.5, d=8, root=27, sem=3, gain=-4); c.cue('braam', 4.6, d=3.6, root=33, gain=-6)
@@ -212,7 +218,15 @@ def cena67():
     f = escolhida('igor', 'i70')
     if f: c.fala(f, 16.6, 'igor', 'Malditos! Eles me acharam!')
     c.passos(13.85, 15.25, 1.27, 'adryan', 'carpete', gain=-5)                              # recua pro meio da sala com a sirene
+    # o SUSTO: o Dom avança na tela (11,85) — o motivo da queda
+    c.cue('glitch', 11.85, d=.5, gain=6); c.cue('impact', 11.9, gain=2); c.cue('chiado_sobe', 11.6, d=.6, gain=-2); c.som(SCI + 'teleport_02.ogg', 11.88, ganho=2)
     c.sirene(13.5, 7.5, ganho=-19)                                                         # SIRENE (abaixa sob as falas)
+    c.deslocar(4.0)                                                                       # 30/11: abertura de 4 s (carregando → hack)
+    c.cue('chiado', 0, d=4.2, gain=-8); c.cue('drone', 0, d=4.5, root=31, gain=-8)
+    for k in range(9): c.cue('tick', .2 + k * .25, gain=-4)                                   # o carregamento andando (50 → 60, engasga, → 69)
+    c.cue('ui_blip', 1.4, gain=-6); c.cue('ui_blip', 2.0, gain=-6)
+    c.cue('glitch', 2.5, d=.4, gain=-2); c.cue('glitch', 3.0, d=.5, gain=0); c.cue('tape_stop', 3.2, gain=-2); c.cue('chiado_sobe', 3.0, d=1.0, gain=-3)   # a invasão
+    for k in range(4): c.cue('ui_blip', 3.05 + k * .12, gain=-2)
     c.gravar(); return c
 
 # ═══ 68 · A PORTA-BUNKER, O BOTÃO, A SALA SECRETA E A KATANA (POV do Adryan) — v4 (30/11): 40,5 s, mais respiro, clímax ═══
@@ -239,13 +253,15 @@ def cena68():
     for t, arq, met, g in ((30.0, 'slam_06.ogg', 'metal_03.ogg', 0), (31.1, 'slam_05.ogg', 'metal_05.ogg', 2), (31.9, 'slam_07.ogg', 'metal_09.ogg', 4)):
         c.som(OGA + arq, t, ganho=g); c.som(OGA + met, t + .02, ganho=g - 3); c.cue('estrondo', t, d=.8, gain=-6 + g)
     c.cue('hit_low', 31.9, gain=-2)
-    c.cue('lamina', 32.6, gain=2); c.cue('estrondo', 32.6, d=1.6, gain=1); c.cue('boom', 32.6, gain=-2); c.cue('braam', 32.62, d=4.0, root=29, gain=-2)
-    c.cue('vibra', 32.72, d=2.2); c.cue('zumbido', 32.75, d=5.0)                                     # a lâmina vibrando · o ouvido zunindo
+    c.cue('lamina', 32.6, gain=8, sem_duck=1); c.cue('estrondo', 32.6, d=2.2, gain=6, sem_duck=1); c.cue('boom', 32.6, gain=4, sem_duck=1); c.cue('sub_drop', 32.6, gain=4, sem_duck=1)
+    c.cue('impact', 32.6, gain=4, sem_duck=1); c.cue('braam', 32.62, d=5.0, root=26, gain=3, sem_duck=1); c.cue('taiko', 32.6, gain=2, sem_duck=1)
+    c.som(OGA + 'metal_12.ogg', 32.6, ganho=8); c.som(OGA + 'metal_01.ogg', 32.63, ganho=6); c.som(OGA + 'slam_07.ogg', 32.6, ganho=8); c.som(OGA + 'explosion.ogg', 32.6, ganho=2)
+    c.cue('vibra', 32.72, d=2.6, gain=6, sem_duck=1); c.cue('zumbido', 32.75, d=5.5, gain=4, sem_duck=1)                                     # a lâmina vibrando · o ouvido zunindo
     c.cue('heart', 33.0, gain=-5); c.cue('whoosh_in', 33.7, gain=-4)                                   # ele se joga
     c.cue('baque_corpo', 33.4, gain=-3); c.cue('baque_corpo', 34.5, gain=0)                            # o Gusta e o Adryan no chão
     c.cue('respira', 34.6, d=5.6, ritmo=1.6, forte=1.0); c.cue('heart', 35.2, gain=-6); c.cue('heart', 36.0, gain=-7); c.cue('heart', 36.9, gain=-8)
     c.cue('range', 37.6, d=1.0, gain=-6); c.som(OGA + 'metal_10.ogg', 37.65, ganho=-9)               # a lâmina RECUA (raspando no aço)
-    c.sirene(0, 40.5, ganho=-21, abafar=32.6)                                                          # a sirene (CC0) baixa; abafada depois do estrondo
+    c.sirene(0, 40.5, ganho=-21, abafar=32.6, buracos=[(32.2, 32.6)])                                                          # a sirene (CC0) baixa; abafada depois do estrondo
     c.gravar(); return c
 
 CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68}

@@ -5,5 +5,9 @@
    "start": 10.2,
    "dur": 6.12
   }
- ]
+ ],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
 }

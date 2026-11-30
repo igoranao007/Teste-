@@ -224,3 +224,9 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   amarelo (`tools/blender/katana_amarela.py`; crédito em `material/CREDITOS.md`).
 - **67: o DOM na tela** = silhueta preta de chapéu de aba larga e dois olhos vermelhos (referência do diretor em
   `material/producao/minisserie/dom/`), pra ele não ser revelado. Os olhos acendem quando ele fala.
+- **Revisão 2 (30/11)**: falas mais altas (+6 dB, efeitos e sirene abaixam sob elas, limitador no estrondo); KATANA "soberana" (silêncio
+  curto antes, camadas de impacto metálico, explosão, sub, anel longo, zumbido); 67 ganhou 4 s de abertura (CARREGANDO 50% → 60% → 69% →
+  hackeado: "ACESSO EXTERNO DETECTADO" → LOCAL DESCOBERTO) e o MOTIVO da queda (o Dom AVANÇA na tela com clarão e guincho → o Igor recua e
+  cai); o Igor gesticula ao falar (mãos na cabeça, braços abertos, borda da mesa tremendo, punho no "Malditos", mãos explicando na 68,
+  cabeça e tronco mexendo em todas); o Gusta não aparece mais "pela metade" (65: atrás da cabeça do Igor; 68: na borda da tela) e o
+  Adryan vira antes de andar.
