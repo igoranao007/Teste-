@@ -1,0 +1,909 @@
+{
+ "attack": {
+  "quadros": 22,
+  "pe_min_cm": -1.8,
+  "pe_max_min_cm": -0.2,
+  "maior_salto_graus": 32.3,
+  "problemas": []
+ },
+ "cower": {
+  "quadros": 49,
+  "pe_min_cm": 3.8,
+  "pe_max_min_cm": 3.8,
+  "maior_salto_graus": 2.7,
+  "problemas": []
+ },
+ "d_bow_greeting": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 4.4,
+  "maior_salto_graus": 8.2,
+  "problemas": []
+ },
+ "d_brush_teeth": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 18.5,
+  "problemas": []
+ },
+ "d_carry_box_two_hands": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 2.0,
+  "maior_salto_graus": 9.0,
+  "problemas": []
+ },
+ "d_carry_grocery_bags": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 2.2,
+  "maior_salto_graus": 18.3,
+  "problemas": []
+ },
+ "d_check_phone_standing": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 0.7,
+  "problemas": []
+ },
+ "d_climb_stairs_down": {
+  "quadros": 210,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 180.6,
+  "maior_salto_graus": 10.2,
+  "problemas": []
+ },
+ "d_climb_stairs_up": {
+  "quadros": 210,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 225.3,
+  "maior_salto_graus": 15.5,
+  "problemas": []
+ },
+ "d_comb_hair": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 19.1,
+  "problemas": []
+ },
+ "d_drink_from_cup": {
+  "quadros": 180,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 7.5,
+  "problemas": []
+ },
+ "d_eat_with_fork": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.3,
+  "maior_salto_graus": 7.6,
+  "problemas": []
+ },
+ "d_get_up_from_bed": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 43.3,
+  "maior_salto_graus": 13.5,
+  "problemas": []
+ },
+ "d_get_up_from_floor": {
+  "quadros": 210,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 17.4,
+  "maior_salto_graus": 15.6,
+  "problemas": []
+ },
+ "d_hug_greeting": {
+  "quadros": 210,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.2,
+  "maior_salto_graus": 10.6,
+  "problemas": []
+ },
+ "d_knock_on_door": {
+  "quadros": 180,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.6,
+  "maior_salto_graus": 15.5,
+  "problemas": []
+ },
+ "d_lie_down_on_bed": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 47.7,
+  "maior_salto_graus": 20.0,
+  "problemas": []
+ },
+ "d_nod_yes": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.9,
+  "maior_salto_graus": 20.7,
+  "problemas": []
+ },
+ "d_open_refrigerator": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 19.3,
+  "problemas": []
+ },
+ "d_pick_up_object_floor": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 3.2,
+  "maior_salto_graus": 4.1,
+  "problemas": []
+ },
+ "d_pick_up_object_table": {
+  "quadros": 150,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 13.7,
+  "problemas": []
+ },
+ "d_present_to_audience": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.4,
+  "maior_salto_graus": 12.1,
+  "problemas": []
+ },
+ "d_pull_open_drawer": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 3.8,
+  "maior_salto_graus": 12.8,
+  "problemas": []
+ },
+ "d_push_open_door": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 2.6,
+  "maior_salto_graus": 16.7,
+  "problemas": []
+ },
+ "d_push_shopping_cart": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 2.1,
+  "maior_salto_graus": 22.8,
+  "problemas": []
+ },
+ "d_put_down_object_table": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.6,
+  "maior_salto_graus": 7.4,
+  "problemas": []
+ },
+ "d_put_on_jacket": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 16.9,
+  "problemas": []
+ },
+ "d_shake_hands": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.4,
+  "maior_salto_graus": 9.1,
+  "problemas": []
+ },
+ "d_shake_head_no": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 6.2,
+  "problemas": []
+ },
+ "d_sit_down_chair": {
+  "quadros": 180,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 4.9,
+  "maior_salto_graus": 9.1,
+  "problemas": []
+ },
+ "d_sit_idle_slouched": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 0.4,
+  "problemas": []
+ },
+ "d_sit_idle_upright": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 0.5,
+  "problemas": []
+ },
+ "d_stand_up_from_chair": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 10.4,
+  "maior_salto_graus": 11.4,
+  "problemas": []
+ },
+ "d_stretch_morning": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.4,
+  "maior_salto_graus": 5.1,
+  "problemas": []
+ },
+ "d_sweep_floor": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 2.7,
+  "maior_salto_graus": 9.6,
+  "problemas": []
+ },
+ "d_take_photo_with_phone": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.6,
+  "maior_salto_graus": 10.9,
+  "problemas": []
+ },
+ "d_tie_shoelaces": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 1.7,
+  "maior_salto_graus": 16.0,
+  "problemas": []
+ },
+ "d_type_on_keyboard": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 6.6,
+  "problemas": []
+ },
+ "d_wash_hands": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 19.2,
+  "problemas": []
+ },
+ "d_wave_hello": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 22.4,
+  "problemas": []
+ },
+ "d_write_on_whiteboard": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.4,
+  "maior_salto_graus": 24.3,
+  "problemas": []
+ },
+ "d_yawn_and_stretch": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 12.8,
+  "problemas": []
+ },
+ "death": {
+  "quadros": 49,
+  "pe_min_cm": -2.2,
+  "pe_max_min_cm": 19.0,
+  "maior_salto_graus": 16.6,
+  "problemas": []
+ },
+ "g_arms_crossed_defiant": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 0.5,
+  "problemas": []
+ },
+ "g_bow_deep_respect": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 3.8,
+  "maior_salto_graus": 8.8,
+  "problemas": []
+ },
+ "g_challenge_stance": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.8,
+  "maior_salto_graus": 14.4,
+  "problemas": []
+ },
+ "g_cheer_arms_raised": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 4.5,
+  "maior_salto_graus": 32.6,
+  "problemas": []
+ },
+ "g_clap_enthusiastic": {
+  "quadros": 180,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 24.6,
+  "problemas": []
+ },
+ "g_cover_face_embarrassed": {
+  "quadros": 210,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 10.6,
+  "problemas": []
+ },
+ "g_dance_arm_wave": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 1.5,
+  "maior_salto_graus": 39.0,
+  "problemas": []
+ },
+ "g_dance_simple_groove": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 2.6,
+  "maior_salto_graus": 42.0,
+  "problemas": []
+ },
+ "g_excited_spin": {
+  "quadros": 180,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 1.4,
+  "maior_salto_graus": 25.5,
+  "problemas": []
+ },
+ "g_explain_wide_gesture": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.9,
+  "maior_salto_graus": 31.7,
+  "problemas": []
+ },
+ "g_facepalm": {
+  "quadros": 150,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 17.1,
+  "problemas": []
+ },
+ "g_fist_pump_victory": {
+  "quadros": 150,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 2.6,
+  "maior_salto_graus": 29.8,
+  "problemas": []
+ },
+ "g_hold_up_wait": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.6,
+  "maior_salto_graus": 23.2,
+  "problemas": []
+ },
+ "g_jump_for_joy": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 7.2,
+  "maior_salto_graus": 23.3,
+  "problemas": []
+ },
+ "g_laugh_body": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 2.4,
+  "maior_salto_graus": 17.6,
+  "problemas": []
+ },
+ "g_no_way_hands_out": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 21.5,
+  "problemas": []
+ },
+ "g_point_at_opponent": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 23.4,
+  "problemas": []
+ },
+ "g_salute_military": {
+  "quadros": 150,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 23.2,
+  "problemas": []
+ },
+ "g_shrink_away_scared": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 3.2,
+  "maior_salto_graus": 7.8,
+  "problemas": []
+ },
+ "g_shrug_i_dont_know": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 46.9,
+  "problemas": []
+ },
+ "g_sit_and_wave_goodbye": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 23.4,
+  "problemas": []
+ },
+ "g_slump_defeated": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.3,
+  "maior_salto_graus": 4.9,
+  "problemas": []
+ },
+ "g_stomp_frustrated": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.9,
+  "maior_salto_graus": 42.3,
+  "problemas": []
+ },
+ "g_talk_animate_hands": {
+  "quadros": 300,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 32.5,
+  "problemas": []
+ },
+ "g_taunt_come_here": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.7,
+  "maior_salto_graus": 23.7,
+  "problemas": []
+ },
+ "g_taunt_mock_bow": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 4.3,
+  "maior_salto_graus": 13.4,
+  "problemas": []
+ },
+ "g_taunt_throat_slash": {
+  "quadros": 120,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 20.2,
+  "problemas": []
+ },
+ "g_think_chin_stroke": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 13.0,
+  "problemas": []
+ },
+ "g_thumbs_down": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.6,
+  "maior_salto_graus": 27.7,
+  "problemas": []
+ },
+ "g_thumbs_up": {
+  "quadros": 120,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 0.5,
+  "maior_salto_graus": 21.2,
+  "problemas": []
+ },
+ "hit": {
+  "quadros": 15,
+  "pe_min_cm": -1.7,
+  "pe_max_min_cm": -0.1,
+  "maior_salto_graus": 18.2,
+  "problemas": []
+ },
+ "idle": {
+  "quadros": 97,
+  "pe_min_cm": -2.2,
+  "pe_max_min_cm": -1.7,
+  "maior_salto_graus": 1.1,
+  "problemas": []
+ },
+ "m_back_to_wall": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.0,
+  "maior_salto_graus": 0.7,
+  "problemas": []
+ },
+ "m_block_high": {
+  "quadros": 90,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 5.5,
+  "maior_salto_graus": 24.7,
+  "problemas": []
+ },
+ "m_crouch_rise_up": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 3.8,
+  "maior_salto_graus": 3.7,
+  "problemas": []
+ },
+ "m_get_up": {
+  "quadros": 180,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 10.6,
+  "maior_salto_graus": 16.5,
+  "problemas": []
+ },
+ "m_hit_react_face": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.1,
+  "maior_salto_graus": 17.4,
+  "problemas": []
+ },
+ "m_idle_alert": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 3.5,
+  "maior_salto_graus": 10.8,
+  "problemas": []
+ },
+ "m_idle_looking_around": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.9,
+  "maior_salto_graus": 8.5,
+  "problemas": []
+ },
+ "m_idle_neutral": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 0.3,
+  "problemas": []
+ },
+ "m_idle_relaxed_weight_shift": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.3,
+  "maior_salto_graus": 0.6,
+  "problemas": []
+ },
+ "m_knockdown_fall": {
+  "quadros": 150,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 36.7,
+  "maior_salto_graus": 28.3,
+  "problemas": []
+ },
+ "m_run_panic": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 10.2,
+  "maior_salto_graus": 43.2,
+  "problemas": []
+ },
+ "m_sidestep_dodge": {
+  "quadros": 90,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 7.1,
+  "maior_salto_graus": 17.3,
+  "problemas": []
+ },
+ "m_stagger_backward": {
+  "quadros": 150,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 4.4,
+  "maior_salto_graus": 31.5,
+  "problemas": []
+ },
+ "m_start_sprint": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 3.0,
+  "maior_salto_graus": 23.3,
+  "problemas": []
+ },
+ "m_stop_from_run": {
+  "quadros": 120,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 16.7,
+  "maior_salto_graus": 54.6,
+  "problemas": []
+ },
+ "m_stumble_recover": {
+  "quadros": 150,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 7.2,
+  "maior_salto_graus": 31.9,
+  "problemas": []
+ },
+ "m_turn_180": {
+  "quadros": 90,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.9,
+  "maior_salto_graus": 22.7,
+  "problemas": []
+ },
+ "m_turn_left_90": {
+  "quadros": 90,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.5,
+  "maior_salto_graus": 14.1,
+  "problemas": []
+ },
+ "m_turn_right_90": {
+  "quadros": 90,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.0,
+  "maior_salto_graus": 11.7,
+  "problemas": []
+ },
+ "m_walk_cautious": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 5.3,
+  "maior_salto_graus": 23.3,
+  "problemas": []
+ },
+ "m_walk_confident": {
+  "quadros": 180,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 2.6,
+  "maior_salto_graus": 32.3,
+  "problemas": []
+ },
+ "m_walk_tired": {
+  "quadros": 300,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.7,
+  "maior_salto_graus": 11.8,
+  "problemas": []
+ },
+ "run": {
+  "quadros": 18,
+  "pe_min_cm": -0.7,
+  "pe_max_min_cm": 13.1,
+  "maior_salto_graus": 39.6,
+  "problemas": []
+ },
+ "sit": {
+  "quadros": 97,
+  "pe_min_cm": 6.8,
+  "pe_max_min_cm": 6.8,
+  "maior_salto_graus": 0.9,
+  "problemas": []
+ },
+ "talk": {
+  "quadros": 73,
+  "pe_min_cm": -2.2,
+  "pe_max_min_cm": -1.7,
+  "maior_salto_graus": 8.1,
+  "problemas": []
+ },
+ "u_Crouch_Fwd_Loop": {
+  "quadros": 49,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 15.7,
+  "maior_salto_graus": 19.8,
+  "problemas": []
+ },
+ "u_Crouch_Idle_Loop": {
+  "quadros": 71,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.4,
+  "maior_salto_graus": 0.7,
+  "problemas": []
+ },
+ "u_Death01": {
+  "quadros": 58,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 37.2,
+  "maior_salto_graus": 38.2,
+  "problemas": []
+ },
+ "u_Driving_Loop": {
+  "quadros": 41,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": -0.0,
+  "maior_salto_graus": 0.3,
+  "problemas": []
+ },
+ "u_Hit_Chest": {
+  "quadros": 9,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.6,
+  "maior_salto_graus": 17.5,
+  "problemas": []
+ },
+ "u_Hit_Head": {
+  "quadros": 11,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 10.8,
+  "problemas": []
+ },
+ "u_Idle_Loop": {
+  "quadros": 61,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 0.7,
+  "problemas": []
+ },
+ "u_Idle_Talking_Loop": {
+  "quadros": 71,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.1,
+  "maior_salto_graus": 6.2,
+  "problemas": []
+ },
+ "u_Interact": {
+  "quadros": 49,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.2,
+  "maior_salto_graus": 16.2,
+  "problemas": []
+ },
+ "u_Jog_Fwd_Loop": {
+  "quadros": 23,
+  "pe_min_cm": -0.1,
+  "pe_max_min_cm": 36.0,
+  "maior_salto_graus": 46.6,
+  "problemas": []
+ },
+ "u_Jump_Land": {
+  "quadros": 31,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 5.5,
+  "maior_salto_graus": 26.7,
+  "problemas": []
+ },
+ "u_Jump_Loop": {
+  "quadros": 61,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 5.6,
+  "maior_salto_graus": 0.7,
+  "problemas": []
+ },
+ "u_Jump_Start": {
+  "quadros": 33,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 56.2,
+  "maior_salto_graus": 41.2,
+  "problemas": []
+ },
+ "u_PickUp_Table": {
+  "quadros": 21,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.3,
+  "maior_salto_graus": 26.3,
+  "problemas": []
+ },
+ "u_Pistol_Aim_Neutral": {
+  "quadros": 5,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": -0.0,
+  "maior_salto_graus": 0,
+  "problemas": []
+ },
+ "u_Pistol_Idle_Loop": {
+  "quadros": 41,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": -0.0,
+  "maior_salto_graus": 0.4,
+  "problemas": []
+ },
+ "u_Pistol_Shoot": {
+  "quadros": 16,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": -0.0,
+  "maior_salto_graus": 17.2,
+  "problemas": []
+ },
+ "u_Punch_Jab": {
+  "quadros": 21,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.4,
+  "maior_salto_graus": 62.0,
+  "problemas": [
+   "salto de 62° no osso forearm.L (quadro 5)"
+  ]
+ },
+ "u_Push_Loop": {
+  "quadros": 65,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 3.0,
+  "maior_salto_graus": 14.6,
+  "problemas": []
+ },
+ "u_Roll": {
+  "quadros": 36,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 105.9,
+  "maior_salto_graus": 57.8,
+  "problemas": []
+ },
+ "u_Sitting_Enter": {
+  "quadros": 32,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 6.5,
+  "maior_salto_graus": 14.1,
+  "problemas": []
+ },
+ "u_Sitting_Exit": {
+  "quadros": 25,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 6.8,
+  "maior_salto_graus": 18.1,
+  "problemas": []
+ },
+ "u_Sitting_Idle_Loop": {
+  "quadros": 41,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": -0.0,
+  "maior_salto_graus": 0.4,
+  "problemas": []
+ },
+ "u_Sitting_Talking_Loop": {
+  "quadros": 71,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 0.7,
+  "maior_salto_graus": 6.2,
+  "problemas": []
+ },
+ "u_Sprint_Loop": {
+  "quadros": 17,
+  "pe_min_cm": 0.0,
+  "pe_max_min_cm": 30.4,
+  "maior_salto_graus": 61.8,
+  "problemas": [
+   "salto de 62° no osso thigh.R (quadro 13)"
+  ]
+ },
+ "u_Walk_Formal_Loop": {
+  "quadros": 33,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.6,
+  "maior_salto_graus": 22.3,
+  "problemas": []
+ },
+ "u_Walk_Loop": {
+  "quadros": 33,
+  "pe_min_cm": -0.0,
+  "pe_max_min_cm": 1.3,
+  "maior_salto_graus": 22.3,
+  "problemas": []
+ },
+ "walk": {
+  "quadros": 27,
+  "pe_min_cm": -0.3,
+  "pe_max_min_cm": 4.4,
+  "maior_salto_graus": 15.4,
+  "problemas": []
+ },
+ "wave": {
+  "quadros": 49,
+  "pe_min_cm": -2.2,
+  "pe_max_min_cm": -1.7,
+  "maior_salto_graus": 5.7,
+  "problemas": []
+ }
+}

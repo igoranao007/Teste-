@@ -62,39 +62,15 @@
   },
   {
    "file": "audio/voz/ep1/mix/70_12.wav",
-   "start": 9.148,
-   "dur": 0.35,
-   "ganho": -24
+   "start": 23.683,
+   "dur": 0.29,
+   "ganho": -22
   },
   {
    "file": "audio/voz/ep1/mix/70_13.wav",
-   "start": 23.333,
+   "start": 24.483,
    "dur": 0.61,
-   "ganho": -24
-  },
-  {
-   "file": "audio/voz/ep1/mix/70_14.wav",
-   "start": 39.598,
-   "dur": 0.61,
-   "ganho": -24
-  },
-  {
-   "file": "audio/voz/ep1/mix/70_15.wav",
-   "start": 46.778,
-   "dur": 0.35,
-   "ganho": -24
-  },
-  {
-   "file": "audio/voz/ep1/mix/70_16.wav",
-   "start": 59.647,
-   "dur": 0.35,
-   "ganho": -24
-  },
-  {
-   "file": "audio/voz/ep1/mix/70_17.wav",
-   "start": 64.898,
-   "dur": 0.61,
-   "ganho": -24
+   "ganho": -22
   }
  ],
  "voz_db": -12,

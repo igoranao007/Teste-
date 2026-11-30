@@ -1,4 +1,4 @@
-"""Encosta no chão as ações retargetadas (prefixos u_ e m_): mede, no clipe todo, a menor altura dos pés em relação à pose de
+"""Encosta no chão as ações retargetadas (prefixos u_, m_, g_ e d_): mede, no clipe todo, a menor altura dos pés em relação à pose de
 descanso e desce/sobe o quadril (location do osso 'spine') por essa diferença — mantém pulos e quedas, só tira o "flutuando"/"afundando".
 Uso: blender -b personagem_anim_v2.blend --python aterrar.py -- saida.blend"""
 import bpy, sys
@@ -20,7 +20,7 @@ def curvas(act):
     try: return list(act.fcurves)
     except Exception: return [c for l in act.layers for st in l.strips for cb in st.channelbags for c in cb.fcurves]
 for act in bpy.data.actions:
-    if not act.name.startswith(('u_', 'm_')): continue
+    if not act.name.startswith(('u_', 'm_', 'g_', 'd_')): continue   # (30/11: + gestos g_ e d_ da v3 — ficavam 8–17 cm acima do chão)
     A.animation_data.action = act
     try: A.animation_data.action_slot = act.slots[0]
     except Exception: pass

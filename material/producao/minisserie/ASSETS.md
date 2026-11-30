@@ -8,6 +8,9 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 |---|---|---|
 | Motifect Combat (40) e Locomotion (45) — motifect.io | uso em projetos, sem redistribuir os arquivos crus | luta, reações, andar, virar, agachar… (`m_*`) |
 | Universal Animation Library — Quaternius | CC0 | idle, sentar, dirigir, pistola, empurrar, interagir… (`u_*`) |
+| Motifect Emotes & Social (30) — motifect.itch.io (30/11) | uso em projetos, sem redistribuir os arquivos crus | GESTOS: falar com as mãos, explicar, pensar, "nem pensar", braços cruzados, dar de ombros, continência… (`g_*`) |
+| Motifect Daily Life (40) — motifect.itch.io (30/11) | uso em projetos, sem redistribuir os arquivos crus | negar/afirmar com a cabeça, sentar ereto/largado, beber, comer, digitar, pegar na mesa… (`d_*`) |
+| Universal Animation Library 2 — Quaternius (30/11) | CC0 | baixada (`material/modelos/ual/ual2/`), ainda não aplicada |
 
 ## Modelos (itch.io)
 | Pacote | Licença | Uso |
@@ -20,6 +23,10 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 | PSX Bookshelves & Food Shelves — munchkin-jonesy | uso comercial permitido (ver LICENSE.txt) | casa do Phantom, base |
 | PS1-Style CRT TV, Leather Armchair — pepperonijabroni | CC0 (CRT) / sem licença explícita (poltrona) | telas, base do Dom |
 | PS1/PSX retro PC — shayno | CC0 | computadores |
+| Free Low Poly FPS Props — top-bit-studios (30/11) | CC0 | caixote, barril, saco de areia (base do Dom) |
+| Sci-Fi Essentials Kit — Quaternius (30/11) | CC0 | baixado (caixas com lona, armários, munição), reserva |
+| Lo-fi Computer Desk — hauntedgato (30/11) | CC0 | baixado (monitores CRT, teclado, mouse), reserva |
+| Low Poly Interior Junk — sebcs (30/11) | (sem licença explícita — conferir antes de publicar) | baixado, não usado |
 | PSX Doors Pack — iishazlyii | (sem licença explícita — conferir) | portas (alojamento) |
 | Low Poly Rocks — itchga1 | (sem licença explícita — conferir) | pedrinha do Metalis |
 | OFFICE_1 (enviado pelo diretor) | (licença não veio no zip) | computador do Igor com mouse, mesas, cadeiras, TV… |

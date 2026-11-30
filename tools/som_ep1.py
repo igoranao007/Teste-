@@ -383,8 +383,13 @@ def cena70():
     T = {id_: (t0, d) for (f, t0, quem, txt, d, id_) in plano}
     def ini(i): return T[i][0]
     def fim_(i): return T[i][0] + T[i][1]
-    for tv in (ini('l701') + .6, fim_('o702') + .1, ini('l702') + .3, ini('d703'), fim_('o703') + .05, ini('o704') - .4):   # a ARMADURA do Oliveira nas viradas
-        c.som(OGA + 'metal_0%d.ogg' % (1 + int(tv * 7) % 3), tv + .15, ganho=-24)
+    # v2 (sala de guerra): os dois VIRAM pro Dom (m_turn_180: passos ~0,4/0,8/1,2/1,6 s depois do início do giro) — o Oliveira pesado, a armadura tilinta
+    vira = fim_('o702') + .15
+    for k, dt in enumerate((.4, .8, 1.2, 1.6)):
+        c._seed += 1; c.cue('pisada', vira + dt, sup='concreto', peso=1.3, seed=c._seed, gain=-8 + OFF['concreto'], pan=-.25)
+        c._seed += 1; c.cue('pisada', vira + .25 + dt, sup='concreto', peso=.95, seed=c._seed, gain=-10 + OFF['concreto'], pan=.25)
+    for dt in (.45, 1.25): c.som(OGA + 'metal_0%d.ogg' % (1 + int(dt * 10) % 3), vira + dt, ganho=-22)
+    c.cue('zumbido', 0, d=preto, gain=-26)                                                               # a parede de monitores do Dom
     c.cue('braam', ini('d702') + 1.4, d=3.2, root=29, gain=-12)                                           # "...se aliar a um satanás"
     c.cue('sub_drop', ini('d705'), gain=-12); c.cue('boom', preto, gain=-8)                               # "já chamei certas pessoas" · o corte seco pro preto
     c.gravar(); return c

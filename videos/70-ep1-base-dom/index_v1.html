@@ -1,0 +1,120 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EPISÓDIO 1 · CENA 70 · A BASE DO DOM ("BASE — LOCAL: ????"). Roteiro: MINISSERIE_NOTAS §4b, itens 18–30. Plano: entrega/ep1/PLANO_CENA70_BASE_DOM.md
+     O DOM sentado na cabeceira, NÃO É REVELADO (silhueta; só os braços apoiados, mãos entrelaçadas na frente do rosto; mexe o braço quando fala)
+     · o TELÃO com o mapa de Barloth parado em CASMIRON · OLIVEIRA (voz Cadu) e LUAN (voz Faber) de pé ao lado do telão · diálogo · "Quem?" → preto.
+     ?cam=x,y,z,ax,ay,az,fov (inspeção) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:20}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}
+.tit{display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 9% 7%;font-family:'JetBrains Mono',monospace;font-weight:800;color:#f2d27a;
+  font-size:60px;letter-spacing:.14em;text-shadow:4px 4px 0 #000,0 0 18px rgba(255,200,60,.35)}
+.tit small{display:block;font-size:30px;letter-spacing:.3em;color:#c9a24a;margin-top:10px}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as F from '../../lib/filme.js';
+import * as V from '../../lib/v4.js';
+import * as M from '../../lib/modelo.js';
+import * as BD from '../../lib/basedom.js';   // (v1 preservada: index_v1.html)
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, cam: [0, 1.8, 4], alvo: [0, 1.2, -2], fundo: '#000', nevoa: { cor: '#050506', perto: 7, longe: 16 },
+    luz: { keyDir: [.15, .75, .65], keyCor: '#f0c888', fillDir: [0, .3, -1], fillCor: '#4a7a84', amb: '#44444e' } }), cena = S.scene;
+  S.camera.near = .03;
+  const K = await BD.montar(S), G = BD.GEO, { Dom, Ol, Lu, telao } = K;
+  const q0 = new URLSearchParams(location.search), camQ = q0.get('cam')?.split(',').map(Number);
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z), env = (t, a, b, c, d) => P.suave(a, b, t) * (1 - P.suave(c, d, t));
+  const fr = r => v3(Math.sin(r), 0, Math.cos(r)), ld = r => v3(-Math.cos(r), 0, Math.sin(r)), Y0 = v3(0, 1, 0);
+  const osso = (A, n) => A.osso(n).getWorldPosition(v3(0, 0, 0)), gira = (A, n, e, a) => V.girar(A, n, e, a);
+  const R = 'material/producao/minisserie/referencia/', MAPA = await M.imagem(R + 'logo_star_comics.png').catch(() => null), CASM = [1690 / 2048, 742 / 1536];
+  const tit = F.camada(''); tit.className = 'layer tit'; const preto = F.camada('background:#000;opacity:1');
+  // ── SENTAR o Dom na cadeira da cabeceira (o quadril no assento)
+  let OFF = null;
+  const sentar = (A, x, z, ry, t) => { A.pose('u_Sitting_Idle_Loop', t);
+    if (!OFF) { A.obj.position.set(0, 0, 0); A.obj.rotation.y = 0; A.obj.updateMatrixWorld(true); OFF = A.osso('spine').getWorldPosition(v3(0, 0, 0)); }
+    const o = OFF.clone().applyAxisAngle(Y0, ry); A.obj.rotation.y = ry; A.obj.position.set(x - o.x, .5 - OFF.y + .04, z - o.z); A.obj.updateMatrixWorld(true); };
+  // ── TELÃO: o mapa de Barloth PARADO em Casmiron (interface dourada da facção do Dom)
+  const telaoDesenha = t => { const x = telao.x, W = 320, H = 180; x.fillStyle = '#03080a'; x.fillRect(0, 0, W, H);
+    if (MAPA) { const z = 3.2, bw = W * .95, bh = bw * .75; x.globalAlpha = .9; x.drawImage(MAPA, W / 2 - CASM[0] * bw * z, H / 2 + 6 - CASM[1] * bh * z, bw * z, bh * z); x.globalAlpha = 1; }
+    x.strokeStyle = 'rgba(242,200,90,.25)'; for (let gx = 0; gx < W; gx += 20) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); } for (let gy = 0; gy < H; gy += 20) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+    const cx = W / 2, cy = H / 2 + 6; x.strokeStyle = '#f2c85a'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 14 + 2 * Math.sin(t * 3), 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx - 30, cy); x.lineTo(cx - 18, cy); x.moveTo(cx + 18, cy); x.lineTo(cx + 30, cy); x.moveTo(cx, cy - 30); x.lineTo(cx, cy - 18); x.moveTo(cx, cy + 18); x.lineTo(cx, cy + 30); x.stroke(); x.lineWidth = 1;
+    x.fillStyle = '#ffd86a'; x.font = 'bold 11px monospace'; x.textAlign = 'left'; x.fillText('CASMIRON CITY', cx + 22, cy - 14);
+    x.fillStyle = 'rgba(0,0,0,.65)'; x.fillRect(0, 0, W, 18); x.fillRect(0, H - 16, W, 16);
+    x.fillStyle = '#f2c85a'; x.font = 'bold 10px monospace'; x.fillText('ILHA DE BARLOTH · CASMIRON (CAPITAL)', 6, 12); x.textAlign = 'right'; x.fillText('ALVO LOCALIZADO', W - 6, 12);
+    x.textAlign = 'left'; x.fillStyle = '#c9a24a'; x.font = '9px monospace'; x.fillText('LAT 41°07\'N  LON 12°53\'L  ·  SINAL: TRAVADO', 6, H - 5);
+    for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, y, W, 1); } telao.tex.needsUpdate = true; };
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // ── AS FALAS (a ordem do roteiro): o início e a duração de cada uma vêm do som (tools/som_ep1.py → material/voz-ep1.json, plano '70')
+  const fala = await V.vozes('ep1'), VZ = await fetch('../../material/voz-ep1.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const ORDEM = ['o701', 'l701', 'o702', 'd701', 'd702', 'l702', 'd703', 'o703', 'd704', 'o704', 'd705', 'l703'];
+  const LIN = {}; let tt0 = 5.2;
+  (VZ['70'] || []).forEach((f, i) => { LIN[ORDEM[i]] = { t: f.t, d: f.env.length / 30 }; });
+  for (const id of ORDEM) { if (!LIN[id]) LIN[id] = { t: tt0, d: 3 }; tt0 = LIN[id].t + LIN[id].d + .6; }
+  const T = id => LIN[id].t, FIM = id => LIN[id].t + LIN[id].d, T_PRETO = FIM('l703') + .55;
+  window.VIDEO.dur = Math.ceil((T_PRETO + .9) * 10) / 10;
+  // ── viradas: [instante, alvo] → o corpo gira suave até o alvo em ~1 s (passo curto; sem deslizar)
+  const RY = { tela: [1.93, -1.93], outro: [1.6, -1.58], dom: [1.45, -1.42], pensa: [.95, 0] };   // "se revira, pensando": vira pro lado da sala (longe do Dom e do telão)
+  const giro = (lista, t) => { let v = lista[0][1]; for (let i = 1; i < lista.length; i++) { const [t0, alvo] = lista[i]; if (t < t0) break; v = P.lerp(v, alvo, P.suave(t0, t0 + 1.0, t)); } return v; };
+  const ryO = t => giro([[0, RY.tela[0]], [T('l701') + .6, RY.outro[0]], [FIM('o702') + .1, RY.dom[0]], [T('l702') + .3, RY.outro[0]], [T('d703'), RY.dom[0]],
+    [FIM('o703') + .05, RY.outro[0]], [T('d704'), RY.dom[0]], [T('o704') - .4, RY.pensa[0]], [FIM('o704') + .1, RY.dom[0]]], t);
+  const ryL = t => giro([[0, RY.tela[1]], [T('l701') + 1.2, RY.outro[1]], [FIM('o702') + .2, -2.05], [T('l702') - .5, RY.dom[1]], [FIM('o703') + .05, RY.outro[1]], [T('d704'), RY.dom[1]]], t);
+  S.update = t => {
+    telaoDesenha(t);
+    // ═══ OLIVEIRA e LUAN: de pé ao lado do telão; falam com o corpo (mistura a animação de conversa pelo peso da fala), viram, se olham
+    for (const [A, p, ry, quem] of [[Ol, G.OLIVEIRA, ryO(t), 'oliveira'], [Lu, G.LUAN, ryL(t), 'luan']]) {
+      const w = fala.peso('70', t, quem); A.pose('m_idle_neutral', t, 'talk', w, t + 1.3);   // v2: o clipe 'talk' inteiro quando fala (o 'u_Idle_Talking_Loop' a .85 quase não se via)
+      A.obj.position.set(p[0], 0, p[1]); A.obj.rotation.y = ry; A.obj.updateMatrixWorld(true); }
+    // o Luan ANALISA a tela (inclina, cabeça pra frente) enquanto o Oliveira vira pro Dom · o Oliveira SE REVIRA, PENSANDO (cabeça baixa)
+    const analisa = env(t, FIM('o702') + .2, FIM('o702') + 1.0, T('l702') - .8, T('l702') - .2), pensa = env(t, T('o704') - .4, T('o704') + .1, FIM('o704') - .1, FIM('o704') + .4);
+    gira(Lu, 'spine.002', [1, 0, 0], .12 * analisa); gira(Lu, 'spine.005', [1, 0, 0], .1 * analisa);
+    gira(Ol, 'spine.005', [1, 0, 0], .28 * pensa); gira(Ol, 'spine.005', [0, 1, 0], .2 * pensa);
+    if (pensa > .01) { const F0 = fr(ryO(t)), D0 = ld(ryO(t)), queixo = osso(Ol, 'spine.005').addScaledVector(F0, .22).add(v3(0, -.05, 0));   // a mão no queixo
+      V.pegar(Ol, 'R', queixo, Y0.clone().addScaledVector(F0, .3), D0.clone().negate(), [D0.x * .6, -.8, D0.z * .6], pensa, .65); }
+    // ═══ DOM: sentado na cabeceira, cotovelos no tampo. Mãos ENTRELAÇADAS → "muda de posição" ao intervir (d701): mãos no tampo e GESTOS com a
+    // fala (ele sempre mexe o braço quando fala) → "não, não, não, não": o indicador balança → volta a entrelaçar no "eu preciso que ele esteja errado"
+    const ryD = 0; sentar(Dom, G.DOM[0], G.DOM[1], ryD, t);
+    { const F0 = fr(ryD), D0 = ld(ryD), wD = fala('70', t, 'dom'), pD = fala.peso('70', t, 'dom');
+      const solto = P.suave(T('d701') - .5, T('d701') + .3, t) * (1 - P.suave(T('d704') - .2, T('d704') + .7, t));     // 0 = entrelaçadas · 1 = mãos livres
+      const nao = env(t, T('d703') - .1, T('d703') + .1, T('d703') + 1.5, T('d703') + 1.8);
+      gira(Dom, 'spine.002', [1, 0, 0], .22 - .06 * solto); gira(Dom, 'spine.003', [1, 0, 0], .06); const ergue = env(t, T('d705') - .5, T('d705') + .3, FIM('l703') + .4, FIM('l703') + 1.2);   // no "Já chamei certas pessoas" ele ERGUE a cabeça: a aba sobe, os olhos aparecem
+      gira(Dom, 'spine.005', [1, 0, 0], -.05 + .04 * Math.sin(t * 3.1) * pD - .3 * ergue); gira(Dom, 'spine.004', [1, 0, 0], -.08 * ergue);
+      const C = v3(G.DOM[0], G.TOPO + .33, -2.43);
+      const tampoR = v3(-.17, G.TOPO + .03, -2.3), tampoL = v3(.17, G.TOPO + .03, -2.3);
+      const gesto = v3(-.2 + .05 * Math.sin(t * 2.3), G.TOPO + .16 + .12 * wD, -2.18 + .04 * wD), dedo = v3(-.06 + .06 * Math.sin(t * 2 * Math.PI * 3.2), G.TOPO + .27, -2.12);   // o indicador balançando NA FRENTE (abaixo da aba)
+      let alvoR = tampoR.clone().lerp(gesto, pD).lerp(dedo, nao), alvoL = tampoL;
+      alvoR = C.clone().addScaledVector(D0, .03).lerp(alvoR, solto); alvoL = C.clone().addScaledVector(D0, -.03).lerp(alvoL, solto);
+      const dR = D0.clone().negate().add(v3(0, .6, 0)).lerp(F0.clone().add(v3(0, -.25 + .5 * nao, 0)), solto), dL = D0.clone().add(v3(0, .6, 0)).lerp(F0.clone().add(v3(0, -.3, 0)), solto);
+      V.pegar(Dom, 'R', alvoR, dR, F0.clone().lerp(Y0, solto), [-.75, -.6, -.15], 1, P.lerp(.6, .2, solto) + .5 * nao);
+      V.pegar(Dom, 'L', alvoL, dL, F0.clone().lerp(Y0, solto), [.75, -.6, -.15], 1, P.lerp(.6, .15, solto));
+      if (nao > .01) for (const n of ['f_index.01.R', 'f_index.02.R', 'f_index.03.R']) gira(Dom, n, [1, 0, 0], -.5 * nao);   // o indicador ESTICADO (o resto fechado)
+      K.DD.atualizar?.(t, { pisca: 0 }); const h = osso(Dom, 'spine.005'); Dom.olhos.position.copy(h).addScaledVector(F0, .17).add(v3(0, .13, 0)); Dom.olhos.rotation.y = ryD;
+      Dom.miolo.position.copy(h).addScaledVector(F0, .02).add(v3(0, .1, 0));
+      const brilho = .6 + .4 * Math.max(pD * (.4 + .6 * wD), env(t, T('d705') - .2, T('d705') + .2, FIM('l703'), FIM('l703') + .3));
+      Dom.olhos.children.forEach(o => { o.material.uniforms.uCor.value.setRGB(1 * brilho, .12 * brilho, .05 * brilho); o.scale.copy(o.userData.s0 || (o.userData.s0 = o.scale.clone())).multiplyScalar(.8 + .5 * brilho); }); }   // (a escala ORIGINAL × brilho)
+    // ═══ LETREIRO e PRETO
+    const L1 = 'BASE', L2 = 'LOCAL: ????'; const ty = Math.floor(P.clamp((t - .8) / .5) * L1.length), t2 = Math.floor(P.clamp((t - 1.5) / 1.0) * L2.length);
+    tit.innerHTML = t > .7 && t < 5 ? `<div>${L1.slice(0, ty)}<small>— ${L2.slice(0, t2)}</small></div>` : ''; tit.style.opacity = 1 - P.suave(4.5, 5, t);
+    preto.style.opacity = Math.max(1 - P.suave(.1, .7, t), t >= T_PRETO ? 1 : 0);
+    // ═══ CÂMERAS (plano de tomadas: entrega/ep1/PLANO_CENA70_BASE_DOM.md)
+    if (camQ) return cam(camQ.slice(0, 3), camQ.slice(3, 6), camQ[6]);
+    if (t < T('o701') - .3) { const u = P.suave(0, T('o701') - .3, t); return cam([0, 1.95 - .2 * u, 4.4 - 1.8 * u], [0, 1.35, -2.9], 52); }                    // geral: a mesa leva ao Dom e ao telão
+    if (t < FIM('o701') + .3) return cam([0, 1.85, -.4], [0, 1.7, -3.9], 66);                                                                          // o TELÃO; o Dom em silhueta embaixo, os dois dos lados
+    if (t < FIM('l701') + .2) { const u = P.suave(T('l701'), FIM('l701'), t); return cam([1.2 - .1 * u, 1.6, -2.35 - .1 * u], [2.05, 1.5, -3.2], 40); }          // o Luan (mais perto, de frente)                                                                     // o Luan
+    if (t < T('o702') - .1) return cam([0, 2.05, -1.05], [0, 1.5, -3.3], 62);                                                                              // os dois se olham
+    if (t < FIM('o702') + .2) { const u = P.suave(T('o702'), FIM('o702'), t); return cam([-1.05 - .1 * u, 1.8, -2.65 - .05 * u], [-2.15, 1.72, -3.15], 40 - 3 * u); }   // o Oliveira, de frente (avanço lento)                                                                    // o Oliveira
+    if (t < T('d701') - .3) return cam([0, 1.0, 1.4], [0, 1.3, -3.0], 50);                                                                                 // geral baixo: o Oliveira vira pro Dom
+    if (t < FIM('d701') + .2) { const u = P.suave(T('d701') - .3, FIM('d701'), t); return cam([0, .95, -1.55 - .15 * u], [0, 1.12, -2.5], 44 - 3 * u); }   // o DOM (câmera baixa: os braços; o rosto na sombra)
+    if (t < T('d702') + 2.6) return cam([0, 1.8, -.55], [0, 1.6, -3.3], 64);                                                                               // os dois ouvem ("se for pra se aliar a um satanás…")
+    if (t < FIM('d702') + .2) return cam([-.75, 1.0, -1.8], [0, 1.15, -2.6], 42);                                                                           // o Dom de 3/4, baixo
+    if (t < FIM('l702') + .1) return cam([.45, 1.52, -3.4], [2.05, 1.48, -3.15], 40);                                                                       // o Luan por cima do ombro do Dom
+    if (t < FIM('d703') + .2) return cam([.3, .98, -1.6], [0, 1.15, -2.6], 42);                                                                             // o Dom de frente: o indicador no "não, não, não"
+    if (t < FIM('o703') + .1) return cam([-1.3, 1.86, -2.05], [-2.15, 1.88, -3.2], 46);                                                                    // o Oliveira
+    if (t < T('d704') - .1) return cam([0, 1.65, -1.55], [0, 1.6, -3.3], 66);                                                                              // os dois se olham
+    if (t < FIM('d704') + .2) return cam([0, .98, -1.55], [0, 1.2, -2.65], 42);                                                                           // o Dom, mais perto: as mãos voltam a se entrelaçar
+    if (t < FIM('o704') + .2) return cam([-1.15, 1.72, -2.4], [-2.15, 1.75, -3.2], 46);                                                                    // o Oliveira se revira, pensando
+    if (t < FIM('d705') + .2) { const u = P.suave(T('d705') - .4, FIM('d705'), t); return cam([0, 1.0, -1.6 - .15 * u], [0, 1.2, -2.65], 42 - 6 * u); }   // o Dom ergue a cabeça: os OLHOS                                                                            // o Dom: os olhos
+    return cam([1.3, 1.65, -2.3], [2.05, 1.62, -3.2], 44);                                                                                                // o Luan: "Quem?"
+  };
+};
+</script></body></html>
