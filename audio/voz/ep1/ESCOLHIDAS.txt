@@ -9,3 +9,11 @@ i71b 3  # "Ele vai ficar bem. O Nicolas conhece o(s) procedimento(s)..." — 4,6
 a71 2   # "Mas é o Nicolas, ele tá só!"
 g71 3   # "Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer." — a mais firme e curta
 g10b 3  # elevador (plano 50): "Porque o ARG-14 é importante demais..."
+# ── CENA 70 (base do Dom) — Oliveira = Cadu · Luan = Faber (diretor, 30/11); conferidas por transcrição
+o701 3  # "Casmiron City? Sério?" — a 3 sai como PERGUNTA (a 2 sai exclamando; a 1 diz "Casamirão")
+l701 3  # "Não esperava que o Igor iria se esconder..." — texto exato, ritmo do meio (a 2 corre: 4,7 s)
+o702 3  # "Então quer dizer que o Igor tem apoio da máfia casmirenha?..." — a mais próxima de "casmirenha"
+l702 1  # "Dom, já que sabemos a localidade..." — a ÚNICA que diz "Dom" (as outras dizem "Bom")
+o703 2  # "Mas, senhor Dom, por que insiste..." — a mais limpa
+o704 2  # "Então... podemos ir agora?" — sai como pergunta
+l703 2  # "Quem?" — a ÚNICA certa (as outras saíram "Ok.")

@@ -3,7 +3,7 @@ Pra cada cena escreve videos/<cena>/cues.json (efeitos sintetizados por audio/sy
 (falas + sons gravados dos pacotes, com 'ganho' = som de cena sem cadeia de voz), e material/voz-ep1.json (volume da voz por
 quadro, pra boca/cabeça). Depois: audio/.venv/bin/python audio/synth.py <cena> → audio/<cena>.wav
 uso: audio/.venv/bin/python tools/som_ep1.py [prefixos...]      (sem prefixo = todas as cenas)"""
-import json, os, subprocess, sys
+import json, math, os, subprocess, sys
 import numpy as np
 from scipy.io import wavfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R)
@@ -343,7 +343,48 @@ def cena69():
     c.cue('sobe', R(28.6), d=R(31.6) - R(28.6), root=29, sem=3, gain=-6)
     c.gravar(); return c
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69}
+# ═══ 70 · A BASE DO DOM ═══ (vozes: Oliveira = Cadu · Luan = Faber · Dom = voz pública + tools/vilao.sh; escolhidas em audio/voz/ep1/ESCOLHIDAS.txt)
+# as falas em sequência com as PAUSAS DE ATUAÇÃO do roteiro; a cena (videos/70-ep1-base-dom) lê os tempos daqui (material/voz-ep1.json, plano '70')
+ORDEM70 = [('oliveira', 'o701', 'Casmiron City? Sério?', .55), ('luan', 'l701', 'Não esperava que o Igor iria se esconder justo nesta cidade que ele odiava tanto.', 1.6),
+    ('oliveira', 'o702', 'Então quer dizer que o Igor tem apoio da máfia casmirenha? Eles não se odiavam? Por que a máfia permitiu ele estar nesta cidade?', 1.8),
+    ('dom', 'd701', 'Vocês já tiveram contato com o Igor. Eu esperava que vocês soubessem que ele faz de tudo em prol dos seus objetivos.', .35),
+    ('dom', 'd702', 'Entenda: se for pra se aliar a um satanás, ele se alia. Pra ele não existem limites éticos.', .8),
+    ('luan', 'l702', 'Dom, já que sabemos a localidade, podemos matar ele, né? Eu e o Oliveira podemos ir agora pra Casmiron City.', .5),
+    ('dom', 'd703', 'Não, não, não, não. Eu não quero que matem o Igor. Ele precisa ser capturado vivo.', .55),
+    ('oliveira', 'o703', 'Mas, senhor Dom, por que insiste em deixar o Igor vivo? Sabe que isso é arriscado!', 1.4),
+    ('dom', 'd704', 'Eu preciso que ele esteja errado... e ele está errado.', .9),
+    ('oliveira', 'o704', 'Então... podemos ir agora?', .6), ('dom', 'd705', 'Não. Já chamei certas pessoas para esta operação.', .5),
+    ('luan', 'l703', 'Quem?', 0)]
+def arq70(quem, id_):
+    f = escolhida(quem, id_)
+    if not f or quem != 'dom': return f
+    v = f.replace('.wav', '-vilao.wav')
+    if not os.path.exists(v) or os.path.getmtime(v) < os.path.getmtime(f): subprocess.run(['bash', 'tools/vilao.sh', f, v], check=True, capture_output=True)
+    return v
+def cena70():
+    t = 5.2; plano = []
+    for quem, id_, txt, pausa in ORDEM70:
+        f = arq70(quem, id_)
+        if not f: print('  (falta a fala', id_, ')'); continue
+        sr, v = wavfile.read(f); d = len(v) / sr; plano.append((f, t, quem, txt, d, id_)); t += d + pausa
+    fim = plano[-1][1] + plano[-1][4]; preto = fim + .55; dur = math.ceil((preto + .9) * 10) / 10
+    c = Cena('70-ep1-base-dom', dur)
+    for f, t0, quem, txt, d, _ in plano: c.fala(f, t0, quem, txt)
+    c.cue('drone', 0, d=preto, root=26, gain=-12); c.cue('zumbido', 0, d=preto, gain=-22); c.cue('whoosh_slow', .1, gain=-8)
+    for k in range(1, 5): c.cue('tick', .8 + k * .125, gain=-6)                                          # BASE
+    for k in range(1, 12): c.cue('tick', 1.5 + k / 11, gain=-8)                                          # — LOCAL: ????
+    k = 2.0
+    while k < preto - 1: c.cue('ui_blip', k, gain=-18); k += 3.1                                          # o telão (sinal travado)
+    T = {id_: (t0, d) for (f, t0, quem, txt, d, id_) in plano}
+    def ini(i): return T[i][0]
+    def fim_(i): return T[i][0] + T[i][1]
+    for tv in (ini('l701') + .6, fim_('o702') + .1, ini('l702') + .3, ini('d703'), fim_('o703') + .05, ini('o704') - .4):   # a ARMADURA do Oliveira nas viradas
+        c.som(OGA + 'metal_0%d.ogg' % (1 + int(tv * 7) % 3), tv + .15, ganho=-24)
+    c.cue('braam', ini('d702') + 1.4, d=3.2, root=29, gain=-12)                                           # "...se aliar a um satanás"
+    c.cue('sub_drop', ini('d705'), gain=-12); c.cue('boom', preto, gain=-8)                               # "já chamei certas pessoas" · o corte seco pro preto
+    c.gravar(); return c
+
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70}
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():

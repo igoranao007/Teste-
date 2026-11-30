@@ -20,6 +20,19 @@ FALAS = {
  'adryan': [('a71', "Mas é o Nicolas, ele tá só!", .9, .3, .85)],
  'gusta': [('g71', "Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer.", .7, .35, .8),
            ('g10b', "Porque o ARG-14 é importante demais. Isso não pode ser comentado em qualquer lugar. Nem mesmo fora daqui.", .5, .5, .7)],
+ # ── CENA 70 (base do Dom). Vozes escolhidas pelo diretor (30/11): OLIVEIRA = Cadu (grave) · LUAN = Faber (adolescente) · DOM = a voz da cena 67
+ 'oliveira': [('o701', "Casmiron City? Sério?", .7, .4, .8),
+              ('o702', "Então quer dizer que o Igor tem apoio da máfia casmirenha? Eles não se odiavam? Por que a máfia permitiu ele estar nesta cidade?", .65, .4, .75),
+              ('o703', "Mas, senhor Dom, por que insiste em deixar o Igor vivo? Sabe que isso é arriscado!", .8, .35, .8),
+              ('o704', "Então... podemos ir agora?", .55, .45, .7)],
+ 'luan': [('l701', "Não esperava que o Igor iria se esconder justo nesta cidade que ele odiava tanto.", .6, .45, .75),
+          ('l702', "Dom, já que sabemos a localidade, podemos matar ele, né? Eu e o Oliveira podemos ir agora pra Casmiron City.", .8, .35, .8),
+          ('l703', "Quem?", .6, .45, .75)],
+ 'dom': [('d701', "Vocês já tiveram contato com o Igor. Eu esperava que vocês soubessem que ele faz de tudo em prol dos seus objetivos.", .6, .4, .7),
+         ('d702', "Entenda: se for pra se aliar a um satanás, ele se alia. Pra ele não existem limites éticos.", .7, .4, .7),
+         ('d703', "Não, não, não, não. Eu não quero que matem o Igor. Ele precisa ser capturado vivo.", .7, .4, .7),
+         ('d704', "Eu preciso que ele esteja errado... e ele está errado.", .6, .45, .7),
+         ('d705', "Não. Já chamei certas pessoas para esta operação.", .6, .45, .7)],
 }
 os.makedirs('audio/voz/ep1/ref', exist_ok=True)
 def ref_de(quem, padrao):
@@ -29,7 +42,9 @@ def ref_de(quem, padrao):
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *sum([['-i', c] for c in clips], []), '-filter_complex',
                         ''.join(f'[{i}:a]' for i in range(len(clips))) + f'concat=n={len(clips)}:v=0:a=1,loudnorm=I=-18', '-ar', '24000', '-ac', '1', out], check=True)
     return out
-REF = {'igor': 'audio/voz/igor-ref.wav', 'adryan': ref_de('adryan', 'audio/voz/v4/cortadas/adryan_p*.wav'), 'gusta': ref_de('gusta', 'audio/voz/v4/cortadas/gusta_p*.wav')}
+REF = {'igor': 'audio/voz/igor-ref.wav', 'adryan': ref_de('adryan', 'audio/voz/v4/cortadas/adryan_p*.wav'), 'gusta': ref_de('gusta', 'audio/voz/v4/cortadas/gusta_p*.wav'),
+       # timbre das vozes livres escolhidas (Piper pt_BR, CC0 — as amostras já gravadas) · o Dom fica SEM referência (a voz pública da cena 67) e passa no tools/vilao.sh
+       'oliveira': ref_de('oliveira', 'audio/voz/ep1/amostras/cadu-*[an].wav'), 'luan': ref_de('luan', 'audio/voz/ep1/amostras/faber-*[an].wav')}
 import perth
 if perth.PerthImplicitWatermarker is None: perth.PerthImplicitWatermarker = perth.DummyWatermarker   # (marca-d'água indisponível neste Python, como no v5)
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS

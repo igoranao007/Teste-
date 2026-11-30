@@ -195,7 +195,7 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Feitas e com som: 60–68 (`entrega/ep1/*.mp4`). Aprovadas: 60, 61, 62. Versão atual da sala do Igor: 63_v2 · 64_v2 · 65_v2 · 66_v2 · 67_v3 · 68_v3 (+ `sequencia_sala_do_igor_v2.mp4`).
 - Vozes novas: Chatterbox local com atuação (`tools/falas_ep1.py`), cada tomada CONFERIDA por transcrição local (`tools/conferir_falas.py`
   → `audio/voz/ep1/CONFERENCIA.txt`), escolhidas em `audio/voz/ep1/ESCOLHIDAS.txt`. O modelo não grita: o susto do Igor é um "Ah..." + o som da queda.
-- Oliveira = voz livre **Cadu** (mais grave, 133 Hz) · Luan = **Faber** (166 Hz) — provisório até o diretor escolher.
+- Oliveira = voz livre **Cadu** (mais grave, 133 Hz) · Luan = **Faber** (166 Hz) — **ESCOLHIDAS pelo diretor (30/11)** (amostras rotuladas em `entrega/ep1/vozes_70/`).
 - **MANUAL DE DIREÇÃO (diretor, 25/11)**: `MANUAL_DIRECAO.md` (+ PDF em `material/producao/minisserie/`). Vale pra todas as cenas, passadas e
   futuras: auditar → planejar → implementar → validar na renderização → relatar (APROVADO / COM PENDÊNCIAS / REPROVADO / NÃO VALIDADO).
   Auditoria das cenas 60–68: `entrega/ep1/AUDITORIA_EP1_60-68.md` (67 e 68 refeitas na v2).
