@@ -274,26 +274,27 @@ def cena69():
     c.cue('whoosh_slow', 0, gain=-6)                                                       # corte casado do verde da 68 → a farda verde
     for k in range(11): c.cue('tick', 1.0 + k * .1, gain=-6)                               # KESSINBURGH sendo escrito
     for k in range(8): c.cue('tick', 2.2 + k * .1, gain=-8)                                # — CASMIRON
-    for t in (.4, 1.4, 2.2, 3.4, 4.8, 5.4, 18.2, 19.0, 20.6, 21.2): c.cue('paper', t, gain=-8)   # o lápis do Dod no papel
+    for t in (.4, 1.4, 4.5, 7.0, 18.7, 19.2, 21.9): c.cue('paper', t, gain=-8)                # o lápis do Dod no papel
+    c.cue('lamp_click', 5.5, gain=-6); c.cue('lamp_click', 22.35, gain=-6); c.cue('tick', 20.6, gain=-4)   # o botão do rádio · o dedo na tela
     for k in range(6): c.cue('ui_blip', .8 + k * 2.0, gain=-14)                            # o radar
     c.cue('radio', 0, d=6, gain=-6); c.cue('radio', 18, d=5, gain=-6)
     # o computador do Corsa: o áudio dos vídeos sai da caixinha (material de terceiros, fora do git: referencia/derivados)
-    for f, t, g in (('c69_v1.wav', 6.0, -6), ('c69_v2.wav', 7.8, -6), ('c69_v3.wav', 9.3, -3)):
+    for f, t, g in (('c69_v1.wav', 7.5, -6), ('c69_v2.wav', 8.8, -6), ('c69_v3.wav', 10.0, -3)):
         if os.path.exists(DV + f): c.segs.append({'file': DV + f, 'start': t, 'dur': 8.3, 'ganho': g})
-    c.cue('click', 7.8, gain=4); c.cue('click', 9.3, gain=4)
+    c.cue('click', 8.8, gain=4); c.cue('click', 10.0, gain=4); c.cue('hit_soft', 11.5, gain=-6); c.cue('hit_soft', 12.4, gain=-6)   # cliques · o Corsa bate na mesa rindo
     # colheres nas latas (Zangão a cada 2,3 s, Entrada a cada 2,7 s)
     for k in range(5):
         for t0, per in ((0.4, 2.3), (1.2, 2.7)):
-            t = 13.0 + t0 + k * per
+            t = 13.5 + t0 + k * per
             if t < 24.9: c.som(OGA + 'dishes_0%d.ogg' % (1 + k % 4), t, ganho=-16)
-    for k in range(6): c.cue('tick', 15.0 + k * .5, gain=-12)                               # o relógio que o Entrada olha
+    for k in range(6): c.cue('tick', 15.8 + k * .5, gain=-12)                               # o relógio que o Entrada olha
     # o ALERTA
     # o ALERTA no estilo analog horror: o sinal CAI (chiado) → barras de cor + 3 'cabeçalhos de dados' → silêncio → TOM DE ATENÇÃO contínuo
     c.cue('glitch', 23.0, d=.35, gain=4, sem_duck=1); c.cue('chiado', 23.0, d=.4, gain=6)
     for k in range(3): c.cue('cabecalho', 23.45 + k * .52, d=.42, seed=7 + k, gain=2, sem_duck=1)
     c.cue('atencao', 25.15, d=6.4, gain=2, sem_duck=1); c.cue('braam', 25.15, d=4.0, root=29, gain=-4); c.cue('sub_drop', 25.15, gain=-2)
     c.som(OGA + 'metal_01.ogg', 23.55, ganho=-10)                                           # a colher bate na lata (param de comer)
-    c.cue('range', 26.9, d=.8, gain=-8); c.cue('range', 28.0, d=.8, gain=-9)                # cadeiras rangendo (Corsa, Dod)
+    c.cue('range', 26.6, d=.7, gain=-10); c.cue('range', 27.6, d=.8, gain=-8); c.cue('range', 28.6, d=.8, gain=-9)                # cadeiras rangendo (Corsa, Dod)
     c.cue('sobe', 28.6, d=3.0, root=29, sem=3, gain=-6)
     c.gravar(); return c
 
