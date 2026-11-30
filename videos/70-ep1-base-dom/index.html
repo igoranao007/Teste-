@@ -54,7 +54,7 @@ window.SETUP = async () => {
   const T = id => LIN[id].t, FIM = id => LIN[id].t + LIN[id].d, T_PRETO = FIM('l703') + .55;
   window.VIDEO.dur = Math.ceil((T_PRETO + .9) * 10) / 10;
   // ── viradas: [instante, alvo] → o corpo gira suave até o alvo em ~1 s (passo curto; sem deslizar)
-  const RY = { tela: [1.93, -1.93], outro: [1.6, -1.58], dom: [1.45, -1.42], pensa: [2.25, 0] };
+  const RY = { tela: [1.93, -1.93], outro: [1.6, -1.58], dom: [1.45, -1.42], pensa: [.95, 0] };   // "se revira, pensando": vira pro lado da sala (longe do Dom e do telão)
   const giro = (lista, t) => { let v = lista[0][1]; for (let i = 1; i < lista.length; i++) { const [t0, alvo] = lista[i]; if (t < t0) break; v = P.lerp(v, alvo, P.suave(t0, t0 + 1.0, t)); } return v; };
   const ryO = t => giro([[0, RY.tela[0]], [T('l701') + .6, RY.outro[0]], [FIM('o702') + .1, RY.dom[0]], [T('l702') + .3, RY.outro[0]], [T('d703'), RY.dom[0]],
     [FIM('o703') + .05, RY.outro[0]], [T('d704'), RY.dom[0]], [T('o704') - .4, RY.pensa[0]], [FIM('o704') + .1, RY.dom[0]]], t);
@@ -81,7 +81,7 @@ window.SETUP = async () => {
       gira(Dom, 'spine.005', [1, 0, 0], -.05 + .04 * Math.sin(t * 3.1) * pD - .3 * ergue); gira(Dom, 'spine.004', [1, 0, 0], -.08 * ergue);
       const C = v3(G.DOM[0], G.TOPO + .33, -2.43);
       const tampoR = v3(-.17, G.TOPO + .03, -2.3), tampoL = v3(.17, G.TOPO + .03, -2.3);
-      const gesto = v3(-.2 + .05 * Math.sin(t * 2.3), G.TOPO + .16 + .12 * wD, -2.18 + .04 * wD), dedo = v3(-.12 + .06 * Math.sin(t * 2 * Math.PI * 3.2), G.TOPO + .3, -2.2);
+      const gesto = v3(-.2 + .05 * Math.sin(t * 2.3), G.TOPO + .16 + .12 * wD, -2.18 + .04 * wD), dedo = v3(-.06 + .06 * Math.sin(t * 2 * Math.PI * 3.2), G.TOPO + .27, -2.12);   // o indicador balançando NA FRENTE (abaixo da aba)
       let alvoR = tampoR.clone().lerp(gesto, pD).lerp(dedo, nao), alvoL = tampoL;
       alvoR = C.clone().addScaledVector(D0, .03).lerp(alvoR, solto); alvoL = C.clone().addScaledVector(D0, -.03).lerp(alvoL, solto);
       const dR = D0.clone().negate().add(v3(0, .6, 0)).lerp(F0.clone().add(v3(0, -.25 + .5 * nao, 0)), solto), dL = D0.clone().add(v3(0, .6, 0)).lerp(F0.clone().add(v3(0, -.3, 0)), solto);
