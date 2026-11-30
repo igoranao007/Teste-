@@ -151,15 +151,17 @@ window.SETUP = async () => {
     const clique = env(t, T_V2 - .08, T_V2 - .04, T_V2 + .02, T_V2 + .08) + env(t, T_V3 - .08, T_V3 - .04, T_V3 + .02, T_V3 + .08);
     const riso = env(t, 11.0, 11.3, 15.2, 16.0) * (1 - ouve), sacode = riso * Math.abs(Math.sin(t * 10.5)), virC = P.suave(T_ALERTA + 4.6, T_ALERTA + 5.3, t);
     const bate = Math.max(env(t, 11.35, 11.5, 11.55, 11.75), env(t, 12.25, 12.4, 12.45, 12.65)) * riso;
-    gira(Co, 'spine.002', [1, 0, 0], .07 * sacode - .06 * riso); gira(Co, 'spine.003', [1, 0, 0], .07 * sacode); gira(Co, 'spine.004', [1, 0, 0], -.1 * riso - .04 * sacode);   // pouco no pescoço (mais esticava o pescoço)
-    gira(Co, 'spine.005', [1, 0, 0], .1 * (1 - virC) - .38 * riso - .1 * sacode - .12 * ouve * (1 - virC));   // ri: tronco sacode, cabeça pra trás
+    // v4: INCLINA o tronco pra frente pra alcançar o mouse (o mouse ficava ~20 cm além da mão: braço esticado reto) · na risada joga o corpo pra trás
+    gira(Co, 'spine.002', [1, 0, 0], .26 * (1 - riso) * (1 - virC) + .1 * sacode - .12 * riso); gira(Co, 'spine.003', [1, 0, 0], .1 * (1 - riso) * (1 - virC) + .1 * sacode); gira(Co, 'spine.004', [1, 0, 0], -.1 * riso - .04 * sacode);   // pouco no pescoço (mais esticava o pescoço)
+    gira(Co, 'spine.005', [1, 0, 0], .1 * (1 - virC) - .62 * riso - .16 * sacode - .12 * ouve * (1 - virC));   // ri: tronco sacode, cabeça pra trás
     gira(Co, 'spine.005', [0, 1, 0], .05 * Math.sin(t * .7) * (1 - riso) + .25 * ouve * (1 - virC));
     gira(Co, 'spine.002', [0, 1, 0], .5 * virC); gira(Co, 'spine.004', [0, 1, 0], .35 * virC); gira(Co, 'spine.005', [0, 1, 0], .3 * virC);
     { const rC = Math.PI / 2, F0 = fr(rC), D0 = ld(rC), solta = 1 - virC, mm = v3(0, 0, .02 * Math.sin(t * 1.3) + .01 * Math.sin(t * 3.1));
       if (solta > .01) { mouse.position.z = -.8 + mm.z;
-        V.pegar(Co, 'R', mouse.position.clone().add(v3(0, .03 - .008 * clique, 0)), F0.clone().add(v3(0, -.35, 0)), D0.clone().negate(), [D0.x * .5, -.8, D0.z * .5], solta, .45);
-        const tecla = v3(5.06, .815, -1.32), mesa = v3(4.98, .79 + .12 * (1 - bate * 1.2), -1.55);
-        V.pegar(Co, 'L', tecla.lerp(mesa, P.clamp(riso * 1.2)), F0.clone().add(v3(0, -.3, 0)), D0, [-D0.x * .5, -.8, -D0.z * .5], solta, .3 + .5 * riso); } }
+        const barriga = osso(Co, 'spine.002').addScaledVector(F0, .2).addScaledVector(D0, .04).add(v3(0, .02, 0));   // na risada a mão sai do mouse e vai pra BARRIGA
+        V.pegar(Co, 'R', mouse.position.clone().add(v3(0, .03 - .008 * clique, 0)).lerp(barriga, riso), F0.clone().add(v3(0, -.35, 0)).lerp(D0.clone().negate().add(v3(0, -.3, 0)), riso), D0.clone().negate().lerp(Y0, riso), [D0.x * .5, -.8, D0.z * .5], solta, P.lerp(.45, .2, riso));
+        const tecla = v3(5.06, .815, -1.32), mesa = osso(Co, 'thigh.L').lerp(osso(Co, 'shin.L'), .65).add(v3(0, .07 + .16 * (1 - P.clamp(bate * 1.2)), 0));   // v4: na risada BATE NA COXA (a mesa ficava no limite do alcance: braço esticado reto)
+        V.pegar(Co, 'L', tecla.lerp(mesa, P.clamp(riso * 1.2)), F0.clone().add(v3(0, -.3 - .5 * riso, 0)), D0, [-D0.x * .5, -.8, -D0.z * .5], solta, .3 + .5 * riso); } }
     // ═══ ZANGÃO e ENTRADA (v3): comem, MASTIGAM; o Zangão suspira e olha o Entrada; o Entrada olha o relógio; o chiado faz os dois pararem
     const comer = (A, ry, fase, vel, lt, cl, parar) => { const ciclo = ((t * vel + fase) % 1 + 1) % 1, sobe = env(ciclo, .3, .48, .62, .8) * (1 - parar), mastiga = env(ciclo, .7, .75, .95, 1.0) * (1 - parar) * Math.abs(Math.sin(t * 9)),
         F0 = fr(ry), D0 = ld(ry); gira(A, 'spine.003', [1, 0, 0], .1 * sobe); gira(A, 'spine.005', [1, 0, 0], .1 * sobe - .04 * mastiga - .12 * parar);   // abaixa a cabeça só um pouco (mais que isso o rosto some atrás da mão) · mastiga · ergue no chiado
@@ -211,7 +213,11 @@ window.SETUP = async () => {
     if (camQ) return cam(camQ.slice(0, 3), camQ.slice(3, 6), camQ[6]);
     // ABERTURA: o dezoom sai da FARDA VERDE do Dod (corte casado com a 68) e continua até ESTABELECER a base inteira (os quatro no espaço)
     if (t < 7.5) { const c = osso(Dod, 'spine.003').add(v3(0, .06, 0)), u = P.suave(0, 7.3, t), a = P.clamp(u / .45), b = P.clamp((u - .45) / .55);
-      const p = c.clone().add(v3(.1, .02, .04)).lerp(v3(-3.3, 1.65, .1), a * a * (3 - 2 * a)).lerp(v3(.3, 2.5, 3.85), b * b * (3 - 2 * b));   // termina CENTRADO: os quatro no quadro
+      // v4: nasce a .35 das COSTAS do Dod (a .1 ficava dentro do tronco: viam-se faces internas). Depois RECUA junto à parede esquerda e só
+      // então DESLIZA pra direita já na frente de todos (passando perto do Zangão, a cabeça dele brotava de baixo do quadro)
+      const sm = k => { k = P.clamp(k); return k * k * (3 - 2 * k); }, bz = sm(b / .6), bx = sm((b - .3) / .7);
+      const meio = v3(P.lerp(-3.3, .3, bx), P.lerp(1.65, 2.4, sm(b)), P.lerp(.1, 3.85, bz));
+      const p = c.clone().add(v3(.35, .02, .04)).lerp(v3(-3.3, 1.65, .1), a * a * (3 - 2 * a)); if (b > 0) p.copy(meio);   // termina CENTRADO: os quatro no quadro
       const alvo = c.clone().lerp(v3(-4.9, 1.0, -1.25), a).lerp(v3(-.2, .8, -1.3), b); return cam(p.toArray(), alvo.toArray(), P.lerp(40, 60, u)); }
     if (t < 10.5) return cam([4.15, 1.42, -.72], [5.5, 1.0, -1.25], 42);                                                        // por cima do ombro do Corsa: os vídeos
     if (t < 13.5) return cam([5.2, 1.4, -.12], [4.62, 1.2, -1.2], 46);                                                         // o Corsa RINDO, de frente (o rosto); a tela com o Homer na borda
