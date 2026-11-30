@@ -23,7 +23,7 @@ window.SETUP = async () => {
   const S = P.palco({ fov: 40, cam: [0, 1, 1.75], alvo: [0, 1.02, 0], fundo: '#020604', nevoa: { cor: F.SOMBRA, perto: 3, longe: 11 }, luz: F.LUZ_SALA }), cena = S.scene;
   const sala = await V.salaIgor4(cena), { I, c, Y, lamp, pc, vcr, est, rot, ANG } = sala; await E.computadorNovo(sala); BK.arrumarSala(cena, sala); BK.pastaFichas(cena, Y);
   const hol = new THREE.Group(); hol.rotation.y = ANG; cena.add(hol); const fita = await T.fitaVHS(); hol.add(fita); fita.rotation.x = -Math.PI / 2;
-  const Ad = await E4.ator('adryan'), Gu = await E4.ator('gusta'); cena.add(Ad.obj, Gu.obj); Ad.obj.position.set(...rot(.45, 0, -.95)); Ad.obj.rotation.y = ANG; Gu.obj.position.set(...rot(-.72, 0, -1.02)); Gu.obj.rotation.y = ANG + .25;   // 30/11: fora de trás da cabeça do Igor no close (aparecia só um pedaço dele); como na versão 1 (os dois se reposicionam durante a tela cheia da 66)
+  const Ad = await E4.ator('adryan'), Gu = await E4.ator('gusta'); cena.add(Ad.obj, Gu.obj); Ad.obj.position.set(...rot(.45, 0, -.95)); Ad.obj.rotation.y = ANG; Gu.obj.position.set(...rot(1.3, 0, -.6)); Gu.obj.rotation.y = ANG - .5;   // 30/11 (2): nem atrás da cabeça do Igor no close, nem na câmera por cima do ombro (ela entrava na cabeça dele) (os dois se reposicionam durante a tela cheia da 66)
   const mal = T.maleta(); cena.add(mal); mal.position.set(BK.GEO.MALETA[0], Y, BK.GEO.MALETA[1]); mal.deitar(1); mal.abrir(1.85); mal.brilho(1);
   const falaV = await V.vozes('ep1'); const boca = TT => falaV('65', TT, 'igor');
   const term = K.terminal(), D = 4.5, B = [-.07, Y + .055, .49];                       // boca do videocassete (coordenada de frente pro computador)

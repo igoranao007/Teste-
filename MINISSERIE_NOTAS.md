@@ -230,3 +230,7 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   cai); o Igor gesticula ao falar (mãos na cabeça, braços abertos, borda da mesa tremendo, punho no "Malditos", mãos explicando na 68,
   cabeça e tronco mexendo em todas); o Gusta não aparece mais "pela metade" (65: atrás da cabeça do Igor; 68: na borda da tela) e o
   Adryan vira antes de andar.
+- **Revisão 3 (30/11)**: o HACK é em TELA CHEIA (como o Projeto Mogg, do início ao fim): CARREGANDO 50% → 60% → 69% → falha →
+  "ACESSO EXTERNO DETECTADO" → amarelo + LOCAL DESCOBERTO → corte pra sala; o SUSTO é pro espectador (corte seco pra tela cheia: o Dom
+  avança, olhos vermelhos explodindo, guincho) e o Igor volta já caindo; os gestos com IK por cima da animação (braço torto) saíram — o
+  Igor de pé fala com a animação de FALA do esqueleto; na 65 o Gusta ficava dentro da câmera por cima do ombro (a imagem verde "estranha").

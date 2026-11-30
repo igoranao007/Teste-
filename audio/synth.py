@@ -425,11 +425,16 @@ def fx_vibra(d=1.4, f=19.0):                # a lâmina VIBRANDO cravada (zumbid
     t = tt(d); return (osc('sin', 1480, d) * .4 + osc('sin', 2730, d) * .25) * (.5 + .5 * np.sin(2 * np.pi * f * t)) * np.exp(-t / .45)
 def fx_baque_corpo(d=.8):                   # corpo caindo no chão (roupa + baque surdo)
     t = tt(d); return sat(osc('sin', 62 * (1 + .5 * np.exp(-t / .02)), d) * np.exp(-t / .16) + .5 * bp(noise(d), 150, 900) * np.exp(-t / .05) + .25 * bp(noise(d), 1500, 5000) * np.exp(-t / .03), 1.5)
+def fx_grito(d=.8):                         # o GUINCHO do susto: grito distorcido (ruído com formantes + serra descendo), esmagado
+    t = tt(d); f = 900 * np.exp(-t * 1.3) + 260; ph = 2 * np.pi * np.cumsum(f) / SR
+    x = osc('saw', 1, d) * 0 + np.sign(np.sin(ph)) * .6 + .5 * bp(noise(d), 1200, 4200) + .4 * bp(noise(d), 300, 900)
+    x = sat(x * 3, 4) * np.clip(t / .01, 0, 1) * np.exp(-np.clip(t - .45, 0, None) / .12)
+    return np.round(x * 12) / 12                                                        # bitcrush
 def fx_zumbido(d=4.5, f=5200):              # ZUMBIDO no ouvido depois do estrondo (tinnitus): seno agudo que entra rápido e some devagar
     t = tt(d); return osc('sin', f * (1 + .002 * np.sin(2 * np.pi * .7 * t)), d) * np.clip(t / .08, 0, 1) * np.exp(-t / (d * .45))
 SFX.update({
  'respira': (lambda p: fx_respira(p.get('d', 4.0), p.get('ritmo', 1.6), p.get('forte', 1.0)), -20, False), 'lamina': (lambda p: fx_lamina(), -3, True),
- 'vibra': (lambda p: fx_vibra(p.get('d', 1.4)), -16, False), 'zumbido': (lambda p: fx_zumbido(p.get('d', 4.5)), -24, False), 'baque_corpo': (lambda p: fx_baque_corpo(), -7, False),
+ 'vibra': (lambda p: fx_vibra(p.get('d', 1.4)), -16, False), 'zumbido': (lambda p: fx_zumbido(p.get('d', 4.5)), -24, False), 'grito': (lambda p: fx_grito(p.get('d', .8)), -2, True), 'baque_corpo': (lambda p: fx_baque_corpo(), -7, False),
 })
 SFX.update({
  'motor': (lambda p: fx_motor(p.get('d', 6.0), p.get('abafado', 0), p.get('rpm', 1.0)), -17, False), 'pneus': (lambda p: fx_pneus(p.get('d', 6.0)), -24, True),

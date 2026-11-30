@@ -205,7 +205,7 @@ def cena66():
 
 # ═══ 67 · O DOM, A QUEDA E A SIRENE ═══
 def cena67():
-    c = Cena('67-ep1-dom', 25)
+    c = Cena('67-ep1-dom', 26)
     c.cue('chiado', 0, d=4.5, gain=-6)
     for k in range(11): c.cue('ui_blip', .1 + k * .33, gain=-4)
     c.cue('whoosh_slow', 3.9, gain=-2); c.cue('chiado', 4.5, d=7.8, gain=-1); c.cue('sobe', 4.5, d=8, root=27, sem=3, gain=-4); c.cue('braam', 4.6, d=3.6, root=33, gain=-6)
@@ -219,14 +219,17 @@ def cena67():
     if f: c.fala(f, 16.6, 'igor', 'Malditos! Eles me acharam!')
     c.passos(13.85, 15.25, 1.27, 'adryan', 'carpete', gain=-5)                              # recua pro meio da sala com a sirene
     # o SUSTO: o Dom avança na tela (11,85) — o motivo da queda
-    c.cue('glitch', 11.85, d=.5, gain=6); c.cue('impact', 11.9, gain=2); c.cue('chiado_sobe', 11.6, d=.6, gain=-2); c.som(SCI + 'teleport_02.ogg', 11.88, ganho=2)
+    c.cue('grito', 11.85, d=.7, gain=4, sem_duck=1); c.cue('glitch', 11.85, d=.6, gain=6, sem_duck=1); c.cue('impact', 11.85, gain=4, sem_duck=1); c.cue('boom', 11.86, gain=0, sem_duck=1)   # o SUSTO (tela cheia): pro espectador pular
+    c.som(SCI + 'teleport_02.ogg', 11.86, ganho=4)
     c.sirene(13.5, 7.5, ganho=-19)                                                         # SIRENE (abaixa sob as falas)
-    c.deslocar(4.0)                                                                       # 30/11: abertura de 4 s (carregando → hack)
-    c.cue('chiado', 0, d=4.2, gain=-8); c.cue('drone', 0, d=4.5, root=31, gain=-8)
-    for k in range(9): c.cue('tick', .2 + k * .25, gain=-4)                                   # o carregamento andando (50 → 60, engasga, → 69)
-    c.cue('ui_blip', 1.4, gain=-6); c.cue('ui_blip', 2.0, gain=-6)
-    c.cue('glitch', 2.5, d=.4, gain=-2); c.cue('glitch', 3.0, d=.5, gain=0); c.cue('tape_stop', 3.2, gain=-2); c.cue('chiado_sobe', 3.0, d=1.0, gain=-3)   # a invasão
-    for k in range(4): c.cue('ui_blip', 3.05 + k * .12, gain=-2)
+    c.deslocar(5.0)                                                                       # 30/11: abertura de 5 s em TELA CHEIA (carregando → hack → LOCAL DESCOBERTO)
+    c.cue('chiado', 0, d=5.1, gain=-6)
+    for k in range(10): c.cue('tick', .15 + k * .22, gain=-2)                                 # 50 → 60 (engasga) → 69
+    c.cue('ui_blip', 1.4, gain=-4); c.cue('ui_blip', 2.0, gain=-4)
+    c.cue('glitch', 2.3, d=.4, gain=0); c.cue('glitch', 2.9, d=.5, gain=2); c.cue('tape_stop', 3.1, gain=0); c.cue('chiado_sobe', 2.6, d=1.0, gain=-2)   # a invasão
+    for k in range(5): c.cue('ui_blip', 2.95 + k * .12, gain=0)
+    c.cue('braam', 3.25, d=2.0, root=33, gain=-2)
+    for k in range(4): c.som(SCI + 'beep_02.ogg', 3.75 + k * .33, ganho=-4)                   # LOCAL DESCOBERTO piscando
     c.gravar(); return c
 
 # ═══ 68 · A PORTA-BUNKER, O BOTÃO, A SALA SECRETA E A KATANA (POV do Adryan) — v4 (30/11): 40,5 s, mais respiro, clímax ═══
