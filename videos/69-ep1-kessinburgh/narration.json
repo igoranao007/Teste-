@@ -80,13 +80,7 @@
   },
   {
    "file": "audio/voz/ep1/mix/69_13.wav",
-   "start": 23.0,
-   "dur": 0.38,
-   "ganho": -2
-  },
-  {
-   "file": "audio/voz/ep1/mix/69_14.wav",
-   "start": 25.05,
+   "start": 23.55,
    "dur": 0.61,
    "ganho": -10
   }

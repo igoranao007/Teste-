@@ -237,3 +237,8 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - **Sala do Igor (30/11)**: o diretor achou que a v5 "não ficou legal" — **voltar nela depois**.
 - **Cena 69 — KESSINBURGH (30/11)**: plano em `entrega/ep1/PLANO_CENA69_KESSINBURGH.md`; cenário `lib/kessinburgh.js` (bunker CC0 da
   juggypuggy). ATENÇÃO: o mapa de Barloth está no arquivo `referencia/logo_star_comics.png` e o logo no `mapa_ilha_barloth.png` (nomes trocados).
+- **69 v2 (30/11)**: mãos do Corsa com pegada de verdade (antes o IK deixava a mão fina, "apagada"); Zangão 20% menor; Zangão e Entrada
+  virados pro espectador, comendo com a lata na frente do peito e a colher na palma (a cabeça desce até a colher); o ALERTA no estilo
+  ANALOG HORROR (pesquisa: Local 58 / alertas de emergência): o sinal cai (chiado) → barras de cor "INTERRUPÇÃO DE TRANSMISSÃO — SINAL DE
+  EMERGÊNCIA" + cabeçalhos de dados → preto → cartão "⚠ ALERTA DE EMERGÊNCIA" com faixa correndo ("NÃO É UM TESTE") e tom de atenção
+  (frequências próprias, não as do sistema real); a sala só fica vermelha com o cartão.

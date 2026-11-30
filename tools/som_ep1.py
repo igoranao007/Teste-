@@ -269,7 +269,7 @@ def cena68():
 
 # ═══ 69 · KESSINBURGH — CASMIRON (base dos renegados anti-caos; SEM FALAS) ═══
 def cena69():
-    c = Cena('69-ep1-kessinburgh', 32); DV = 'material/producao/minisserie/referencia/derivados/'
+    c = Cena('69-ep1-kessinburgh', 32.5); DV = 'material/producao/minisserie/referencia/derivados/'
     c.cue('drone', 0, d=31, root=28, gain=-10); c.cue('lampada', 0, d=31, rede=60, pisca=0, gain=-14); c.som(SCI + 'loop_ambient_01.ogg', 0, ganho=-20)
     c.cue('whoosh_slow', 0, gain=-6)                                                       # corte casado do verde da 68 → a farda verde
     for k in range(11): c.cue('tick', 1.0 + k * .1, gain=-6)                               # KESSINBURGH sendo escrito
@@ -288,10 +288,13 @@ def cena69():
             if t < 24.9: c.som(OGA + 'dishes_0%d.ogg' % (1 + k % 4), t, ganho=-16)
     for k in range(6): c.cue('tick', 15.0 + k * .5, gain=-12)                               # o relógio que o Entrada olha
     # o ALERTA
-    c.cue('klaxon', 23.0, d=8.0, gain=-2); c.cue('braam', 23.0, d=4.0, root=31, gain=-4); c.som(SCI + 'terminal_05.ogg', 23.0, ganho=-2)
-    c.som(OGA + 'metal_01.ogg', 25.05, ganho=-10)                                           # a colher bate na lata (param de comer)
-    c.cue('range', 26.2, d=.8, gain=-8); c.cue('range', 27.2, d=.8, gain=-9)                # cadeiras rangendo (Corsa, Dod)
-    c.cue('sobe', 28.0, d=3.0, root=29, sem=3, gain=-6)
+    # o ALERTA no estilo analog horror: o sinal CAI (chiado) → barras de cor + 3 'cabeçalhos de dados' → silêncio → TOM DE ATENÇÃO contínuo
+    c.cue('glitch', 23.0, d=.35, gain=4, sem_duck=1); c.cue('chiado', 23.0, d=.4, gain=6)
+    for k in range(3): c.cue('cabecalho', 23.45 + k * .52, d=.42, seed=7 + k, gain=2, sem_duck=1)
+    c.cue('atencao', 25.15, d=6.4, gain=2, sem_duck=1); c.cue('braam', 25.15, d=4.0, root=29, gain=-4); c.cue('sub_drop', 25.15, gain=-2)
+    c.som(OGA + 'metal_01.ogg', 23.55, ganho=-10)                                           # a colher bate na lata (param de comer)
+    c.cue('range', 26.9, d=.8, gain=-8); c.cue('range', 28.0, d=.8, gain=-9)                # cadeiras rangendo (Corsa, Dod)
+    c.cue('sobe', 28.6, d=3.0, root=29, sem=3, gain=-6)
     c.gravar(); return c
 
 CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69}

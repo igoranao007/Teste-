@@ -4,7 +4,7 @@
      clique → pardal → clique → deixa o HOMER até o fim, rindo) · ZANGÃO e ENTRADA comendo enlatado, esperando · DOD na estação
      meteorológica (radar e dados em tela verde), escrevendo · o TELÃO: ALERTA — MISSÃO DE RESGATE — CASMIRON (CAPITAL) · todos olham · preto.
      SEM FALAS. ?cam=x,y,z,ax,ay,az,fov (inspeção) -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:32}</script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:32.5}</script>
 <script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}
 .tit{display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 9% 7%;font-family:'JetBrains Mono',monospace;font-weight:800;color:#d8f5c8;
@@ -22,6 +22,7 @@ window.SETUP = async () => {
   const S = P.palco({ fov: 50, cam: [0, 1.6, 3.5], alvo: [0, 1.0, 0], fundo: '#050505', nevoa: { cor: '#0a0c09', perto: 6, longe: 16 }, luz: { keyDir: [.3, .8, .4], keyCor: '#e8c98a', fillDir: [-.4, .3, -.6], fillCor: '#3a4a3c', amb: '#2a2a24' } }), cena = S.scene;
   S.camera.near = .03;
   const K = await KB.montar(S), { GEO } = KB, { Dod, Co, Za, En, telao, telaD1, telaD2, telaC, mouse, papD } = K;
+  Za.obj.scale.multiplyScalar(.8);                                                                 // 30/11: o Zangão estava grande e alto demais perto dos outros
   const q0 = new URLSearchParams(location.search), camQ = q0.get('cam')?.split(',').map(Number);
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z), env = (t, a, b, c, d) => P.suave(a, b, t) * (1 - P.suave(c, d, t));
   const fr = r => v3(Math.sin(r), 0, Math.cos(r)), ld = r => v3(-Math.cos(r), 0, Math.sin(r));
@@ -32,7 +33,7 @@ window.SETUP = async () => {
   // ── letreiro e o preto final (camadas por cima do 3D)
   const tit = F.camada(''); tit.className = 'layer tit'; const preto = F.camada('background:#000;opacity:0');
   // ── TEMPOS (s)
-  const T_V2 = 7.8, T_V3 = 9.3, T_ALERTA = 23.0, T_PRETO = 31.0;
+  const T_V2 = 7.8, T_V3 = 9.3, T_ALERTA = 23.0, T_PRETO = 31.6;
   // ── SENTAR: o quadril no assento da cadeira (o clipe de sentar põe o quadril fora da origem: compensa uma vez por ator)
   const OFF = new Map();
   const sentar = (A, cad, ry, t, frente = .02) => { const c = A.corpo || A; c.clip ? c.clip('u_Sitting_Idle_Loop', t) : c.pose('u_Sitting_Idle_Loop', t);
@@ -42,10 +43,11 @@ window.SETUP = async () => {
   const osso = (A, n) => (A.corpo || A).osso(n).getWorldPosition(v3(0, 0, 0));
   const alc = (A, s, p, polo, tol = .02) => ((A.corpo && A.corpo.alcancar) ? A.corpo : A.modelo).alcancar(s, p.toArray ? p.toArray() : p, polo, tol);
   const gira = (A, n, eixo, a) => V.girar(A.corpo || A, n, eixo, a);
+  const pega = (A, s, G, dedos, ind, polo, k, fecha) => { if (A.osso('f_index.01.' + s) && A.osso('f_pinky.01.' + s)) V.pegar(A, s, G, dedos, ind, polo, k, fecha); else if (k > .01) alc(A, s, G.clone().addScaledVector(dedos.clone().normalize(), -.05), polo); };   // o Zangão tem mão de luva (sem dedos no esqueleto)
   // ── objetos na mão: colher + lata (Zangão e Entrada), lápis (Dod)
   const lata = async () => { const o = (await M.carregar(KB.BK + 'SM_Prop_CanFood_01.glb', { texMax: 128 })).obj.clone(); cena.add(o); return o; };
   const LZ = await lata(), LE = await lata();
-  const colher = () => { const g = new THREE.Group(); g.add(P.caixa(.012, .004, .13, P.mat({ cor: '#b8bcb6' }), { pos: [0, 0, .05] }), P.caixa(.03, .008, .035, P.mat({ cor: '#c8ccc6' }), { pos: [0, 0, .12] })); cena.add(g); return g; };
+  const colher = () => { const g = new THREE.Group(); g.add(P.caixa(.01, .004, .08, P.mat({ cor: '#dfe3dd', semLuz: true }), { pos: [0, 0, .03] }), P.caixa(.026, .007, .03, P.mat({ cor: '#eef1ec', semLuz: true }), { pos: [0, 0, .08] })); cena.add(g); return g; };   // colher clara e curta (antes parecia um objeto escuro solto)
   const CZ = colher(), CE = colher(), lapis = new THREE.Group(); lapis.add(P.caixa(.008, .008, .14, P.mat({ cor: '#d8b02a' }), { pos: [0, 0, .04] })); cena.add(lapis);
   const naMao = (obj, A, s, d = [0, 0, 0], rot = null) => { const b = (A.corpo || A).osso('hand.' + s); b.updateMatrixWorld(true); obj.position.copy(b.localToWorld(v3(...d).divide(b.getWorldScale(v3(1, 1, 1))))); obj.quaternion.copy(b.getWorldQuaternion(new THREE.Quaternion())); if (rot) obj.rotateX(rot[0]).rotateY(rot[1]).rotateZ(rot[2]); };
   // ── TELAS
@@ -64,23 +66,45 @@ window.SETUP = async () => {
     if (f) x.drawImage(f, (k % 16) * W, Math.floor(k / 16) * H, W, H, 0, 0, W, H);
     x.fillStyle = '#c8c8c8'; x.fillRect(0, H - 6, W, 6); x.fillStyle = '#c0281c'; x.fillRect(0, H - 6, W * Math.min(1, k / NQ[n]), 6);     // a barrinha do player
     for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(0, y, W, 1); } telaC.tex.needsUpdate = true; };
-  const telaoDesenha = t => { const x = telao.x, W = 320, H = 180, al = t >= T_ALERTA, pis = Math.floor((t - T_ALERTA) * 2.4) % 2 === 0;
-    x.fillStyle = al ? (pis ? '#3a0404' : '#140101') : '#020a05'; x.fillRect(0, 0, W, H);
-    if (MAPA) { x.globalAlpha = al ? .55 : .35; const z = al ? 1 + 1.4 * P.suave(T_ALERTA + .4, T_ALERTA + 3, t) : 1, mw = W * .62 * z, mh = mw * .75, cx = W * (al ? .5 : .7), cy = H * .5;
-      x.drawImage(MAPA, cx - CASM[0] * mw, cy - CASM[1] * mh, mw, mh); x.globalAlpha = 1;
-      if (al) { x.strokeStyle = pis ? '#ff3a2a' : '#ffd21a'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 10 + 6 * Math.sin(t * 8), 0, 7); x.stroke(); } }
-    x.font = 'bold 11px monospace'; x.textAlign = 'left';
-    if (!al) { x.fillStyle = '#3fd66a'; x.fillText('RENEGADOS ANTI-CAOS · MONITORAMENTO', 8, 14); x.fillText('ILHA DE BARLOTH', 8, 28); x.fillStyle = '#1f8a3a'; x.fillText('SEM OCORRENCIAS' + '.'.repeat(1 + Math.floor(t * 2) % 3), 8, H - 10); }
-    else { x.textAlign = 'center'; x.fillStyle = pis ? '#ff3a2a' : '#ffd21a'; x.font = 'bold 34px monospace'; x.fillText('⚠ ALERTA', W / 2, 44);
-      x.fillStyle = '#ffe9e0'; x.font = 'bold 16px monospace'; x.fillText('MISSÃO DE RESGATE', W / 2, 134); x.font = 'bold 14px monospace'; x.fillStyle = pis ? '#ffd21a' : '#ffb0a0'; x.fillText('CASMIRON (CAPITAL)', W / 2, 156); x.textAlign = 'left'; }
-    for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, y, W, 1); } telao.tex.needsUpdate = true; };
+  // TELÃO — referência: o "sistema de alerta de emergência" do analog horror (Local 58 e cia.): a transmissão normal é INTERROMPIDA,
+  // barras de cor com o cabeçalho, tela preta, cartão com letra branca grossa e uma FAIXA DE TEXTO correndo; falhas de VHS (tracking, rasgos,
+  // cor vazando). Texto e tons próprios do filme.
+  const CRAWL = 'ATENÇÃO · ESTE É UM ALERTA DOS RENEGADOS ANTI-CAOS · MISSÃO DE RESGATE EM CASMIRON (CAPITAL) · TODOS À SALA DE OPERAÇÕES · NÃO É UM TESTE · NÃO É UM TESTE ·   ';
+  const telaoDesenha = t => { const x = telao.x, W = 320, H = 180, u = t - T_ALERTA, q = Math.floor(t * 30), r = P.rng(q * 17 + 3);
+    if (u < 0) { x.fillStyle = '#020a05'; x.fillRect(0, 0, W, H);                                                          // monitoramento normal
+      if (MAPA) { x.globalAlpha = .35; const mw = W * .62, mh = mw * .75; x.drawImage(MAPA, W * .7 - CASM[0] * mw, H * .5 - CASM[1] * mh, mw, mh); x.globalAlpha = 1; }
+      x.font = 'bold 11px monospace'; x.textAlign = 'left'; x.fillStyle = '#3fd66a'; x.fillText('RENEGADOS ANTI-CAOS · MONITORAMENTO', 8, 14); x.fillText('ILHA DE BARLOTH', 8, 28);
+      x.fillStyle = '#1f8a3a'; x.fillText('SEM OCORRÊNCIAS' + '.'.repeat(1 + Math.floor(t * 2) % 3), 8, H - 10); }
+    else if (u < .35) { for (let k = 0; k < 2600; k++) { const v = r() * 255 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(r() * W | 0, r() * H | 0, 2, 2); } }   // o sinal CAI
+    else if (u < 2.0) { const cores = ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'];        // BARRAS DE COR + cabeçalho
+      cores.forEach((c, i) => { x.fillStyle = c; x.fillRect(i * W / 7, 0, W / 7 + 1, H * .67); });
+      ['#0000c0', '#131313', '#c000c0', '#131313', '#00c0c0', '#131313', '#c0c0c0'].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * W / 7, H * .67, W / 7 + 1, H * .08); });
+      x.fillStyle = '#101010'; x.fillRect(0, H * .75, W, H * .25);
+      x.fillStyle = '#000'; x.fillRect(20, 58, W - 40, 40); x.fillStyle = '#fff'; x.font = 'bold 15px monospace'; x.textAlign = 'center';
+      x.fillText('INTERRUPÇÃO DE TRANSMISSÃO', W / 2, 75); x.font = 'bold 11px monospace'; x.fillText('SINAL DE EMERGÊNCIA', W / 2, 91); x.textAlign = 'left'; }
+    else if (u < 2.15) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }                                                       // preto
+    else { const pis = Math.floor(u * 2) % 2 === 0;                                                                        // o CARTÃO DE ALERTA
+      x.fillStyle = '#050505'; x.fillRect(0, 0, W, H);
+      x.fillStyle = pis ? '#b00000' : '#7a0000'; x.fillRect(0, 0, W, 30); x.fillStyle = '#fff'; x.font = 'bold 17px monospace'; x.textAlign = 'center'; x.fillText('⚠ ALERTA DE EMERGÊNCIA ⚠', W / 2, 21);
+      if (MAPA) { const mw = 150, mh = 112, mx = W - mw - 8, my = 36; x.save(); x.beginPath(); x.rect(mx, my, mw, 96); x.clip(); const z = 1.6 + .6 * P.suave(2.2, 6, u);
+        x.drawImage(MAPA, mx + mw / 2 - CASM[0] * mw * z, my + 48 - CASM[1] * mh * z, mw * z, mh * z); x.restore(); x.strokeStyle = '#ddd'; x.strokeRect(mx, my, mw, 96);
+        x.strokeStyle = pis ? '#ff3a2a' : '#fff'; x.beginPath(); x.arc(mx + mw / 2, my + 48, 7 + 3 * Math.sin(t * 9), 0, 7); x.stroke(); }
+      x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = 'bold 19px monospace'; x.fillText('MISSÃO DE', 10, 64); x.fillText('RESGATE', 10, 86);
+      x.font = 'bold 12px monospace'; x.fillStyle = pis ? '#ffd21a' : '#fff'; x.fillText('CASMIRON (CAPITAL)', 10, 108);
+      x.fillStyle = '#9a9a9a'; x.font = '9px monospace'; x.fillText('ORIGEM: DESCONHECIDA', 10, 124);
+      x.fillStyle = '#5a0000'; x.fillRect(0, H - 24, W, 24); x.fillStyle = '#fff'; x.font = 'bold 13px monospace';             // a FAIXA correndo
+      const lw = x.measureText(CRAWL).width, off = (u - 2.15) * 110 % lw; x.fillText(CRAWL + CRAWL, W - off - 40, H - 7); }
+    // falhas de VHS: linhas de tracking, rasgos, cor vazando, linhas de varredura
+    if (u > 0) { const fx = u < 2.2 ? .5 : .25; for (let k = 0; k < 3; k++) if (r() < fx) { const y = r() * H | 0, h = 2 + (r() * 6 | 0); x.drawImage(telao.cv, 0, y, W, h, (r() - .5) * 18, y, W, h); }
+      if (r() < .15) { const y = r() * H | 0; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, y, W, 2 + (r() * 4 | 0)); } }
+    for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, y, W, 1); } telao.tex.needsUpdate = true; };
   const cam = (p, a, fov, roll = 0) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.up.set(Math.sin(roll), Math.cos(roll), 0); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   S.update = t => {
-    const al = P.suave(T_ALERTA, T_ALERTA + .15, t);
+    const al = P.suave(T_ALERTA + 2.15, T_ALERTA + 2.3, t);                                           // a sala só fica VERMELHA quando entra o cartão de alerta
     radar(telaD1, t, 0); radar(telaD2, t, 1); videoCorsa(Math.max(6.0, t)); telaoDesenha(t);
     // ═══ DOD: estação meteorológica — escreve, olha o monitor; no alerta vira pro telão (corpo e cabeça)
     sentar(Dod, K.cad.D, -Math.PI / 2, t);
-    const olhaMon = env(t, 2.5, 3.1, 4.4, 5.0) + env(t, 18.6, 19.1, 20.2, 20.7), virD = P.suave(27.2, 28.0, t);
+    const olhaMon = env(t, 2.5, 3.1, 4.4, 5.0) + env(t, 18.6, 19.1, 20.2, 20.7), virD = P.suave(T_ALERTA + 5.0, T_ALERTA + 5.7, t);
     gira(Dod, 'spine.002', [0, 1, 0], -.35 * virD); gira(Dod, 'spine.004', [0, 1, 0], -.5 * virD); gira(Dod, 'spine.005', [0, 1, 0], -.35 * virD + .25 * olhaMon); gira(Dod, 'spine.005', [1, 0, 0], .25 * (1 - olhaMon) * (1 - virD));
     { papD.updateMatrixWorld(true); const pp = papD.position.clone().add(v3(.05, .03, 0)), esc = (1 - virD) * (1 - olhaMon * .7);
       const rab = v3(.02 * Math.sin(t * 9.3), 0, .05 * Math.sin(t * 2.1) + .015 * Math.sin(t * 13)); alc(Dod, 'R', pp.clone().add(rab).lerp(osso(Dod, 'spine.003').add(fr(-Math.PI / 2).multiplyScalar(.25)).add(v3(0, -.1, .15)), 1 - esc), [.3, -.8, .4]);
@@ -88,28 +112,35 @@ window.SETUP = async () => {
     Dod.assentar(); Dod.animar(t, {}); naMao(lapis, Dod, 'R', [0, .04, .02], [1.2, 0, 0]);
     // ═══ CORSA: mouse; clica (7,8 e 9,3); ri do Homer; no alerta vira o tronco pro telão
     sentar(Co, K.cad.C, Math.PI / 2, t + 1);
-    const clique = env(t, T_V2 - .08, T_V2 - .04, T_V2 + .02, T_V2 + .08) + env(t, T_V3 - .08, T_V3 - .04, T_V3 + .02, T_V3 + .08), riso = env(t, 10.6, 11.0, 15.5, 16.5) * (1 - al), virC = P.suave(26.2, 26.9, t);
+    const clique = env(t, T_V2 - .08, T_V2 - .04, T_V2 + .02, T_V2 + .08) + env(t, T_V3 - .08, T_V3 - .04, T_V3 + .02, T_V3 + .08), riso = env(t, 10.6, 11.0, 15.5, 16.5) * (1 - al), virC = P.suave(T_ALERTA + 3.9, T_ALERTA + 4.6, t);
     gira(Co, 'spine.003', [1, 0, 0], .04 * riso * Math.abs(Math.sin(t * 11))); gira(Co, 'spine.005', [1, 0, 0], -.12 * riso * Math.abs(Math.sin(t * 11)) + .12 * (1 - virC));
     gira(Co, 'spine.002', [0, 1, 0], .5 * virC); gira(Co, 'spine.004', [0, 1, 0], .35 * virC); gira(Co, 'spine.005', [0, 1, 0], .3 * virC);
-    alc(Co, 'R', mouse.position.clone().add(v3(0, .045 - .012 * clique, 0)).lerp(osso(Co, 'spine.003').add(v3(.25, -.25, .2)), virC), [.4, -.8, .4]);
-    alc(Co, 'L', v3(5.05, .82, -1.38).lerp(osso(Co, 'spine.003').add(v3(.25, -.3, -.15)), virC), [-.4, -.8, -.4]);
+    { const rC = Math.PI / 2, F0 = fr(rC), D0 = ld(rC), solta = 1 - virC;
+      if (solta > .01) { V.pegar(Co, 'R', mouse.position.clone().add(v3(0, .03 - .008 * clique, 0)), F0.clone().add(v3(0, -.35, 0)), D0.clone().negate(), [D0.x * .5, -.8, D0.z * .5], solta, .45);
+        V.pegar(Co, 'L', v3(5.06, .815, -1.32), F0.clone().add(v3(0, -.3, 0)), D0, [-D0.x * .5, -.8, -D0.z * .5], solta, .3); } }
     // ═══ ZANGÃO e ENTRADA: lata na esquerda, colher na direita (pega, leva à boca, mastiga); esperando (o Entrada olha o relógio)
-    const comer = (A, ry, fase, vel, lt, cl, parar) => { const ciclo = ((t * vel + fase) % 1 + 1) % 1, sobe = env(ciclo, .3, .45, .62, .78) * (1 - parar),
-        peito = osso(A, 'spine.003'), boca = osso(A, 'spine.005').add(fr(ry).multiplyScalar(.14)).add(v3(0, .02, 0)), colo = peito.clone().add(fr(ry).multiplyScalar(.26)).add(v3(0, -.22, 0));
-      const latap = colo.clone().add(ld(ry).multiplyScalar(-.04)), mexe = v3(.015 * Math.sin(t * 9), 0, .015 * Math.cos(t * 9)).multiplyScalar(1 - sobe);
-      alc(A, 'L', latap.clone().add(ld(ry).multiplyScalar(-.05)), [-.6, -.8, 0].map((v, i) => i === 0 ? ld(ry).x * -.6 : i === 2 ? ld(ry).z * -.6 : v));
-      alc(A, 'R', latap.clone().add(v3(0, .1, 0)).add(mexe).lerp(boca, sobe).add(v3(0, .12 * parar, 0)), [ld(ry).x * .6, -.8, ld(ry).z * .6]);
-      naMao(lt, A, 'L', [0, .07, .02]); naMao(cl, A, 'R', [0, .06, .02], [-1.1, 0, 0]); return sobe; };
-    const ryZ = Math.PI / 2 + .35, ryE = -Math.PI / 2 - .35, paraZ = P.suave(T_ALERTA + 1.9, T_ALERTA + 2.4, t), paraE = P.suave(T_ALERTA + 2.0, T_ALERTA + 2.5, t);
+    const comer = (A, ry, fase, vel, lt, cl, parar) => { const ciclo = ((t * vel + fase) % 1 + 1) % 1, sobe = env(ciclo, .3, .48, .62, .8) * (1 - parar),
+        F0 = fr(ry), D0 = ld(ry); gira(A, 'spine.003', [1, 0, 0], .1 * sobe); gira(A, 'spine.005', [1, 0, 0], .28 * sobe);   // abaixa a cabeça até a colher (come de lata)
+      const peito = osso(A, 'spine.003'), boca = osso(A, 'spine.005').addScaledVector(F0, .12).add(v3(0, -.04, 0));
+      const LATA = peito.clone().addScaledVector(F0, .27).add(v3(0, -.17, 0)).addScaledVector(D0, -.03);              // a lata na frente do peito
+      lt.position.copy(LATA).add(v3(0, -.05, 0)); lt.rotation.set(0, ry, 0);
+      pega(A, 'L', LATA.clone().addScaledVector(D0, -.035), D0, v3(0, 1, 0), [-D0.x * .6, -.7, -D0.z * .6], 1, .8);   // a esquerda abraça a lata
+      const mexe = v3(.012 * Math.sin(t * 8 + fase * 9), 0, .012 * Math.cos(t * 8 + fase * 9)).multiplyScalar(1 - sobe);
+      const MAO = LATA.clone().add(v3(0, .12, 0)).addScaledVector(D0, .07).add(mexe).lerp(boca.clone().addScaledVector(D0, .05).add(v3(0, -.03, 0)), sobe).add(v3(0, .1 * parar, 0));
+      pega(A, 'R', MAO, D0.clone().negate().add(v3(0, -.2, 0)), F0, [D0.x * .6, -.8, D0.z * .6], 1, .75);
+      { const H = osso(A, 'hand.R'), Mi = A.osso('f_middle.01.R') ? osso(A, 'f_middle.01.R') : H.clone(); cl.position.copy(H.lerp(Mi, .7)); }   // a colher NA PALMA (não no alvo)
+      cl.lookAt(LATA.clone().add(v3(0, .02, 0)).lerp(boca.clone().addScaledVector(F0, .05), sobe));   // a colher aponta pra lata / pra boca
+      return sobe; };
+    const ryZ = Math.PI / 2 - .55, ryE = -Math.PI / 2 + .55,   /* de frente pro espectador, em diagonal um pro outro */ paraZ = P.suave(T_ALERTA + .5, T_ALERTA + .9, t), paraE = P.suave(T_ALERTA + .6, T_ALERTA + 1.0, t);   /* o chiado do telão já faz eles pararem */
     sentar(Za, K.cad.Z, ryZ, t + 2); sentar(En, K.cad.E, ryE, t + 3);
-    const viraZ = P.suave(T_ALERTA + 2.2, T_ALERTA + 3.0, t), viraE = P.suave(T_ALERTA + 2.3, T_ALERTA + 3.1, t), relogio = env(t, 15.4, 15.8, 16.6, 17.0);
-    gira(Za, 'spine.002', [0, 1, 0], .45 * viraZ); gira(Za, 'spine.005', [0, 1, 0], .55 * viraZ); gira(Za, 'spine.005', [1, 0, 0], .15 * (1 - viraZ));
-    gira(En, 'spine.002', [0, 1, 0], -.45 * viraE); gira(En, 'spine.005', [0, 1, 0], -.55 * viraE - .5 * relogio); gira(En, 'spine.005', [1, 0, 0], .15 * (1 - viraE) - .25 * relogio);
+    const viraZ = P.suave(T_ALERTA + 3.0, T_ALERTA + 3.8, t), viraE = P.suave(T_ALERTA + 3.1, T_ALERTA + 3.9, t), relogio = env(t, 15.4, 15.8, 16.6, 17.0);
+    gira(Za, 'spine.002', [0, 1, 0], .6 * viraZ); gira(Za, 'spine.004', [0, 1, 0], .3 * viraZ); gira(Za, 'spine.005', [0, 1, 0], .6 * viraZ); gira(Za, 'spine.005', [1, 0, 0], .15 * (1 - viraZ));
+    gira(En, 'spine.002', [0, 1, 0], -.6 * viraE); gira(En, 'spine.004', [0, 1, 0], -.3 * viraE); gira(En, 'spine.005', [0, 1, 0], -.6 * viraE - .5 * relogio); gira(En, 'spine.005', [1, 0, 0], .15 * (1 - viraE) - .25 * relogio);
     comer(Za, ryZ, 0, 1 / 2.3, LZ, CZ, paraZ); comer(En, ryE, .45, 1 / 2.7, LE, CE, paraE);
     // ═══ LUZ: lâmpadas quentes do bunker · verde dos monitores · no ALERTA o telão pinta tudo de vermelho piscando
-    const pisc = .55 + .45 * (Math.floor((t - T_ALERTA) * 2.4) % 2 === 0 ? 1 : 0);
+    const pisc = .55 + .45 * (Math.floor((t - T_ALERTA) * 2) % 2 === 0 ? 1 : 0), barras = env(t, T_ALERTA + .35, T_ALERTA + .4, T_ALERTA + 1.95, T_ALERTA + 2.0);
     P.luz({ keyDir: [.3, .8, .4], keyCor: '#' + new THREE.Color('#e8c98a').lerp(new THREE.Color('#a8483a'), al * .6).getHexString(),
-      fillDir: [0, .3, 1], fillCor: '#' + new THREE.Color('#3a4a3c').lerp(new THREE.Color('#ff2a12').multiplyScalar(pisc), al).getHexString(),
+      fillDir: [0, .3, 1], fillCor: '#' + new THREE.Color('#3a4a3c').lerp(new THREE.Color('#ff2a12').multiplyScalar(pisc), al).lerp(new THREE.Color('#8a8ab0'), .7 * barras).getHexString(),   // barras de cor: luz fria azulada; cartão: vermelho
       amb: '#' + new THREE.Color('#2a2a24').lerp(new THREE.Color('#5a1810').lerp(new THREE.Color('#7a2a1c'), pisc - .55), al).getHexString() });   // no alerta: vermelho, mas os corpos legíveis
     // ═══ LETREIRO e PRETO
     const L1 = 'KESSINBURGH', L2 = 'CASMIRON'; const ty = P.clamp((t - 1.0) / 1.1), tt = Math.floor(ty * L1.length), t2 = Math.floor(P.clamp((t - 2.2) / .8) * L2.length);
@@ -124,11 +155,11 @@ window.SETUP = async () => {
     if (t < 18.0) { const u = P.suave(13, 18, t); return cam([0, 1.25, 3.0 - .7 * u], [0, .78, .9], 46); }                    // Zangão e Entrada comendo
     if (t < 21.5) return cam([-4.05, 1.4, -.35], [-5.3, .88, -1.3], 46);                                                         // o Dod escrevendo (mãos, papel, telas)
     if (t < T_ALERTA) { const u = P.suave(21.5, 23, t); return cam([5.2 - .3 * u, 1.95, 3.5], [-.5, .9, -1.5], 56); }            // a base inteira, quieta
-    if (t < T_ALERTA + 2.2) { const u = P.suave(T_ALERTA, T_ALERTA + 2.2, t), tr = .02 * Math.exp(-(t - T_ALERTA) * 6) * Math.sin(t * 70); return cam([0, 1.5 + tr, -.4 + .5 * u], [0, 1.55, -3.9], 50 - 8 * u); }   // o ALERTA
-    if (t < T_ALERTA + 3.2) return cam([0, 1.25, -1.2], [0, .95, .9], 52);                                                        // Zangão e Entrada param a colher e viram
-    if (t < T_ALERTA + 4.2) return cam([3.75, 1.3, -2.05], [4.5, 1.1, -1.2], 46);                                              // o Corsa vira
-    if (t < T_ALERTA + 5.4) return cam([-3.8, 1.35, -2.25], [-4.55, 1.1, -1.3], 46);                                             // o Dod vira
-    { const u = P.suave(T_ALERTA + 5.4, T_PRETO, t); return cam([0, 1.75, 3.6 - .5 * u], [0, 1.35, -3.9], 58 - 6 * u); }        // os quatro de costas, o telão vermelho
+    if (t < T_ALERTA + 3.0) { const u = P.suave(T_ALERTA, T_ALERTA + 3.0, t), tr = .02 * Math.exp(-(t - T_ALERTA) * 6) * Math.sin(t * 70); return cam([0, 1.5 + tr, -.4 + .4 * u], [0, 1.55, -3.9], 50 - 10 * u); }   // o ALERTA (chiado → barras → cartão)
+    if (t < T_ALERTA + 4.0) return cam([0, 1.25, -1.2], [0, .95, .9], 52);                                                        // Zangão e Entrada param a colher e viram
+    if (t < T_ALERTA + 5.0) return cam([3.75, 1.3, -2.05], [4.5, 1.1, -1.2], 46);                                              // o Corsa vira
+    if (t < T_ALERTA + 6.4) return cam([-3.8, 1.35, -2.25], [-4.55, 1.1, -1.3], 46);                                             // o Dod vira
+    { const u = P.suave(T_ALERTA + 6.4, T_PRETO, t); return cam([0, 1.75, 3.6 - .5 * u], [0, 1.35, -3.9], 58 - 6 * u); }        // os quatro de costas, o telão vermelho
   };
 };
 </script></body></html>
