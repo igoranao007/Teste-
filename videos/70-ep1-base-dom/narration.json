@@ -1,0 +1,104 @@
+{
+ "segments": [
+  {
+   "file": "audio/voz/ep1/mix/70_00.wav",
+   "start": 5.2,
+   "dur": 2.65
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_01.wav",
+   "start": 8.398,
+   "dur": 5.43
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_02.wav",
+   "start": 15.426,
+   "dur": 7.66
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_03.wav",
+   "start": 24.883,
+   "dur": 6.8
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_04.wav",
+   "start": 32.029,
+   "dur": 6.32
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_05.wav",
+   "start": 39.148,
+   "dur": 6.98
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_06.wav",
+   "start": 46.628,
+   "dur": 6.28
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_07.wav",
+   "start": 53.46,
+   "dur": 5.99
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_08.wav",
+   "start": 60.847,
+   "dur": 3.4
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_09.wav",
+   "start": 65.148,
+   "dur": 1.89
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_10.wav",
+   "start": 67.638,
+   "dur": 3.21
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_11.wav",
+   "start": 71.345,
+   "dur": 0.6
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_12.wav",
+   "start": 9.148,
+   "dur": 0.35,
+   "ganho": -24
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_13.wav",
+   "start": 23.333,
+   "dur": 0.61,
+   "ganho": -24
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_14.wav",
+   "start": 39.598,
+   "dur": 0.61,
+   "ganho": -24
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_15.wav",
+   "start": 46.778,
+   "dur": 0.35,
+   "ganho": -24
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_16.wav",
+   "start": 59.647,
+   "dur": 0.35,
+   "ganho": -24
+  },
+  {
+   "file": "audio/voz/ep1/mix/70_17.wav",
+   "start": 64.898,
+   "dur": 0.61,
+   "ganho": -24
+  }
+ ],
+ "voz_db": -12,
+ "duck_db": -14,
+ "duck_sfx": true,
+ "limitador": true
+}

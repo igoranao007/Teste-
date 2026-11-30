@@ -17,3 +17,8 @@ l702 1  # "Dom, já que sabemos a localidade..." — a ÚNICA que diz "Dom" (as 
 o703 2  # "Mas, senhor Dom, por que insiste..." — a mais limpa
 o704 2  # "Então... podemos ir agora?" — sai como pergunta
 l703 2  # "Quem?" — a ÚNICA certa (as outras saíram "Ok.")
+d701 1  # "Vocês já tiveram contato com o Igor..." — texto exato, pausa natural depois de "Igor"
+d702 1  # "Entenda: se for pra se aliar a um satanás..." — texto exato
+d703 1  # "Não, não, não, não..." — as pausas entre os "não" (o silêncio de 5,4 s no fim é cortado na montagem); a 2 inventa uma frase no fim
+d704 1  # "Eu preciso que ele esteja errado... e ele está errado." — a 3 acrescenta "Aí, então..."; a 2 corre demais
+d705 2  # "Não. Já chamei certas pessoas para esta operação." — mais lenta, mais ameaçadora

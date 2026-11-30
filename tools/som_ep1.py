@@ -357,7 +357,12 @@ ORDEM70 = [('oliveira', 'o701', 'Casmiron City? Sério?', .55), ('luan', 'l701',
     ('luan', 'l703', 'Quem?', 0)]
 def arq70(quem, id_):
     f = escolhida(quem, id_)
-    if not f or quem != 'dom': return f
+    if not f: return f
+    c = f.replace('.wav', '-corte.wav')                                                  # o SILÊNCIO do fim sai (a d703 tinha 5,4 s mudos: virava pausa artificial na cena)
+    if not os.path.exists(c) or os.path.getmtime(c) < os.path.getmtime(f):
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f, '-af', 'areverse,silenceremove=start_periods=1:start_threshold=-36dB:start_silence=0.25,areverse', c], check=True)
+    f = c
+    if quem != 'dom': return f
     v = f.replace('.wav', '-vilao.wav')
     if not os.path.exists(v) or os.path.getmtime(v) < os.path.getmtime(f): subprocess.run(['bash', 'tools/vilao.sh', f, v], check=True, capture_output=True)
     return v

@@ -246,3 +246,5 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   (Entrada v3: palma, 4 dedos, polegar, punho; Zangão v4: mitene com polegar e punho) — `tools/blender/luvas_novas.py`. Ritmo: 50 s, fator por
   plano (tabela KN na cena e KN69 no som). MESA de refeição no lugar do caixote. Luz por plano. Áudio: vídeos do Corsa cortados no clique,
   ambiente em loop até o fim. Auditoria: `entrega/ep1/AUDITORIA_CENA69_v5.md`.
+- **70 v1 (30/11)**: base do Dom (`lib/basedom.js`, `videos/70-ep1-base-dom`): Dom em silhueta (só os braços), olhos vermelhos, Oliveira (Cadu) e
+  Luan (Faber), 12 falas conferidas por transcrição. Auditoria: `entrega/ep1/AUDITORIA_CENA70_v1.md`.
