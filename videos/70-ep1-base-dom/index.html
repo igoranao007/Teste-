@@ -93,7 +93,7 @@ window.SETUP = async () => {
     const analisa = env(t, T('d701') + 1.0, T('d701') + 2.0, T('d702') + .5, T('d702') + 1.4);
     gira(Lu, 'spine.002', [0, 1, 0], 1.2 * analisa); gira(Lu, 'spine.005', [0, 1, 0], 1.0 * analisa); gira(Lu, 'spine.005', [1, 0, 0], -.12 * analisa);
     // a MANDÍBULA do Oliveira abre com a voz (Godzilla: abre bem)
-    if (Ol.osso('jaw')) gira(Ol, 'jaw', [1, 0, 0], .32 * fala('70', t, 'oliveira'));
+    if (Ol.osso('jaw')) gira(Ol, 'jaw', [1, 0, 0], -.24 + .55 * fala('70', t, 'oliveira'));   // calado: boca quase FECHADA (o modelo vem de boca aberta) · falando: abre com a voz
     // ═══ DOM: SENTADO NA PONTA, DE FRENTE PRA SALA. Mãos ENTRELAÇADAS na frente da boca (cotovelos abertos na mesa) → "muda de posição" ao falar
     // (as mãos se soltam e a direita acompanha a fala) → "NÃO, NÃO, NÃO, NÃO": o INDICADOR erguido balança e a cabeça nega → volta a entrelaçar
     sentarDom(t);
@@ -131,7 +131,7 @@ window.SETUP = async () => {
     // ═══ LUZ: escura. A chave é a luminária baixa da mesa (quente, fraca); o preenchimento vem da FONTE do plano (telão atrás da câmera → os rostos
     // virados pro telão; monitores do Dom → os rostos virados pro Dom)
     const praDom = t >= VIRA + 1.2;
-    P.luz({ keyDir: [.15, .85, .4], keyCor: '#6a5838', fillDir: praDom ? [0, .25, 1] : [0, .25, -1], fillCor: praDom ? '#2a4a3a' : '#2a4a58', amb: '#121216' });
+    P.luz({ keyDir: [.15, .85, .4], keyCor: '#7e6844', fillDir: praDom ? [0, .25, 1] : [0, .25, -1], fillCor: praDom ? '#4a7a60' : '#4e7686', amb: '#18181e' });   // (v2b) rostos legíveis; a sala continua escura (texturas escuras)
     // ═══ LETREIRO e PRETO
     const L1 = 'BASE', L2 = 'LOCAL: ????'; const ty = Math.floor(P.clamp((t - .8) / .5) * L1.length), t2 = Math.floor(P.clamp((t - 1.5) / 1.0) * L2.length);
     tit.innerHTML = t > .7 && t < 5 ? `<div>${L1.slice(0, ty)}<small>— ${L2.slice(0, t2)}</small></div>` : ''; tit.style.opacity = 1 - P.suave(4.5, 5, t);
@@ -143,18 +143,18 @@ window.SETUP = async () => {
     if (t < FIM('o701') + .3) return cam([0, 1.72, -.95], [0, 1.75, -3.9], 60);                                                                  // por trás dos dois: o TELÃO
     if (t < FIM('l701') + .25) return cam([2.05, 1.62, -3.62], [1.25, 1.52, -2.5], 44);                                                          // o Luan (de frente; o Dom ao fundo)
     if (t < T('o702') - .1) return cam([0, 1.85, -3.7], [0, 1.6, -2.4], 62);                                                                     // os dois se olham (do lado do telão)
-    if (t < FIM('o702') + .15) { const u = P.suave(T('o702'), FIM('o702'), t); return cam([-3.1 + .15 * u, 1.85, -3.55], [-1.2, 1.72, -2.5], 50 - 4 * u); }   // o Oliveira (o Dom ao fundo)
+    if (t < FIM('o702') + .15) { const u = P.suave(T('o702'), FIM('o702'), t); return cam([-1.75 + .1 * u, 1.8, -3.78], [-1.2, 1.66, -2.55], 54 - 4 * u); }   // de FRENTE (do lado do telão)   // o Oliveira (o Dom ao fundo)
     if (t < T('d701') - .25) return cam([1.4, 1.95, DZ + .6], [0, 1.35, -2.8], 46);                                                             // por trás do Dom: os dois VIRAM pra ele
-    if (t < FIM('d701') + .2) { const u = P.suave(T('d701') - .25, FIM('d701'), t); return cam([-.85, 1.2, DZ - 2.3 + .3 * u], [0, Hd - .05, DZ], 42 - 3 * u); }   // o DOM de frente: silhueta nos monitores
+    if (t < FIM('d701') + .2) { const u = P.suave(T('d701') - .25, FIM('d701'), t); return cam([-.7, 1.52, DZ - 2.0 + .25 * u], [0, Hd - .12, DZ], 36 - 3 * u); }   // o DOM de frente: silhueta nos monitores
     if (t < T('d702') + 2.6) return cam([.55, 1.72, DZ - .7], [0, 1.5, -2.8], 40);                                                              // os dois ouvem (por cima do ombro do Dom)
     if (t < FIM('d702') + .2) return cam([-1.1, 1.15, DZ - 1.8], [0, Hd - .05, DZ], 40);                                                         // o Dom de 3/4, baixo
-    if (t < FIM('l702') + .1) return cam([.62, 1.78, DZ - .55], [1.3, 1.55, -2.8], 26);                                                          // o Luan por cima do ombro do Dom
-    if (t < FIM('d703') + .2) return cam([-.55, 1.25, DZ - 2.1], [.15, Hd + .05, DZ], 42);                                                          // o Dom: o DEDO no "não, não, não"
-    if (t < FIM('o703') + .1) return cam([-.62, 1.8, DZ - .55], [-1.25, 1.75, -2.75], 26);                                                       // o Oliveira por cima do ombro do Dom
+    if (t < FIM('l702') + .1) return cam([.62, 1.78, DZ - .55], [1.3, 1.5, -2.8], 19);                                                          // o Luan por cima do ombro do Dom
+    if (t < FIM('d703') + .2) return cam([-.5, 1.5, DZ - 1.95], [.14, Hd - .06, DZ], 38);                                                          // o Dom: o DEDO no "não, não, não"
+    if (t < FIM('o703') + .1) return cam([-.62, 1.8, DZ - .55], [-1.25, 1.62, -2.75], 20);                                                       // o Oliveira por cima do ombro do Dom
     if (t < T('d704') - .1) return cam([2.6, 1.7, -1.2], [0, 1.55, -2.75], 50);                                                                  // os dois se olham (de lado)
-    if (t < FIM('d704') + .2) return cam([.95, 1.2, DZ - 1.75], [0, Hd - .03, DZ], 38);                                                             // o Dom: as mãos voltam a se entrelaçar
+    if (t < FIM('d704') + .2) return cam([.8, 1.5, DZ - 1.8], [0, Hd - .1, DZ], 36);                                                             // o Dom: as mãos voltam a se entrelaçar
     if (t < FIM('o704') + .2) return cam([-2.4, 1.72, -1.4], [-1.25, 1.7, -2.75], 44);                                                          // o Oliveira se revira, pensando
-    if (t < FIM('d705') + .2) { const u = P.suave(T('d705') - .4, FIM('d705'), t); return cam([0, 1.22, DZ - 2.0 + .45 * u], [0, Hd + .02, DZ], 36 - 4 * u); }   // o Dom ergue a cabeça: os OLHOS
+    if (t < FIM('d705') + .2) { const u = P.suave(T('d705') - .4, FIM('d705'), t); return cam([0, 1.45, DZ - 2.0 + .45 * u], [0, Hd - .05, DZ], 34 - 4 * u); }   // o Dom ergue a cabeça: os OLHOS
     return cam([1.3, 1.62, -1.55], [1.3, 1.55, -2.8], 40);                                                                                       // o Luan: "Quem?"
   };
 };

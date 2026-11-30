@@ -248,3 +248,5 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   ambiente em loop até o fim. Auditoria: `entrega/ep1/AUDITORIA_CENA69_v5.md`.
 - **70 v1 (30/11)**: base do Dom (`lib/basedom.js`, `videos/70-ep1-base-dom`): Dom em silhueta (só os braços), olhos vermelhos, Oliveira (Cadu) e
   Luan (Faber), 12 falas conferidas por transcrição. Auditoria: `entrega/ep1/AUDITORIA_CENA70_v1.md`.
+- **70 v2 (30/11)**: sala de guerra escura (`lib/basedom2.js`); Dom de frente pros dois, silhueta inteira com contraluz só nos braços; gestos Motifect
+  (`*_anim_v3`, 70 clipes); mandíbula do Oliveira; mãos entrelaçadas (Sasuke) e dedo do "não" refeitos. Auditoria: `entrega/ep1/AUDITORIA_CENA70_v2.md`.
