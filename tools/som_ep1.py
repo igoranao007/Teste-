@@ -268,7 +268,7 @@ def cena68():
     c.gravar(); return c
 
 # ═══ 69 · KESSINBURGH — CASMIRON (base dos renegados anti-caos; SEM FALAS) ═══
-def cena69():
+def cena69_v4():   # (V4, 32,5 s — preservada)
     c = Cena('69-ep1-kessinburgh', 32.5); DV = 'material/producao/minisserie/referencia/derivados/'
     c.cue('drone', 0, d=31, root=28, gain=-10); c.cue('lampada', 0, d=31, rede=60, pisca=0, gain=-14); c.som(SCI + 'loop_ambient_01.ogg', 0, ganho=-20)
     c.cue('whoosh_slow', 0, gain=-6)                                                       # corte casado do verde da 68 → a farda verde
@@ -296,6 +296,51 @@ def cena69():
     c.som(OGA + 'metal_01.ogg', 23.55, ganho=-10)                                           # a colher bate na lata (param de comer)
     c.cue('range', 26.6, d=.7, gain=-10); c.cue('range', 27.6, d=.8, gain=-8); c.cue('range', 28.6, d=.8, gain=-9)                # cadeiras rangendo (Corsa, Dod)
     c.cue('sobe', 28.6, d=3.0, root=29, sem=3, gain=-6)
+    c.gravar(); return c
+
+# ── CENA 69 v5 (30/11): a MESMA tabela de tempo da cena (videos/69-ep1-kessinburgh/index.html, KN): s = tempo da história, R = tempo real.
+KN69 = [(0, 0), (9.5, 7.5), (14.0, 10.5), (18.5, 13.5), (26.0, 18.5), (31.5, 22.4), (33.0, 23.0), (34.6, 24.0), (35.9, 25.15), (39.6, 26.6), (45.0, 29.6), (49.0, 31.6), (50.0, 32.5)]
+def R69(s):
+    for (r0, s0), (r1, s1) in zip(KN69, KN69[1:]):
+        if s <= s1: return r0 + (r1 - r0) * (s - s0) / (s1 - s0)
+    return KN69[-1][0]
+def cena69():
+    c = Cena('69-ep1-kessinburgh', 50.0); DV = 'material/producao/minisserie/referencia/derivados/'; R = R69; FIM = 49.0
+    c.cue('drone', 0, d=FIM, root=28, gain=-10); c.cue('lampada', 0, d=FIM, rede=60, pisca=0, gain=-14)
+    k = 0.0
+    while k < FIM - .5: c.som(SCI + 'loop_ambient_01.ogg', k, ganho=-20); k += 6.22                  # v5: o loop (6,2 s) EMENDADO até o fim (na v4 sumia aos 6 s)
+    c.cue('whoosh_slow', 0, gain=-6)
+    for k in range(11): c.cue('tick', R(1.0 + k * .1), gain=-6)                                       # KESSINBURGH sendo escrito (letra a letra, no quadro da letra)
+    for k in range(8): c.cue('tick', R(2.2 + k * .1), gain=-8)                                        # — CASMIRON
+    for t in (.4, 1.4, 4.5, 7.0, 18.7, 19.3): c.cue('paper', R(t), gain=-8)                           # o lápis do Dod no papel
+    c.cue('lamp_click', R(5.5), gain=-6); c.cue('lamp_click', R(22.35), gain=-6); c.cue('tick', R(20.6), gain=-4)   # o botão do rádio · o dedo na tela
+    t = 1.0
+    while t < R(23.0) - .5: c.cue('ui_blip', t, gain=-14); t += 2.6                                     # o radar
+    c.cue('radio', 0, d=R(6.0), gain=-6); c.cue('radio', R(18.0), d=R(23.0) - R(18.0), gain=-6)
+    # o computador do Corsa: o áudio de cada vídeo vai SÓ até o clique (na v4 vazava 0,55 s e 0,35 s por cima do vídeo seguinte)
+    TR1, TR2, TR3 = R(7.5), R(8.8), R(10.0)
+    import subprocess
+    for nome, src, ss, du in (('c69v5_v1.wav', 'corsa_v1.wav', 1.0, TR2 - TR1), ('c69v5_v2.wav', 'corsa_v2.wav', 0.0, TR3 - TR2)):
+        if os.path.exists(DV + src):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', '%.3f' % du, '-i', DV + src, '-af', 'afade=t=out:st=%.3f:d=0.04' % (du - .04), '-ar', '48000', '-ac', '1', DV + nome], check=True)
+    for f, t, g in (('c69v5_v1.wav', TR1, -6), ('c69v5_v2.wav', TR2, -6), ('c69_v3.wav', TR3, -3)):
+        if os.path.exists(DV + f): c.segs.append({'file': DV + f, 'start': round(t, 3), 'dur': 8.3, 'ganho': g})
+    c.cue('click', TR2, gain=4); c.cue('click', TR3, gain=4)
+    c.cue('hit_soft', R(11.52), gain=-6); c.cue('hit_soft', R(12.42), gain=-6); c.cue('hit_soft', R(13.05), gain=-6)   # o Corsa bate na coxa rindo (3×)
+    # o ENTRADA: o talher no prato a cada colherada (fase .45, 1 volta / 2,7 s da história: encosta no prato em ciclo ≈ .84)
+    for n in range(40):
+        s0 = (n + .84 - .45) * 2.7
+        if 13.5 < s0 < 18.5 and not (14.65 < s0 < 16.4): c.som(OGA + 'dishes_0%d.ogg' % (1 + n % 4), R(s0), ganho=-17)
+    c.cue('hit_soft', R(16.15), gain=-16)                                                               # a caneca volta pra mesa
+    t = R(16.4)
+    while t < R(17.6): c.cue('tick', t, gain=-12); t += 1.0                                             # o relógio da parede (1 tique por segundo, real)
+    # o ALERTA (analog horror): o sinal CAI (chiado) → barras + 3 'cabeçalhos' → TOM DE ATENÇÃO contínuo até o corte
+    c.cue('glitch', R(23.0), d=.56, gain=4, sem_duck=1); c.cue('chiado', R(23.0), d=.64, gain=6)
+    for k in range(3): c.cue('cabecalho', R(23.45 + k * .52), d=.45, seed=7 + k, gain=2, sem_duck=1)
+    c.cue('atencao', R(25.15), d=R(31.55) - R(25.15), gain=2, sem_duck=1); c.cue('braam', R(25.15), d=6.0, root=29, gain=-4); c.cue('sub_drop', R(25.15), gain=-2)
+    c.som(OGA + 'metal_01.ogg', R(23.55), ganho=-10)                                                    # o talher cai no prato (param de comer)
+    c.cue('range', R(26.6), d=1.2, gain=-10); c.cue('range', R(27.6), d=1.3, gain=-8); c.cue('range', R(28.6), d=1.3, gain=-9)   # cadeiras: Zangão/Entrada, Corsa, Dod
+    c.cue('sobe', R(28.6), d=R(31.6) - R(28.6), root=29, sem=3, gain=-6)
     c.gravar(); return c
 
 CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69}

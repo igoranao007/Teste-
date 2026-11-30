@@ -242,3 +242,7 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   ANALOG HORROR (pesquisa: Local 58 / alertas de emergência): o sinal cai (chiado) → barras de cor "INTERRUPÇÃO DE TRANSMISSÃO — SINAL DE
   EMERGÊNCIA" + cabeçalhos de dados → preto → cartão "⚠ ALERTA DE EMERGÊNCIA" com faixa correndo ("NÃO É UM TESTE") e tom de atenção
   (frequências próprias, não as do sistema real); a sala só fica vermelha com o cartão.
+- **69 v5 (30/11)**: revisão total da V4 (ordem de produção do diretor). Zangão MILITAR mantido (decisão do diretor). Luvas modeladas
+  (Entrada v3: palma, 4 dedos, polegar, punho; Zangão v4: mitene com polegar e punho) — `tools/blender/luvas_novas.py`. Ritmo: 50 s, fator por
+  plano (tabela KN na cena e KN69 no som). MESA de refeição no lugar do caixote. Luz por plano. Áudio: vídeos do Corsa cortados no clique,
+  ambiente em loop até o fim. Auditoria: `entrega/ep1/AUDITORIA_CENA69_v5.md`.

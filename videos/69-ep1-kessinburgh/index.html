@@ -3,8 +3,10 @@
      Corte casado do verde da 68 → DEZOOM a partir da FARDA VERDE do Dod (letreiro) · CORSA no computador passando vídeos (Igor dançando →
      clique → pardal → clique → deixa o HOMER até o fim, rindo) · ZANGÃO e ENTRADA comendo enlatado, esperando · DOD na estação
      meteorológica (radar e dados em tela verde), escrevendo · o TELÃO: ALERTA — MISSÃO DE RESGATE — CASMIRON (CAPITAL) · todos olham · preto.
-     SEM FALAS. ?cam=x,y,z,ax,ay,az,fov (inspeção) -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:32.5}</script>
+     SEM FALAS. ?cam=x,y,z,ax,ay,az,fov (inspeção)
+     v5 (30/11): RITMO — linha do tempo de 50 s (cada plano esticado no seu fator, ver KN); MESA de refeição; LUVAS modeladas (Entrada v3,
+     Zangão v4); luz por plano; o vídeo do Corsa roda em TEMPO REAL (som e imagem juntos). V4 preservada em index_v4.html. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:50}</script>
 <script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}
 .tit{display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 9% 7%;font-family:'JetBrains Mono',monospace;font-weight:800;color:#d8f5c8;
@@ -21,7 +23,7 @@ const { THREE } = P;
 window.SETUP = async () => {
   const S = P.palco({ fov: 50, cam: [0, 1.6, 3.5], alvo: [0, 1.0, 0], fundo: '#050505', nevoa: { cor: '#0a0c09', perto: 6, longe: 16 }, luz: { keyDir: [.3, .8, .4], keyCor: '#e8c98a', fillDir: [-.4, .3, -.6], fillCor: '#3a4a3c', amb: '#2a2a24' } }), cena = S.scene;
   S.camera.near = .03;
-  const K = await KB.montar(S), { GEO } = KB, { Dod, Co, Za, En, telao, telaD1, telaD2, telaC, mouse, papD } = K;
+  const K = await KB.montar(S, { mesa: true, zangao: 'zangao_militar_v4', entrada: 'entrada_v3' }), { GEO } = KB, { Dod, Co, Za, En, telao, telaD1, telaD2, telaC, mouse, papD } = K;
   Za.obj.scale.multiplyScalar(.8);                                                                 // 30/11: o Zangão estava grande e alto demais perto dos outros
   const q0 = new URLSearchParams(location.search), camQ = q0.get('cam')?.split(',').map(Number);
   const v3 = (x, y, z) => new THREE.Vector3(x, y, z), Y0 = new THREE.Vector3(0, 1, 0), env = (t, a, b, c, d) => P.suave(a, b, t) * (1 - P.suave(c, d, t));
@@ -34,6 +36,12 @@ window.SETUP = async () => {
   const tit = F.camada(''); tit.className = 'layer tit'; const preto = F.camada('background:#000;opacity:0');
   // ── TEMPOS (s)
   const T_V2 = 8.8, T_V3 = 10.0, T_ALERTA = 23.0, T_PRETO = 31.6;
+  // ── v5: RITMO. A ação é escrita no "tempo da história" (s, o da v4); o filme anda no tempo REAL (R). Cada plano tem o seu fator:
+  // abertura ×1,27 · Corsa ×1,5 · mesa ×1,5 · Dod ×1,4 · base quieta ×2,5 · chiado ×1,6 · barras ×1,13 · CARTÃO ×2,55 · reações ×1,8 · final ×2.
+  // O som usa a MESMA tabela (tools/som_ep1.py, KN69) → cada efeito cai no quadro da ação.
+  const KN = [[0, 0], [9.5, 7.5], [14.0, 10.5], [18.5, 13.5], [26.0, 18.5], [31.5, 22.4], [33.0, 23.0], [34.6, 24.0], [35.9, 25.15], [39.6, 26.6], [45.0, 29.6], [49.0, 31.6], [50.0, 32.5]];
+  const mapa = (x, a, b) => { for (let i = 1; i < KN.length; i++) if (x <= KN[i][a] || i === KN.length - 1) { const [p, q] = [KN[i - 1], KN[i]]; return p[b] + (q[b] - p[b]) * (x - p[a]) / (q[a] - p[a]); } };
+  const W = R => mapa(R, 0, 1), Winv = sT => mapa(sT, 1, 0), TR1 = Winv(7.5), TR2 = Winv(T_V2), TR3 = Winv(T_V3);
   // ── SENTAR: o quadril no assento da cadeira (o clipe de sentar põe o quadril fora da origem: compensa uma vez por ator)
   const OFF = new Map();
   const sentar = (A, cad, ry, t, frente = .02) => { const c = A.corpo || A; c.clip ? c.clip('u_Sitting_Idle_Loop', t) : c.pose('u_Sitting_Idle_Loop', t);
@@ -61,7 +69,7 @@ window.SETUP = async () => {
       L.forEach((s, i) => x.fillText(s, 4, 12 + i * 12)); x.strokeStyle = '#2fd65a'; x.beginPath(); for (let i = 0; i < W; i += 4) x.lineTo(i, H - 14 - 8 * Math.sin(i * .08 + t * 1.2) - 4 * Math.sin(i * .21 - t)); x.stroke(); }
     for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(0, y, W, 1); } tl.tex.needsUpdate = true; };
   const videoCorsa = t => { const x = telaC.x, W = 112, H = 84; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-    let n, u; if (t < T_V2) { n = 0; u = t - 7.5 + 1.0; } else if (t < T_V3) { n = 1; u = t - T_V2; } else { n = 2; u = t - T_V3; }
+    let n, u; if (t < TR2) { n = 0; u = Math.max(0, t - TR1) + 1.0; } else if (t < TR3) { n = 1; u = t - TR2; } else { n = 2; u = t - TR3; }   // t = tempo REAL
     const f = VID[n], k = Math.max(0, Math.min(NQ[n] - 1, Math.floor(u * 12)));
     if (f) x.drawImage(f, (k % 16) * W, Math.floor(k / 16) * H, W, H, 0, 0, W, H);
     x.fillStyle = '#c8c8c8'; x.fillRect(0, H - 6, W, 6); x.fillStyle = '#c0281c'; x.fillRect(0, H - 6, W * Math.min(1, k / NQ[n]), 6);     // a barrinha do player
@@ -120,9 +128,9 @@ window.SETUP = async () => {
       if (r() < .15) { const y = r() * H | 0; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, y, W, 2 + (r() * 4 | 0)); } }
     for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.22)'; x.fillRect(0, y, W, 1); } telao.tex.needsUpdate = true; };
   const cam = (p, a, fov, roll = 0) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.up.set(Math.sin(roll), Math.cos(roll), 0); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
-  S.update = t => {
+  S.update = tR => { const t = W(tR);   // t = tempo da história (ações e câmeras) · tR = tempo real (vídeo do Corsa)
     const al = P.suave(T_ALERTA + 2.15, T_ALERTA + 2.3, t);                                           // a sala só fica VERMELHA quando entra o cartão de alerta
-    radar(telaD1, t, 0); radar(telaD2, t, 1); videoCorsa(Math.max(7.5, t)); telaoDesenha(t);
+    radar(telaD1, t, 0); radar(telaD2, t, 1); videoCorsa(tR); telaoDesenha(t);
     const ouve = P.suave(T_ALERTA + .25, T_ALERTA + .7, t);                                             // o chiado do telão: todos erguem a cabeça (antes de virar)
     // ═══ DOD (v3): ATUA — escreve (cabeça baixa) · ergue o olhar pro RADAR e se inclina · aponta na tela · mexe no RÁDIO · respira
     sentar(Dod, K.cad.D, -Math.PI / 2, t);
@@ -150,10 +158,10 @@ window.SETUP = async () => {
     sentar(Co, K.cad.C, Math.PI / 2, t + 1);
     const clique = env(t, T_V2 - .08, T_V2 - .04, T_V2 + .02, T_V2 + .08) + env(t, T_V3 - .08, T_V3 - .04, T_V3 + .02, T_V3 + .08);
     const riso = env(t, 11.0, 11.3, 15.2, 16.0) * (1 - ouve), sacode = riso * Math.abs(Math.sin(t * 10.5)), virC = P.suave(T_ALERTA + 4.6, T_ALERTA + 5.3, t);
-    const bate = Math.max(env(t, 11.35, 11.5, 11.55, 11.75), env(t, 12.25, 12.4, 12.45, 12.65)) * riso;
+    const bate = Math.max(env(t, 11.35, 11.5, 11.55, 11.75), env(t, 12.25, 12.4, 12.45, 12.65), env(t, 12.9, 13.03, 13.08, 13.25)) * riso;   // v5: 3 tapas na coxa
     // v4: INCLINA o tronco pra frente pra alcançar o mouse (o mouse ficava ~20 cm além da mão: braço esticado reto) · na risada joga o corpo pra trás
-    gira(Co, 'spine.002', [1, 0, 0], .26 * (1 - riso) * (1 - virC) + .1 * sacode - .12 * riso); gira(Co, 'spine.003', [1, 0, 0], .1 * (1 - riso) * (1 - virC) + .1 * sacode); gira(Co, 'spine.004', [1, 0, 0], -.1 * riso - .04 * sacode);   // pouco no pescoço (mais esticava o pescoço)
-    gira(Co, 'spine.005', [1, 0, 0], .1 * (1 - virC) - .62 * riso - .16 * sacode - .12 * ouve * (1 - virC));   // ri: tronco sacode, cabeça pra trás
+    gira(Co, 'spine.002', [1, 0, 0], .26 * (1 - riso) * (1 - virC) + .16 * sacode - .14 * riso); gira(Co, 'spine.003', [1, 0, 0], .1 * (1 - riso) * (1 - virC) + .1 * sacode); gira(Co, 'spine.004', [1, 0, 0], -.1 * riso - .04 * sacode);   // pouco no pescoço (mais esticava o pescoço)
+    gira(Co, 'spine.005', [1, 0, 0], .1 * (1 - virC) - .62 * riso - .24 * sacode - .12 * ouve * (1 - virC));   // ri: tronco sacode, cabeça pra trás
     gira(Co, 'spine.005', [0, 1, 0], .05 * Math.sin(t * .7) * (1 - riso) + .25 * ouve * (1 - virC));
     gira(Co, 'spine.002', [0, 1, 0], .5 * virC); gira(Co, 'spine.004', [0, 1, 0], .35 * virC); gira(Co, 'spine.005', [0, 1, 0], .3 * virC);
     { const rC = Math.PI / 2, F0 = fr(rC), D0 = ld(rC), solta = 1 - virC, mm = v3(0, 0, .02 * Math.sin(t * 1.3) + .01 * Math.sin(t * 3.1));
@@ -163,27 +171,36 @@ window.SETUP = async () => {
         const tecla = v3(5.06, .815, -1.32), mesa = osso(Co, 'thigh.L').lerp(osso(Co, 'shin.L'), .65).add(v3(0, .07 + .16 * (1 - P.clamp(bate * 1.2)), 0));   // v4: na risada BATE NA COXA (a mesa ficava no limite do alcance: braço esticado reto)
         V.pegar(Co, 'L', tecla.lerp(mesa, P.clamp(riso * 1.2)), F0.clone().add(v3(0, -.3 - .5 * riso, 0)), D0, [-D0.x * .5, -.8, -D0.z * .5], solta, .3 + .5 * riso); } }
     // ═══ ZANGÃO e ENTRADA (v3): comem, MASTIGAM; o Zangão suspira e olha o Entrada; o Entrada olha o relógio; o chiado faz os dois pararem
-    const comer = (A, ry, fase, vel, lt, cl, parar) => { const ciclo = ((t * vel + fase) % 1 + 1) % 1, sobe = env(ciclo, .3, .48, .62, .8) * (1 - parar), mastiga = env(ciclo, .7, .75, .95, 1.0) * (1 - parar) * Math.abs(Math.sin(t * 9)),
-        F0 = fr(ry), D0 = ld(ry); gira(A, 'spine.003', [1, 0, 0], .1 * sobe); gira(A, 'spine.005', [1, 0, 0], .1 * sobe - .04 * mastiga - .12 * parar);   // abaixa a cabeça só um pouco (mais que isso o rosto some atrás da mão) · mastiga · ergue no chiado
-      const peito = osso(A, 'spine.003'), cab = osso(A, 'spine.005'), boca = cab.clone().addScaledVector(F0, .1).add(v3(0, .06, 0));   // a BOCA (na frente do rosto, não no pescoço)
-      // 30/11 (v4): a lata saiu de dentro do colete (estava a .27 do eixo da coluna): agora .38 à frente, na altura do estômago, bem visível
-      const LATA = peito.clone().addScaledVector(F0, .36).add(v3(0, -.01, 0)).addScaledVector(D0, .02);   // na altura do peito: acima da linha do antebraço (visível de frente e de lado)
-      lt.position.copy(LATA).add(v3(0, -.05, 0)); lt.rotation.set(0, ry, 0);
-      pega(A, 'L', LATA.clone().addScaledVector(D0, -.035).add(v3(0, -.025, 0)), D0.clone().add(v3(0, .1, 0)), F0, [-D0.x * .6, -.7, -D0.z * .6], 1, .15);   // a esquerda abraça a lata por baixo/lado
-      const mexe = v3(.012 * Math.sin(t * 8 + fase * 9), 0, .012 * Math.cos(t * 8 + fase * 9)).multiplyScalar(1 - sobe);
-      // a direita: na lata a colher mergulha; ao subir, a mão para NA FRENTE DO QUEIXO (à direita e abaixo da boca), a colher aponta pra boca
-      const naLata = LATA.clone().add(v3(0, .12, 0)).addScaledVector(D0, .075).addScaledVector(F0, .02).add(mexe), naBoca = boca.clone().addScaledVector(F0, .07).addScaledVector(D0, .1).add(v3(0, -.09, 0));
-      const MAO = naLata.lerp(naBoca, sobe).add(v3(0, .1 * parar, 0));
-      pega(A, 'R', MAO, D0.clone().negate().addScaledVector(F0, -.35 * sobe).add(v3(0, -.35 * (1 - sobe), 0)), Y0.clone().addScaledVector(F0, .3), [D0.x * .6, -.8, D0.z * .6], 1, .15);
-      { const I2 = osso(A, 'f_index.02.R'), T3 = osso(A, 'thumb.03.R'), g = I2.lerp(T3, .5), alvo = LATA.clone().add(v3(0, .03, 0)).lerp(boca, sobe);
-        cl.position.copy(g).addScaledVector(alvo.clone().sub(g).normalize(), -.025); cl.lookAt(alvo); }   // a colher PRESA entre o polegar e o indicador, apontando pra lata / boca
+    // v5: o ENTRADA come NA MESA — o talher mergulha no PRATO (o tronco se inclina pra alcançar) e sobe até a boca; a esquerda descansa
+    // na borda da mesa e, numa pausa, pega a CANECA e bebe; depois olha o relógio na parede e olha o Zangão.
+    const ME = K.mesa, bebeR = env(t, 14.6, 15.0, 15.9, 16.3), bebeL = env(t, 15.0, 15.35, 15.55, 15.9);   // estica o braço até a caneca · ergue e bebe
+    const comer = (A, ry, fase, vel, lt, cl, parar) => { const ciclo = ((t * vel + fase) % 1 + 1) % 1, sobe = env(ciclo, .3, .5, .62, .82) * (1 - parar) * (1 - bebeR),
+        mastiga = env(ciclo, .7, .75, .95, 1.0) * (1 - parar) * Math.abs(Math.sin(t * 7)), F0 = fr(ry), D0 = ld(ry), alcanca = (1 - sobe) * (1 - parar) * (1 - bebeR * .7);
+      gira(A, 'spine.002', [1, 0, 0], .16 * alcanca); gira(A, 'spine.003', [1, 0, 0], .06 * alcanca);   // inclina pra alcançar o prato
+      gira(A, 'spine.005', [1, 0, 0], .12 * alcanca + .05 * sobe - .04 * mastiga - .12 * parar - .1 * bebeL);
+      const cab = osso(A, 'spine.005'), boca = cab.clone().addScaledVector(F0, .1).add(v3(0, .06, 0));
+      const PR = ME.pratoE.position.clone().add(v3(0, .03, 0));                                         // a comida no prato
+      lt.visible = false;                                                                             // (a lata da v4 sai: a comida está no prato)
+      const mexe = v3(.012 * Math.sin(t * 6 + fase * 9), 0, .012 * Math.cos(t * 6 + fase * 9)).multiplyScalar((1 - sobe) * (1 - bebeR));   // enquanto bebe, o talher descansa no prato
+      const noPrato = PR.clone().add(v3(0, .1, 0)).addScaledVector(D0, .07).addScaledVector(F0, -.05).add(mexe), naBoca = boca.clone().addScaledVector(F0, .07).addScaledVector(D0, .1).add(v3(0, -.09, 0));
+      const MAO = noPrato.lerp(naBoca, sobe).add(v3(0, .12 * parar, 0));
+      pega(A, 'R', MAO, D0.clone().negate().addScaledVector(F0, -.35 * sobe).add(v3(0, -.45 * (1 - sobe), 0)), Y0.clone().addScaledVector(F0, .3), [D0.x * .6, -.8, D0.z * .6], 1, .55);
+      { const I2 = osso(A, 'f_index.02.R'), T3 = osso(A, 'thumb.03.R'), g = I2.lerp(T3, .5), alvo = PR.clone().lerp(boca, sobe);
+        cl.position.copy(g).addScaledVector(alvo.clone().sub(g).normalize(), -.025); cl.lookAt(alvo); }   // o talher PRESO entre o polegar e o indicador
+      // a ESQUERDA: espalmada na borda da mesa · na pausa, alcança a CANECA pela alça, ergue até a boca, bebe e devolve no mesmo lugar
+      const CN = ME.canecaE, C0 = CN.userData.p0 || (CN.userData.p0 = CN.position.clone()), alca = C0.clone().add(v3(0, .06, 0)).addScaledVector(D0, -.05);
+      const borda = v3(.66, ME.topo + .01, .9).addScaledVector(D0, -.12), boca2 = boca.clone().addScaledVector(F0, .06).add(v3(0, -.05, 0));
+      const G = borda.lerp(alca, bebeR).lerp(boca2.clone().addScaledVector(D0, -.06), bebeL);
+      pega(A, 'L', G, F0.clone().add(v3(0, -.4 * (1 - bebeR), 0)), D0.clone().negate(), [-D0.x * .6, -.7, -D0.z * .6], 1, P.lerp(.2, .7, bebeR));
+      CN.position.copy(C0).add(G.clone().sub(alca).multiplyScalar(bebeR > .99 || bebeL > 0 ? 1 : 0));   // a caneca só sai da mesa quando a mão FECHOU nela
+      CN.rotation.z = -.9 * bebeL;
       return sobe; };
-    const ryZ = Math.PI / 2 - .55, ryE = -Math.PI / 2 + .55,   /* de frente pro espectador, em diagonal um pro outro */ paraZ = P.suave(T_ALERTA + .5, T_ALERTA + .9, t), paraE = P.suave(T_ALERTA + .6, T_ALERTA + 1.0, t);   /* o chiado do telão já faz eles pararem */
+    const ryZ = KB.GEO.RYZ5, ryE = KB.GEO.RYE5,   /* v5: frente a frente nas pontas da mesa */ paraZ = P.suave(T_ALERTA + .5, T_ALERTA + .9, t), paraE = P.suave(T_ALERTA + .6, T_ALERTA + 1.0, t);   /* o chiado do telão já faz eles pararem */
     sentar(Za, K.cad.Z, ryZ, t + 2); sentar(En, K.cad.E, ryE, t + 3);
-    const viraZ = P.suave(T_ALERTA + 3.6, T_ALERTA + 4.3, t), viraE = P.suave(T_ALERTA + 3.7, T_ALERTA + 4.4, t), relogio = env(t, 15.9, 16.3, 17.1, 17.5), suspira = env(t, 16.4, 16.9, 17.2, 17.8), olhaEn = env(t, 17.6, 18.0, 18.4, 18.8);
+    const viraZ = P.suave(T_ALERTA + 3.6, T_ALERTA + 4.3, t), viraE = P.suave(T_ALERTA + 3.7, T_ALERTA + 4.4, t), relogio = env(t, 16.4, 16.8, 17.2, 17.6), olhaZ = env(t, 17.9, 18.2, 18.6, 18.9), suspira = env(t, 16.4, 16.9, 17.2, 17.8), olhaEn = env(t, 17.6, 18.0, 18.4, 18.8);
     gira(Za, 'spine.003', [1, 0, 0], -.06 * suspira); gira(Za, 'spine.005', [0, 1, 0], -.45 * olhaEn);
     gira(Za, 'spine.002', [0, 1, 0], .6 * viraZ); gira(Za, 'spine.004', [0, 1, 0], .3 * viraZ); gira(Za, 'spine.005', [0, 1, 0], .6 * viraZ); gira(Za, 'spine.005', [1, 0, 0], .15 * (1 - viraZ));
-    gira(En, 'spine.002', [0, 1, 0], -.6 * viraE); gira(En, 'spine.004', [0, 1, 0], -.3 * viraE); gira(En, 'spine.005', [0, 1, 0], -.6 * viraE - .5 * relogio); gira(En, 'spine.005', [1, 0, 0], .15 * (1 - viraE) - .25 * relogio);
+    gira(En, 'spine.002', [0, 1, 0], -.6 * viraE); gira(En, 'spine.004', [0, 1, 0], -.3 * viraE); gira(En, 'spine.005', [0, 1, 0], -.6 * viraE - .7 * relogio); gira(En, 'spine.005', [1, 0, 0], .1 * (1 - viraE) - .25 * relogio - .14 * olhaZ);   // olha o relógio na parede · ergue os olhos pro Zangão
     // 30/11 (v4): o ZANGÃO tem braços-TOCO (~16 cm, nascem a ~36 cm do centro): a lata "na frente do peito" e a colher na boca ficavam FORA
     // DO ALCANCE — o IK enterrava as mãos na barriga e a lata flutuava. Agora ele COME DIRETO DA LATA: a lata presa na ponta do toco direito,
     // erguida até o canto da boca (ângulos validados um a um, sem rasgar a manga); o toco esquerdo descansa na frente da barriga; sem colher.
@@ -202,9 +219,12 @@ window.SETUP = async () => {
     // ═══ LUZ: lâmpadas quentes do bunker · verde dos monitores · no ALERTA o telão pinta tudo de vermelho piscando
     const pisc = .55 + .45 * (Math.floor((t - T_ALERTA) * 2) % 2 === 0 ? 1 : 0), barras = env(t, T_ALERTA + .35, T_ALERTA + .4, T_ALERTA + 1.95, T_ALERTA + 2.0);
     const chiado = env(t, T_ALERTA, T_ALERTA + .02, T_ALERTA + .33, T_ALERTA + .36) * (Math.floor(t * 30) % 2 ? 1.6 : .7);   // o chiado do telão pisca a sala
-    P.luz({ keyDir: [.3, .8, .4], keyCor: '#' + new THREE.Color('#e8c98a').lerp(new THREE.Color('#d0705e'), al * .7).multiplyScalar(1 + .4 * chiado).getHexString(),
+    // v5: LUZ POR PLANO (como no set: a chave é "roubada" pro lado do rosto em cada plano). Dod (vira pra −x): chave pela frente dele.
+    // Corsa rindo: chave do lado do monitor. Resto: a luz quente geral. O ambiente subiu (antes os corpos sumiam no fundo).
+    const kd = t >= 18.5 && t < 22.4 ? [-.65, .7, .3] : t >= 10.5 && t < 13.5 ? [.65, .7, .3] : t >= 13.5 && t < 18.5 ? [.15, .8, .6] : [.3, .8, .4];
+    P.luz({ keyDir: kd, keyCor: '#' + new THREE.Color('#e8c98a').lerp(new THREE.Color('#d0705e'), al * .7).multiplyScalar(1 + .4 * chiado).getHexString(),
       fillDir: [0, .3 + .05 * al, 1 - 2 * al], fillCor:   /* no alerta a luz vem DO TELÃO (os rostos virados pra ele ficam legíveis) */ '#' + new THREE.Color('#3a4a3c').lerp(new THREE.Color('#ff2a12').multiplyScalar(pisc), al).lerp(new THREE.Color('#8a8ab0'), .7 * barras).getHexString(),   // barras de cor: luz fria azulada; cartão: vermelho
-      amb: '#' + new THREE.Color('#2a2a24').lerp(new THREE.Color('#6a2416').lerp(new THREE.Color('#943c28'), pisc - .55), al).getHexString() });   // no alerta: vermelho, mas os corpos legíveis
+      amb: '#' + new THREE.Color('#36352c').lerp(new THREE.Color('#6a2416').lerp(new THREE.Color('#943c28'), pisc - .55), al).getHexString() });   // no alerta: vermelho, mas os corpos legíveis
     // ═══ LETREIRO e PRETO
     const L1 = 'KESSINBURGH', L2 = 'CASMIRON'; const ty = P.clamp((t - 1.0) / 1.1), tt = Math.floor(ty * L1.length), t2 = Math.floor(P.clamp((t - 2.2) / .8) * L2.length);
     tit.innerHTML = t > .9 && t < 5.4 ? `<div>${L1.slice(0, tt)}<small>— ${L2.slice(0, t2)}</small></div>` : ''; tit.style.opacity = 1 - P.suave(4.9, 5.4, t);
@@ -221,14 +241,14 @@ window.SETUP = async () => {
       const alvo = c.clone().lerp(v3(-4.9, 1.0, -1.25), a).lerp(v3(-.2, .8, -1.3), b); return cam(p.toArray(), alvo.toArray(), P.lerp(40, 60, u)); }
     if (t < 10.5) return cam([4.15, 1.42, -.72], [5.5, 1.0, -1.25], 42);                                                        // por cima do ombro do Corsa: os vídeos
     if (t < 13.5) return cam([5.2, 1.4, -.12], [4.62, 1.2, -1.2], 46);                                                         // o Corsa RINDO, de frente (o rosto); a tela com o Homer na borda
-    if (t < 18.5) { const u = P.suave(13.5, 18.5, t); return cam([0, 1.45, 3.55 - .35 * u], [0, .8, .9], 46); }                  // Zangão e Entrada inteiros (aproximação lenta, sem zoom)
+    if (t < 18.5) { const u = P.suave(13.5, 18.5, t); return cam([-.45 + .4 * u, 1.55 - .08 * u, 3.15 - .25 * u], [-.05, .86, .9], 46 + 2 * u); }   // v5: a MESA — os dois inteiros, a comida, as canecas (travelling lento em arco)
     if (t < 22.4) return cam([-5.32, 1.38, -2.42], [-4.62, 1.12, -1.28], 50);                                                   // o Dod de FRENTE: rosto, radar, papel, rádio
     if (t < 24.0) return cam([3.4, 2.35, 3.7], [-.9, .9, -1.6], 60);                                                            // a base inteira: o telão CHIA aqui e todos erguem a cabeça
     if (t < 26.6) return cam([0, 1.5, -.9], [0, 1.55, -3.9], 46);                                                               // o telão: barras → preto → cartão (câmera parada)
     if (t < 27.6) return cam([0, 1.25, -1.6], [0, .95, .9], 54);                                                                // Zangão e Entrada viram
     if (t < 28.6) return cam([3.85, 1.35, -3.15], [4.5, 1.2, -1.2], 48);                                                        // o Corsa vira (de frente)
     if (t < 29.6) return cam([-3.85, 1.35, -3.25], [-4.55, 1.2, -1.3], 48);                                                     // o Dod vira (de frente)
-    return cam([0, 2.4, 3.85], [0, 1.1, -2.3], 66);                                                                             // os QUATRO olhando o telão
+    { const u = P.suave(29.6, 31.6, t); return cam([0, 2.4 - .15 * u, 3.85 - .45 * u], [0, 1.1 + .08 * u, -2.3], 66 - 3 * u); }   // v5: os QUATRO olhando o telão — a câmera AVANÇA devagar pro telão (antes ficava parada 4 s com todos imóveis)                                                                             // os QUATRO olhando o telão
   };
 };
 </script></body></html>
