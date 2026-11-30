@@ -2,42 +2,6 @@
  "dur": 12,
  "bpm": 120,
  "fps": 30,
- "music": {
-  "style": "nenhum"
- },
- "cues": [
-  {
-   "type": "drone",
-   "t": 0,
-   "d": 12,
-   "root": 31,
-   "gain": -6
-  },
-  {
-   "type": "click",
-   "t": 1.2,
-   "gain": 5
-  },
-  {
-   "type": "click",
-   "t": 1.55,
-   "gain": 5
-  },
-  {
-   "type": "whoosh_slow",
-   "t": 1.8,
-   "gain": -10
-  },
-  {
-   "type": "chiado",
-   "t": 3,
-   "d": 6,
-   "gain": -6
-  },
-  {
-   "type": "paper",
-   "t": 9.6,
-   "gain": 4
-  }
- ]
+ "music": null,
+ "cues": []
 }
