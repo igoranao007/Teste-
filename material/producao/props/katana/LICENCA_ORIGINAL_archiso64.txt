@@ -1,0 +1,25 @@
+Free License for Derivative Projects
+
+Permitted use: The assets can be used in commercial and non-commercial projects as long as they are part of a larger project (such as a video game, animation, application, or any other derivative project).
+
+Redistribution: Redistribution of the assets is allowed, but proper credit must be given to the original author.
+
+Prohibition of direct sale: Direct sale of the assets in their original or modified form is not allowed unless they are part of a larger project.
+
+Modifications: Modifications to the assets are permitted as long as they are used as part of a larger project. Modified versions cannot be sold or distributed independently.
+
+Attribution: Use of the assets requires proper attribution to the original author in the credits of the project where they are used.
+
+------------------------------------------------------------
+
+Licencia de Uso Gratuito para Proyectos Derivados
+
+Uso permitido: Los assets pueden ser utilizados en proyectos comerciales y no comerciales, siempre que formen parte de un proyecto mayor (como un videojuego, animación, aplicación o cualquier otro proyecto derivado).
+
+Redistribución: Se permite la redistribución de los assets, pero es obligatorio dar créditos visibles al autor original.
+Prohibición de venta directa: No se permite la venta de los assets tal como están, ya sea en su forma original o modificada, si no forman parte de un proyecto mayor.
+
+Modificaciones: Se permite la modificación de los assets siempre y cuando sean utilizados como parte de un proyecto más grande. Las versiones modificadas no pueden ser vendidas o distribuidas de forma independiente.
+
+Atribución: El uso de los assets requiere la atribución adecuada, indicando al autor original de los assets en los créditos del proyecto donde se utilicen.
+

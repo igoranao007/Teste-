@@ -211,3 +211,16 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - **Cena 68 v3 (25/11)**: toda em POV do Adryan, continuidade da 67, porta fechada com as mãos (Gusta puxa, Adryan bate), volante, botão
   (o Igor contorna a cadeira caída), PANCADA → KATANA → esquiva em 3 tempos → no chão respirando. 30 s. Plano em
   `entrega/ep1/PLANO_SEQUENCIA_BUNKER.md`. 63 e 64: os planos "de cima" (fichas, fita) viraram POV do Adryan.
+
+## 10. Revisão do diretor (30/11) — sala do Igor
+- **65/66: voltam à versão 1** (câmeras no Igor e no computador, como o plano 54/55 do "Projeto Mogg" — "era melhor"); o POV fica guardado em
+  `videos/65-ep1-computador/index_v2_pov.html` e `videos/66-ep1-tela/index_v2_pov.html`. Exceção ao manual decidida pelo diretor.
+- **Sirene**: "muito alta" e rápida → gravação CC0 da internet ("Sirens and alarm noise", OpenGameArt; `material/sons/sirene/FONTES.md`),
+  ciclo de ~3,5 s com pausa, ~18–20 dB abaixo das falas.
+- **Ritmo**: "cenas muito rushadas" → 65 (16→19 s), 66 (9→11 s), 68 (30→40,5 s) com respiro entre falas e ações.
+- **68**: mãos do Adryan no volante sem bug (pegadas de 90°); porta "torta" → volante e placa centrados, reforço fora do volante; clímax da
+  KATANA: três pancadas (a porta treme e amassa), a lâmina rasga o aço com estrondo, faíscas, tranco de câmera, olhar travado + zumbido no
+  ouvido, esquiva em 3 tempos, no chão respirando; a lâmina recua devagar. Katana = "Low Poly Katana" de archiso64 (itch.io), modificada em
+  amarelo (`tools/blender/katana_amarela.py`; crédito em `material/CREDITOS.md`).
+- **67: o DOM na tela** = silhueta preta de chapéu de aba larga e dois olhos vermelhos (referência do diretor em
+  `material/producao/minisserie/dom/`), pra ele não ser revelado. Os olhos acendem quando ele fala.

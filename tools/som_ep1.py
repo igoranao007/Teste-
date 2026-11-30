@@ -157,13 +157,17 @@ def cena63():
 
 SCI = 'material/modelos/oga/sci-fi-sfx/'                                                   # 50 CC0 sci-fi SFX (OpenGameArt, CC0)
 def sirene(dur=12.0):
-    """SIRENE de bunker sintetizada (duas notas alternando + um pouco de distorção de alto-falante): audio/voz/ep1/mix/sirene.wav"""
-    out = f'audio/voz/ep1/mix/sirene_{int(dur)}s.wav'
+    """SIRENE do bunker: gravação CC0 da internet (material/sons/sirene/FONTES.md) — sobe, segura e some, ciclo de ~3,5 s com pausa
+    (pedido do diretor, 30/11: a sintetizada antiga era rápida e alta demais). Repete com emenda suave até 'dur'."""
+    out = f'audio/voz/ep1/mix/sirene_cc0_{int(dur)}s.wav'
     if os.path.exists(out): return out
-    sr = 48000; t = np.arange(int(sr * dur)) / sr; f = np.where((t * 1.6) % 1 < .5, 660, 520) * (1 + .01 * np.sin(2 * np.pi * 5 * t))
-    ph = 2 * np.pi * np.cumsum(f) / sr; x = np.sign(np.sin(ph)) * .5 + .5 * np.sin(ph * 2)
-    x = np.tanh(2.5 * x) * .5; x[:int(sr * .05)] *= np.linspace(0, 1, int(sr * .05))
-    wavfile.write(out, sr, (x * 32767 * .7).astype(np.int16)); return out
+    tmp = 'audio/voz/ep1/mix/_sirene_fonte.wav'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', 'material/sons/sirene/oga_sirens_alarm_noise.mp3', '-ac', '1', '-ar', '48000', tmp], check=True)
+    sr, x = wavfile.read(tmp); x = x.astype(np.float64) / 32768; os.remove(tmp)
+    n, cf = int(sr * dur), int(sr * .4); y = x.copy()
+    while len(y) < n + cf: r = np.linspace(0, 1, cf); y = np.concatenate([y[:-cf], y[-cf:] * (1 - r) + x[:cf] * r, x[cf:]])
+    y = y[:n]; y[:int(sr * .08)] *= np.linspace(0, 1, int(sr * .08)); y = y / (np.max(np.abs(y)) + 1e-9) * .7
+    wavfile.write(out, sr, (y * 32767).astype(np.int16)); return out
 
 # ═══ 64 · A FITA (POV) ═══ (som do plano 53 do v4)
 def cena64():
@@ -175,23 +179,22 @@ def cena64():
 
 # ═══ 65 · O COMPUTADOR NOVO ═══ (som do plano 54 do v4 + o clique do mouse + a fala nova)
 def cena65():
-    c = Cena('65-ep1-computador', 16)
-    c.cue('drone', 0, d=16, root=31, gain=-6); c.cue('cut', 2.65, gain=-7); c.cue('turbina', 2.7, d=1.3, gain=-9); c.cue('ui_blip', 3.2); c.cue('lamp_click', 3.7, gain=2); c.cue('rede', 3.7, d=12, gain=-6)
+    c = Cena('65-ep1-computador', 19)
+    c.cue('drone', 0, d=19, root=31, gain=-6); c.cue('cut', 2.65, gain=-7); c.cue('turbina', 2.7, d=1.3, gain=-9); c.cue('ui_blip', 3.2); c.cue('lamp_click', 3.7, gain=2); c.cue('rede', 3.7, d=15, gain=-6)
     t = 0.0
-    while t < 4: c.cue('type', 4.5 + t, gain=3); t += .13 + (np.sin(t * 37) + 1) * .05
-    c.passos(.8, 4.6, 1.69, 'adryan', 'carpete', gain=-4)                                   # POV: o Adryan dá a volta pela mesa até o ponto A
-    c.cue('click', 12.4, gain=4)                                                           # o clique do mouse
-    for t in (12.8, 13.6, 14.4): c.cue('ui_blip', t)
-    c.cue('chiado', 13, d=3, gain=-3)
+    while t < 4.6: c.cue('type', 4.5 + t, gain=3); t += .13 + (np.sin(t * 37) + 1) * .05
+    c.cue('click', 14.6, gain=4)                                                           # o clique do mouse
+    for t in (15.2, 16.0, 16.8): c.cue('ui_blip', t)
+    c.cue('chiado', 15.1, d=3.9, gain=-3)
     f = escolhida('igor', 'i66')
-    if f: c.fala(f, 9.0, 'igor', 'Preciso apagar imediatamente os experimentos que o Wallen fez.')
+    if f: c.fala(f, 10.2, 'igor', 'Preciso apagar imediatamente os experimentos que o Wallen fez.')
     c.gravar(); return c
 
 # ═══ 66 · TELA ARG-14 ═══ (som do plano 55 do v4)
 def cena66():
-    c = Cena('66-ep1-tela', 9)
-    c.cue('ui_blip', .3); c.cue('ui_blip', 1.2); c.cue('click', 3.4, gain=6); c.cue('ui_blip', 3.85); c.cue('chiado', 0, d=9, gain=-4)
-    for k in range(20): c.cue('tick', 4 + k * .24)
+    c = Cena('66-ep1-tela', 11)
+    c.cue('ui_blip', .45); c.cue('ui_blip', 1.65); c.cue('click', 4.4, gain=6); c.cue('ui_blip', 4.85); c.cue('chiado', 0, d=11, gain=-4)
+    for k in range(25): c.cue('tick', 5.0 + k * .24)
     c.gravar(); return c
 
 # ═══ 67 · O DOM, A QUEDA E A SIRENE ═══
@@ -209,34 +212,40 @@ def cena67():
     f = escolhida('igor', 'i70')
     if f: c.fala(f, 16.6, 'igor', 'Malditos! Eles me acharam!')
     c.passos(13.85, 15.25, 1.27, 'adryan', 'carpete', gain=-5)                              # recua pro meio da sala com a sirene
-    c.sirene(13.5, 7.5, ganho=-6)                                                          # SIRENE (abaixa sob as falas)
+    c.sirene(13.5, 7.5, ganho=-19)                                                         # SIRENE (abaixa sob as falas)
     c.gravar(); return c
 
-# ═══ 68 · A PORTA-BUNKER, O BOTÃO, A SALA SECRETA E A KATANA (POV do Adryan) ═══
+# ═══ 68 · A PORTA-BUNKER, O BOTÃO, A SALA SECRETA E A KATANA (POV do Adryan) — v4 (30/11): 40,5 s, mais respiro, clímax ═══
 def cena68():
-    c = Cena('68-ep1-porta', 30)
-    for t, quem, id_, txt in ((.6, 'igor', 'i71c', 'Fecha essa porta imediatamente!'), (4.1, 'adryan', 'a71', 'Mas é o Nicolas, ele tá só!'),
-                              (7.0, 'igor', 'i71b', 'Ele vai ficar bem. O Nicolas conhece os procedimentos de sobrevivência.'),
-                              (13.6, 'gusta', 'g71', 'Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer.')):
+    c = Cena('68-ep1-porta', 40.5)
+    for t, quem, id_, txt in ((1.0, 'igor', 'i71c', 'Fecha essa porta imediatamente!'), (5.2, 'adryan', 'a71', 'Mas é o Nicolas, ele tá só!'),
+                              (8.6, 'igor', 'i71b', 'Ele vai ficar bem. O Nicolas conhece os procedimentos de sobrevivência.'),
+                              (16.4, 'gusta', 'g71', 'Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer.')):
         f = (escolhida(quem, 'i71a') if id_ == 'i71c' else None) or escolhida(quem, id_)
         if f: c.fala(f, t, quem, txt)
-    c.passos(11.8, 13.2, .55, 'adryan', 'carpete', gain=-2); c.passos(12.2, 13.1, .75, 'gusta', 'carpete', gain=-3)    # vai pra porta; o Gusta entra na frente
-    c.cue('hit_soft', 13.15, gain=-8)                                                         # o tranco: as mãos do Gusta nos ombros
-    c.passos(18.0, 19.2, 1.3, 'adryan', 'carpete', gain=-3); c.passos(18.0, 18.8, .35, 'gusta', 'carpete', gain=-4)
-    c.som(OGA + 'metal_07.ogg', 19.0, ganho=-10); c.cue('range', 19.05, d=1.3, gain=-2)       # a folha de aço começa a girar (rangido)
-    c.som(OGA + 'slam_04.ogg', 20.4, ganho=2); c.cue('estrondo', 20.4, d=.8, gain=-4)         # a porta BATE
-    c.passos(20.6, 21.1, .4, 'adryan', 'carpete', gain=-5)
-    c.som(OGA + 'tools_02.ogg', 21.2, ganho=-6); c.som(OGA + 'machine_02.ogg', 21.4, ganho=-10); c.som(OGA + 'key_open_01.ogg', 22.55, ganho=-2)   # volante · trincos
-    c.cue('click', 23.0, gain=6); c.som(SCI + 'retro_beep_03.ogg', 23.05, ganho=-4)          # o BOTÃO
-    for k in range(4): c.som(SCI + 'beep_02.ogg', 23.3 + k * .55, ganho=-12)                # alerta
-    c.som(SCI + 'teleport_02.ogg', 23.1, ganho=-6); c.cue('sobe', 23.1, d=2.6, root=31, sem=5, gain=-6)   # a estante desliza
-    c.som(OGA + 'slam_06.ogg', 23.7, ganho=0); c.som(OGA + 'metal_03.ogg', 23.72, ganho=-2); c.cue('estrondo', 23.7, d=.7, gain=-5)   # PANCADA do lado de fora
-    c.cue('lamina', 24.3); c.cue('vibra', 24.42, d=1.6); c.cue('braam', 24.3, d=3.6, root=29, gain=-3)                                # a KATANA atravessa
-    c.cue('whoosh_in', 24.45, gain=-4)                                                        # o Adryan se joga (cedência)
-    c.cue('baque_corpo', 25.2, gain=-2); c.cue('baque_corpo', 25.35, gain=0)                  # o Gusta e o Adryan no chão
-    c.cue('respira', 25.5, d=4.4, ritmo=1.7, forte=1.0); c.cue('heart', 26.1, gain=-6); c.cue('heart', 26.9, gain=-7); c.cue('heart', 27.8, gain=-8)
-    c.som(SCI + 'loop_machine_02.ogg', 25.2, ganho=-16)                                       # as telas da sala secreta
-    c.sirene(0, 30, ganho=-8, abafar=25.35)                                                   # a sirene continua (abaixa nas falas; ABAFADA no chão)
+    c.passos(13.6, 15.0, .55, 'adryan', 'carpete', gain=-2); c.passos(14.0, 14.9, .75, 'gusta', 'carpete', gain=-3); c.cue('hit_soft', 14.95, gain=-8)
+    c.passos(21.7, 22.9, 1.3, 'adryan', 'carpete', gain=-3); c.passos(21.7, 22.5, .35, 'gusta', 'carpete', gain=-4)
+    c.som(OGA + 'metal_07.ogg', 22.7, ganho=-10); c.cue('range', 22.75, d=1.3, gain=-2)                # a folha de aço gira
+    c.som(OGA + 'slam_04.ogg', 24.1, ganho=2); c.cue('estrondo', 24.1, d=.8, gain=-4)                  # a porta BATE
+    c.passos(24.3, 24.8, .4, 'adryan', 'carpete', gain=-5)
+    for k in range(4): c.som(OGA + 'tools_02.ogg', 25.05 + k * .6, ganho=-8)                          # o volante, golpe a golpe
+    c.som(OGA + 'machine_02.ogg', 25.1, ganho=-12); c.som(OGA + 'key_open_01.ogg', 27.4, ganho=-2)     # trincos
+    c.cue('respira', 27.45, d=1.0, ritmo=1.2, forte=.5)
+    c.cue('click', 28.85, gain=6); c.som(SCI + 'retro_beep_03.ogg', 28.9, ganho=-4)                    # o BOTÃO
+    for k in range(3): c.som(SCI + 'beep_02.ogg', 29.15 + k * .55, ganho=-12)
+    c.som(SCI + 'teleport_02.ogg', 28.95, ganho=-6); c.cue('sobe', 28.95, d=2.6, root=31, sem=5, gain=-6)
+    c.som(SCI + 'loop_machine_02.ogg', 30.4, ganho=-16)
+    # PANCADAS do lado de fora (cada uma mais forte) · a KATANA
+    for t, arq, met, g in ((30.0, 'slam_06.ogg', 'metal_03.ogg', 0), (31.1, 'slam_05.ogg', 'metal_05.ogg', 2), (31.9, 'slam_07.ogg', 'metal_09.ogg', 4)):
+        c.som(OGA + arq, t, ganho=g); c.som(OGA + met, t + .02, ganho=g - 3); c.cue('estrondo', t, d=.8, gain=-6 + g)
+    c.cue('hit_low', 31.9, gain=-2)
+    c.cue('lamina', 32.6, gain=2); c.cue('estrondo', 32.6, d=1.6, gain=1); c.cue('boom', 32.6, gain=-2); c.cue('braam', 32.62, d=4.0, root=29, gain=-2)
+    c.cue('vibra', 32.72, d=2.2); c.cue('zumbido', 32.75, d=5.0)                                     # a lâmina vibrando · o ouvido zunindo
+    c.cue('heart', 33.0, gain=-5); c.cue('whoosh_in', 33.7, gain=-4)                                   # ele se joga
+    c.cue('baque_corpo', 33.4, gain=-3); c.cue('baque_corpo', 34.5, gain=0)                            # o Gusta e o Adryan no chão
+    c.cue('respira', 34.6, d=5.6, ritmo=1.6, forte=1.0); c.cue('heart', 35.2, gain=-6); c.cue('heart', 36.0, gain=-7); c.cue('heart', 36.9, gain=-8)
+    c.cue('range', 37.6, d=1.0, gain=-6); c.som(OGA + 'metal_10.ogg', 37.65, ganho=-9)               # a lâmina RECUA (raspando no aço)
+    c.sirene(0, 40.5, ganho=-21, abafar=32.6)                                                          # a sirene (CC0) baixa; abafada depois do estrondo
     c.gravar(); return c
 
 CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68}

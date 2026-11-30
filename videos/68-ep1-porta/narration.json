@@ -2,113 +2,155 @@
  "segments": [
   {
    "file": "audio/voz/ep1/mix/68_00.wav",
-   "start": 0.6,
+   "start": 1.0,
    "dur": 3.32
   },
   {
    "file": "audio/voz/ep1/mix/68_01.wav",
-   "start": 4.1,
+   "start": 5.2,
    "dur": 2.6
   },
   {
    "file": "audio/voz/ep1/mix/68_02.wav",
-   "start": 7.0,
+   "start": 8.6,
    "dur": 4.64
   },
   {
    "file": "audio/voz/ep1/mix/68_03.wav",
-   "start": 13.6,
+   "start": 16.4,
    "dur": 4.32
   },
   {
    "file": "audio/voz/ep1/mix/68_04.wav",
-   "start": 19.0,
+   "start": 22.7,
    "dur": 0.74,
    "ganho": -10
   },
   {
    "file": "audio/voz/ep1/mix/68_05.wav",
-   "start": 20.4,
+   "start": 24.1,
    "dur": 0.3,
    "ganho": 2
   },
   {
    "file": "audio/voz/ep1/mix/68_06.wav",
-   "start": 21.2,
+   "start": 25.05,
    "dur": 0.55,
-   "ganho": -6
+   "ganho": -8
   },
   {
    "file": "audio/voz/ep1/mix/68_07.wav",
-   "start": 21.4,
-   "dur": 0.53,
-   "ganho": -10
+   "start": 25.65,
+   "dur": 0.55,
+   "ganho": -8
   },
   {
    "file": "audio/voz/ep1/mix/68_08.wav",
-   "start": 22.55,
-   "dur": 0.43,
-   "ganho": -2
+   "start": 26.25,
+   "dur": 0.55,
+   "ganho": -8
   },
   {
    "file": "audio/voz/ep1/mix/68_09.wav",
-   "start": 23.05,
-   "dur": 0.53,
-   "ganho": -4
+   "start": 26.85,
+   "dur": 0.55,
+   "ganho": -8
   },
   {
    "file": "audio/voz/ep1/mix/68_10.wav",
-   "start": 23.3,
-   "dur": 0.41,
+   "start": 25.1,
+   "dur": 0.53,
    "ganho": -12
   },
   {
    "file": "audio/voz/ep1/mix/68_11.wav",
-   "start": 23.85,
-   "dur": 0.41,
-   "ganho": -12
+   "start": 27.4,
+   "dur": 0.43,
+   "ganho": -2
   },
   {
    "file": "audio/voz/ep1/mix/68_12.wav",
-   "start": 24.4,
-   "dur": 0.41,
-   "ganho": -12
+   "start": 28.9,
+   "dur": 0.53,
+   "ganho": -4
   },
   {
    "file": "audio/voz/ep1/mix/68_13.wav",
-   "start": 24.95,
+   "start": 29.15,
    "dur": 0.41,
    "ganho": -12
   },
   {
    "file": "audio/voz/ep1/mix/68_14.wav",
-   "start": 23.1,
+   "start": 29.7,
+   "dur": 0.41,
+   "ganho": -12
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_15.wav",
+   "start": 30.25,
+   "dur": 0.41,
+   "ganho": -12
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_16.wav",
+   "start": 28.95,
    "dur": 1.74,
    "ganho": -6
   },
   {
-   "file": "audio/voz/ep1/mix/68_15.wav",
-   "start": 23.7,
-   "dur": 0.45,
-   "ganho": 0
-  },
-  {
-   "file": "audio/voz/ep1/mix/68_16.wav",
-   "start": 23.72,
-   "dur": 0.35,
-   "ganho": -2
-  },
-  {
    "file": "audio/voz/ep1/mix/68_17.wav",
-   "start": 25.2,
+   "start": 30.4,
    "dur": 3.2,
    "ganho": -16
   },
   {
+   "file": "audio/voz/ep1/mix/68_18.wav",
+   "start": 30.0,
+   "dur": 0.45,
+   "ganho": 0
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_19.wav",
+   "start": 30.02,
+   "dur": 0.35,
+   "ganho": -3
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_20.wav",
+   "start": 31.1,
+   "dur": 0.36,
+   "ganho": 2
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_21.wav",
+   "start": 31.12,
+   "dur": 0.84,
+   "ganho": -1
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_22.wav",
+   "start": 31.9,
+   "dur": 0.67,
+   "ganho": 4
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_23.wav",
+   "start": 31.92,
+   "dur": 0.67,
+   "ganho": 1
+  },
+  {
+   "file": "audio/voz/ep1/mix/68_24.wav",
+   "start": 37.65,
+   "dur": 0.73,
+   "ganho": -9
+  },
+  {
    "file": "audio/voz/ep1/mix/68_sirene.wav",
    "start": 0,
-   "dur": 30.0,
-   "ganho": -8
+   "dur": 40.5,
+   "ganho": -21
   }
  ]
 }
