@@ -205,13 +205,14 @@ window.SETUP = async () => {
     // ── KATANA → olhar TRAVADO na lâmina (T_KAT–T_TRAVA) → ESQUIVA em 3 tempos (cedência → impacto em T_CAI) → no chão
     Ad.obj.visible = false;
     if (!E0) { Ad.obj.visible = true; Ad.obj.position.set(AD_VOLANTE[0], 0, AD_VOLANTE[1]); Ad.obj.rotation.y = ang(AD_VOLANTE[0], AD_VOLANTE[1], PORTA_C.x, PORTA_C.z); Ad.pose('idle', T_KAT + 30); E0 = B.olho(); Ad.obj.visible = false; }
-    const LAM = FURO.clone().add(v3(0, -.03, -.22)), K1 = E0.clone().add(v3(.03, .03, -.2)), K2 = v3(-.5, .95, 2.5), K3 = v3(-.62, .32, 2.12);   // cai pra trás, de frente pra porta: no chão a porta e a placa ficam RETAS
+    const LAM = FURO.clone().add(v3(0, -.03, -.22)), K1 = E0.clone().add(v3(.03, .03, -.2)), K2 = v3(-.5, .95, 2.5), K3 = v3(-.74, .32, 2.12);   // cai pra trás, de frente pra porta: no chão a porta e a placa ficam RETAS
     const s1 = P.suave(T_KAT, T_KAT + .18, t), s2 = P.suave(T_TRAVA, T_CAI - .2, t), s3 = P.clamp((t - (T_CAI - .2)) / .2);
     const pos = E0.clone().lerp(K1, s1).lerp(K2, s2 * s2).lerp(K3, s3 * s3);
     const golpe = decai(t, T_KAT, 6, 38), impacto = decai(t, T_CAI, 9, 60), resp = t > T_CAI ? Math.sin((t - T_CAI) * 2 * Math.PI * 1.45) * (1 - .35 * P.suave(T_CAI, 40, t)) : 0;
     const travado = env(t, T_KAT + .2, T_KAT + .3, T_TRAVA, T_TRAVA + .1);                       // ofegante, imóvel, só o tremor da respiração
     pos.x += .05 * golpe; pos.y += .03 * golpe + .035 * impacto + .013 * resp + .004 * travado * Math.sin(t * 31); pos.z -= .02 * golpe;
     const alvo = LAM.clone().lerp(v3(-.55, .25, 2.95), .55 * env(t, T_TRAVA + .1, T_TRAVA + .5, T_CAI, T_CAI + .6));
+    alvo.lerp(v3(GEO.PORTA[0] - .08, 1.5, GEO.PORTA[1]), .5 * s3);                                   // no chão: de FRENTE pra porta (placa e porta retas), a lâmina no alto do quadro
     alvo.y += .02 * resp + .06 * golpe; alvo.x -= .05 * golpe;
     const roll = .2 * s2 * (1 - s3) + .08 * golpe + .02 * impacto;                       // horizonte inclina na queda; no chão quase reto (placa reta)
     S.camera.position.copy(pos); S.camera.up.set(Math.sin(roll), Math.cos(roll), 0); S.camera.lookAt(alvo);
