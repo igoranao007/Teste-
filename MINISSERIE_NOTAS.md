@@ -289,3 +289,8 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   caixa escura embaixo); falas longas divididas por frase. 62 legendas, conferidas por transcrição em 4 pontos. Saídas:
   `entrega/ep1/EP1_the_green_path_legendas_v1.ass` (gravada no vídeo → `EP1_the_green_path_completo_v2_legendado.mp4`, fora do git como o v1) e
   `entrega/ep1/EP1_the_green_path_legendas_v1.srt` (pra subir no YouTube como legenda que liga/desliga). O trailer-teste: o diretor não gostou (era teste).
+- **TRAILER OFICIAL v1 (01/12)**: diretiva completa do diretor (Toca do Anão; estreia YouTube 11/12/2026 20h30). Trilha = teaser de Backrooms sem
+  vozes (Demucs); narração = voz do diretor (autorizado) em rádio militar, 3 versões (A original · B clonada · C mista); 6 cenas novas (videos/80–85:
+  carro com rodas/suspensão · posto · Igor no PC com mouse que anda · base do Dom vazia com o alerta de Casmiron · sala destruída com a passagem
+  aberta · BANDEIRA DE BARLOTH em tecido simulado queimando com sangue); Toca do Anão no lugar da A24; logo TGP sobre a bandeira. Relatório:
+  `entrega/trailer/AUDITORIA_TRAILER_v1.md`. Montagem: `tools/trailer_oficial.py`.

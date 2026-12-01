@@ -1,0 +1,171 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER OFICIAL · CENA 06 · A BANDEIRA DA ILHA DE BARLOTH (01/12). Diretor: "a cena mais importante emocionalmente" — a bandeira original
+     (material/producao/minisserie/bandeira_ilha_de_barloth.png) vira TECIDO FÍSICO: simulação de pano (Verlet: partículas + restrições
+     estruturais/cisalhamento/dobra, presa no mastro, gravidade, vento com rajadas), e QUEIMA: cada ponto do pano tem o instante em que o fogo
+     chega (frentes que nascem nas pontas e avançam com ruído) — o pano ESCURECE (carvão), a borda vira BRASA, abre BURACO, e as ligações
+     queimadas SE SOLTAM (o pano rasga de verdade e pedaços caem). Chamas, fumaça, cinza e brasas saem da frente do fogo; a luz do fogo ilumina
+     o pano. SANGUE respinga e escorre (máscara pintada no tecido, molhada/escura). Tudo calculado do tempo (determinístico): a simulação
+     é refeita do zero se o tempo voltar. ?cam=… (inspeção) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:13.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 38, cam: [0, 1.1, 5.2], alvo: [0, 1.1, 0], fundo: '#040202', divisor: 3, nevoa: { cor: '#0b0504', perto: 6, longe: 22 } }), cena = S.scene;
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z), hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const suave = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  // ── a bandeira (textura original, sem filtro: PS1)
+  const tex = await new THREE.TextureLoader().loadAsync('../../material/producao/minisserie/bandeira_ilha_de_barloth.png');
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.colorSpace = THREE.NoColorSpace;
+  // ── o PANO: NX×NY partículas, 3,0 × 2,0 m (a proporção da imagem 1536×1024), preso no mastro pela borda esquerda
+  const NX = 46, NY = 31, LX = 3.0, LY = 2.0, X0 = -1.55, Y0 = .35, dx = LX / (NX - 1), dy = LY / (NY - 1);
+  const N = NX * NY, pos = new Float32Array(N * 3), prv = new Float32Array(N * 3), fixo = new Uint8Array(N);
+  const id = (i, j) => j * NX + i;
+  const restricoes = [];
+  const liga = (a, b, k) => { const ax = pos[a * 3] - pos[b * 3], ay = pos[a * 3 + 1] - pos[b * 3 + 1], az = pos[a * 3 + 2] - pos[b * 3 + 2]; restricoes.push([a, b, Math.hypot(ax, ay, az), k]); };
+  // o instante em que o fogo chega em cada ponto: 3 focos (a ponta de baixo, a de cima, o meio de baixo) + ruído (frente irregular)
+  const FOCOS = [[.97, .05, .6], [.95, .95, 3.4], [.6, .0, 5.6], [.15, .02, 9.0]], VEL = .105;
+  const queima = new Float32Array(N);
+  const ruido = (u, v) => .5 * Math.sin(u * 13.1 + v * 7.3) * Math.sin(v * 11.7 - u * 5.2) + .35 * Math.sin(u * 29.3 - v * 23.1) + .2 * (hash(Math.floor(u * 40) + Math.floor(v * 40) * 57) - .5);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const u = i / (NX - 1), v = j / (NY - 1); let b = 99;
+    for (const [fu, fv, ft] of FOCOS) b = Math.min(b, ft + Math.hypot((u - fu) * 1.5, v - fv) / VEL);
+    queima[id(i, j)] = b + 1.1 * ruido(u, v); }
+  const reset = () => { for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = id(i, j) * 3; pos[k] = X0 + i * dx; pos[k + 1] = Y0 + j * dy; pos[k + 2] = 0; prv[k] = pos[k]; prv[k + 1] = pos[k + 1]; prv[k + 2] = 0; fixo[id(i, j)] = i === 0 ? 1 : 0; } };
+  reset(); restricoes.length = 0;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    if (i < NX - 1) liga(id(i, j), id(i + 1, j), 1); if (j < NY - 1) liga(id(i, j), id(i, j + 1), 1);
+    if (i < NX - 1 && j < NY - 1) { liga(id(i, j), id(i + 1, j + 1), .6); liga(id(i + 1, j), id(i, j + 1), .6); }
+    if (i < NX - 2) liga(id(i, j), id(i + 2, j), .15); if (j < NY - 2) liga(id(i, j), id(i, j + 2), .15); }
+  // um RASGO de tensão: o vento abre o pano da borda direita pra dentro (linha em v≈.55), aos poucos, a partir de 5,2 s
+  const RASGO = (a, b) => { const ia = a % NX, ja = Math.floor(a / NX), ib = b % NX, jb = Math.floor(b / NX); const vm = (ja + jb) / 2 / (NY - 1), um = (ia + ib) / 2 / (NX - 1);
+    if (ja === jb) return 99; if (Math.abs(vm - (.55 + .05 * Math.sin(um * 9))) > .02) return 99; return 5.2 + (1 - um) * 4.2; };
+  const rasgaEm = restricoes.map(([a, b]) => RASGO(a, b));
+  // ── simulação (Verlet), passo fixo; o vento: +x com rajadas e um pouco de ondulação
+  const G = -2.4, DT = 1 / 120, ITER = 6, AMORT = .988;
+  let tSim = -3.0;                                               // 3 s de "pré-rolagem": no 1º quadro o pano já está tremulando
+  const vento = (t, x, y) => { const raj = .55 + .45 * Math.sin(t * .9) * Math.sin(t * .37 + 1) + .25 * Math.sin(t * 2.3 + y * 1.7);
+    return [5.8 * (.75 + .4 * raj) + .8 * Math.sin(t * 3.1 + y * 2 + x), .5 * Math.sin(t * 1.7 + x * 1.3), 2.4 * Math.sin(t * 2.6 + x * 2.3 + y * .7) * (.6 + .5 * raj)]; };
+  const ativo = (k, t) => t < queima[k] + .22;
+  const passo = t => {
+    for (let n = 0; n < N; n++) { if (fixo[n]) continue; const k = n * 3, x = pos[k], y = pos[k + 1], z = pos[k + 2];
+      const [wx, wy, wz] = ativo(n, t) ? vento(t, x, y) : [vento(t, x, y)[0] * .3, 0, 0];
+      const vx = (x - prv[k]) * AMORT, vy = (y - prv[k + 1]) * AMORT, vz = (z - prv[k + 2]) * AMORT;
+      prv[k] = x; prv[k + 1] = y; prv[k + 2] = z;
+      pos[k] = x + vx + wx * DT * DT; pos[k + 1] = y + vy + (G + wy) * DT * DT + (t > queima[n] - .4 && ativo(n, t) ? .8 * DT * DT : 0); pos[k + 2] = z + vz + wz * DT * DT; }
+    for (let it = 0; it < ITER; it++) for (let r = 0; r < restricoes.length; r++) { const [a, b, L, kk] = restricoes[r];
+      if (!ativo(a, t) || !ativo(b, t) || t > rasgaEm[r]) continue;
+      const ka = a * 3, kb = b * 3, ex = pos[kb] - pos[ka], ey = pos[kb + 1] - pos[ka + 1], ez = pos[kb + 2] - pos[ka + 2], d = Math.hypot(ex, ey, ez) || 1e-6, f = (d - L) / d * .5 * kk;
+      const wa = fixo[a] ? 0 : 1, wb = fixo[b] ? 0 : 1, sw = wa + wb || 1;
+      pos[ka] += ex * f * wa * 2 / sw; pos[ka + 1] += ey * f * wa * 2 / sw; pos[ka + 2] += ez * f * wa * 2 / sw;
+      pos[kb] -= ex * f * wb * 2 / sw; pos[kb + 1] -= ey * f * wb * 2 / sw; pos[kb + 2] -= ez * f * wb * 2 / sw; }
+    for (let n = 0; n < N; n++) { if (pos[n * 3 + 1] < -2.6) { pos[n * 3 + 1] = -2.6; prv[n * 3 + 1] = -2.6; } } };
+  const simularAte = t => { if (t < tSim - 1e-6) { reset(); tSim = -3.0; } while (tSim < t) { passo(tSim); tSim += DT; } };
+  // ── a malha do pano
+  const geo = new THREE.BufferGeometry(), uvs = new Float32Array(N * 2), ind = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { uvs[id(i, j) * 2] = i / (NX - 1); uvs[id(i, j) * 2 + 1] = j / (NY - 1); }
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1); ind.push(a, b, d, a, d, c); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); geo.setAttribute('queima', new THREE.BufferAttribute(queima, 1)); geo.setIndex(ind);
+  // ── a máscara de SANGUE (pintada num canvas, em coordenadas do pano): respingos que chegam e escorrem pra baixo com o tempo
+  const SC = document.createElement('canvas'); SC.width = 384; SC.height = 256; const sx = SC.getContext('2d'), stex = new THREE.CanvasTexture(SC); stex.magFilter = stex.minFilter = THREE.LinearFilter; stex.flipY = true;
+  const RESP = [[.62, .8, 1.3, 1.0], [.38, .66, 2.4, .8], [.75, .48, 3.3, .7], [.5, .9, 4.4, .9], [.27, .4, 5.6, .6], [.58, .6, 6.8, .75]];   // (u, v, instante, tamanho)
+  const sangue = t => { sx.clearRect(0, 0, 384, 256);
+    for (let r = 0; r < RESP.length; r++) { const [u, v, t0, s] = RESP[r]; if (t < t0) continue; const x = u * 384, y = (1 - v) * 256, R = P.rng(900 + r), k = Math.min(1, (t - t0) / .08);
+      sx.fillStyle = '#fff'; sx.globalAlpha = 1;
+      sx.beginPath(); sx.ellipse(x, y, 9 * s * k, 7 * s * k, R() * 3, 0, Math.PI * 2); sx.fill();
+      for (let g = 0; g < 14; g++) { const a = R() * Math.PI * 2, d = (10 + R() * 26) * s * k; sx.beginPath(); sx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * .8, (1 + R() * 2.6) * s, 0, Math.PI * 2); sx.fill(); }
+      // escorre: 2–4 filetes descendo (v diminui), devagar, cada vez mais finos
+      for (let f = 0; f < 2 + (r % 3); f++) { const L = Math.min(150, (t - t0 - .15) * (26 + 18 * R())) * s, ox = x + (R() - .5) * 14 * s, w0 = (2.5 + R() * 2.5) * s; if (L <= 0) continue;
+        sx.beginPath(); sx.moveTo(ox - w0 / 2, y); for (let q = 0; q <= 10; q++) { const yy = y + L * q / 10; sx.lineTo(ox + 2 * Math.sin(yy * .09 + f) - w0 * (1 - q / 12) / 2, yy); }
+        for (let q = 10; q >= 0; q--) { const yy = y + L * q / 10; sx.lineTo(ox + 2 * Math.sin(yy * .09 + f) + w0 * (1 - q / 12) / 2, yy); } sx.fill();
+        sx.beginPath(); sx.ellipse(ox + 2 * Math.sin((y + L) * .09 + f), y + L, w0 * .7, w0 * .95, 0, 0, Math.PI * 2); sx.fill(); } }
+    stex.needsUpdate = true; };
+  // ── o material do pano: textura + carvão + brasa + buraco + sangue molhado, iluminado pela LUZ DO FOGO (e um pouco de luz fria da noite)
+  const U = { uTex: { value: tex }, uSangue: { value: stex }, uT: { value: 0 }, uFogo: { value: v3(1, .5, .6) }, uFogoI: { value: 1 }, uOlho: { value: v3() } };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide,
+    vertexShader: `attribute float queima; varying vec2 vUv; varying float vQ; varying vec3 vP; varying vec3 vN;
+      void main(){ vUv = uv; vQ = queima; vP = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex, uSangue; uniform float uT, uFogoI; uniform vec3 uFogo, uOlho; varying vec2 vUv; varying float vQ; varying vec3 vP; varying vec3 vN;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      void main(){
+        float q = vQ + 0.55 * (rn(vUv * 38.0) - 0.5) + 0.25 * (rn(vUv * 110.0) - 0.5);      // a frente do fogo, irregular (fibra do pano)
+        float d = uT - q;                                                                          // > 0: já queimou
+        if (d > 0.18) discard;                                                                     // buraco
+        vec3 c = texture2D(uTex, vUv).rgb;
+        c *= 0.86 + 0.14 * rn(vUv * vec2(420.0, 280.0));                                           // a trama do tecido
+        float sg = texture2D(uSangue, vUv).r;
+        c = mix(c, vec3(0.17, 0.008, 0.012), smoothstep(0.15, 0.6, sg));                            // sangue (escuro, sem desenho animado)
+        float carvao = smoothstep(-1.1, -0.05, d);                                                  // escurece antes de queimar (chamuscado)
+        c = mix(c, vec3(0.06, 0.035, 0.025), carvao * 0.92);
+        vec3 N = normalize(vN); vec3 V = normalize(uOlho - vP); if (dot(N, V) < 0.0) N = -N;
+        vec3 Lf = normalize(uFogo - vP); float df = max(dot(N, Lf), 0.0) * 0.8 + 0.2; float dist = length(uFogo - vP);
+        vec3 luz = vec3(1.0, 0.55, 0.22) * uFogoI * df * (1.6 / (1.0 + 0.35 * dist * dist)) + vec3(0.10, 0.11, 0.16);
+        vec3 col = c * min(luz, vec3(1.25, 0.95, 0.75));
+        float espec = pow(max(dot(reflect(-Lf, N), V), 0.0), 18.0) * smoothstep(0.3, 0.7, sg);        // o sangue MOLHADO brilha com o fogo
+        col += vec3(0.9, 0.4, 0.22) * espec * 0.45 * uFogoI;
+        float brasa = smoothstep(-0.12, 0.0, d) * (1.0 - smoothstep(0.08, 0.18, d));                 // a borda que queima: brasa viva
+        col += vec3(1.6, 0.55, 0.12) * brasa * (0.75 + 0.25 * sin(uT * 23.0 + vUv.x * 40.0));
+        gl_FragColor = vec4(col, 1.0);
+      }` });
+  const pano = new THREE.Mesh(geo, mat); pano.frustumCulled = false; cena.add(pano);
+  const ceuTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#3a1206'); g.addColorStop(.25, '#1c0905'); g.addColorStop(.6, '#0b0505'); g.addColorStop(1, '#050304'); x.fillStyle = g; x.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
+  const ceu = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), new THREE.MeshBasicMaterial({ map: ceuTex, fog: false })); ceu.position.set(0, 2, -9); cena.add(ceu);
+  // o MASTRO (madeira escura) e um suporte no alto
+  cena.add(P.cilindro(.045, .055, 6.2, P.mat({ cor: '#2a1d14', corVertice: true }), { seg: 8, pos: [X0 - .05, -.3, 0] }));
+  cena.add(P.caixa(.09, .06, .09, P.mat({ cor: '#3a3a36' }), { pos: [X0 - .05, 2.42, 0] }));
+  // ── CHAMAS (billboards com chama procedural), FUMAÇA e BRASAS/CINZA: nascem na frente do fogo
+  const chamaMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } },
+    vertexShader: `attribute vec4 dado; varying vec2 vUv; varying vec4 vD; uniform float uT;
+      void main(){ vUv = uv; vD = dado; vec4 mv = modelViewMatrix * vec4(dado.xyz, 1.0); mv.xy += (uv - vec2(0.5, 0.15)) * vec2(0.34, 0.62) * position.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uT; varying vec2 vUv; varying vec4 vD;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      void main(){ vec2 p = vUv; float s = vD.w;
+        float n = rn(vec2(p.x * 5.0 + s * 17.0, p.y * 4.0 - uT * 6.0 + s * 9.0)) * 0.6 + rn(vec2(p.x * 11.0, p.y * 9.0 - uT * 11.0 + s)) * 0.4;
+        float forma = (1.0 - abs(p.x - 0.5) * 2.0 * (1.0 + p.y)) * (1.0 - p.y) * 1.6;
+        float f = smoothstep(0.35, 0.95, forma * (0.35 + n * 0.95)); if (f < 0.02) discard;
+        vec3 c = mix(vec3(0.85, 0.12, 0.02), vec3(1.0, 0.62, 0.15), smoothstep(0.2, 0.7, f)); c = mix(c, vec3(1.0, 0.92, 0.6), smoothstep(0.75, 1.0, f));
+        gl_FragColor = vec4(c * f * 0.75, f * 0.7); }` });
+  const NCH = 48, chGeo = new THREE.BufferGeometry(), chPos = new Float32Array(NCH * 4 * 3), chUv = new Float32Array(NCH * 4 * 2), chDado = new Float32Array(NCH * 4 * 4), chInd = [];
+  for (let c = 0; c < NCH; c++) { for (let q = 0; q < 4; q++) { chUv[(c * 4 + q) * 2] = q % 2; chUv[(c * 4 + q) * 2 + 1] = q < 2 ? 0 : 1; } chInd.push(c * 4, c * 4 + 1, c * 4 + 3, c * 4, c * 4 + 3, c * 4 + 2); }
+  chGeo.setAttribute('position', new THREE.BufferAttribute(chPos, 3)); chGeo.setAttribute('uv', new THREE.BufferAttribute(chUv, 2)); chGeo.setAttribute('dado', new THREE.BufferAttribute(chDado, 4)); chGeo.setIndex(chInd);
+  const chamas = new THREE.Mesh(chGeo, chamaMat); chamas.frustumCulled = false; chamas.renderOrder = 3; cena.add(chamas);
+  const bolinha = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const sistema = (n, o) => { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ size: o.tam, map: bolinha, alphaTest: .01, vertexColors: true, transparent: true, depthWrite: false, opacity: o.opac ?? 1, blending: o.aditivo ? THREE.AdditiveBlending : THREE.NormalBlending })); m.frustumCulled = false; cena.add(m); return { g, p, c, n }; };
+  const FUMO = sistema(260, { tam: 1.1, opac: .5 }), BRASA = sistema(420, { tam: .05, aditivo: true });
+  const frente = t => { const f = []; for (let n = 0; n < N; n++) { const d = t - queima[n]; if (d > -.15 && d < .2) f.push(n); } return f; };
+  const fogoLuz = v3(); let fogoI = 0;
+  S.update = t => {
+    simularAte(t); geo.attributes.position.needsUpdate = true; geo.computeVertexNormals();
+    sangue(t);
+    // as chamas: até NCH pontos da frente (escolhidos por hash estável), tamanho pela "idade" da queima
+    const fr = frente(t); const sel = fr.length ? fr.filter(n => hash(n * 3.7) < Math.min(1, NCH / fr.length * 1.4)).slice(0, NCH) : [];
+    fogoLuz.set(0, 0, 0); for (let c = 0; c < NCH; c++) { const n = sel[c]; const b = c * 4;
+      for (let q = 0; q < 4; q++) { const k = (b + q) * 3; if (n === undefined) { chPos[k + 2] = 0; chDado[(b + q) * 4 + 1] = -99; continue; }
+        const d = t - queima[n], tam = .45 + .7 * Math.sin(Math.min(1, (d + .15) / .35) * Math.PI) * (.6 + .6 * hash(n));
+        chPos[k] = 0; chPos[k + 1] = 0; chPos[k + 2] = tam; chDado[(b + q) * 4] = pos[n * 3]; chDado[(b + q) * 4 + 1] = pos[n * 3 + 1]; chDado[(b + q) * 4 + 2] = pos[n * 3 + 2] + .02; chDado[(b + q) * 4 + 3] = hash(n * 1.3); }
+      if (n !== undefined) fogoLuz.add(v3(pos[n * 3], pos[n * 3 + 1], pos[n * 3 + 2])); }
+    chGeo.attributes.position.needsUpdate = true; chGeo.attributes.dado.needsUpdate = true; chamaMat.uniforms.uT.value = t;
+    const nf = Math.max(1, sel.length); fogoLuz.multiplyScalar(1 / nf).add(v3(0, .25, .45)); fogoI = Math.min(1.4, sel.length / 18) * (.85 + .15 * Math.sin(t * 17) * Math.sin(t * 7.3));
+    U.uT.value = t; U.uFogo.value.copy(sel.length ? fogoLuz : v3(1, .6, .8)); U.uFogoI.value = .25 + fogoI; U.uOlho.value.copy(S.camera.position);
+    // fumaça e brasas: partículas com origem em pontos da frente em instantes passados (sem estado: idade = t − nascimento)
+    let kf = 0, kb = 0;
+    for (let e = 0; e < 60; e++) { const t0 = Math.floor(t * 8 - e) / 8; if (t0 < 0) continue; const fr0 = frente(t0); if (!fr0.length) continue;
+      for (let s = 0; s < 3; s++) { const n = fr0[Math.floor(hash(e * 13 + s * 7 + t0 * 3) * fr0.length)], u = t - t0, base = v3(X0 + (n % NX) * dx, Y0 + Math.floor(n / NX) * dy, 0);
+        // a origem: onde aquele ponto do pano estava (aproximado pela posição de repouso + deriva do vento)
+        if (kf < FUMO.n && s === 0 && u < 6.5) { FUMO.p[kf * 3] = base.x + 2.0 * u * .45 + .3 * Math.sin(u + e); FUMO.p[kf * 3 + 1] = base.y + .55 * u; FUMO.p[kf * 3 + 2] = .1 + .2 * Math.sin(e);
+          const a = .55 * (1 - u / 6.5) * Math.min(1, u * 2); FUMO.c[kf * 3] = a * .42; FUMO.c[kf * 3 + 1] = a * .32; FUMO.c[kf * 3 + 2] = a * .28; kf++; }
+        if (kb < BRASA.n && u < 2.5) { const r1 = hash(e * 3 + s), r2 = hash(e * 5 + s * 11); BRASA.p[kb * 3] = base.x + (1.3 + r1) * u * .7; BRASA.p[kb * 3 + 1] = base.y + (.35 + r2) * u - .15 * u * u * (s === 2 ? 3 : 0);
+          BRASA.p[kb * 3 + 2] = (r1 - .5) * .6 * u; const a = 1 - u / 2.5; BRASA.c[kb * 3] = a * 1.3; BRASA.c[kb * 3 + 1] = a * (.45 + .3 * r2); BRASA.c[kb * 3 + 2] = a * .08; kb++; } } }
+    for (let i = kf; i < FUMO.n; i++) FUMO.p[i * 3 + 1] = -99; for (let i = kb; i < BRASA.n; i++) BRASA.p[i * 3 + 1] = -99;
+    FUMO.g.attributes.position.needsUpdate = FUMO.g.attributes.color.needsUpdate = true; BRASA.g.attributes.position.needsUpdate = BRASA.g.attributes.color.needsUpdate = true;
+    // a câmera: empurra devagar, quase parada (o teaser), um leve balanço de mão
+    const u = suave(0, 13.5, t); S.camera.position.set(.05 + .08 * Math.sin(t * .4), 1.15 + .04 * Math.sin(t * .7), 4.0 - .9 * u); S.camera.lookAt(-.05 - .25 * u, 1.3 + .03 * Math.sin(t * .5), 0);
+    S.camera.fov = 38; S.camera.updateProjectionMatrix();
+  };
+};
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER OFICIAL · CENA 05 · A SALA DO IGOR DESTRUÍDA (01/12). A MESMA sala das cenas 63–68 (lib/bunker.js: mesma montagem, mesmos objetos nos
+     mesmos lugares) — agora destruída e SEM NINGUÉM: o monitor tombado com a tela rachada (chiado), teclado e mouse jogados, a cadeira caída,
+     papéis por todo lado, livros no chão, poeira no ar, só a luz de EMERGÊNCIA (vermelha, girando devagar). A PASSAGEM SECRETA atrás da estante
+     da direita (a mesma da cena 68) está ABERTA: um resto de luz verde lá dentro, sem mostrar o que tem. A câmera passa pela mesa destruída
+     e para diante da passagem. ?cam=… (inspeção) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:6.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as F from '../../lib/filme.js';
+import * as E from '../../lib/ep1.js';
+import * as BK from '../../lib/bunker.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, cam: [0, 1.6, 1.6], alvo: [0, 1.0, 0], fundo: '#020302', nevoa: { cor: '#060303', perto: 3, longe: 12 }, luz: F.LUZ_SALA }), cena = S.scene;
+  const B = await BK.montar(S), { sala, I, Y, pc, Ad, Gu } = B, { lamp } = sala;
+  for (const A of [Ad, Gu]) A.obj.visible = false; I.obj.visible = false;                       // NINGUÉM na sala
+  B.tombar(1.42); B.usarTerminal(false);                                                         // a cadeira caída (a mesma da cena 67)
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  // a PASSAGEM SECRETA (a mesma da cena 68): a estante correu, o vão está aberto; dentro, só um resto de verde (não revela o que tem)
+  const itens = cena.children.filter(o => o.position.x > .8 && o.position.x < 2.4 && Math.abs(o.position.z + 1.43) < .03);
+  const secreta = E.salaSecreta(cena, itens); secreta.abrir(1);
+  // um véu de escuridão logo atrás do vão: o verde aparece, o que tem lá dentro NÃO (só formas)
+  const veu = P.malha(new THREE.PlaneGeometry(1.7, 2.5), P.mat({ cor: '#000000', opac: .72, semLuz: true }), { pos: [1.42, 1.2, -1.95] }); cena.add(veu);
+  // o COMPUTADOR destruído: monitor tombado de lado na mesa, tela rachada; teclado torto; o mouse pendurado pelo fio fora da mesa
+  pc.monitor.rotation.z += 1.35; pc.monitor.rotation.y += .4; pc.monitor.position.y -= .12;
+  pc.tecladoNovo.rotation.y += .9; pc.tecladoNovo.position.x += .12; pc.tecladoNovo.rotation.z += .08;
+  pc.mouse.position.y -= .42; pc.mouse.position.x -= .18; pc.mouse.rotation.x = 1.2;
+  const telaRachada = t => { const x = pc.ctx, W = pc.cv.width, H = pc.cv.height; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    if (Math.floor(t * 9) % 4 !== 0) for (let k = 0; k < 90; k++) { const r = P.rng(Math.floor(t * 18) * 131 + k); x.fillStyle = `rgba(120,160,130,${.35 * r()})`; x.fillRect(r() * W | 0, r() * H | 0, 2, 1); }
+    x.strokeStyle = 'rgba(210,220,210,.55)'; x.lineWidth = 1; const r = P.rng(77); const cx = W * .62, cy = H * .38;
+    for (let k = 0; k < 9; k++) { x.beginPath(); x.moveTo(cx, cy); let px = cx, py = cy; const a = k / 9 * 6.28 + r(); for (let s = 0; s < 4; s++) { px += Math.cos(a + (r() - .5) * .8) * W * .09; py += Math.sin(a + (r() - .5) * .8) * H * .09; x.lineTo(px, py); } x.stroke(); }
+    pc.tex.needsUpdate = true; };
+  // PAPÉIS por todo lado (chão e mesa), LIVROS caídos perto das estantes, um copo quebrado
+  const papel = P.mat({ cor: '#c9c2aa', corVertice: true }), livroCor = ['#5a2a1e', '#1e3a2a', '#2a2a4a', '#6a5a2a'];
+  for (let k = 0; k < 46; k++) { const r = P.rng(8400 + k), na = k < 10, p = P.caixa(.21, .003, .29, papel, { pos: na ? [(r() - .5) * 1.1, Y + .006 + k * .001, (r() - .5) * .7] : [(r() - .5) * 4.6, .004 + k * .0004, -1.4 + r() * 4.2] });
+    p.rotation.set((r() - .5) * .1, r() * 6.3, (r() - .5) * .1); cena.add(p); }
+  for (let k = 0; k < 18; k++) { const r = P.rng(9100 + k), l = P.caixa(.16, .04 + r() * .03, .24, P.mat({ cor: livroCor[k % 4], corVertice: true }), { pos: [-1.9 + r() * 1.2 + (k > 11 ? 3.6 : 0), .03 + (k % 3) * .045, -1.25 + r() * .5] });
+    l.rotation.y = r() * 6.3; cena.add(l); }
+  // POEIRA no ar (desce devagar), na luz da emergência
+  const NP = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  cena.add(Object.assign(new THREE.Points(pg, new THREE.PointsMaterial({ size: .01, color: 0xb0a090, transparent: true, opacity: .5, depthWrite: false })), { frustumCulled: false }));
+  S.update = t => {
+    telaRachada(t); secreta.atualizar(t, .22); lamp.visible = true; lamp.rotation.z = .08 * Math.sin(t * 1.1);
+    for (let i = 0; i < NP; i++) { const r = P.rng(i * 17 + 3); pp[i * 3] = (r() - .5) * 4.5 + .05 * Math.sin(t * .4 + i); pp[i * 3 + 1] = (2.6 - ((r() * 2.6 + t * .05) % 2.6)); pp[i * 3 + 2] = -1.5 + r() * 4.5; }
+    pg.attributes.position.needsUpdate = true;
+    // só a luz de EMERGÊNCIA: vermelha, girando devagar (como na 67/68) + o resto de verde da passagem
+    const gira = .5 + .5 * Math.sin(t * 2.2), red = new THREE.Color('#ff2a12').multiplyScalar(.25 + .75 * gira);
+    P.luz({ keyDir: [Math.sin(t * 2.2), .45, Math.cos(t * 2.2)], keyCor: '#' + red.getHexString(), fillDir: [.6, .3, -1], fillCor: '#0c2a14', amb: '#1a0a08' });
+    // a câmera: passa pela mesa destruída e para diante da passagem aberta (um movimento só)
+    const u = P.suave(0, 6.5, t);
+    S.camera.fov = 52 - 6 * u; S.camera.position.set(-.55 + 1.35 * u, 1.55 - .1 * u, 2.1 - 1.55 * u); S.camera.lookAt(.25 + 1.15 * u, 1.0 + .2 * u, -.5 - 1.6 * u); S.camera.updateProjectionMatrix();
+  };
+};
+</script></body></html>

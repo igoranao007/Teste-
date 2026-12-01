@@ -54,6 +54,9 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 | ★ Freesound (prévias HQ, `material/modelos/freesound/cena68/LICENCAS.txt`, baixadas com `tools/fs_preview.py`): casiba842 (Scared Male Heavy Breathing), Nox_Sound (Male Breath Scared Frozen), Sheyvan (Human Breathing Exhausted Panicked), under_the_hood (Real heartbeat fastest), unfa (ECG real human heartbeat), florianreichelt (Footsteps on concrete), georgisound (Footsteps Down Stairs) | CC0 | respiração, coração e passos da cena 68 v8 |
 | Vozes livres Piper pt_BR (Cadu = Oliveira, Faber = Luan, **Jeff = Nicolas, provisória**, EP1 completo 01/12), via `material/vozes_livres` | ver a licença de cada voz em `material/vozes_livres` | Oliveira, Luan e a fala do Nicolas na 57 |
 | LOGO OFICIAL "The Green Path — A Silent War" (enviada pelo diretor, 01/12) | do projeto | título do EP1 |
+| TRAILER (01/12): trilha = som do teaser "Backrooms" (A24) SEM as vozes (Demucs), decisão do diretor, fora do git — ⚠ direitos da A24 | A24 (terceiros) | trilha do trailer |
+| Rádio do trailer — Freesound CC0: magnuswaker (Radio Buzz/Squelch), LukaCafuka (Walkie-talkie end of transmission; AM radio noise), JovianSounds, ReadeOnly, Kinoton (`material/modelos/freesound/trailer/LICENCAS.txt`) | CC0 | narração em rádio militar |
+| Logo da Toca do Anão e bandeira da Ilha de Barloth (enviadas pelo diretor, 01/12) | do projeto | trailer |
 | PSX Horror Music Pack 1 — sxtempu | (sem licença explícita — conferir) | trilha |
 
 ## Animações aplicadas (24/11) — elenco v2

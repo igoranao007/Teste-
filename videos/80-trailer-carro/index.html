@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER OFICIAL · CENA 01 · O CARRO NA ESTRADA (01/12). O cenário e o carro ORIGINAIS da cena 41 (estrada de terra, mata, postes verdes, o
+     sedã de F.carro). Normalidade aparente. Física: as rodas giram pela DISTÂNCIA percorrida (rodar), a carroceria tem SUSPENSÃO (balanço
+     vertical das irregularidades + arfagem leve + rolagem), os faróis com a poça de luz no chão. Câmera: acompanha o carro DE LADO, na
+     mesma velocidade (0–4,6 s); depois PARA na estrada à frente e o carro vem vindo — os faróis crescem até estourar em branco (casa com a
+     luz que estoura no teaser antes do 1º mergulho). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = F.noite({ fov: 40, perto: 8, longe: 38, luz: { keyDir: [.2, .8, .6], keyCor: '#a8cdb2', amb: '#1a2e20', fillCor: '#1c5a30' } }), cena = S.scene, R = P.rng(4);
+  const ext = new THREE.Group(); cena.add(ext);
+  ext.add(A.chaoA({ w: 220, d: 70, seg: 90, mapa: F.TEX.capim(), rep: [70, 22], z: -6 }));
+  ext.add(A.chaoA({ w: 220, d: 7.5, seg: 70, mapa: F.TEX.terra(), rep: [60, 2], y: .02 }));
+  const g1 = new THREE.Group(); ext.add(g1); F.mata(g1, R, { x0: -60, x1: 140, z0: -7, z1: -30, n: 110, h: 6 }); F.mata(g1, R, { x0: -60, x1: 140, z0: 6, z1: 22, n: 50, h: 5 });
+  const postes = [-30, -6, 18, 42, 66, 90, 114].map(x => F.posteVerde(x, -9.5, { rot: Math.PI / 2 })); postes.forEach(p => ext.add(p));
+  A.assar(ext, postes.map(p => p.luz()), '#1b3524');
+  // o carro num suporte: o SUPORTE anda; a carroceria balança nele (suspensão)
+  const sup = new THREE.Group(); ext.add(sup); const car = await F.carro(); car.rotation.y = Math.PI / 2; sup.add(car);
+  // o clarão dos faróis (a luz que estoura na lente no fim)
+  const flare = P.malha(new THREE.PlaneGeometry(1, 1), P.mat({ cor: '#fff4d0', opac: 0, aditivo: true, semLuz: true }), { pos: [0, 0, 0] }); cena.add(flare);
+  const V0 = 8.4;
+  S.update = t => {
+    const x = -14 + t * V0;
+    // suspensão: irregularidades da estrada (2 frequências), a frente sobe/desce um pouco antes da traseira (arfagem), rolagem leve
+    const b1 = Math.sin(x * 2.1) * .012 + Math.sin(x * 5.3 + 1) * .006, b2 = Math.sin((x - 2.6) * 2.1) * .012 + Math.sin((x - 2.6) * 5.3 + 1) * .006;
+    sup.position.set(x, .02 + (b1 + b2) * .5, .4); sup.rotation.z = (b1 - b2) * .9; sup.rotation.x = .012 * Math.sin(x * 1.3);
+    car.rodar(x + 14);
+    car.luzes?.(1);
+    P.nevoa({ perto: 8, longe: 38 }); P.luz({ keyDir: [.2, .8, .6], keyCor: '#a8cdb2', amb: '#1a2e20', fillCor: '#1c5a30' });
+    let flareK = 0;
+    if (t < 4.6) {                                                            // de LADO, na mesma velocidade (um leve atraso: o carro avança na tela)
+      const cx = x + 1.2 - .25 * t; S.camera.fov = 38; S.camera.position.set(cx, .75 + .02 * Math.sin(t * 2.3), 6.6); S.camera.lookAt(cx - .3, .9, .4);
+    } else {                                                                  // a câmera PARA na estrada à frente; o carro vem vindo até os faróis estourarem
+      // corte seco: a câmera parada no meio da estrada, 7 m à frente de onde o carro estará no fim (ele nunca a alcança)
+      S.camera.fov = 36; S.camera.position.set(57.5, .62 + .005 * Math.sin(t * 9), .35); S.camera.lookAt(x + 1.6, .72, .4);
+      flareK = P.suave(6.4, 7.6, t);
+    }
+    S.camera.updateProjectionMatrix();
+    // o clarão: um plano bem na frente da câmera, aditivo, cresce até branco
+    flare.position.copy(S.camera.position).add(new THREE.Vector3(0, 0, -1).applyQuaternion(S.camera.quaternion).multiplyScalar(.3)); flare.quaternion.copy(S.camera.quaternion);
+    flare.scale.setScalar(.6); flare.material.uniforms.uOpac.value = flareK;
+    for (const p of postes) P.encarar(p.halo, S.camera), p.halo.quaternion.premultiply(p.getWorldQuaternion(new THREE.Quaternion()).invert());
+  };
+};
+</script></body></html>
