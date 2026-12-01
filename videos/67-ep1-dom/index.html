@@ -18,6 +18,7 @@ import * as T from '../../lib/tgp.js';
 import * as E4 from '../../lib/elenco4.js';
 import * as BK from '../../lib/bunker.js';
 import * as K from '../../lib/terminal.js';
+import { silhuetaTotal, auraDom } from '../../lib/basedom2.js';
 const { THREE } = P;
 window.SETUP = async () => {
   const S = P.palco({ fov: 52, cam: [0, 1.6, 1.6], alvo: [0, 1.0, 0], fundo: '#020604', nevoa: { cor: F.SOMBRA, perto: 3.5, longe: 12 }, luz: F.LUZ_SALA }), cena = S.scene;
@@ -27,8 +28,14 @@ window.SETUP = async () => {
   const mal = T.maleta(); cena.add(mal); mal.position.set(GEO.MALETA[0], Y, GEO.MALETA[1]); mal.deitar(1); mal.abrir(1.85); mal.brilho(1);
   vcr.led(1); Gu.obj.position.set(GEO.GU_FRENTE[0], 0, GEO.GU_FRENTE[1]);
   // o DOM "do outro lado da tela": longe da sala, renderizado NA TEXTURA DO MONITOR (o Adryan vê no monitor, com a moldura)
-  const Dm = await E4.ator('dom'); cena.add(Dm.obj); Dm.obj.position.set(0, 0, -40); Dm.pose('idle', 0);
-  const DD = await T.acessoriosDom(Dm, { bastao: false });
+  // v7 (01/12, diretor: "já que tem o Dom todo escuro, não tem sentido ser PNG"): o MESMO Dom da 70/71 — silhueta preta, olhos vermelhos presos
+  // na cabeça, contorno alaranjado, halo e faíscas (auraDom) — renderizado AO VIVO na textura do monitor. A versão com a imagem fica em index_v6.html.
+  const Dm = await E4.ator('dom'); cena.add(Dm.obj); T.poses(Dm.modelo); Dm.obj.position.set(0, 0, -40); Dm.pose('idle', 0);
+  const DD = await T.acessoriosDom(Dm, { bastao: false }); silhuetaTotal(Dm, DD); const AU = auraDom(Dm, cena, { ry: 0, particulas: 260 }); const OLHO0 = Dm.olhos.scale.clone();   // (presos no osso: a escala local já compensa a do osso)
+  // o fundo do "outro lado": bruma escura manchada, com um vermelho fraco atrás dele
+  const fundoTx = P.textura(32, 24, (x, w, h, r) => { const g = x.createRadialGradient(w * .5, h * .45, 1, w * .5, h * .45, w * .7); g.addColorStop(0, '#5a2a1c'); g.addColorStop(.5, '#24120e'); g.addColorStop(1, '#050303'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) { const v = 20 + (r() * 40 | 0); x.fillStyle = `rgba(${v},${v * .7 | 0},${v * .6 | 0},.35)`; x.fillRect(r() * w | 0, r() * h | 0, 2, 1); } });
+  const fundoM = P.mat({ mapa: fundoTx, semLuz: true }), fundoDom = P.malha(new THREE.PlaneGeometry(5, 3.75), fundoM); fundoDom.position.set(0, 1.5, -41.6); cena.add(fundoDom);
   const rtTela = new THREE.WebGLRenderTarget(160, 120, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
   const camDom = new THREE.PerspectiveCamera(34, 4 / 3, .05, 30);
   const tela = pc.children.find(c => c.isMesh && c.material?.uniforms?.uMapa?.value === pc.tex);
@@ -76,7 +83,14 @@ window.SETUP = async () => {
     if (!DOM) { monitorAmarelo(t); tela.material.uniforms.uMapa.value = pc.tex; ruido.visible = false; }
     else { tela.material.uniforms.uMapa.value = pc.tex; ruido.visible = true;
       chiado(q, SIR ? [.7, .1, .05] : [.5, .5, .45], .035 + .015 * Math.sin(t * 2.3) + .5 * (1 - P.suave(4.5, 5.0, t)));   // chiado leve por cima (forte só na entrada)
-      telaDom(t, q, vD, SIR); }
+      // o Dom AO VIVO: parado, a cabeça baixa um pouco ao falar; no susto (av) a câmera do outro lado AVANÇA no rosto dele
+      const av = P.suave(11.85, 12.15, t) * (1 - P.suave(12.9, 13.4, t));
+      Dm.pose('idle', 0); DD.atualizar?.(t, { pisca: 0 }); V.girar(Dm, 'spine.005', [1, 0, 0], .06 * fala.peso('67', t, 'dom') - .03);
+      AU.atualizar(t, .55 + .45 * av, Math.min(1.3, .7 + .25 * Math.sin(t * 1.7) + 1.3 * vD + 2.5 * av)); Dm.olhos.scale.copy(OLHO0);   // (diretor: olhos grandes = alienígena, fica engraçado — tamanho FIXO, só o brilho muda)
+      fundoM.uniforms.uCor.value.setRGB(SIR ? 1.2 : 1, SIR ? .45 : 1, SIR ? .4 : 1);
+      tela.material.uniforms.uMapa.value = rtTela.texture;
+      camDom.position.set(.03 * Math.sin(t * .7), 1.62 + .03 * av, -40 + 1.15 - .65 * av); camDom.lookAt(0, 1.58, -40);
+      S.renderer.setRenderTarget(rtTela); S.renderer.clear(); S.renderer.render(cena, camDom); S.renderer.setRenderTarget(null); }
     // ── IGOR: recua no "LOCAL DESCOBERTO" e fala · QUEDA EM 3 TEMPOS · no chão (de costas, pernas na cadeira)
     const T1 = P.suave(12.3, 12.5, t), T2 = P.suave(12.62, 12.9, t), T3 = P.suave(13.18, 13.3, t);
     const m = { inclina: -.12 * P.suave(.2, .8, t) + .02 * Math.sin(t * 1.3) + .04 * Math.sin(t * 7) * env(t, .4, .7, 1.6, 2.2) - .18 * T1 * (1 - T3) };
@@ -145,18 +159,19 @@ window.SETUP = async () => {
   const PRE = 5.0, cena67 = S.update, tf = K.terminal(); tf.el.style.opacity = 0; tf.el.style.zIndex = 5;
   const sus = document.createElement('canvas'); sus.width = 480; sus.height = 270; sus.className = 'layer'; sus.style.cssText = 'image-rendering:pixelated;opacity:0;z-index:6'; document.getElementById('stage').appendChild(sus);
   const sx = sus.getContext('2d'), T_SUS = [11.85, 12.45];
-  const susto = (t, q) => { const u = P.clamp((t - T_SUS[0]) / (T_SUS[1] - T_SUS[0])), r = P.rng(q * 31 + 7), W = 480, H = 270, z = 1 + 2.4 * u * u, ox = 396 / IW * W, oy = 330 / IH * H + 10;
-    sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H);
-    sx.drawImage(imDom, ox - ox * z + (r() - .5) * 30 * u, oy - oy * z + (r() - .5) * 20 * u, W * z, H * z);
-    for (const [ex0, ey0] of OLHOS) { const cx = ox + (ex0 / IW * W - ox) * z, cy = oy + (ey0 / IH * H - oy) * z, R1 = 18 + 90 * u;
-      const g = sx.createRadialGradient(cx, cy, 2, cx, cy, R1); g.addColorStop(0, 'rgba(255,60,40,1)'); g.addColorStop(.35, 'rgba(255,0,0,.8)'); g.addColorStop(1, 'rgba(255,0,0,0)');
-      sx.fillStyle = g; sx.beginPath(); sx.arc(cx, cy, R1, 0, Math.PI * 2); sx.fill(); }
-    for (let k = 0; k < 6; k++) { const y = (r() * H) | 0; sx.drawImage(sus, (r() - .5) * 60, y, W, 3 + (r() * 10 | 0), (r() - .5) * 60, y, W, 3 + (r() * 10 | 0)); }   // rasgos
-    for (let k = 0; k < 2200; k++) { const v = r() * 255; sx.fillStyle = `rgba(${v | 0},${(v * .3) | 0},${(v * .25) | 0},.5)`; sx.fillRect(r() * W | 0, r() * H | 0, 1, 1); }
-    const fl = u < .08 ? .85 : (u > .45 && u < .52 ? .5 : 0); if (fl) { sx.fillStyle = `rgba(255,230,215,${fl})`; sx.fillRect(0, 0, W, H); }   // clarão só na entrada e no meio
-    sx.fillStyle = `rgba(120,0,0,${.25 * u})`; sx.fillRect(0, 0, W, H); };
+  // o SUSTO (v7): a câmera principal vai pro "outro lado" e AVANÇA no Dom 3D (olhos explodindo); por cima só clarões, rasgos e vermelho
+  // (a câmera avança, mas mantém o chapéu e o corpo no quadro: presença, não um close de olho)
+  const susto = (t, q) => { const u = P.clamp((t - T_SUS[0]) / (T_SUS[1] - T_SUS[0])), r = P.rng(q * 31 + 7), W = 480, H = 270;
+    S.camera.fov = 40 - 8 * u; S.camera.position.set((r() - .5) * .03 * u, 1.66, -40 + 1.5 - .45 * u * u); S.camera.lookAt(0, 1.7, -40 + .33); S.camera.updateProjectionMatrix();   // pára antes do rosto (os olhos estão 33 cm à frente do osso)
+    AU.atualizar(t, 1.2, Math.min(1.3, 1 + .5 * u)); Dm.olhos.scale.copy(OLHO0);   // (brilho > 1,3 lava o vermelho pra rosa)
+    sx.clearRect(0, 0, W, H);
+    for (let k = 0; k < 5; k++) { sx.fillStyle = `rgba(255,${40 + r() * 60 | 0},20,${.25 * u})`; sx.fillRect(0, (r() * H) | 0, W, 2 + (r() * 6 | 0)); }   // rasgos de sinal
+    for (let k = 0; k < 1600; k++) { const v = r() * 255; sx.fillStyle = `rgba(${v | 0},${(v * .3) | 0},${(v * .25) | 0},.35)`; sx.fillRect(r() * W | 0, r() * H | 0, 1, 1); }
+    const fl = u < .08 ? .75 : (u > .45 && u < .52 ? .45 : 0); if (fl) { sx.fillStyle = `rgba(255,230,215,${fl})`; sx.fillRect(0, 0, W, H); }
+    const g = sx.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .65); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(90,0,0,${.6 * u})`); sx.fillStyle = g; sx.fillRect(0, 0, W, H); };
   S.update = t => { const q = Math.round(t * 30); cena67(t - PRE);
-    const tt = t - PRE, noSusto = tt >= T_SUS[0] && tt < T_SUS[1]; sus.style.opacity = noSusto ? 1 : 0; if (noSusto) susto(tt, q);
+    const tt = t - PRE, noSusto = tt >= T_SUS[0] && tt < T_SUS[1]; sus.style.opacity = noSusto ? 1 : 0;
+    if (noSusto) { P.luz({ keyDir: [0, .3, 1], keyCor: '#200404', fillDir: [0, -.2, -1], fillCor: '#000000', amb: '#050000' }); susto(tt, q); }
     tf.el.style.opacity = t < PRE ? 1 : 0; if (t >= PRE) return;
     const p = t < 1.4 ? .5 + .1 * P.suave(0, 1.4, t) : t < 2.0 ? .6 : .6 + .09 * P.suave(2.0, 2.9, t);   // 50 → 60 (engasga) → 69
     const falha = P.suave(2.3, 3.2, t), invade = P.suave(3.2, 3.6, t);

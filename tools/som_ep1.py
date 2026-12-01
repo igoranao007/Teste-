@@ -267,6 +267,75 @@ def cena68():
     c.sirene(0, 40.5, ganho=-21, abafar=32.6, buracos=[(32.2, 32.6)])                                                          # a sirene (CC0) baixa; abafada depois do estrondo
     c.gravar(); return c
 
+C71 = 'material/modelos/oga/cena71/'
+PS = C71 + '31-pings-and-metal-filing-sounds/x/pings and scrapes/pings and scrapes - Marker #'   # bart, CC0: pings e lima no metal
+GUN = 'material/modelos/oga/guns_sounds/sounds/'
+def _trecho(a, b, extra=''):
+    return f'atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - .06):.3f}:d=0.06' + (',' + extra if extra else '')
+def _grave(k, lp=None):
+    return f'aresample=48000,asetrate={int(48000 * k)},aresample=48000' + (f',lowpass=f={lp}' if lp else '')
+def cena68_v7():
+    """68 v7 (01/12, diretor: "a cena mais importante da série — aura e ego"): mesma 1ª parte (falas, porta, volante, botão); a destruição vira
+    TIROS (abafados pelo aço, só o PANG na chapa) → CHUTES (cada um mais forte, a porta chacoalha) → SILÊNCIO → KATANA → o CORTE de pouco em
+    pouco (lima no aço, grave) → recua. Gravações (OpenGameArt) nos sons novos. Tempos = videos/68-ep1-porta (v7)."""
+    TIROS = [30.0, 30.17, 30.34, 31.15, 31.3, 32.0, 32.12, 32.24, 32.36]; CHUTES = [33.4, 34.7, 35.85, 36.8]
+    T_KAT, T_TRAVA, T_CAI, T_CORTE, T_RECUA = 38.4, 39.4, 40.3, (41.2, 47.4), 48.2
+    c = Cena('68-ep1-porta', 51.5); rng = np.random.default_rng(6807)
+    for t, quem, id_, txt in ((1.0, 'igor', 'i71c', 'Fecha essa porta imediatamente!'), (5.2, 'adryan', 'a71', 'Mas é o Nicolas, ele tá só!'),
+                              (8.6, 'igor', 'i71b', 'Ele vai ficar bem. O Nicolas conhece os procedimentos de sobrevivência.'),
+                              (16.4, 'gusta', 'g71', 'Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer.')):
+        f = (escolhida(quem, 'i71a') if id_ == 'i71c' else None) or escolhida(quem, id_)
+        if f: c.fala(f, t, quem, txt)
+    c.passos(13.6, 15.0, .55, 'adryan', 'carpete', gain=-2); c.passos(14.0, 14.9, .75, 'gusta', 'carpete', gain=-3); c.cue('hit_soft', 14.95, gain=-8)
+    c.passos(21.7, 22.9, 1.3, 'adryan', 'carpete', gain=-3); c.passos(21.7, 22.5, .35, 'gusta', 'carpete', gain=-4)
+    c.som(OGA + 'metal_07.ogg', 22.7, ganho=-10); c.cue('range', 22.75, d=1.3, gain=-2)
+    c.som(OGA + 'slam_04.ogg', 24.1, ganho=2); c.cue('estrondo', 24.1, d=.8, gain=-4)
+    c.passos(24.3, 24.8, .4, 'adryan', 'carpete', gain=-5)
+    for k in range(4): c.som(OGA + 'tools_02.ogg', 25.05 + k * .6, ganho=-8)
+    c.som(OGA + 'machine_02.ogg', 25.1, ganho=-12); c.som(OGA + 'key_open_01.ogg', 27.4, ganho=-2)
+    c.cue('respira', 27.45, d=1.0, ritmo=1.2, forte=.5)
+    c.cue('click', 28.85, gain=6); c.som(SCI + 'retro_beep_03.ogg', 28.9, ganho=-4)
+    for k in range(3): c.som(SCI + 'beep_02.ogg', 29.15 + k * .55, ganho=-12)
+    c.som(SCI + 'teleport_02.ogg', 28.95, ganho=-6); c.som(SCI + 'loop_machine_02.ogg', 30.4, ganho=-16)
+    # (os arquivos têm ~50–80 ms de silêncio antes do ataque: medido nos stems, compensado abaixo)
+    # TIROS: o disparo lá fora, ABAFADO pelo aço (grave, sem estalo) + o PANG da bala na chapa (o que se ouve de dentro)
+    for i, t0 in enumerate(TIROS):
+        c.som(GUN + ['cz.wav', 'cz.wav', 'sks.wav'][i % 3], t0 - .05, ganho=2, filtro=_trecho(*[(.14, .8), (.14, .8), (.355, 1.0)][i % 3], 'lowpass=f=900'))   # recortado no INÍCIO medido do disparo (cz 0,14 s · sks 0,355 s)   # só o 1º disparo de cada arquivo (eles têm vários)
+        c.som(PS + ['25', '26', '25'][i % 3] + '.wav', t0 - .08, ganho=4 - 2 * rng.random(), filtro=_grave(.75 + .15 * rng.random()))
+        c.som(C71 + 'mechanical-sounds/clank1.wav', t0 - .04, ganho=-2, filtro=_grave(.6, 1500))
+    # CHUTES: cada um mais forte — o baque surdo (explosão grave), o aço batendo e a porta CHACOALHANDO no batente
+    for i, t0 in enumerate(CHUTES):
+        g = -8 + 2.5 * i
+        c.som(C71 + '2-high-quality-explosions/x/explosions/explodemini.wav', t0, ganho=g, filtro=_trecho(0, .9, _grave(.45, 220)))
+        c.som(OGA + ['slam_06.ogg', 'slam_05.ogg', 'slam_07.ogg', 'slam_07.ogg'][i], t0, ganho=g + 2, filtro=_trecho(0, .8))
+        c.som(OGA + ['metal_03.ogg', 'metal_05.ogg', 'metal_09.ogg', 'metal_12.ogg'][i], t0 + .02, ganho=g - 2, filtro=_trecho(0, .9, _grave(.7)))
+        c.som(C71 + 'mechanical-sounds/rattle1.wav', t0 + .08, ganho=g - 4, filtro=_trecho(0, .7))
+        c.som(C71 + 'earthquake-and-open-sesame/shake.flac', t0 + .02, ganho=g - 6, filtro=_trecho(0, .8, _grave(.6, 400)))
+    # SILÊNCIO antes da katana: só o coração e a respiração (a sirene some num buraco)
+    for k, t0 in enumerate((37.15, 37.7, 38.15)): c.som(C71 + 'heartbeat-single-sound/heartbeat.mp3_.flac', t0, ganho=-10 + 2 * k, filtro=_trecho(.05, .95, 'lowpass=f=400'))
+    # a KATANA perfura: o aço rasgando + estrondo grave + a "aura" (magia sombria grave)
+    c.som(OGA + 'metal_12.ogg', T_KAT, ganho=10); c.som(OGA + 'metal_01.ogg', T_KAT + .03, ganho=8); c.som(OGA + 'explosion.ogg', T_KAT, ganho=5)
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_KAT, ganho=7, filtro=_grave(.5, 350))
+    c.som(C71 + '3-dark-magic-spells/x/dark_magic/fout-03.flac', T_KAT + .05, ganho=-2, filtro=_grave(.6))
+    c.som(PS + '30.wav', T_KAT + .05, ganho=2, filtro=_trecho(0, .5, _grave(.55)))
+    c.cue('zumbido', T_KAT + .15, d=5.5, gain=2, sem_duck=1)
+    c.cue('whoosh_in', T_TRAVA + .3, gain=-4); c.som(OGA + 'hit_03.ogg', T_TRAVA, ganho=-2); c.som(OGA + 'hit_01.ogg', T_CAI, ganho=2)   # o Gusta e o Adryan no chão
+    c.cue('respira', T_CAI + .1, d=10, ritmo=1.6, forte=1.0)
+    for k, t0 in enumerate((T_CAI + .8, T_CAI + 1.6, T_CAI + 2.5)): c.som(C71 + 'heartbeat-single-sound/heartbeat.mp3_.flac', t0, ganho=-12 - k, filtro=_trecho(.05, .95, 'lowpass=f=400'))
+    # o CORTE, de pouco em pouco: cada empurrão = a lima no aço (grave, arrastada) + crepitar de faísca
+    EMP = 7; DUR_E = (T_CORTE[1] - T_CORTE[0]) / EMP
+    for k in range(EMP):
+        t0 = T_CORTE[0] + k * DUR_E; d = DUR_E * .62
+        c.som(PS + ('30' if k % 2 == 0 else '28') + '.wav', t0, ganho=2, filtro=_trecho(.1, .1 + d, _grave(.6 - .02 * k)))
+        c.som(PS + '30.wav', t0 + .02, ganho=-6, filtro=_trecho(.4, .4 + d, 'highpass=f=1500'))
+        c.som(C71 + 'electricity-sound-effects/electricFX.mp3', t0 + .05, ganho=-18, filtro=_trecho(2.35, 2.35 + d * .8))
+    c.som(C71 + 'force-field-electric-hum/hjm-shield_hum_50.wav', T_CORTE[0] - .3, ganho=-14, filtro=_trecho(0, T_RECUA - T_CORTE[0] + 1.2, _grave(.6) + ',afade=t=in:d=1'))   # a aura da lâmina
+    # RECUA: a lâmina sai devagar raspando
+    c.som(PS + '28.wav', T_RECUA, ganho=-2, filtro=_trecho(0, 1.2, _grave(.5)))
+    c.som(OGA + 'metal_10.ogg', T_RECUA + .05, ganho=-8)
+    c.sirene(0, 51.5, ganho=-21, abafar=T_KAT, buracos=[(36.95, T_KAT)])
+    c.gravar(); return c
+
 # ═══ 69 · KESSINBURGH — CASMIRON (base dos renegados anti-caos; SEM FALAS) ═══
 def cena69_v4():   # (V4, 32,5 s — preservada)
     c = Cena('69-ep1-kessinburgh', 32.5); DV = 'material/producao/minisserie/referencia/derivados/'
@@ -567,7 +636,7 @@ def cena71_v3(armas=False):
     c.gravar(); return c
 def cena71_v4(): return cena71_v3(armas=True)
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71_v4}   # 71: v4 (01/12: só gravações + as pistolas); cena71, _v2 e _v3 ficam no código
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68_v7, '69': cena69, '70': cena70, '71': cena71_v4}   # 71: v4 (01/12: só gravações + as pistolas); cena71, _v2 e _v3 ficam no código
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():
