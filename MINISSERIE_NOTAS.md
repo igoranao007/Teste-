@@ -278,3 +278,9 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   Cenas antigas com o som da mixagem do v4 refeita sem sobrescrever (`tools/som4_ep1.py` → `audio/00-ep1-antigas.wav`): no ELEVADOR (50) o Gusta
   diz "ARG-14" (g10b, regravada; cena re-renderizada pra boca bater, a v1 em `index_v1.html`/`out/50-elevador_v1.mp4`); na MALETA (57) o Nicolas
   FALA "Como assim? Não abri nada, pô." (no v4 era só legenda) — voz LIVRE provisória (Jeff, Piper CC0), a escolher pelo diretor.
+- **TRAILER-TESTE v1 (01/12)**: pedido do diretor ("que nem o primeiro trailer de Backrooms"; estreia no YouTube em **11 de dezembro**).
+  Referência pesquisada (Nerdist, A.V. Club, Dread Central, Fangoria — teaser da A24, fev/2026): esparso, lo-fi, planos lentos, vozes por cima
+  de imagens quietas, a data no fim. `tools/trailer_ep1.py` → `entrega/ep1/trailer_ep1_teste_v1.mp4` (59 s). Só imagens e falas que já existem
+  no EP1: estrada · maleta · Casmiron · corredor do elevador (Gusta: ARG-14) · ARG-14 · o Dom na tela · "Malditos!" · sombras na escada · tiros ·
+  chute · pés na fresta · KATANA · montagem rápida (alerta, olhos do Dom, mira, Phantom, explosão, o Dom no fogo) · LOGO OFICIAL · "EPISÓDIO 1 ·
+  11 DE DEZEMBRO · ESTREIA NO YOUTUBE" · o Dom: "Phantom… podemos conversar?". O diretor vai mandar o que deve ter no trailer definitivo.
