@@ -47,3 +47,4 @@ audio/7*-ep1-*.wav
 material/vozes_livres/*.onnx
 # junção das cenas pra assistir (regerável a partir dos vídeos de cada cena)
 entrega/ep1/sequencia_*.mp4
+material/modelos/freesound/

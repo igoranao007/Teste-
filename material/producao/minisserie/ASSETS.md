@@ -50,6 +50,8 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 | ★ Old Locations — Horror Ambiences — canvas-coven | CC BY 4.0 (crédito) | ambiências (bunker, porão, fábrica) |
 | ★ Sons GRAVADOS da cena 71 v3 — OpenGameArt (01/12, `material/modelos/oga/cena71/`, baixados com `tools/oga.py`; cada pasta tem LICENCA.txt) | CC-BY: qubodup (explosões, rumble), digitl (eletricidade), Varkalandar (zumbido), christoph (relógio), Nicole Marie T (cadeira de escritório), gryc (ronco), spookymodem (madeira). CC0: rubberduck (75 quebra/queda), cinameng, mieki256 (terremoto), qubodup (magia, ambiência, coração), Cassie-OrbitGames (máquina de escrever), pyranostudios (vento), Wolfgang_ (grilos) | som inteiro da cena 71 v3 (nada sintetizado) |
 | Gun reload sounds — SpringySpringo (OpenGameArt, 01/12) | CC0 | saque e engatilhar das pistolas do Phantom (cena 71 v4) |
+| ★ Sons GRAVADOS da cena 68 v8 (01/12, fora do git) — "The Free Firearm Sound Library" (bart / Still North Media, OpenGameArt; `material/modelos/oga/cena68/`) | CC0 | os TIROS (Carl Gustav M45, 9 mm, rajadas reais G_33P) |
+| ★ Freesound (prévias HQ, `material/modelos/freesound/cena68/LICENCAS.txt`, baixadas com `tools/fs_preview.py`): casiba842 (Scared Male Heavy Breathing), Nox_Sound (Male Breath Scared Frozen), Sheyvan (Human Breathing Exhausted Panicked), under_the_hood (Real heartbeat fastest), unfa (ECG real human heartbeat), florianreichelt (Footsteps on concrete), georgisound (Footsteps Down Stairs) | CC0 | respiração, coração e passos da cena 68 v8 |
 | PSX Horror Music Pack 1 — sxtempu | (sem licença explícita — conferir) | trilha |
 
 ## Animações aplicadas (24/11) — elenco v2

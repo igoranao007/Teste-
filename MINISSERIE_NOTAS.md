@@ -266,3 +266,9 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   alinhado ao quadro do clarão (era 53 ms adiantado). Relatório A–F: `entrega/ep1/AUDITORIA_CENA71_v5.md`.
 - **71 v6 (01/12)**: dedos sem rasgo — o "polegar" do v4 era o lado do indicador (a luva reduzida não tem polegar); pesos refeitos (phantom_v5),
   dobra limitada a −0,9 rad. `entrega/ep1/AUDITORIA_CENA71_v6.md`. PRÓXIMO: voltar à Sala do Igor (o diretor não curtiu).
+- **68 v8 (01/12, notas do diretor na 68 v7)**: CORREDOR de concreto atrás da porta (escada no fundo, SOMBRAS de quem desce — o atacante não aparece);
+  o Adryan fecha a porta sozinho (o Gusta sai de quadro de uma vez: o 'Gusta fantasma' era (1) pedaço dele na borda ao fechar a porta e (2) o amassado
+  dos chutes visto do chão, que parecia uma cabeça — os dois corrigidos); LUZ por baixo da porta (pisca nos tiros, SOMBRA DOS PÉS); no SILÊNCIO ele
+  ANDA até a porta, olha os pés por baixo, levanta o olhar → a lâmina passa a ~22 cm do rosto (a lógica da queda); TIROS = rajadas REAIS de 9 mm
+  (biblioteca CC0) sincronizadas com os disparos medidos; CORAÇÃO e RESPIRAÇÃO gravados e realçados pra caixinha de celular; VFX (pó, jatos pelas frestas,
+  anel de pó, gotas de aço derretido, fumaça); fim escurece com o coração. `entrega/ep1/AUDITORIA_SALA_v7.md`. Sequência: `sequencia_sala_do_igor_v7.mp4`.
