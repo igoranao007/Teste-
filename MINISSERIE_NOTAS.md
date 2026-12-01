@@ -250,3 +250,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   Luan (Faber), 12 falas conferidas por transcrição. Auditoria: `entrega/ep1/AUDITORIA_CENA70_v1.md`.
 - **70 v2 (30/11)**: sala de guerra escura (`lib/basedom2.js`); Dom de frente pros dois, silhueta inteira com contraluz só nos braços; gestos Motifect
   (`*_anim_v3`, 70 clipes); mandíbula do Oliveira; mãos entrelaçadas (Sasuke) e dedo do "não" refeitos. Auditoria: `entrega/ep1/AUDITORIA_CENA70_v2.md`.
+- **71 v1 (01/12)**: casa do Phantom, FIM DO EPISÓDIO 1 (`lib/casaphantom.js`). Phantom na cadeira inclinada examinando o porta-retrato (IK de braço: o rig dele não tem dedos);
+  parede explode; Dom em contraluz de luar no rombo, "Phantom... podemos conversar?" (d711-4); letreiro do fim. Explosão CC BY-SA 3.0 (crédito nos créditos).
+  Auditoria: `entrega/ep1/AUDITORIA_CENA71_v1.md`.
