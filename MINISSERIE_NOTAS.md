@@ -264,3 +264,5 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - **71 v5 (01/12, DIRETIVA GERAL DE QUALIDADE)**: rig do Phantom ganhou DEDOS e POLEGAR (phantom_v4); pegada POR CONTATO (polegar na frente, dedos atrás),
   medida; torção distribuída no antebraço (pulso 149°→38°); ele saca as MALORIAN DELE dos coldres; plano do retrato em PRIMEIRA PESSOA; som da explosão
   alinhado ao quadro do clarão (era 53 ms adiantado). Relatório A–F: `entrega/ep1/AUDITORIA_CENA71_v5.md`.
+- **71 v6 (01/12)**: dedos sem rasgo — o "polegar" do v4 era o lado do indicador (a luva reduzida não tem polegar); pesos refeitos (phantom_v5),
+  dobra limitada a −0,9 rad. `entrega/ep1/AUDITORIA_CENA71_v6.md`. PRÓXIMO: voltar à Sala do Igor (o diretor não curtiu).

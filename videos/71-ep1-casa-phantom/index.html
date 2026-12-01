@@ -40,7 +40,7 @@ window.SETUP = async () => {
   // ── TEMPOS (s)
   const T_ABRE = 3.2, T_TREME = 19.0, T_BALANCA = 23.3, T_EXPLODE = 25.0, T_DOM = 31.0, T_GIRA = 35.3, T_FALA = 38.2, T_FREEZE = 45.0, T_PRETO = 48.6, T_FIM = 49.2;
   // ── o PHANTOM na cadeira de escritório: cad (inclina nos rodízios de trás) → gira (o assento gira) → hold (onde ele senta)
-  const Ph = await E4.ator('phantom_v4'); cena.add(Ph.obj); T.poses(Ph.modelo);
+  const Ph = await E4.ator('phantom_v5'); cena.add(Ph.obj); T.poses(Ph.modelo);
   // ORIENTA a mão (o rig não tem dedos: gira a mão inteira): os dedos apontam pra 'dir', a PALMA olha pra 'palma' (eixos no mundo)
   const EIXO = { z: [0, 0, 1], '-z': [0, 0, -1], x: [1, 0, 0], '-x': [-1, 0, 0] };
   const orientaMao = (s, dir, palma, ax = 'z') => { const n = 'hand.' + s, b = Ph.osso(n), W = v => b.localToWorld(v3(...v)).sub(b.getWorldPosition(v3(0, 0, 0))).normalize();
@@ -78,8 +78,9 @@ window.SETUP = async () => {
   const ERRO = {};
   const contato = (s, alvoD, alvoP) => {
     if (!alvoD) { gira3('dedos.01.' + s, -.35, 0, 0); gira3('dedos.02.' + s, -.3, 0, 0); gira3('polegar.01.' + s, 0, 0, 0); gira3('polegar.02.' + s, 0, 0, 0); return; }
-    let mel = [1e9, 0]; for (let a = 0; a >= -1.7; a -= .05) { gira3('dedos.01.' + s, a, 0, 0); gira3('dedos.02.' + s, a * .9, 0, 0); const d = ponta('dedos.02.' + s, segLen['d' + s]).distanceTo(alvoD); if (d < mel[0]) mel = [d, a]; }
-    gira3('dedos.01.' + s, mel[1], 0, 0); gira3('dedos.02.' + s, mel[1] * .9, 0, 0); ERRO['d' + s] = mel[0];
+    // dobra até −0,9 rad: além disso a luva de PS1 (7–10 vértices por dedo) amassa (testado no Blender: auditoria71v6)
+    let mel = [1e9, 0]; for (let a = 0; a >= -.9; a -= .05) { gira3('dedos.01.' + s, a, 0, 0); gira3('dedos.02.' + s, a * .83, 0, 0); const d = ponta('dedos.02.' + s, segLen['d' + s]).distanceTo(alvoD); if (d < mel[0]) mel = [d, a]; }
+    gira3('dedos.01.' + s, mel[1], 0, 0); gira3('dedos.02.' + s, mel[1] * .83, 0, 0); ERRO['d' + s] = mel[0];
     let mp = [1e9, 0, 0]; for (let ax = -1.2; ax <= 1.21; ax += .1) for (let az = -1.2; az <= 1.21; az += .1) { gira3('polegar.01.' + s, ax, 0, az); gira3('polegar.02.' + s, ax * .5, 0, 0);
       const d = ponta('polegar.02.' + s, segLen['p' + s]).distanceTo(alvoP); if (d < mp[0]) mp = [d, ax, az]; }
     gira3('polegar.01.' + s, mp[1], 0, mp[2]); gira3('polegar.02.' + s, mp[1] * .5, 0, 0); ERRO['p' + s] = mp[0];
@@ -264,7 +265,7 @@ window.SETUP = async () => {
         pega(s, G_, [D0.x * sg * .7, -.6, D0.z * sg * .7]);
         const palma = D0.clone().multiplyScalar(-sg), F = v3(0, -1, 0).lerp(d.clone().add(v3(0, -.12, 0)).normalize(), mira).normalize();   // empunhadura: a mão alinhada com o cano (pulso quase reto, como a referência)
         orientaMao2(s, F, palma);
-        if (pegou) { COLDRE[s].visible = false; gira3('dedos.01.' + s, -1.25, 0, 0); gira3('dedos.02.' + s, -1.1, 0, 0); gira3('polegar.01.' + s, .3, 0, -.4 * sg); gira3('polegar.02.' + s, .2, 0, 0);   // os dedos FECHAM no cabo
+        if (pegou) { COLDRE[s].visible = false; gira3('dedos.01.' + s, -.9, 0, 0); gira3('dedos.02.' + s, -.75, 0, 0); gira3('polegar.01.' + s, .3, 0, -.4 * sg); gira3('polegar.02.' + s, .2, 0, 0);   // os dedos FECHAM no cabo
           const g = armas[k], h = Ph.osso('hand.' + s), hp = h.getWorldPosition(v3(0, 0, 0)), hy = v3(0, 1, 0).applyQuaternion(h.getWorldQuaternion(new THREE.Quaternion()));
           const cano = d.clone().lerp(hy, 1 - mira).normalize(), cima = v3(0, 1, 0).addScaledVector(cano, -cano.dot(v3(0, 1, 0))).normalize(), lado = cima.clone().cross(cano);
           g.visible = true; g.matrix.makeBasis(lado, cima, cano); g.quaternion.setFromRotationMatrix(g.matrix);   // Malorian: cano +z, topo +y

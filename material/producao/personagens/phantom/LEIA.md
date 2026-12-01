@@ -35,3 +35,8 @@ blender -b $P/phantom_classica_anim_v3.blend -P tools/blender/phantom_dedos.py -
 blender -b $P/phantom_classica_anim_v4.blend -P tools/blender/exportar_glb.py -- $P/phantom_classica_anim_v4.glb
 ```
 Armas: nas cenas ele saca AS MALORIAN DELE (`malorian.glb`; as dos coldres são as malhas `malorian_coldre_L/R`, que somem no saque).
+
+## v5 (01/12) — pesos dos dedos refeitos
+A luva reduzida NÃO tem polegar separado (os 4 dedos sim, 7–10 vértices cada). O "polegar" do v4 pegava o lado do indicador → rasgava.
+`blender -b $P/phantom_classica_anim_v4.blend -P tools/blender/phantom_dedos_v5.py -- $P/phantom_classica_anim_v5.blend` (+ exportar_glb).
+`E4.ator('phantom_v5')`. Dobra dos dedos: limpa até −0,9 rad (X local).
