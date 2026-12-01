@@ -284,3 +284,8 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   no EP1: estrada · maleta · Casmiron · corredor do elevador (Gusta: ARG-14) · ARG-14 · o Dom na tela · "Malditos!" · sombras na escada · tiros ·
   chute · pés na fresta · KATANA · montagem rápida (alerta, olhos do Dom, mira, Phantom, explosão, o Dom no fogo) · LOGO OFICIAL · "EPISÓDIO 1 ·
   11 DE DEZEMBRO · ESTREIA NO YOUTUBE" · o Dom: "Phantom… podemos conversar?". O diretor vai mandar o que deve ter no trailer definitivo.
+- **EP1 v2 LEGENDADO (01/12, diretor: "faltou as legendas")**: `tools/legendas_ep1.py` gera as legendas dos TEMPOS REAIS de cada fala
+  (material/voz-ep1.json nas cenas novas; edicao/src/legendas_ep1a.json nas antigas), no estilo do filme v4 (nome em verde, texto claro, fonte mono,
+  caixa escura embaixo); falas longas divididas por frase. 62 legendas, conferidas por transcrição em 4 pontos. Saídas:
+  `entrega/ep1/EP1_the_green_path_legendas_v1.ass` (gravada no vídeo → `EP1_the_green_path_completo_v2_legendado.mp4`, fora do git como o v1) e
+  `entrega/ep1/EP1_the_green_path_legendas_v1.srt` (pra subir no YouTube como legenda que liga/desliga). O trailer-teste: o diretor não gostou (era teste).

@@ -1,0 +1,75 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Fala,DejaVu Sans Mono,40,&H00F0FFEA,&H00F0FFEA,&H33060C02,&H33060C02,-1,0,0,0,100,100,0,0,3,12,0,2,200,200,70,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:10.20,0:00:13.46,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Essa maleta precisa chegar ao destino. Não é uma entrega qualquer.
+Dialogue: 0,0:00:13.51,0:00:17.07,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Tem coisa aí dentro que não pode simplesmente cair nas mãos de qualquer pessoa.
+Dialogue: 0,0:00:18.40,0:00:22.88,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} E você, Nicolas, não solta essa maleta por nada. Entendeu?
+Dialogue: 0,0:00:31.60,0:00:37.62,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Boa noite. Completa pra mim.
+Dialogue: 0,0:00:40.20,0:00:42.62,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Movimento fraco hoje, hein?
+Dialogue: 0,0:00:44.60,0:00:46.98,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Beleza... também não precisa conversar.
+Dialogue: 0,0:01:07.40,0:01:11.88,Fala,,0,0,0,,{\c&H006AFF39&}METALIS:{\c&H00F0FFEA&} Ô, Adryan! Meu parceiro! Tem uma moedinha aí?
+Dialogue: 0,0:01:12.60,0:01:15.32,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Ah, não... Metalis. Você de novo?
+Dialogue: 0,0:01:15.40,0:01:19.78,Fala,,0,0,0,,{\c&H006AFF39&}METALIS:{\c&H00F0FFEA&} Ué, vai me deixar na mão? Tô numa situação complicada, meu jovem.
+Dialogue: 0,0:01:19.90,0:01:25.52,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Você sempre tá numa situação complicada.
+Dialogue: 0,0:01:25.60,0:01:28.98,Fala,,0,0,0,,{\c&H006AFF39&}METALIS:{\c&H00F0FFEA&} É a vida, meu amigo. A vida não tá fácil pra ninguém.
+Dialogue: 0,0:01:29.40,0:01:31.72,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Toma. Agora deixa a gente ir.
+Dialogue: 0,0:01:32.80,0:01:35.15,Fala,,0,0,0,,{\c&H006AFF39&}METALIS:{\c&H00F0FFEA&} Sabia que podia contar contigo!
+Dialogue: 0,0:01:35.20,0:01:37.52,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Vai cuidar da tua vida, Metalis.
+Dialogue: 0,0:01:40.00,0:01:41.28,Fala,,0,0,0,,{\c&H006AFF39&}METALIS:{\c&H00F0FFEA&} Boa viagem!
+Dialogue: 0,0:01:57.00,0:02:00.35,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} O que eu disse, caralho? Que não era pra abrir a maleta!
+Dialogue: 0,0:02:00.40,0:02:03.05,Fala,,0,0,0,,{\c&H006AFF39&}NICOLAS:{\c&H00F0FFEA&} Como assim? Não abri nada, pô.
+Dialogue: 0,0:02:03.90,0:02:07.13,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Não sei por que o Igor deu a confiança em você.
+Dialogue: 0,0:02:25.60,0:02:31.54,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Me entrega a maleta. Espera aqui fora e fica de olho em qualquer movimento.
+Dialogue: 0,0:02:42.90,0:02:44.10,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Qual a senha?
+Dialogue: 0,0:02:44.30,0:02:46.95,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} 15/03 007 BIFF.
+Dialogue: 0,0:02:47.00,0:02:49.54,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Pode entrar.
+Dialogue: 0,0:03:01.50,0:03:04.54,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Então... o Igor já sabe que a gente tá chegando?
+Dialogue: 0,0:03:04.70,0:03:05.45,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Sabe.
+Dialogue: 0,0:03:05.50,0:03:10.63,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Mas não é qualquer pessoa que pode ficar sabendo dessa missão.
+Dialogue: 0,0:03:10.80,0:03:11.35,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Por quê?
+Dialogue: 0,0:03:11.40,0:03:15.07,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Porque o ARG-14 é importante demais.
+Dialogue: 0,0:03:15.12,0:03:19.00,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Isso não pode ser comentado em qualquer lugar. Nem mesmo fora daqui.
+Dialogue: 0,0:03:19.05,0:03:21.81,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Você vai entender quando encontrar o Igor.
+Dialogue: 0,0:03:30.10,0:03:33.33,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Nem mesmo no meu aniversário eles conseguem se segurar...
+Dialogue: 0,0:03:38.70,0:03:40.62,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Trouxeram?
+Dialogue: 0,0:03:43.70,0:03:47.78,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Todos eles têm potencial. Um potencial que não pode ser desperdiçado.
+Dialogue: 0,0:03:47.90,0:03:50.02,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Então... o ARG-14.
+Dialogue: 0,0:03:56.72,0:04:00.27,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Então é isso. O ARG-14.
+Dialogue: 0,0:04:12.73,0:04:19.11,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Preciso apagar imediatamente os experimentos que o Wallen fez.
+Dialogue: 0,0:04:38.04,0:04:41.39,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Como, caralho, isso aconteceu? Como?!
+Dialogue: 0,0:04:42.84,0:04:45.95,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Finalmente... depois de tanto tempo, nos encontramos.
+Dialogue: 0,0:04:46.00,0:04:48.46,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Dessa vez você não vai escapar, Igor.
+Dialogue: 0,0:04:54.14,0:04:56.56,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Malditos! Eles me acharam!
+Dialogue: 0,0:04:59.55,0:05:03.13,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Fecha essa porta imediatamente!
+Dialogue: 0,0:05:03.75,0:05:06.60,Fala,,0,0,0,,{\c&H006AFF39&}ADRYAN:{\c&H00F0FFEA&} Mas é o Nicolas, ele tá só!
+Dialogue: 0,0:05:07.15,0:05:12.06,Fala,,0,0,0,,{\c&H006AFF39&}IGOR:{\c&H00F0FFEA&} Ele vai ficar bem. O Nicolas conhece os procedimentos de sobrevivência.
+Dialogue: 0,0:05:14.95,0:05:19.53,Fala,,0,0,0,,{\c&H006AFF39&}GUSTA:{\c&H00F0FFEA&} Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer.
+Dialogue: 0,0:06:49.25,0:06:52.17,Fala,,0,0,0,,{\c&H006AFF39&}OLIVEIRA:{\c&H00F0FFEA&} Casmiron City? Sério?
+Dialogue: 0,0:06:52.45,0:06:58.13,Fala,,0,0,0,,{\c&H006AFF39&}LUAN:{\c&H00F0FFEA&} Não esperava que o Igor iria se esconder justo nesta cidade que ele odiava tanto.
+Dialogue: 0,0:06:59.48,0:07:04.20,Fala,,0,0,0,,{\c&H006AFF39&}OLIVEIRA:{\c&H00F0FFEA&} Então quer dizer que o Igor tem apoio da máfia casmirenha? Eles não se odiavam?
+Dialogue: 0,0:07:04.25,0:07:07.39,Fala,,0,0,0,,{\c&H006AFF39&}OLIVEIRA:{\c&H00F0FFEA&} Por que a máfia permitiu ele estar nesta cidade?
+Dialogue: 0,0:07:08.94,0:07:11.01,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Vocês já tiveram contato com o Igor.
+Dialogue: 0,0:07:11.06,0:07:15.99,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Eu esperava que vocês soubessem que ele faz de tudo em prol dos seus objetivos.
+Dialogue: 0,0:07:16.08,0:07:19.90,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Entenda: se for pra se aliar a um satanás, ele se alia.
+Dialogue: 0,0:07:19.95,0:07:22.66,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Pra ele não existem limites éticos.
+Dialogue: 0,0:07:23.20,0:07:26.81,Fala,,0,0,0,,{\c&H006AFF39&}LUAN:{\c&H00F0FFEA&} Dom, já que sabemos a localidade, podemos matar ele, né?
+Dialogue: 0,0:07:26.86,0:07:30.45,Fala,,0,0,0,,{\c&H006AFF39&}LUAN:{\c&H00F0FFEA&} Eu e o Oliveira podemos ir agora pra Casmiron City.
+Dialogue: 0,0:07:30.68,0:07:34.52,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Não, não, não, não. Eu não quero que matem o Igor.
+Dialogue: 0,0:07:34.57,0:07:37.23,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Ele precisa ser capturado vivo.
+Dialogue: 0,0:07:37.51,0:07:41.54,Fala,,0,0,0,,{\c&H006AFF39&}OLIVEIRA:{\c&H00F0FFEA&} Mas, senhor Dom, por que insiste em deixar o Igor vivo?
+Dialogue: 0,0:07:41.59,0:07:43.76,Fala,,0,0,0,,{\c&H006AFF39&}OLIVEIRA:{\c&H00F0FFEA&} Sabe que isso é arriscado!
+Dialogue: 0,0:07:44.90,0:07:48.58,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Eu preciso que ele esteja errado... e ele está errado.
+Dialogue: 0,0:07:49.20,0:07:51.35,Fala,,0,0,0,,{\c&H006AFF39&}OLIVEIRA:{\c&H00F0FFEA&} Então... podemos ir agora?
+Dialogue: 0,0:07:51.69,0:07:55.17,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Não. Já chamei certas pessoas para esta operação.
+Dialogue: 0,0:07:55.40,0:07:56.60,Fala,,0,0,0,,{\c&H006AFF39&}LUAN:{\c&H00F0FFEA&} Quem?
+Dialogue: 0,0:08:35.66,0:08:37.88,Fala,,0,0,0,,{\c&H006AFF39&}DOM:{\c&H00F0FFEA&} Phantom... podemos conversar?

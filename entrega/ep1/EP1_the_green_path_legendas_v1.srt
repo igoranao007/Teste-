@@ -1,0 +1,248 @@
+1
+00:00:10,200 --> 00:00:13,459
+ADRYAN: Essa maleta precisa chegar ao destino. Não é uma entrega qualquer.
+
+2
+00:00:13,509 --> 00:00:17,069
+ADRYAN: Tem coisa aí dentro que não pode simplesmente cair nas mãos de qualquer pessoa.
+
+3
+00:00:18,400 --> 00:00:22,883
+ADRYAN: E você, Nicolas, não solta essa maleta por nada. Entendeu?
+
+4
+00:00:31,600 --> 00:00:37,617
+ADRYAN: Boa noite. Completa pra mim.
+
+5
+00:00:40,200 --> 00:00:42,617
+ADRYAN: Movimento fraco hoje, hein?
+
+6
+00:00:44,600 --> 00:00:46,983
+ADRYAN: Beleza... também não precisa conversar.
+
+7
+00:01:07,400 --> 00:01:11,883
+METALIS: Ô, Adryan! Meu parceiro! Tem uma moedinha aí?
+
+8
+00:01:12,600 --> 00:01:15,317
+ADRYAN: Ah, não... Metalis. Você de novo?
+
+9
+00:01:15,400 --> 00:01:19,783
+METALIS: Ué, vai me deixar na mão? Tô numa situação complicada, meu jovem.
+
+10
+00:01:19,900 --> 00:01:25,517
+ADRYAN: Você sempre tá numa situação complicada.
+
+11
+00:01:25,600 --> 00:01:28,983
+METALIS: É a vida, meu amigo. A vida não tá fácil pra ninguém.
+
+12
+00:01:29,400 --> 00:01:31,717
+ADRYAN: Toma. Agora deixa a gente ir.
+
+13
+00:01:32,800 --> 00:01:35,150
+METALIS: Sabia que podia contar contigo!
+
+14
+00:01:35,200 --> 00:01:37,517
+ADRYAN: Vai cuidar da tua vida, Metalis.
+
+15
+00:01:40,000 --> 00:01:41,283
+METALIS: Boa viagem!
+
+16
+00:01:57,000 --> 00:02:00,350
+ADRYAN: O que eu disse, caralho? Que não era pra abrir a maleta!
+
+17
+00:02:00,400 --> 00:02:03,050
+NICOLAS: Como assim? Não abri nada, pô.
+
+18
+00:02:03,900 --> 00:02:07,133
+ADRYAN: Não sei por que o Igor deu a confiança em você.
+
+19
+00:02:25,600 --> 00:02:31,537
+ADRYAN: Me entrega a maleta. Espera aqui fora e fica de olho em qualquer movimento.
+
+20
+00:02:42,900 --> 00:02:44,100
+GUSTA: Qual a senha?
+
+21
+00:02:44,300 --> 00:02:46,950
+ADRYAN: 15/03 007 BIFF.
+
+22
+00:02:47,000 --> 00:02:49,538
+GUSTA: Pode entrar.
+
+23
+00:03:01,500 --> 00:03:04,538
+ADRYAN: Então... o Igor já sabe que a gente tá chegando?
+
+24
+00:03:04,700 --> 00:03:05,450
+GUSTA: Sabe.
+
+25
+00:03:05,500 --> 00:03:10,631
+GUSTA: Mas não é qualquer pessoa que pode ficar sabendo dessa missão.
+
+26
+00:03:10,800 --> 00:03:11,350
+ADRYAN: Por quê?
+
+27
+00:03:11,400 --> 00:03:15,070
+GUSTA: Porque o ARG-14 é importante demais.
+
+28
+00:03:15,120 --> 00:03:19,000
+GUSTA: Isso não pode ser comentado em qualquer lugar. Nem mesmo fora daqui.
+
+29
+00:03:19,050 --> 00:03:21,810
+GUSTA: Você vai entender quando encontrar o Igor.
+
+30
+00:03:30,100 --> 00:03:33,330
+IGOR: Nem mesmo no meu aniversário eles conseguem se segurar...
+
+31
+00:03:38,700 --> 00:03:40,617
+IGOR: Trouxeram?
+
+32
+00:03:43,700 --> 00:03:47,783
+IGOR: Todos eles têm potencial. Um potencial que não pode ser desperdiçado.
+
+33
+00:03:47,900 --> 00:03:50,017
+IGOR: Então... o ARG-14.
+
+34
+00:03:56,716 --> 00:04:00,266
+IGOR: Então é isso. O ARG-14.
+
+35
+00:04:12,726 --> 00:04:19,109
+IGOR: Preciso apagar imediatamente os experimentos que o Wallen fez.
+
+36
+00:04:38,042 --> 00:04:41,392
+IGOR: Como, caralho, isso aconteceu? Como?!
+
+37
+00:04:42,842 --> 00:04:45,952
+DOM: Finalmente... depois de tanto tempo, nos encontramos.
+
+38
+00:04:46,002 --> 00:04:48,459
+DOM: Dessa vez você não vai escapar, Igor.
+
+39
+00:04:54,142 --> 00:04:56,559
+IGOR: Malditos! Eles me acharam!
+
+40
+00:04:59,547 --> 00:05:03,130
+IGOR: Fecha essa porta imediatamente!
+
+41
+00:05:03,747 --> 00:05:06,597
+ADRYAN: Mas é o Nicolas, ele tá só!
+
+42
+00:05:07,147 --> 00:05:12,064
+IGOR: Ele vai ficar bem. O Nicolas conhece os procedimentos de sobrevivência.
+
+43
+00:05:14,947 --> 00:05:19,530
+GUSTA: Ele vai ficar bem. Mas se ficar na rebeldia, iremos morrer.
+
+44
+00:06:49,252 --> 00:06:52,169
+OLIVEIRA: Casmiron City? Sério?
+
+45
+00:06:52,450 --> 00:06:58,133
+LUAN: Não esperava que o Igor iria se esconder justo nesta cidade que ele odiava tanto.
+
+46
+00:06:59,477 --> 00:07:04,197
+OLIVEIRA: Então quer dizer que o Igor tem apoio da máfia casmirenha? Eles não se odiavam?
+
+47
+00:07:04,247 --> 00:07:07,394
+OLIVEIRA: Por que a máfia permitiu ele estar nesta cidade?
+
+48
+00:07:08,935 --> 00:07:11,014
+DOM: Vocês já tiveram contato com o Igor.
+
+49
+00:07:11,064 --> 00:07:15,985
+DOM: Eu esperava que vocês soubessem que ele faz de tudo em prol dos seus objetivos.
+
+50
+00:07:16,080 --> 00:07:19,901
+DOM: Entenda: se for pra se aliar a um satanás, ele se alia.
+
+51
+00:07:19,951 --> 00:07:22,664
+DOM: Pra ele não existem limites éticos.
+
+52
+00:07:23,200 --> 00:07:26,813
+LUAN: Dom, já que sabemos a localidade, podemos matar ele, né?
+
+53
+00:07:26,863 --> 00:07:30,450
+LUAN: Eu e o Oliveira podemos ir agora pra Casmiron City.
+
+54
+00:07:30,680 --> 00:07:34,519
+DOM: Não, não, não, não. Eu não quero que matem o Igor.
+
+55
+00:07:34,569 --> 00:07:37,230
+DOM: Ele precisa ser capturado vivo.
+
+56
+00:07:37,512 --> 00:07:41,536
+OLIVEIRA: Mas, senhor Dom, por que insiste em deixar o Igor vivo?
+
+57
+00:07:41,586 --> 00:07:43,762
+OLIVEIRA: Sabe que isso é arriscado!
+
+58
+00:07:44,899 --> 00:07:48,583
+DOM: Eu preciso que ele esteja errado... e ele está errado.
+
+59
+00:07:49,200 --> 00:07:51,350
+OLIVEIRA: Então... podemos ir agora?
+
+60
+00:07:51,690 --> 00:07:55,173
+DOM: Não. Já chamei certas pessoas para esta operação.
+
+61
+00:07:55,397 --> 00:07:56,597
+LUAN: Quem?
+
+62
+00:08:35,660 --> 00:08:37,877
+DOM: Phantom... podemos conversar?
+
