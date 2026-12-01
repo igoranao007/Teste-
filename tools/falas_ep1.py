@@ -32,7 +32,9 @@ FALAS = {
          ('d702', "Entenda: se for pra se aliar a um satanás, ele se alia. Pra ele não existem limites éticos.", .7, .4, .7),
          ('d703', "Não, não, não, não. Eu não quero que matem o Igor. Ele precisa ser capturado vivo.", .7, .4, .7),
          ('d704', "Eu preciso que ele esteja errado... e ele está errado.", .6, .45, .7),
-         ('d705', "Não. Já chamei certas pessoas para esta operação.", .6, .45, .7)],
+         ('d705', "Não. Já chamei certas pessoas para esta operação.", .6, .45, .7),
+         # CENA 71 (fim do EP1): o Dom no buraco da parede, no meio da poeira — calmo, quase cordial (o contraste com a explosão)
+         ('d711', "Phantom... podemos conversar?", .55, .45, .7)],
 }
 os.makedirs('audio/voz/ep1/ref', exist_ok=True)
 def ref_de(quem, padrao):

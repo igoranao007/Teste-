@@ -394,7 +394,46 @@ def cena70():
     c.cue('sub_drop', ini('d705'), gain=-12); c.cue('boom', preto, gain=-8)                               # "já chamei certas pessoas" · o corte seco pro preto
     c.gravar(); return c
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70}
+EXP = 'material/modelos/oga/explosions_1/'                                                   # explosões (OpenGameArt, "Unnamed" Viktor Hahn, CC BY-SA 3.0 — CRÉDITO nos créditos finais)
+def cena71():
+    """71 · a casa do Phantom — FIM DO EPISÓDIO 1. Tempos = videos/71-ep1-casa-phantom (T_ABRE 3,2 · T_BALANCA 18,2 · T_EXPLODE 20,6 · T_DOM 26 · T_FALA 27,6 · T_PRETO 33,6 · T_FIM 34,4)."""
+    T_ABRE, T_BAL, T_EX, T_DOM, T_FALA, T_PRETO, T_FIM = 3.2, 18.2, 20.6, 26.0, 27.6, 33.6, 34.4
+    c = Cena('71-ep1-casa-phantom', 40.0)
+    for k in range(len('4 HORAS ANTES')):                                                    # o letreiro batido à máquina (0,6 → 1,7 s)
+        if '4 HORAS ANTES'[k] != ' ': c.cue('key', .6 + 1.1 * k / 13, gain=-10)
+    c.cue('carriage', 1.85, gain=-12)
+    # A CASA (quente, calma): grilos lá fora, o relógio, o rádio baixinho, o zumbido da luminária
+    c.cue('grilos', T_ABRE, d=T_EX - T_ABRE + .1, gain=-28)
+    c.cue('radio', T_ABRE, d=T_EX - T_ABRE, gain=-36)
+    c.cue('lampada', T_ABRE, d=T_EX - T_ABRE, rede=60, pisca=0, gain=-30)
+    k = T_ABRE + .3
+    while k < T_EX: c.cue('tick', k, gain=-14); k += 1.0                                      # o relógio de parede
+    for t0 in (5.1, 11.4, 16.9): c.cue('range', t0, d=.9, gain=-25)                           # a cadeira em duas pernas, rangendo baixinho
+    for t0 in (9.9, 12.0, 14.5): c.som(OGA + 'paper_0%d.ogg' % (1 + int(t0) % 4), t0, ganho=-24)   # mexe no porta-retrato, coça o queixo
+    c.cue('range', T_BAL + .2, d=1.4, gain=-15)                                               # QUASE CAI: rangido forte
+    # A PAREDE EXPLODE
+    c.som(EXP + 'explosion04.wav', T_EX - .02, ganho=-2)
+    c.cue('estrondo', T_EX, d=1.4, gain=-4); c.cue('boom', T_EX, gain=-6); c.cue('sub_drop', T_EX + .05, gain=-8)
+    c.som(OGA + 'wooden_01.ogg', T_EX + .2, ganho=-10)                                        # a cadeira bate no chão
+    rng = np.random.default_rng(711)
+    for k in range(16):                                                                       # tijolos caindo e quicando no assoalho
+        t0 = T_EX + .45 + 1.6 * rng.random() ** 1.6; c.som(OGA + 'hit_0%d.ogg' % (1 + k % 4), t0, ganho=-17 - 9 * rng.random())
+    c.som(OGA + 'glass_02.ogg', T_EX + .5, ganho=-18)                                         # o vidro do quadro que cai
+    c.som(OGA + 'slam_03.ogg', T_EX + .75, ganho=-16)
+    c.cue('zumbido', T_EX + .25, d=5.0, gain=-21)                                             # zumbido no ouvido
+    for k in range(6): c.som(OGA + 'hit_0%d.ogg' % (1 + k % 4), T_EX + 2.6 + k * .55 + .3 * rng.random(), ganho=-27)   # entulho assentando
+    c.cue('drone', T_EX + 1.2, d=T_PRETO - T_EX - 1.0, root=26, gain=-15)                    # o frio que entra pelo buraco
+    c.cue('grilos', T_EX + 3.5, d=T_PRETO - T_EX - 3.5, gain=-34)                             # o quintal de novo, distante
+    # O DOM
+    c.cue('whoosh_slow', T_DOM - .6, gain=-14); c.cue('hit_soft', T_DOM + .6, gain=-14)       # a silhueta na poeira · os olhos acendem
+    f = arq70('dom', 'd711')
+    if f: c.fala(f, T_FALA, 'dom', 'Phantom... podemos conversar?')
+    else: print('  (falta a fala d711)')
+    c.cue('braam', T_PRETO - .05, d=4.0, root=26, gain=-9); c.cue('boom', T_PRETO, gain=-7)   # o corte seco pro preto
+    c.cue('sub_drop', T_FIM, gain=-12)
+    c.gravar(); return c
+
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71}
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():
