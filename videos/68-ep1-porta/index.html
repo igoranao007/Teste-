@@ -12,7 +12,10 @@
      (sombras descendo a escada no fundo); o Adryan fecha a porta SOZINHO (o Gusta sai de quadro de uma vez, sem pedaço na borda);
      LUZ POR BAIXO DA PORTA (pisca nos tiros, a sombra dos PÉS do atacante); no SILÊNCIO o Adryan se APROXIMA, olha os pés por baixo
      da porta, levanta o olhar — a lâmina passa a um palmo do rosto (por isso ele cai); tiros sincronizados com a gravação real (rajadas
-     de 9 mm a ~600/min); poeira nos tiros e chutes, jatos de pó pelas frestas, brasa pingando, fumaça no corte; fim: escurece. A v7 fica em index_v7.html. ?cam=x,y,z,ax,ay,az,fov (inspeção) · &so=cena (sem atores) -->
+     de 9 mm a ~600/min); poeira nos tiros e chutes, jatos de pó pelas frestas, brasa pingando, fumaça no corte; fim: escurece. A v7 fica em index_v7.html.
+     v9 (01/12, diretor com fotos de referência — a mão dele em primeira pessoa, olhando os próprios pés): o Adryan GESTICULA na fala (mão aberta
+     pedindo → aponta pra porta/pra fora no 'ele tá só', batendo nas sílabas fortes) e a cabeça acompanha a fala; quando olha pra baixo VÊ O PRÓPRIO
+     CORPO (pernas e pés andando até a porta). A v8 fica em index_v8.html. ?cam=x,y,z,ax,ay,az,fov (inspeção) · &so=cena (sem atores) -->
 <script>VIDEO={w:1920,h:1080,fps:30,dur:55.5}</script>
 <script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
@@ -274,9 +277,18 @@ window.SETUP = async () => {
       olharPara = olharPara.clone().lerp(amW, .75 * env(t, 33.1, 33.6, 37.0, 37.9));
       // v8: na aproximação o olhar DESCE pra fresta de baixo (a sombra dos pés), e sobe devagar pro meio da porta logo antes da lâmina
       const fresta = v3(-.7, .02, 3.5), meio = v3(-.86, 1.5, 3.5);
-      olharPara.lerp(fresta, .9 * env(t, 38.6, 39.3, 39.95, 40.7)).lerp(meio, P.suave(39.95, 40.9, t));
+      const pesDele = Ad.obj.position.clone().add(frente(Ad.obj.rotation.y).multiplyScalar(.5)).setY(0);   // v9: olha os PRÓPRIOS pés andando (como na foto de referência)
+      olharPara.lerp(pesDele, .95 * env(t, 38.35, 38.8, 39.05, 39.45)).lerp(fresta, .9 * env(t, 39.1, 39.5, 39.95, 40.7)).lerp(meio, P.suave(39.95, 40.9, t));
     }
     Ad.obj.updateMatrixWorld(true);
+    // ═══ v9: o Adryan FALA COM A MÃO (POV): "Mas é o Nicolas," = mão aberta, palma pra cima, pedindo · "ele tá só!" = aponta pra porta (lá fora) ═══
+    const vA = fala('68', t, 'adryan'), gesto = env(t, 5.0, 5.35, 7.75, 8.25), aponta2 = P.suave(6.25, 6.55, t);
+    if (gesto > 0) { const e = B.olho(), cam = olharPara.clone().sub(e).normalize(), dir = v3(cam.z, 0, -cam.x).normalize().negate(), cima = v3(0, 1, 0);   // dir = a direita da tela
+      const bate = .03 * vA * Math.sin(t * 9.0) - .05 * aponta2 * Math.max(0, Math.sin((t - 6.4) * Math.PI * 2.2)) * vA;                                                         // a mão bate no ritmo da fala
+      const mao = e.clone().addScaledVector(cam, .46).addScaledVector(dir, .09).addScaledVector(cima, -.07 + .03 * aponta2 + bate);
+      const dedos = cam.clone().add(v3(0, .3 + .15 * aponta2, 0)).add(dir.clone().multiplyScalar(-.15)).normalize();   // 'Mas é o Nicolas' = palma pra cima, pedindo · 'ele tá só!' = a mão de lado, batendo
+      V.pegar(Ad, 'R', mao, dedos, dir.clone().negate().add(v3(0, .2, 0)).normalize(), [.7, -.6, -.2], gesto, 0);   // a mão é uma LUVA (dedos juntos): sem dobrar dedo — só a palma e o pulso
+    }
     if (segura > 0) for (const s of ['L', 'R']) { const om = Ad.osso('upper_arm.' + s).getWorldPosition(v3()).add(v3(0, .05, 0)), rG2 = Gu.obj.rotation.y;
       V.pegar(Gu, s, om, frente(rG2).add(v3(0, -.5, 0)).normalize(), v3(0, 1, 0), direita(rG2).multiplyScalar(s === 'L' ? -1 : 1).add(v3(0, -.6, 0)), segura, .6); }
     // ═══ A PORTA ═══
@@ -365,9 +377,10 @@ window.SETUP = async () => {
     // tremor de câmera: as pancadas (cada uma mais forte)
     let treme = 0; CHUTES.forEach((p, i) => { treme += (.012 + .01 * i) * decai(t, p, 6, 50); }); TIROS.forEach(p => { treme += .004 * decai(t, p, 20, 90); });
     if (t < T_KAT) { Ad.obj.visible = true;
-      const fov = t < 13.6 ? 48 : t < 21.7 ? 50 : t < 24.7 ? 58 - 16 * env(t, 22.35, 22.95, 23.3, 23.65) : t < 28 ? 54 : 50 - 9 * P.suave(31.0, 32.6, t) + 9 * P.suave(33.1, 33.8, t) - 6 * P.suave(38.4, 40.6, t);
+      const fov = t < 13.6 ? 48 : t < 21.7 ? 50 : t < 24.7 ? 58 - 16 * env(t, 22.35, 22.95, 23.3, 23.65) : t < 28 ? 54 : 50 - 9 * P.suave(31.0, 32.6, t) + 9 * P.suave(33.1, 33.8, t) - 6 * P.suave(38.4, 40.6, t) + 22 * env(t, 38.35, 38.8, 39.05, 39.45) + 18 * env(t, 39.1, 39.5, 39.95, 40.7);   // olhando pra baixo a visão é mais aberta (as pernas e os pés entram)
       if (t > T_APROX[0] && t < T_APROX[1]) treme += .012 * Math.abs(Math.sin((t - T_APROX[0]) * Math.PI * 1.6));   // o passo (cabeça sobe e desce)   // nos chutes abre (o recuo do susto): a porta inteira, os amassados embaixo   // nas pancadas o olhar vai fechando na porta
-      B.pov(t, olharPara, { fov, dy: treme }); S.camera.position.x += treme * .6; S.camera.up.set(Math.sin(treme * 3), 1, 0).normalize(); S.camera.updateProjectionMatrix(); E0 = null; return; }
+      // v9: a cabeça acompanha a fala (dy com o volume da voz dele)
+      B.pov(t, olharPara, { fov, dy: treme + .007 * vA * Math.sin(t * 5.3) }); S.camera.position.x += treme * .6; S.camera.up.set(Math.sin(treme * 3), 1, 0).normalize(); S.camera.updateProjectionMatrix(); E0 = null; return; }
     // ── KATANA → olhar TRAVADO na lâmina (T_KAT–T_TRAVA) → ESQUIVA em 3 tempos (cedência → impacto em T_CAI) → no chão
     Ad.obj.visible = false;
     if (!E0) { Ad.obj.visible = true; Ad.obj.position.set(AD_ESCUTA[0], 0, AD_ESCUTA[1]); Ad.obj.rotation.y = ang(AD_ESCUTA[0], AD_ESCUTA[1], -.78, 3.6); Ad.pose('idle', T_KAT + 30); E0 = B.olho(); Ad.obj.visible = false; }

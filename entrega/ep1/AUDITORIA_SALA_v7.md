@@ -78,3 +78,14 @@ Preservado: a v7 (`index_v7.html`, `68-porta_v7.mp4`, sequência v6). Provas de 
 - **As sombras na escada e os pés na fresta foram ideia minha.** Mostram que tem gente lá fora sem mostrar o atacante. Se não quiser, eu tiro.
 - **A fresta de luz é pequena no quadro.** Os pés aparecem bem quando ele olha pra baixo (39–40 s); no resto da cena ela é detalhe.
 - **Na sala continuam pendentes:** luz monocromática (63–66), a nuca do Igor na 65/67 e a decoração.
+
+## v9 (mesmo dia): mão na fala e o próprio corpo — `68-porta_v9.mp4`, `sequencia_sala_do_igor_v8.mp4`
+- **Pedido (com 3 fotos do diretor):** mostrar a mão do Adryan em primeira pessoa quando ele fala ("ninguém fala parado") e mostrar o próprio corpo, até os pés, quando ele olha pra baixo.
+- **Mão na fala:**
+  - Na única fala dele na sala, "Mas é o Nicolas, ele tá só!" (68, 5,2 s), a mão direita entra por baixo, à direita, como na foto.
+  - Ela vai na direção do Igor, sobe e desce no ritmo do volume da voz e bate mais forte no "ele tá só!". A cabeça também balança com a fala.
+- **Limitação do modelo:** a mão dele é uma **luva sem dedos separados**. Tentei apontar com o indicador dobrando os outros dedos, e a malha amassou (testado e descartado). Por isso o gesto é com a mão aberta.
+- **Corpo olhando pra baixo** (`lib/bunker.js`, vale pra todas as cenas em primeira pessoa):
+  - quem olha pra baixo inclina o pescoço, então o olho vai 13 cm pra frente e 7 cm pra baixo;
+  - na aproximação ele olha os próprios pés andando e a lente abre (como a visão de verdade): aparecem o peito, o braço, o short e as pernas, e depois a fresta com os pés do atacante.
+- **Prova:** `auditoria_sala_v7/05_v9_mao_falando_e_corpo_olhando_pra_baixo.jpg`. O som é o mesmo da v8.

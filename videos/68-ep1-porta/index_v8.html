@@ -1,0 +1,389 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EPISÓDIO 1 (reformulado) · CENA 68 · A PORTA-BUNKER E A KATANA — versão 4 (30/11), TODA no POV do ADRYAN. A v3 fica em index_v3.html.
+     Pedidos do diretor (30/11): menos corrido (40 s, respiro entre as falas e as ações); mãos do Adryan no VOLANTE sem bug (pegadas de 90°,
+     solta e pega de novo); a placa reta (sem horizonte torto no chão); CLÍMAX da katana: três PANCADAS (a porta treme e AMASSA pra dentro),
+     a lâmina (katana do itch.io, archiso64, modificada em amarelo) rasga o aço com estrondo e faíscas, a câmera dá um tranco violento, um
+     segundo de olhar travado na lâmina (zumbido no ouvido), a esquiva em 3 tempos, no chão respirando; a lâmina RECUA devagar e deixa o rasgo
+     com luz do lado de fora. O atacante não aparece.
+     v7 (01/12, diretor: "a cena mais importante da série no ep. 1 — muita AURA e EGO"): a destruição da porta vira uma sequência:
+     TIROS (3 rajadas, furos com luz de fora) → CHUTES (4, cada um mais forte, a porta amassa e entorta) → SILÊNCIO → a KATANA perfura →
+     a lâmina CORTA a porta DE POUCO EM POUCO (rastro em brasa, faíscas, aura amarela) → recua. A v6 fica em index_v6.html.
+     v8 (01/12, diretor: "tá vazio lá fora", "qual a lógica dele cair de longe", "Gusta fantasma", VFX): CORREDOR de concreto atrás da porta
+     (sombras descendo a escada no fundo); o Adryan fecha a porta SOZINHO (o Gusta sai de quadro de uma vez, sem pedaço na borda);
+     LUZ POR BAIXO DA PORTA (pisca nos tiros, a sombra dos PÉS do atacante); no SILÊNCIO o Adryan se APROXIMA, olha os pés por baixo
+     da porta, levanta o olhar — a lâmina passa a um palmo do rosto (por isso ele cai); tiros sincronizados com a gravação real (rajadas
+     de 9 mm a ~600/min); poeira nos tiros e chutes, jatos de pó pelas frestas, brasa pingando, fumaça no corte; fim: escurece. A v7 fica em index_v7.html. ?cam=x,y,z,ax,ay,az,fov (inspeção) · &so=cena (sem atores) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:55.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as F from '../../lib/filme.js';
+import * as V from '../../lib/v4.js';
+import * as T from '../../lib/tgp.js';
+import * as E from '../../lib/ep1.js';
+import * as M from '../../lib/modelo.js';
+import * as BK from '../../lib/bunker.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, cam: [0, 1.6, 1.6], alvo: [0, 1.0, 0], fundo: '#020604', nevoa: { cor: F.SOMBRA, perto: 4, longe: 14 }, luz: F.LUZ_SALA }), cena = S.scene;
+  const B = await BK.montar(S), { sala, I, Y, pc, Ad, Gu, GEO } = B, { lamp } = sala, fala = await V.vozes('ep1');
+  const q0 = new URLSearchParams(location.search), camQ = q0.get('cam')?.split(',').map(Number);
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z), env = (t, a, b, c, d) => P.suave(a, b, t) * (1 - P.suave(c, d, t));
+  const ang = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0), angLerp = (a, b, u) => { let d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return a + d * u; };
+  const frente = r => v3(Math.sin(r), 0, Math.cos(r)), direita = r => v3(-Math.cos(r), 0, Math.sin(r));
+  const decai = (t, t0, k, f) => t > t0 ? Math.exp(-(t - t0) * k) * Math.sin((t - t0) * f) : 0;
+  // ── continuidade da 67: cadeira caída, o Igor sentado some (agora é o corpo animado, de pé), maleta aberta na mesa
+  B.tombar(1.42); I.obj.visible = false; B.usarTerminal(false);
+  const mal = T.maleta(); cena.add(mal); mal.position.set(GEO.MALETA[0], Y, GEO.MALETA[1]); mal.deitar(1); mal.abrir(1.85); mal.brilho(1);
+  sala.vcr?.led?.(1);
+  const Ig = await T.igor({ anim: true }); cena.add(Ig.obj);
+  // ── a porta-bunker (aberta), a luminária de grade em cima, o botão vermelho, a sala secreta atrás da estante da direita
+  const porta = E.portaBunker(cena, { x: GEO.PORTA[0], z: GEO.PORTA[1], alinhada: true });
+  const luminaria = new THREE.Group(); luminaria.position.set(GEO.PORTA[0], 2.42, GEO.PORTA[1] - .27); cena.add(luminaria);
+  const lumLuz = P.mat({ cor: '#ffe9b8', semLuz: true }); luminaria.add(P.caixa(.32, .1, .14, P.mat({ cor: '#2b312e' })), P.caixa(.26, .06, .08, lumLuz, { pos: [0, -.05, -.02] }));
+  const botao = E.botaoVermelho(); botao.position.set(GEO.BOTAO[0], Y, GEO.BOTAO[1]); botao.rotation.y = .4; cena.add(botao);
+  const itens = cena.children.filter(o => o.position.x > .8 && o.position.x < 2.4 && Math.abs(o.position.z + 1.43) < .03);
+  const secreta = E.salaSecreta(cena, itens);
+  // ═══ v8: o CORREDOR atrás da porta (concreto, canos, luminárias de grade, a escada no fundo descendo de cima) ═══
+  // (a porta fica em x −1,275…−0,125, parede de 3,6 a 4,0; o corredor vai de z 4,0 a 11)
+  const concC = P.mat({ mapa: P.TEX.concreto({ cor: '#3b433d', junta: '#2a302c' }), rep: [4, 1.5], corVertice: true }), chaoC = P.mat({ mapa: P.TEX.concreto({ cor: '#2e332f', junta: '#1f2421' }), rep: [2, 6], corVertice: true });
+  const corr = new THREE.Group(); corr.name = 'corredor'; cena.add(corr);
+  cena.add(P.caixa(7, .12, 3.4, concC, { pos: [0, 3.46, 2.0] }));   // v8: TETO de concreto perto da porta (olhando pra cima do chão aparecia o vazio preto)
+  corr.add(P.caixa(1.9, .05, 7.2, chaoC, { pos: [-.7, -.025, 7.6] }), P.caixa(.1, 2.7, 7.2, concC, { pos: [-1.7, 1.35, 7.6] }), P.caixa(.1, 2.7, 7.2, concC, { pos: [.3, 1.35, 7.6] }),
+    P.caixa(1.9, .1, 5.0, concC, { pos: [-.7, 2.65, 6.5] }), P.caixa(1.9, 4.6, .1, concC, { pos: [-.7, 2.3, 11.2] }));
+  for (let i = 0; i < 9; i++) corr.add(P.caixa(1.9, .22 * (i + 1), .25, chaoC, { pos: [-.7, .11 * (i + 1), 9.0 + .25 * i + .125] }));   // a escada sobe pro fundo (+z)
+  for (const y of [2.25, 2.4]) corr.add(P.cilindro(.045, .045, 5, P.mat({ cor: '#3a3f2c', corVertice: true }), { seg: 6, rot: [Math.PI / 2, 0, 0], pos: [.17, y, 6.5] }));
+  const lampC = [5.6, 8.0].map(z => { const m = P.mat({ cor: '#ffd9a0', semLuz: true }); corr.add(P.caixa(.3, .08, .14, P.mat({ cor: '#2b312e' }), { pos: [-.7, 2.56, z] }), P.caixa(.24, .05, .09, m, { pos: [-.7, 2.52, z] })); return m; });
+  const luzCima = P.mat({ cor: '#ffcf88', opac: .55, aditivo: true, semLuz: true, lados: THREE.DoubleSide });       // a luz que desce da escada
+  const fundoLuz = P.malha(new THREE.PlaneGeometry(1.8, 2.6), luzCima, { pos: [-.7, 2.6, 11.12] }); fundoLuz.renderOrder = 1; corr.add(fundoLuz);
+  // as SOMBRAS de quem desce a escada (só sombra — o atacante não aparece): silhuetas na parede da direita, descendo
+  const silTex = P.textura(32, 64, (x, w, h) => { x.fillStyle = '#000'; x.beginPath(); x.arc(w / 2, 8, 6, 0, Math.PI * 2); x.fill(); x.fillRect(w / 2 - 8, 14, 16, 22); x.fillRect(w / 2 - 11, 15, 4, 18); x.fillRect(w / 2 + 7, 15, 4, 18);
+    x.fillRect(w / 2 - 7, 36, 6, 26); x.fillRect(w / 2 + 1, 36, 6, 26); }, { niveis: 0 });
+  const manchaTex = P.textura(16, 32, (x, w, h) => { const g = x.createLinearGradient(w, 0, 0, h); g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#6a6a6a'); g.addColorStop(1, '#000000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }, { niveis: 0 });
+  const mancha = P.malha(new THREE.PlaneGeometry(3.2, 2.6), P.mat({ mapa: manchaTex, cor: '#ffbf70', opac: .9, aditivo: true, semLuz: true, lados: THREE.DoubleSide }), { pos: [.17, 1.3, 9.3] }); mancha.rotation.y = -Math.PI / 2; mancha.renderOrder = 1; corr.add(mancha);
+  const sombras = [0, .55].map(atraso => { const m = P.malha(new THREE.PlaneGeometry(.75, 1.9), P.mat({ mapa: silTex, cor: '#000000', opac: .0, semLuz: true, lados: THREE.DoubleSide })); m.renderOrder = 2; corr.add(m); return { m, atraso }; });   // na PAREDE DO FUNDO, em cima da escada (de frente pro olhar dele)
+  // ═══ v8: a FRESTA debaixo da porta (luz do corredor no chão da sala; pisca nos tiros; a sombra dos PÉS do atacante) ═══
+  const fCv = document.createElement('canvas'); fCv.width = 64; fCv.height = 16; const fX = fCv.getContext('2d'), fTx = new THREE.CanvasTexture(fCv); fTx.magFilter = fTx.minFilter = THREE.NearestFilter; fTx.generateMipmaps = false; fTx.colorSpace = THREE.NoColorSpace;
+  const frestaM = P.mat({ mapa: fTx, cor: '#ffc27a', aditivo: true, semLuz: true, opac: 0 });
+  const frestaChao = P.malha(new THREE.PlaneGeometry(1.15, .45), frestaM, { pos: [-.7, .006, 3.27] }); frestaChao.rotation.x = -Math.PI / 2; cena.add(frestaChao);
+  const linhaM = P.mat({ cor: '#ffe2b0', aditivo: true, semLuz: true, opac: 0 }); cena.add(P.caixa(1.12, .012, .01, linhaM, { pos: [-.7, .008, 3.49] }));
+  // os PÉS lá fora (posição u ao longo da largura da porta, 0 = dobradiça): ninguém nos tiros (atira de longe); nos chutes um par no meio;
+  // no silêncio parados… e se ARRASTAM pra esquerda (pro lado do furo da lâmina) — a câmera olha a fresta nessa hora
+  const pes = t => { if (t < 32.8) return []; if (t < 39.6) return [.48, .6]; const u = P.suave(39.6, 40.4, t); return [P.lerp(.48, .17, u), P.lerp(.6, .3, u)]; };
+  const levanta = t => CHUTES.some(c => t > c - .28 && t < c + .02);            // no chute um pé sai do chão (a luz passa)
+  const flashTiro = t => TIROS.reduce((a, t0) => a + (t >= t0 - .001 ? Math.exp(-(t - t0) * 38) : 0), 0);
+  // ═══ v8: PARTÍCULAS (poeira cinza; brasa/pingos; fumaça) — tudo calculado do tempo (sem estado) ═══
+  const sistema = (n, o) => { const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), cor = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+    const pt = new THREE.Points(g, new THREE.PointsMaterial({ size: o.tam, vertexColors: true, transparent: true, depthWrite: false, opacity: o.opac ?? 1, blending: o.aditivo ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true }));
+    pt.frustumCulled = false; cena.add(pt); return { g, pos, cor, n, ev: [] }; };
+  const PO = sistema(1500, { tam: .042, opac: .85 }), BR = sistema(500, { tam: .024, aditivo: true }), FU = sistema(400, { tam: .1, opac: .5 });
+  const rP = P.rng(6808);
+  // emite: origem (mundo), velocidade média + espalhamento, vida, gravidade, arrasto, cor
+  const emite = (S_, t0, o, v, esp, n, vida, gz, arr, cor) => { for (let i = 0; i < n; i++) S_.ev.push({ t0: t0 + rP() * .04, o: o.clone(), v: v3(v.x + (rP() - .5) * esp, v.y + (rP() - .5) * esp, v.z + (rP() - .5) * esp), vida: vida * (.6 + .8 * rP()), gz, arr, cor }); };
+  const atualizaSis = (S_, t) => { let k = 0; for (const e of S_.ev) { if (k >= S_.n) break; const u = t - e.t0; if (u < 0 || u > e.vida) continue; const d = e.arr ? (1 - Math.exp(-e.arr * u)) / e.arr : u;
+      const y = e.o.y + e.v.y * d - .5 * e.gz * u * u; S_.pos[k * 3] = e.o.x + e.v.x * d; S_.pos[k * 3 + 1] = Math.max(.01, y); S_.pos[k * 3 + 2] = e.o.z + e.v.z * d;
+      const f = 1 - u / e.vida, c = typeof e.cor === 'function' ? e.cor(u / e.vida) : e.cor; S_.cor[k * 3] = c[0] * f; S_.cor[k * 3 + 1] = c[1] * f; S_.cor[k * 3 + 2] = c[2] * f; k++; }
+    for (let i = k; i < S_.n; i++) { S_.pos[i * 3 + 1] = -50; } S_.g.attributes.position.needsUpdate = true; S_.g.attributes.color.needsUpdate = true; };
+  // véu preto do fim (preso na câmera)
+  cena.add(S.camera); const veu = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthTest: false, depthWrite: false })); veu.position.z = -.2; veu.renderOrder = 999; S.camera.add(veu);
+  // ── TEMPOS (s) — o roteiro da cena
+  const T_PUXA = 22.7, T_BATE = 24.1, T_GIRA0 = 25.0, GOLPES = 4, T_GOLPE = .6, T_BOTAO = 28.85, TIROS = [30.0, 30.104, 30.206, 31.1, 31.206, 31.304, 32.0, 32.104, 32.204, 32.352], CHUTES = [33.4, 34.7, 35.85, 36.8], PANCADAS = CHUTES,
+    T_KAT = 41.0, T_TRAVA = 42.0, T_CAI = 42.9, T_CORTE = [43.8, 50.0], T_RECUA = 50.8, T_REACAO = 30.0,
+    T_APROX = [38.3, 40.3], T_FIM = [53.9, 54.9];   // v8: no silêncio ele ANDA até a porta (passos lentos) · no fim a tela escurece
+  // ── a KATANA AMARELA: katana do itch.io (archiso64) modificada (tools/blender/katana_amarela.py). Origem na tsuba; a lâmina aponta pra −z local.
+  const kat = new THREE.Group(); kat.name = 'katana'; cena.add(kat); const lam = new THREE.Group(); kat.add(lam);
+  // o Blender exporta Z-pra-cima → Y no glTF: o grupo deita a lâmina no eixo −z local (aponta pra dentro da sala)
+  const km = await M.carregar('material/producao/props/katana/katana_amarela.glb'), kgr = new THREE.Group(); kgr.rotation.set(-Math.PI / 2, 0, 0); kgr.scale.setScalar(.75); lam.add(kgr); kgr.add(km.obj);
+    // o carregador junta tudo num material só: separa LÂMINA (lado + da tsuba, y > 0,005) e CABO pelos triângulos
+  km.obj.updateMatrixWorld(true); const pedacos = []; km.obj.traverse(o => { if (o.isMesh) pedacos.push(o); });
+  for (const o of pedacos) { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, pa = g.attributes.position, lamV = [], caboV = [];
+    for (let i = 0; i < pa.count; i += 3) { const yc = (pa.getY(i) + pa.getY(i + 1) + pa.getY(i + 2)) / 3, alvo = yc > .005 ? lamV : caboV; for (let k = 0; k < 3; k++) alvo.push(pa.getX(i + k), pa.getY(i + k), pa.getZ(i + k)); }
+    for (const [vs, mt] of [[lamV, P.mat({ cor: '#f0c41e', semLuz: true })], [caboV, P.mat({ cor: '#161210' })]]) { if (!vs.length) continue; const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(vs, 3)); ng.computeVertexNormals();
+      const m = new THREE.Mesh(ng, mt); m.matrix.copy(o.matrixWorld); m.matrixAutoUpdate = false; kgr.add(m); }
+    o.visible = false; }
+  const L_LAM = 1.02 * .75;                                                                         // comprimento da lâmina (m)
+  const FURO = v3(GEO.PORTA[0] - .32, 1.8, GEO.PORTA[1] - .1);                                      // face de dentro da folha, ~45 cm à direita e acima da cabeça, longe da placa
+  kat.position.copy(FURO); kat.rotation.set(.08, -.12, .2); kat.visible = false;
+  // dano na porta: o AMASSADO (cresce a cada pancada) e o RASGO com pétalas de aço viradas pra dentro, em brasa
+  const dano = new THREE.Group(); cena.add(dano); dano.position.copy(FURO); dano.visible = false;
+  const amassado = P.malha(new THREE.SphereGeometry(.1, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2), P.mat({ cor: '#6f7a73', corVertice: true }));
+  amassado.rotation.x = Math.PI / 2; amassado.scale.set(1, .001, 1); dano.add(amassado);   // o domo estufa pra DENTRO da sala
+  const brasa = P.mat({ cor: '#ff7a1a', semLuz: true }), aco2 = P.mat({ cor: '#3a413d', corVertice: true });
+  const petalas = []; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3, pe = new THREE.Group(); pe.rotation.order = 'ZYX'; pe.rotation.z = a; dano.add(pe);
+    const m = P.caixa(.05, .016, .012, i % 2 ? aco2 : brasa, { pos: [.03, 0, .006] }); pe.add(m); petalas.push({ pe, m }); }
+  const rasgo = P.caixa(.012, .11, .02, P.mat({ cor: '#000000', semLuz: true })); rasgo.position.z = .011; rasgo.rotation.z = .2; dano.add(rasgo);
+  const feixe = P.malha(new THREE.PlaneGeometry(.06, .9), P.mat({ cor: '#ffe9a0', opac: .0, aditivo: true, semLuz: true, lados: THREE.DoubleSide }), { pos: [0, -.3, .45] });
+  feixe.rotation.x = -1.1; dano.add(feixe);                                                        // a luz de fora entrando pelo rasgo (quando a lâmina recua)
+  // faíscas e pó de aço
+  const fais = []; for (let i = 0; i < 34; i++) { const m = P.caixa(.012, .012, .012, P.mat({ cor: i % 3 ? '#ffd86a' : '#ff8a2a', semLuz: true, aditivo: true })); m.visible = false; cena.add(m); const r = P.rng(i * 13 + 5);
+    fais.push({ m, v: v3((r() - .5) * 2.2, r() * 1.6 - .2, -(.5 + r() * 1.8)), t0: (i % 3) * .03 }); }
+  const po = []; for (let i = 0; i < 18; i++) { const m = P.caixa(.02, .02, .02, P.mat({ cor: '#7a7468', opac: .5, semLuz: true })); m.visible = false; cena.add(m); const r = P.rng(i * 7 + 99);
+    po.push({ m, x: GEO.PORTA[0] + (r() - .5) * 1.3, y: 2.2 + r() * .1, v: .3 + r() * .5, t0: CHUTES[i % 4] }); }
+  // ═══ v7: TIROS · CHUTES · CORTE — tudo no grupo 'dano' (preso à face de dentro da folha, origem no FURO, +z pra dentro da sala) ═══
+  // DX: conferido na inspeção — o x local +1 sai pela borda da porta; −1 vai pro centro dela
+  const DX = +(q0.get('dx') ?? -1);                                                                // sentido do x local do 'dano' no mundo (conferido na inspeção)
+  const rT = P.rng(6801), aco3 = P.mat({ cor: '#59625c', corVertice: true }), luzFora = P.mat({ cor: '#fff1c0', semLuz: true, aditivo: true });
+  // TIROS (pesquisa, 01/12: bala de arma leve NÃO atravessa aço de porta blindada — se despedaça do lado de fora; do lado de DENTRO, no máximo
+  // um CALOMBO pequeno na face, a chapa vibra, e solta lasca de tinta e pó). Nada de furo com luz.
+  const lascaM = P.mat({ cor: '#3a423d', semLuz: true });
+  const furos = TIROS.map((t0, i) => { const x = (-.05 + rT() * .62) * DX, y = -1.25 + rT() * 1.35, g = new THREE.Group(); g.position.set(x, y, 0); dano.add(g); g.visible = false;
+    const d = P.malha(new THREE.SphereGeometry(.022, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2), aco3); d.rotation.x = Math.PI / 2; d.scale.set(1, .35, 1); g.add(d);   // o calombo
+    const lascas = []; for (let k = 0; k < 5; k++) { const l = P.caixa(.012, .008, .002, lascaM); l.visible = false; cena.add(l); const r = P.rng(i * 50 + k); lascas.push({ l, vx: (r() - .5) * .3, vy: r() * .2, vz: .15 + r() * .3, w: r() * 20 }); }
+    return { g, t0, lascas }; });
+  // o AMASSADO de cada chute: chapa de aço AMASSADA (não uma bola) — disco subdividido com ruído, raso, vincos escuros e o topo claro, na cor do aço da porta
+  const chapaAmassada = seed => { const g = new THREE.PlaneGeometry(.44, .44, 10, 10), pa = g.attributes.position, cor = [], r = P.rng(seed);
+    const ruido = Array.from({ length: pa.count }, () => r());
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), d = Math.hypot(x, y) / .2, bump = Math.max(0, 1 - d * d), n = (ruido[i] - .5) * .5;
+      pa.setZ(i, (bump * (1 + n) + (d > .7 && d < 1 ? -.08 * ruido[i] : 0)) * .1); const ang_ = Math.atan2(y, x), vinco = Math.abs(Math.sin(ang_ * 5 + seed)) > .93 && d > .25 && d < .95 ? .2 : 0;   // vincos radiais (o aço dobra em linhas)
+      const c = d > 1.05 ? 1 : 1 - vinco - (d > .78 && d < .98 ? .14 : 0) - .05 * n;   // v8: da cor da porta, vincos sutis (visto do chão, o amassado fundo e escuro parecia uma CABEÇA — o 'fantasma')   // fora do disco: a cor da própria porta (sem borda quadrada)
+      cor.push(c, c, c); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.computeVertexNormals();
+    const nr = g.attributes.normal; for (let i = 0; i < nr.count; i++) nr.setXYZ(i, 0, 0, 1);   // v8: a MESMA luz da porta (vista de baixo, a luz própria do calombo virava uma 'bolha' — o fantasma)
+    return g; };
+  // (os amassados ficam na altura de um chute, 40–70 cm, abaixo do volante)
+  const amass = CHUTES.map((t0, i) => { const m = P.malha(chapaAmassada(70 + i), P.mat({ cor: '#56605a', corVertice: true, lados: THREE.DoubleSide })); m.position.set((.3 + [-.12, .1, -.02, .2][i]) * DX, [-1.4, -1.25, -1.5, -1.12][i], 0); m.scale.set(.001, .001, .001); dano.add(m); return { m, t0, i }; });
+  // o CORTE: a lâmina desce rasgando DE POUCO EM POUCO (empurra · para · empurra), deixando o rastro em brasa
+  const CAM = [[0, 0], [.02, -.16], [.05, -.34], [.1, -.52], [.18, -.68], [.3, -.8], [.44, -.87]].map(([x, y]) => [x * DX, y]);
+  const caminho = new THREE.CatmullRomCurve3(CAM.map(([x, y]) => v3(x, y, 0)));
+  const EMP = 7, DUR_E = (T_CORTE[1] - T_CORTE[0]) / EMP;
+  const CORTE = { prog: t => { if (t <= T_CORTE[0]) return 0; if (t >= T_CORTE[1]) return 1; const k = (t - T_CORTE[0]) / DUR_E, i = Math.floor(k), f = k - i; return (i + P.suave(0, .62, f)) / EMP; },
+    empurra: t => { if (t <= T_CORTE[0] || t >= T_CORTE[1]) return 0; const f = ((t - T_CORTE[0]) / DUR_E) % 1; return f < .62 ? Math.sin(f / .62 * Math.PI) : 0; } };
+  const NSEG = 56, segs = []; for (let i = 0; i < NSEG; i++) { const a = caminho.getPointAt(i / NSEG), b = caminho.getPointAt((i + 1) / NSEG), m = P.mat({ cor: '#ffd27a', semLuz: true });
+    const seg = P.caixa(.016, a.distanceTo(b) + .004, .02, m); seg.position.copy(a).add(b).multiplyScalar(.5); seg.position.z = .012; seg.rotation.z = Math.atan2(b.y - a.y, b.x - a.x) - Math.PI / 2; seg.visible = false; dano.add(seg);
+    let tr = T_CORTE[1]; for (let tt = T_CORTE[0]; tt <= T_CORTE[1]; tt += 1 / 60) if (CORTE.prog(tt) >= (i + 1) / NSEG) { tr = tt; break; }
+    segs.push({ seg, m, tr }); }
+  const faisC = []; for (let i = 0; i < 48; i++) { const m = P.caixa(.01, .01, .01, P.mat({ cor: i % 3 ? '#ffe27a' : '#ff8a2a', semLuz: true, aditivo: true })); m.visible = false; cena.add(m); const r = P.rng(i * 17 + 3);
+    faisC.push({ m, v: v3((r() - .5) * 1.8, r() * 1.2 + .1, (.3 + r() * 1.4)), fase: r() * .5 }); }
+  // a AURA da lâmina: centelhas amarelas subindo em volta dela (o "ego" do atacante que não aparece)
+  const NA = 140, aGeo = new THREE.BufferGeometry(), aPos = new Float32Array(NA * 3), aCor = new Float32Array(NA * 3);
+  aGeo.setAttribute('position', new THREE.BufferAttribute(aPos, 3)); aGeo.setAttribute('color', new THREE.BufferAttribute(aCor, 3));
+  const auraK = new THREE.Points(aGeo, new THREE.PointsMaterial({ size: .022, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); auraK.frustumCulled = false; cena.add(auraK);
+  const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  // ── posições (metros, mundo) — mesma geografia da sequência
+  const IG0 = GEO.IG_PE, AD0 = GEO.RECUO, GU0 = GEO.GU_FRENTE;
+  const AD_BARRADO = [-.42, 1.78], GU_BARRA = [-.48, 2.33];
+  const GU_LADO = [-1.6, 1.9], GU_DEPOIS = GU_LADO, AD_ESPIA = [-.62, 2.78], AD_PUXA = [-.42, 2.55], AD_EMPURRA = [-.48, 2.82], AD_VOLANTE = [-.55, 2.85], AD_RECUO = [-.55, 2.1], GU_RECUO = [-1.75, 2.05],
+    AD_ESCUTA = [-.8, 2.85];   // v8: o Gusta só ABRE CAMINHO (sai de quadro pela esquerda, inteiro); o Adryan espia o corredor, puxa a folha recuando (fora do raio dela) e bate · no silêncio vai até a porta   // no 1º chute os dois RECUAM: o Adryan pro meio, o Gusta pro canto (fora da linha de visão)
+  const IG_BOTAO = [-.74, -.04], CAM_IG = [[IG0[0], IG0[1]], [-1.02, -.42], IG_BOTAO];
+  const R_IG0 = ang(IG0[0], IG0[1], AD0[0], AD0[1]);
+  const igorAtor = { obj: Ig.obj, passada: 1.25, pose: (c, k) => Ig.corpo.clip(c === 'walk' ? 'u_Walk_Loop' : 'u_Idle_Loop', k), dur: c => Ig.corpo.dur(c === 'walk' ? 'u_Walk_Loop' : 'u_Idle_Loop') };
+  const monitor = t => { const x = pc.ctx, W = pc.cv.width, H = pc.cv.height, on = Math.floor(t * 1.2) % 2 === 0; x.fillStyle = on ? '#5a0804' : '#120201'; x.fillRect(0, 0, W, H);
+    if (on) { x.fillStyle = '#ff2a12'; x.fillRect(W * .1, H * .38, W * .8, H * .24); x.fillStyle = '#1a0200'; x.font = `bold ${Math.floor(H * .14)}px monospace`; x.textAlign = 'center'; x.fillText('ALERTA', W / 2, H * .55); }
+    pc.tex.needsUpdate = true; };
+  // porta: o Gusta PUXA (T_PUXA → +0,6), ela embala (+0,4), o Adryan pega o puxador e BATE (T_BATE)
+  const kPorta = t => t < 23.15 ? 0 : t < 23.85 ? .6 * P.suave(23.15, 23.85, t) ** 1.3 : Math.min(1, .6 + .4 * ((t - 23.85) / (T_BATE - 23.85)) ** 1.6);   // v8: o Adryan puxa sozinho (aço pesado) e bate em T_BATE
+  // VOLANTE em pegadas: cada golpe gira 90° com as mãos presas no aro (0,42 s); depois as mãos soltam e voltam pro alto (0,18 s), o volante parado
+  const volante = t => { const u = (t - T_GIRA0) / T_GOLPE, n = Math.max(0, Math.min(GOLPES, Math.floor(u))), f = u - n;
+    if (u <= 0) return { A: 0, g: 0 }; if (u >= GOLPES) return { A: GOLPES * Math.PI / 2, g: 0 };
+    const gira = P.suave(0, .7, f); return { A: (n + gira) * Math.PI / 2, g: f < .7 ? gira : 1 - P.suave(.7, 1, f) }; };
+  const olharGira = (pos, A, Bv, k, lado = 0) => { let a = ang(pos.x, pos.z, A.x, A.z), b = ang(pos.x, pos.z, Bv.x, Bv.z); let d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    if (lado > 0 && d < 0) d += Math.PI * 2; if (lado < 0 && d > 0) d -= Math.PI * 2; const r = a + d * k;
+    const dist = P.lerp(Math.hypot(A.x - pos.x, A.z - pos.z), Math.hypot(Bv.x - pos.x, Bv.z - pos.z), k);
+    return { alvo: v3(pos.x + Math.sin(r) * dist, P.lerp(A.y, Bv.y, k), pos.z + Math.cos(r) * dist), r }; };
+  // v8: os eventos de VFX (a origem de cada um vem da porta FECHADA, no instante do evento)
+  let vfxPronto = false;
+  const montaVFX = () => { vfxPronto = true; porta.fechar(1); porta.grupo.updateMatrixWorld(true); porta.folha.updateMatrixWorld(true);
+    dano.position.copy(FURO); dano.quaternion.copy(porta.folha.getWorldQuaternion(new THREE.Quaternion())); dano.rotateY(Math.PI); dano.updateMatrixWorld(true);
+    const DZ = v3(0, 0, 1).applyQuaternion(dano.quaternion), cinza = [.62, .6, .55], cinzaE = [.45, .44, .4];
+    furos.forEach(f => { const o = f.g.getWorldPosition(v3()); emite(PO, f.t0, o, DZ.clone().multiplyScalar(.5), .5, 14, .9, 1.2, 3, cinza);                     // nuvem de pó do impacto
+      emite(PO, f.t0 + .03, v3(GEO.PORTA[0] + (rP() - .5) * 1.1, 2.17, GEO.PORTA[1] - .2), v3(0, -.1, -.05), .12, 6, 1.6, 2.2, 1.2, cinzaE); });             // pó caindo do batente
+    CHUTES.forEach((c, i) => { const n = 40 + 18 * i;                                                                                               // JATOS de pó pelas frestas do batente (o ar empurrado)
+      for (let k = 0; k < n * 2; k++) { const lado = k % 3, h = rP(); const o = lado === 0 ? v3(GEO.PORTA[0] - .58, .1 + h * 2.0, GEO.PORTA[1] - .2) : lado === 1 ? v3(GEO.PORTA[0] + .58, .1 + h * 2.0, GEO.PORTA[1] - .2) : v3(GEO.PORTA[0] - .55 + h * 1.1, 2.16, GEO.PORTA[1] - .2);
+        const v = lado === 0 ? v3(-.6, 0, -.9) : lado === 1 ? v3(.6, 0, -.9) : v3(0, -.3, -.9); emite(PO, c, o, v.multiplyScalar(1 + .4 * i), .5, 1, 1.4, .9, 2.4, cinza); }
+      emite(PO, c + .05, v3(GEO.PORTA[0], 2.5, GEO.PORTA[1] - .6), v3(0, -.2, 0), 1.2, 30 + 12 * i, 2.4, 1.5, 1.0, cinzaE); });                          // pó do teto
+    // KATANA: o estouro (anel de pó e faísca na face da porta) e, no corte, os PINGOS de aço derretido e a FUMAÇA
+    const Fo = FURO.clone(); for (let k = 0; k < 70; k++) { const a = k / 70 * Math.PI * 2; emite(PO, T_KAT, Fo, v3(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0).add(DZ.clone().multiplyScalar(.4)), .3, 1, .9, .6, 3.5, cinza); }
+    emite(BR, T_KAT, Fo, DZ.clone().multiplyScalar(2.2), 3.5, 90, .9, 4.9, .4, u => [1, .9 - .5 * u, .5 - .5 * u]);
+    for (let tt = T_CORTE[0]; tt < T_CORTE[1]; tt += .07) { if (CORTE.empurra(tt) < .2) continue; const pw = dano.localToWorld(caminho.getPointAt(Math.min(1, CORTE.prog(tt))).clone());
+      emite(BR, tt, pw, v3(0, -.1, 0).add(DZ.clone().multiplyScalar(.15)), .12, 2, 1.1, 6.5, .3, u => [1, .75 - .4 * u, .25 - .2 * u]);                  // gota de aço derretido caindo
+      emite(FU, tt + .1, pw, v3(0, .35, 0).add(DZ.clone().multiplyScalar(.12)), .14, 2, 2.8, -.05, .6, [.5, .48, .44]); }                               // fumaça subindo do corte
+    porta.fechar(0); };
+  let E0 = null;
+  S.update = t => {
+    monitor(t);
+    const vI = fala('68', t, 'igor'), vG = fala('68', t, 'gusta');
+    // ═══ IGOR ═══
+    let rIg = R_IG0;
+    const wT = Math.max(.6 * env(t, .9, 1.2, 4.0, 4.4), env(t, 8.0, 8.5, 13.2, 13.7));                 // 30/11: o Igor FALA COM O CORPO (não fica estátua)
+    if (t < 18.6) { Ig.obj.position.set(IG0[0], 0, IG0[1]); Ig.corpo.clip('u_Idle_Loop', t, 'u_Idle_Talking_Loop', wT, t); rIg = R_IG0 + .25 * env(t, 13.4, 14.0, 18.0, 18.6); }
+    else if (BK.caminharPor(igorAtor, CAM_IG, t, 18.6, 21.2)) rIg = Ig.obj.rotation.y;
+    else { Ig.obj.position.set(IG_BOTAO[0], 0, IG_BOTAO[1]); Ig.corpo.clip(t > T_KAT + .1 ? 'm_idle_alert' : 'u_Idle_Loop', t);
+      rIg = angLerp(ang(IG_BOTAO[0], IG_BOTAO[1], GEO.BOTAO[0], GEO.BOTAO[1]), ang(IG_BOTAO[0], IG_BOTAO[1], GEO.PORTA[0], GEO.PORTA[1]), P.suave(T_REACAO + .1, T_REACAO + .7, t)); }
+    if (t < 18.6 || t > 21.2) Ig.obj.rotation.y = rIg;
+    Ig.obj.updateMatrixWorld(true);
+    const aponta = env(t, .95, 1.3, 3.6, 4.1), aperta = env(t, 28.4, 28.8, 29.35, 29.75), puxa = env(t, 8.4, 8.7, 9.2, 9.6);
+    if (aponta > 0) { const o = Ig.corpo.osso('upper_arm.R').getWorldPosition(v3()), alvo = o.clone().add(porta.dentro(0).sub(o).setY(0).normalize().multiplyScalar(.55)).add(v3(0, .12, 0));
+      Ig.corpo.alcancar('R', alvo.toArray(), [-.5, -.8, .2], .02); }
+    const mao = env(t, 9.0, 9.4, 12.6, 13.1);                                                          // "Ele vai ficar bem...": mãos abertas, explicando
+    if (false && mao > 0 && puxa <= 0) {   // (30/11-2) desligado: o IK por cima da animação entortava os braços — o gesto agora é a animação de FALA do esqueleto (wT) const fr = frente(rIg), ld = direita(rIg), base = Ig.obj.position.clone().add(v3(0, 1.02, 0)).addScaledVector(fr, .28);
+      for (const [s2, sg] of [['R', 1], ['L', -1]]) Ig.corpo.alcancar(s2, base.clone().addScaledVector(ld, sg * (.16 + .05 * Math.sin(t * 2.3 + sg))).add(v3(0, .05 * Math.sin(t * 3.1 + sg * .7), 0)).toArray(), [sg * .6, -.6, 0], .02); }
+    if (puxa > 0) Ig.corpo.alcancar('L', Ig.obj.position.clone().add(v3(0, 1.0, 0)).addScaledVector(frente(rIg), .18).toArray(), [.6, -.6, 0], .02);
+    if (aperta > 0) { botao.updateMatrixWorld(true); const b = botao.topo().add(v3(0, .03 * (1 - P.suave(T_BOTAO - .1, T_BOTAO, t)) - .015 * env(t, T_BOTAO, T_BOTAO + .05, T_BOTAO + .25, T_BOTAO + .4), 0)); Ig.corpo.alcancar('R', b.toArray(), [-.6, -.7, -.2], .02); }
+    botao.apertar(env(t, T_BOTAO, T_BOTAO + .05, T_BOTAO + .25, T_BOTAO + .4));
+    Ig.assentar(); Ig.animar(t, { boca: vI, pisca: (t % 3.4) > 3.25 ? 1 : 0 });
+    if (t < 18.6) Ig.cabeca.rotation.x += -.08 + .07 * vI * Math.sin(t * 5.2); Ig.cabeca.rotation.y += .05 * vI * Math.sin(t * 2.7);
+    // ═══ GUSTA ═══
+    const segura = env(t, 15.0, 15.25, 21.2, 21.45);
+    if (t < 14.0) { Gu.obj.position.set(GU0[0], 0, GU0[1]); Gu.obj.rotation.y = ang(GU0[0], GU0[1], IG0[0], IG0[1]) + .2; Gu.pose(t < 2 ? 'm_idle_alert' : 'idle', t + .7); }
+    else if (BK.caminharPor(Gu, [GU0, [-.72, 2.02], GU_BARRA], t, 14.0, 14.9)) { }
+    else if (t < 21.7) { Gu.obj.position.set(GU_BARRA[0], 0, GU_BARRA[1]); Gu.obj.rotation.y = ang(GU_BARRA[0], GU_BARRA[1], AD_BARRADO[0], AD_BARRADO[1]); Gu.pose('idle', t, 'talk', .4 * fala.peso('68', t, 'gusta'), t); }
+    else if (BK.caminharPor(Gu, [GU_BARRA, [-1.0, 2.02], GU_LADO], t, 21.7, 22.45)) { }
+    else if (t < T_KAT + .08) { const rG = P.suave(CHUTES[0] + .1, CHUTES[0] + .8, t); Gu.obj.position.set(P.lerp(GU_DEPOIS[0], GU_RECUO[0], rG), 0, P.lerp(GU_DEPOIS[1], GU_RECUO[1], rG)); Gu.obj.rotation.y = angLerp(ang(GU_DEPOIS[0], GU_DEPOIS[1], GEO.PORTA[0], GEO.PORTA[1]), ang(GU_DEPOIS[0], GU_DEPOIS[1], IG_BOTAO[0], IG_BOTAO[1]), env(t, 28.2, 28.7, PANCADAS[0], PANCADAS[0] + .4));
+      Gu.pose(t > T_REACAO ? 'm_idle_alert' : 'idle', t + 3); }
+    else { Gu.obj.position.set(GU_RECUO[0], 0, GU_RECUO[1]); Gu.obj.rotation.y = ang(GU_RECUO[0], GU_RECUO[1], GEO.PORTA[0], GEO.PORTA[1]) + .35;   // se JOGA pra trás
+      const d = Gu.dur('u_Death01'); Gu.pose('u_Death01', Math.min(d - .02, .15 + (t - T_KAT - .08) * 1.0)); }
+    Gu.obj.updateMatrixWorld(true);
+    // ═══ ADRYAN (POV) ═══
+    let olharPara;
+    const rostoI = Ig.cabeca.getWorldPosition(v3()), rostoG = Gu.osso('spine.005').getWorldPosition(v3()).add(v3(0, .12, 0)), PORTA_C = v3(GEO.PORTA[0], 1.35, GEO.PORTA[1] - .12);
+    if (t < 13.4) {                                                                                   // ouve o Igor; olha a porta que ele aponta e volta; abaixa o olhar
+      Ad.obj.position.set(AD0[0], 0, AD0[1]); Ad.pose('idle', t + 30);
+      const kp = env(t, 1.9, 2.4, 3.3, 3.8), aIg = ang(AD0[0], AD0[1], IG0[0], IG0[1]);
+      const o = olharGira(Ad.obj.position, rostoI.clone().add(v3(0, -.04 - .22 * env(t, 12.6, 13.2, 14, 15), 0)), PORTA_C, kp, -1);
+      Ad.obj.rotation.y = angLerp(aIg, o.r, .65); olharPara = o.alvo;
+    } else if (t < 13.95) {                                                                           // decide: VIRA pra porta (pelo lado longe do Gusta)
+      Ad.obj.position.set(AD0[0], 0, AD0[1]); Ad.pose('idle', t + 30);
+      const o = olharGira(Ad.obj.position, rostoI.clone().add(v3(0, -.26, 0)), PORTA_C, P.suave(13.4, 13.95, t), -1); Ad.obj.rotation.y = o.r; olharPara = o.alvo;
+    } else if (t < 21.7) {                                                                            // vai pra porta; o Gusta entra na frente e segura
+      if (t < 15.2) BK.caminharPor(Ad, [AD0, AD_BARRADO], t, 13.95, 15.2); else { Ad.obj.position.set(AD_BARRADO[0], 0, AD_BARRADO[1]); Ad.pose('idle', t + 30); }
+      Ad.obj.position.z -= .06 * env(t, 15.05, 15.17, 15.3, 15.65);
+      Ad.obj.rotation.y = angLerp(Ad.obj.rotation.y, ang(AD_BARRADO[0], AD_BARRADO[1], GU_BARRA[0], GU_BARRA[1]), P.suave(14.85, 15.25, t));
+      olharPara = PORTA_C.clone().lerp(rostoG, P.suave(14.45, 15.0, t)).add(v3(0, -.25 * env(t, 20.8, 21.2, 21.5, 21.8), 0));   // no fim aceita (olha pra baixo)
+    } else if (t < 24.3) {                                                                            // v8: espia o corredor, puxa a folha recuando, bate
+      porta.folha.updateMatrixWorld(true);
+      if (t < 22.65) { if (!BK.caminharPor(Ad, [AD_BARRADO, [-.44, 2.2], AD_PUXA], t, 21.95, 22.65)) { Ad.obj.position.set(AD_BARRADO[0], 0, AD_BARRADO[1]); Ad.pose('idle', t + 30); } }
+      else if (t < 23.95) { Ad.obj.position.set(AD_PUXA[0], 0, AD_PUXA[1]); Ad.pose('idle', t + 30); Ad.obj.rotation.y = angLerp(Ad.obj.rotation.y, -.25, P.suave(22.65, 23.0, t)); }   // de frente pro corredor (fora do raio da folha: 1,30 m da dobradiça)
+      else { const u = P.suave(23.95, 24.12, t); Ad.obj.position.set(P.lerp(AD_PUXA[0], AD_EMPURRA[0], u), 0, P.lerp(AD_PUXA[1], AD_EMPURRA[1], u)); Ad.pose('idle', t + 30); Ad.obj.rotation.y = -.2 * (1 - u); }
+      const CORR = v3(-.6, 1.35, 9.2), agarra = porta.folha.localToWorld(v3(.2, .15, 0));
+      olharPara = rostoG.clone().lerp(PORTA_C, P.suave(21.7, 22.1, t)).lerp(CORR, P.suave(21.95, 22.55, t));                 // o Gusta sai, o olhar vai pro FUNDO do corredor (as sombras)
+      olharPara.lerp(v3(-.62, 1.35, 3.5), P.suave(23.65, 24.05, t));   // não tira o olho do corredor: a folha de aço entra pela esquerda e FECHA a vista, como uma cortina
+    } else if (t < 28.0) {                                                                            // um passo pro volante; gira em pegadas; respira
+      if (!BK.caminharPor(Ad, [AD_EMPURRA, AD_VOLANTE], t, 24.3, 24.8)) { Ad.obj.position.set(AD_VOLANTE[0], 0, AD_VOLANTE[1]); Ad.pose('idle', t + 30); Ad.obj.rotation.y = angLerp(Ad.obj.rotation.y, 0, P.suave(24.6, 24.85, t)); }
+      olharPara = porta.volanteW().add(v3(0, .05 + .3 * P.suave(27.4, 27.9, t), 0));
+    } else {                                                                                          // vira pro Igor (botão, estante) · PANCADA: volta pra porta · a katana
+      const rec = P.suave(CHUTES[0] + .05, CHUTES[0] + .75, t); Ad.obj.position.set(P.lerp(AD_VOLANTE[0], AD_RECUO[0], rec), 0, P.lerp(AD_VOLANTE[1], AD_RECUO[1], rec)); Ad.pose('idle', t + 30);   // o 1º chute: ele RECUA, assustado
+      const anda = t > T_APROX[0] && BK.caminharPor(Ad, [AD_RECUO, AD_ESCUTA], t, T_APROX[0], T_APROX[1], { ease: .3 });   // v8: o silêncio → ele VAI até a porta, devagar
+      if (t >= T_APROX[1]) { Ad.obj.position.set(AD_ESCUTA[0], 0, AD_ESCUTA[1]); Ad.pose('idle', t + 30); }
+      const kI = env(t, 28.0, 28.5, T_REACAO + .1, T_REACAO + .55), alvoIg = rostoI.clone().lerp(botao.topo(), .45).lerp(v3(1.42, 1.3, -1.6), P.suave(29.1, 29.7, t) * .35);
+      const o = olharGira(Ad.obj.position, PORTA_C.clone().lerp(FURO, P.suave(30.8, 31.3, t) * .6), alvoIg, kI, 1);
+      Ad.obj.rotation.y = t > T_APROX[0] - .3 ? ang(Ad.obj.position.x, Ad.obj.position.z, -.78, 3.6) : o.r * .85; olharPara = o.alvo;
+      // nos CHUTES o olhar desce pros amassados (a parte de baixo da porta); no silêncio volta pro alto (onde a lâmina vai entrar)
+      dano.updateMatrixWorld(true); const amW = dano.localToWorld(v3(.3 * DX, -1.4, 0));
+      olharPara = olharPara.clone().lerp(amW, .75 * env(t, 33.1, 33.6, 37.0, 37.9));
+      // v8: na aproximação o olhar DESCE pra fresta de baixo (a sombra dos pés), e sobe devagar pro meio da porta logo antes da lâmina
+      const fresta = v3(-.7, .02, 3.5), meio = v3(-.86, 1.5, 3.5);
+      olharPara.lerp(fresta, .9 * env(t, 38.6, 39.3, 39.95, 40.7)).lerp(meio, P.suave(39.95, 40.9, t));
+    }
+    Ad.obj.updateMatrixWorld(true);
+    if (segura > 0) for (const s of ['L', 'R']) { const om = Ad.osso('upper_arm.' + s).getWorldPosition(v3()).add(v3(0, .05, 0)), rG2 = Gu.obj.rotation.y;
+      V.pegar(Gu, s, om, frente(rG2).add(v3(0, -.5, 0)).normalize(), v3(0, 1, 0), direita(rG2).multiplyScalar(s === 'L' ? -1 : 1).add(v3(0, -.6, 0)), segura, .6); }
+    // ═══ A PORTA ═══
+    const kp = kPorta(t), bate = .02 * decai(t, T_BATE, 9, 70);
+    porta.fechar(kp); porta.dob.rotation.y += bate;
+    const vol = volante(t); porta.trancar(P.clamp(vol.A / (GOLPES * Math.PI / 2))); porta.volante.rotation.z = -vol.A;
+    let pancada = 0; CHUTES.forEach((p, i) => { pancada += (.9 + .55 * i) * decai(t, p, 8, 70); }); TIROS.forEach(p => { pancada += .25 * decai(t, p, 25, 120); }); pancada += 1.3 * decai(t, T_KAT, 9, 95);
+    pancada += .12 * (t > T_CORTE[0] && t < T_CORTE[1] ? Math.sin(t * 73) * CORTE.empurra(t) : 0);
+    porta.folha.position.z = .014 * pancada;
+    const entorta = CHUTES.reduce((a, p, i) => a + (.012 + .008 * i) * P.suave(p, p + .1, t), 0); porta.folha.rotation.x = entorta;   // a folha ENTORTA a cada chute (fica)
+    porta.grupo.updateMatrixWorld(true);
+    const pegaA = env(t, 23.0, 23.17, 23.8, 23.95), empurraA = env(t, 23.75, 23.92, T_BATE, T_BATE + .2);
+    if (pegaA > 0) { const m = porta.folha.localToWorld(v3(.6, .12, 0));   // a BORDA livre da folha (a mão esquerda agarra e puxa)
+      V.pegar(Ad, 'L', m, v3(0, -1, 0), m.clone().sub(Ad.obj.position).setY(0).normalize(), [-.7, -.5, 0], pegaA, .8); }
+    if (empurraA > 0) { const pz = porta.puxador(); V.pegar(Ad, 'R', pz, v3(0, 0, 1), v3(0, 1, 0), [.7, -.5, 0], empurraA, .7);
+      V.pegar(Ad, 'L', porta.folha.localToWorld(v3(.3, .25, -.11)), v3(0, 0, 1), v3(0, 1, 0), [-.7, -.5, 0], empurraA, .2); }
+    // mãos no VOLANTE: presas no aro durante o golpe (giram com ele), soltam e voltam pro alto
+    const noVol = env(t, T_GIRA0 - .3, T_GIRA0, T_GIRA0 + GOLPES * T_GOLPE, T_GIRA0 + GOLPES * T_GOLPE + .35);
+    if (noVol > 0) { const w = porta.volanteW(), giroGolpe = vol.A - Math.floor(vol.A / (Math.PI / 2) + 1e-6) * Math.PI / 2, fase = vol.g > 0 && vol.A % (Math.PI / 2) > 1e-4 ? giroGolpe : 0;
+      for (const [s, base] of [['R', Math.PI * .75], ['L', Math.PI * .25]]) { const a = base - fase;
+        V.pegar(Ad, s, w.clone().add(v3(Math.cos(a) * .19, Math.sin(a) * .19, -.03)), v3(0, 0, 1), v3(0, 1, 0), [s === 'R' ? .7 : -.7, -.5, 0], noVol, .85); } }
+    V.falar(Gu, vG, t);
+    // ═══ DANO NA PORTA: amassa a cada pancada; rasga com a katana ═══
+    if (t > TIROS[0] - .1) { porta.folha.updateMatrixWorld(true); dano.visible = true; dano.quaternion.copy(porta.folha.getWorldQuaternion(new THREE.Quaternion())); dano.rotateY(Math.PI); }
+    const fundo = .006 * P.suave(CHUTES[0], CHUTES[0] + .08, t) + .01 * P.suave(CHUTES[1], CHUTES[1] + .08, t) + .014 * P.suave(CHUTES[2], CHUTES[2] + .08, t) + .018 * P.suave(CHUTES[3], CHUTES[3] + .08, t) + .01 * P.suave(T_KAT, T_KAT + .1, t);
+    amassado.visible = false;   // (v7: o domo antigo saiu — os amassados agora são as chapas dos chutes)
+    dano.position.copy(FURO).add(v3(0, 0, .03 * pancada * .1));
+    const rasgou = t >= T_KAT; rasgo.visible = rasgou; petalas.forEach(({ pe, m }, i) => { m.visible = rasgou; const ab = P.suave(T_KAT, T_KAT + .1, t); pe.rotation.y = -.9 * ab; m.position.x = .02 + .02 * ab; });
+    brasa.uniforms?.uCor?.value?.set?.(new THREE.Color('#ff7a1a').lerp(new THREE.Color('#3a2a20'), P.suave(T_KAT + .3, T_KAT + 3, t)));
+    // ═══ KATANA: atravessa, vibra, fica cravada; RECUA devagar no fim ═══
+    kat.visible = t >= T_KAT;
+    if (kat.visible) { const s = P.clamp((t - T_KAT) / .14), recua = P.suave(T_RECUA, T_RECUA + 1.0, t), sai = .42 * (1 - (1 - s) ** 3) * (1 - recua) - .05 * recua;
+      lam.position.z = L_LAM - sai;
+      lam.rotation.y = .035 * Math.exp(-(t - T_KAT) * 2.2) * Math.sin((t - T_KAT) * 120) + .01 * env(t, T_RECUA, T_RECUA + .2, T_RECUA + .8, T_RECUA + 1) * Math.sin(t * 40);
+      lam.rotation.x = .025 * Math.exp(-(t - T_KAT) * 2.2) * Math.sin((t - T_KAT) * 97 + 1); kat.visible = sai > -.04; }
+    feixe.material.uniforms.uOpac && (feixe.material.uniforms.uOpac.value = .2 * P.suave(T_RECUA + .7, T_RECUA + 1.4, t));
+    for (const f of fais) { const u = t - T_KAT - f.t0; f.m.visible = u > 0 && u < .6; if (f.m.visible) f.m.position.copy(FURO).addScaledVector(f.v, u).add(v3(0, -4.9 * u * u, 0)); }
+    // ═══ v7: furos dos TIROS (calombo + luz + raio), amassados dos CHUTES, o CORTE e a aura ═══
+    for (const f of furos) { const u = t - f.t0; f.g.visible = u > 0;
+      for (const L of f.lascas) { L.l.visible = u > 0 && u < 1.2; if (!L.l.visible) continue; f.g.updateMatrixWorld(true); const o = f.g.getWorldPosition(v3(0, 0, 0)), dz = v3(0, 0, 1).applyQuaternion(dano.quaternion);
+        L.l.position.copy(o).addScaledVector(dz, L.vz * u).add(v3(L.vx * u, L.vy * u - 4.9 * u * u, 0)); if (L.l.position.y < .01) L.l.position.y = .01; L.l.rotation.set(L.w * u, L.w * .7 * u, 0); } }
+    // v8: amassado de 1,2–2,7 cm (aço real amassa pouco)
+    for (const a of amass) { const u = P.suave(a.t0, a.t0 + .09, t), r = .62 + .08 * a.i; a.m.scale.set(r * (.4 + .6 * u), r * (.4 + .6 * u), (.12 + .05 * a.i) * u + .001); a.m.position.z = .002; a.m.visible = u > 0; }   // a profundidade (z) cresce com o chute
+    const pr = CORTE.prog(t), noCorte = t > T_CORTE[0] && t < T_RECUA, pontaC = caminho.getPointAt(Math.min(1, pr));
+    for (const s_ of segs) { const u = t - s_.tr; s_.seg.visible = t >= s_.tr && t > T_CORTE[0]; if (!s_.seg.visible) continue;
+      s_.m.uniforms.uCor.value.set('#fff0b0').lerp(new THREE.Color('#ff7a1a'), P.suave(0, .6, u)).lerp(new THREE.Color('#5a1a08'), P.suave(1.5, 5, u)); }
+    if (t > T_CORTE[0]) { dano.updateMatrixWorld(true); const pw = dano.localToWorld(pontaC.clone()); kat.position.copy(pw); kat.rotation.z = .2 + .25 * pr + .02 * Math.sin(t * 61) * CORTE.empurra(t); }
+    const tipW = (t > T_CORTE[0] ? kat.position : FURO).clone();
+    for (const f of faisC) { const per = .55, u = ((t - T_CORTE[0] + f.fase) % per + per) % per, ativo = noCorte && t < T_CORTE[1] + .2 && CORTE.empurra(t - u) > .15;
+      f.m.visible = ativo; if (ativo) f.m.position.copy(tipW).addScaledVector(f.v.clone().applyQuaternion(dano.quaternion), u).add(v3(0, -4.9 * u * u, 0)); }
+    { const k = kat.visible ? (t < T_CORTE[0] ? .5 : 1) * (1 - P.suave(T_RECUA, T_RECUA + 1.2, t)) : 0; auraK.visible = k > .01;
+      if (auraK.visible) { lam.updateMatrixWorld(true);
+        for (let i = 0; i < NA; i++) { const L = .8 + .9 * hsh(i), u = ((t + hsh(i + 50) * L) % L) / L, sd = i * 31 + Math.floor((t + hsh(i + 50) * L) / L) * 7, ao = hsh(sd) * L_LAM;
+          const p = lam.localToWorld(v3((hsh(sd + 1) - .5) * .05, (hsh(sd + 2) - .5) * .05, -ao + .02)); p.y += .35 * u; p.x += (hsh(sd + 3) - .5) * .15 * u; p.z += (hsh(sd + 4) - .3) * .12 * u;
+          aPos[i * 3] = p.x; aPos[i * 3 + 1] = p.y; aPos[i * 3 + 2] = p.z; const e = k * Math.pow(1 - u, 1.3) * Math.min(1, u * 8); aCor[i * 3] = e; aCor[i * 3 + 1] = e * .85; aCor[i * 3 + 2] = e * .25; }
+        aGeo.attributes.position.needsUpdate = true; aGeo.attributes.color.needsUpdate = true; } }
+    for (const p of po) { const u = t - p.t0; p.m.visible = u > 0 && u < 2.2; if (p.m.visible) p.m.position.set(p.x, p.y - p.v * u - .8 * u * u, GEO.PORTA[1] - .25); }
+    // ═══ v8: corredor, sombras na escada, fresta, luminárias, partículas ═══
+    if (!vfxPronto) { montaVFX(); porta.fechar(kp); porta.grupo.updateMatrixWorld(true); }
+    lampC.forEach((m, i) => m.uniforms.uCor.value.set(i === 1 && (Math.floor(t * 7.3) % 5 === 0) ? '#5a4a30' : '#ffd9a0'));     // a do fundo falha
+    for (const sb of sombras) { const u = P.clamp((t - 21.9 - sb.atraso) / 2.6); sb.m.material.uniforms.uOpac.value = .78 * P.suave(0, .15, u) * (kp < .97 ? 1 : 0);   // descem a escada vindo pra cá
+      sb.m.position.set(-.45 - .55 * sb.atraso, P.lerp(3.3, 2.05, u), 11.0); sb.m.scale.set(1 + .45 * u, 1 + .45 * u, 1); }   // descendo a escada: a sombra desce e cresce
+    { const fechada = P.suave(.9, 1, kp), fl = Math.min(1.6, flashTiro(t)), base = .55 + .1 * Math.sin(t * 9) * Math.sin(t * 3.7);
+      frestaM.uniforms.uOpac.value = fechada * Math.min(1, .25 + base + fl) * (1 - P.suave(T_FIM[0], T_FIM[1], t)); linhaM.uniforms.uOpac.value = frestaM.uniforms.uOpac.value;
+      frestaM.uniforms.uCor.value.set('#ffc27a').lerp(new THREE.Color('#fff6e0'), Math.min(1, fl));
+      const W = 64, H = 16, gr = fX.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, '#b0b0b0'); gr.addColorStop(1, '#101010'); fX.globalCompositeOperation = 'source-over'; fX.fillStyle = gr; fX.fillRect(0, 0, W, H);
+      const ps = pes(t), lev = levanta(t); fX.fillStyle = '#000000';
+      ps.forEach((u, i) => { if (lev && i === 1) return; const cx = u * W; fX.beginPath(); fX.moveTo(cx - 3.5, H); fX.lineTo(cx + 3.5, H); fX.lineTo(cx + 10, 0); fX.lineTo(cx - 10, 0); fX.fill(); });   // a sombra abre em leque no chão
+      fTx.needsUpdate = true; }
+    { let pisca = 0; CHUTES.forEach(c => { if (t > c && t < c + .5) pisca = Math.max(pisca, (Math.floor((t - c) * 24) % 3 === 0) ? 1 : 0); }); TIROS.forEach(c => { if (t > c && t < c + .06) pisca = 1; });
+      lumLuz.uniforms.uCor.value.set(pisca ? '#4a3c28' : '#ffe9b8'); luminaria.rotation.z = .06 * CHUTES.reduce((a, c, i) => a + decai(t, c, 2.2, 9) * (1 + .3 * i), 0); }
+    atualizaSis(PO, t); atualizaSis(BR, t); atualizaSis(FU, t);
+    veu.material.opacity = P.suave(T_FIM[0], T_FIM[1], t);
+    // ═══ SALA SECRETA ═══
+    const abre = P.suave(T_BOTAO + .1, T_BOTAO + 2.6, t), verde = P.suave(T_BOTAO + .3, T_BOTAO + 3.2, t); secreta.abrir(abre); secreta.atualizar(t, verde);
+    mal.pulsar(t); lamp.visible = true;
+    // luz: giroflex vermelho (mais lento, como a sirene nova) + verde da sala secreta; clarão no impacto da katana
+    const pis = .5 + .5 * Math.sin(t * 2.6), red = new THREE.Color('#ff2a12').multiplyScalar(.4 + .75 * pis * (1 - verde * .45)), grn = new THREE.Color('#39ff6a').multiplyScalar(1.1 * verde);
+    const clarao = 1.5 * Math.exp(-Math.max(0, t - T_KAT) * 8) * (t >= T_KAT ? 1 : 0);
+    P.luz({ keyDir: [Math.sin(t * 1.9), .4, Math.cos(t * 1.9)], keyCor: '#' + red.lerp(new THREE.Color('#ffd27a'), Math.min(1, clarao)).getHexString(), fillDir: [.15, .55, -1],
+      fillCor: '#' + new THREE.Color('#8a3a1c').lerp(new THREE.Color('#d2925e'), .75 * env(t, 21.2, 21.9, 28.0, 28.4)).lerp(grn, verde * .7).getHexString(),
+      amb: '#' + new THREE.Color('#5c1a10').lerp(new THREE.Color('#8a4a2e'), .8 * env(t, 21.2, 21.9, 24.4, 24.9)).lerp(new THREE.Color('#0f3a1c'), verde * .6).getHexString() });
+    // ═══ CÂMERA = olhos do Adryan ═══
+    if (camQ && q0.get('so') === 'cena') { Ad.obj.visible = Gu.obj.visible = Ig.obj.visible = false; }
+    if (camQ) { S.camera.fov = camQ[6]; S.camera.position.set(...camQ.slice(0, 3)); S.camera.lookAt(...camQ.slice(3, 6)); S.camera.up.set(0, 1, 0); S.camera.updateProjectionMatrix(); return; }
+    // tremor de câmera: as pancadas (cada uma mais forte)
+    let treme = 0; CHUTES.forEach((p, i) => { treme += (.012 + .01 * i) * decai(t, p, 6, 50); }); TIROS.forEach(p => { treme += .004 * decai(t, p, 20, 90); });
+    if (t < T_KAT) { Ad.obj.visible = true;
+      const fov = t < 13.6 ? 48 : t < 21.7 ? 50 : t < 24.7 ? 58 - 16 * env(t, 22.35, 22.95, 23.3, 23.65) : t < 28 ? 54 : 50 - 9 * P.suave(31.0, 32.6, t) + 9 * P.suave(33.1, 33.8, t) - 6 * P.suave(38.4, 40.6, t);
+      if (t > T_APROX[0] && t < T_APROX[1]) treme += .012 * Math.abs(Math.sin((t - T_APROX[0]) * Math.PI * 1.6));   // o passo (cabeça sobe e desce)   // nos chutes abre (o recuo do susto): a porta inteira, os amassados embaixo   // nas pancadas o olhar vai fechando na porta
+      B.pov(t, olharPara, { fov, dy: treme }); S.camera.position.x += treme * .6; S.camera.up.set(Math.sin(treme * 3), 1, 0).normalize(); S.camera.updateProjectionMatrix(); E0 = null; return; }
+    // ── KATANA → olhar TRAVADO na lâmina (T_KAT–T_TRAVA) → ESQUIVA em 3 tempos (cedência → impacto em T_CAI) → no chão
+    Ad.obj.visible = false;
+    if (!E0) { Ad.obj.visible = true; Ad.obj.position.set(AD_ESCUTA[0], 0, AD_ESCUTA[1]); Ad.obj.rotation.y = ang(AD_ESCUTA[0], AD_ESCUTA[1], -.78, 3.6); Ad.pose('idle', T_KAT + 30); E0 = B.olho(); Ad.obj.visible = false; }
+    const LAM = FURO.clone().add(v3(0, -.03, -.22)), K1 = E0.clone().add(v3(.06, .02, -.16)), K2 = v3(-.6, 1.0, 2.55), K3 = v3(-.72, .32, 2.2);   // v8: a lâmina passa a ~22 cm do rosto → ele se joga pra trás e cai   // cai pra trás, de frente pra porta: no chão a porta e a placa ficam RETAS
+    const s1 = P.suave(T_KAT, T_KAT + .18, t), s2 = P.suave(T_TRAVA, T_CAI - .2, t), s3 = P.clamp((t - (T_CAI - .2)) / .2);
+    const pos = E0.clone().lerp(K1, s1).lerp(K2, s2 * s2).lerp(K3, s3 * s3);
+    const golpe = decai(t, T_KAT, 6, 38), impacto = decai(t, T_CAI, 9, 60), resp = t > T_CAI ? Math.sin((t - T_CAI) * 2 * Math.PI * 1.45) * (1 - .35 * P.suave(T_CAI, T_CAI + 1.7, t)) : 0;
+    const travado = env(t, T_KAT + .2, T_KAT + .3, T_TRAVA, T_TRAVA + .1);                       // ofegante, imóvel, só o tremor da respiração
+    pos.x += .05 * golpe; pos.y += .03 * golpe + .035 * impacto + .013 * resp + .004 * travado * Math.sin(t * 31); pos.z -= .02 * golpe;
+    const alvo = LAM.clone().lerp(v3(-.55, .25, 2.95), .55 * env(t, T_TRAVA + .1, T_TRAVA + .5, T_CAI, T_CAI + .6));
+    alvo.lerp(v3(GEO.PORTA[0] - .08, 1.5, GEO.PORTA[1]), .5 * s3);                                   // no chão: de FRENTE pra porta (placa e porta retas), a lâmina no alto do quadro
+    alvo.y += .02 * resp + .06 * golpe; alvo.x -= .05 * golpe;
+    const roll = .2 * s2 * (1 - s3) + .08 * golpe + .02 * impacto;                       // horizonte inclina na queda; no chão quase reto (placa reta)
+    S.camera.position.copy(pos); S.camera.up.set(Math.sin(roll), Math.cos(roll), 0); S.camera.lookAt(alvo);
+    S.camera.fov = (50 + 10 * s1 * (1 - s2) - 8 * travado + 4 * s2 * (1 - s3) + 6 * s3) * (1 - .35 * P.suave(T_CAI + 1.2, T_CAI + 3.2, t)) * (1 + .15 * P.suave(T_RECUA, T_RECUA + 1, t));
+    S.camera.updateProjectionMatrix();
+  };
+};
+</script></body></html>
