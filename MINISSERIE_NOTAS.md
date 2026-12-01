@@ -272,3 +272,9 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   ANDA até a porta, olha os pés por baixo, levanta o olhar → a lâmina passa a ~22 cm do rosto (a lógica da queda); TIROS = rajadas REAIS de 9 mm
   (biblioteca CC0) sincronizadas com os disparos medidos; CORAÇÃO e RESPIRAÇÃO gravados e realçados pra caixinha de celular; VFX (pó, jatos pelas frestas,
   anel de pó, gotas de aço derretido, fumaça); fim escurece com o coração. `entrega/ep1/AUDITORIA_SALA_v7.md`. Sequência: `sequencia_sala_do_igor_v7.mp4`.
+- **EP1 COMPLETO v1 (01/12)**: diretor aprovou a 68 ("escurece, tá bom já") e pediu o episódio inteiro + a **LOGO OFICIAL NOVA**
+  (`material/producao/minisserie/logo_oficial_the_green_path_a_silent_war.png`; a logo antiga fica preservada). Montagem: `tools/montar_ep1.py`
+  → `entrega/ep1/EP1_the_green_path_completo_v1.mp4`, na ordem do §9 (41, 42, 60, 61, TÍTULO com a logo, 57, 46, 47, 48, 62, 50, 51, 63–71).
+  Cenas antigas com o som da mixagem do v4 refeita sem sobrescrever (`tools/som4_ep1.py` → `audio/00-ep1-antigas.wav`): no ELEVADOR (50) o Gusta
+  diz "ARG-14" (g10b, regravada; cena re-renderizada pra boca bater, a v1 em `index_v1.html`/`out/50-elevador_v1.mp4`); na MALETA (57) o Nicolas
+  FALA "Como assim? Não abri nada, pô." (no v4 era só legenda) — voz LIVRE provisória (Jeff, Piper CC0), a escolher pelo diretor.

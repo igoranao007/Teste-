@@ -52,6 +52,8 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 | Gun reload sounds — SpringySpringo (OpenGameArt, 01/12) | CC0 | saque e engatilhar das pistolas do Phantom (cena 71 v4) |
 | ★ Sons GRAVADOS da cena 68 v8 (01/12, fora do git) — "The Free Firearm Sound Library" (bart / Still North Media, OpenGameArt; `material/modelos/oga/cena68/`) | CC0 | os TIROS (Carl Gustav M45, 9 mm, rajadas reais G_33P) |
 | ★ Freesound (prévias HQ, `material/modelos/freesound/cena68/LICENCAS.txt`, baixadas com `tools/fs_preview.py`): casiba842 (Scared Male Heavy Breathing), Nox_Sound (Male Breath Scared Frozen), Sheyvan (Human Breathing Exhausted Panicked), under_the_hood (Real heartbeat fastest), unfa (ECG real human heartbeat), florianreichelt (Footsteps on concrete), georgisound (Footsteps Down Stairs) | CC0 | respiração, coração e passos da cena 68 v8 |
+| Vozes livres Piper pt_BR (Cadu = Oliveira, Faber = Luan, **Jeff = Nicolas, provisória**, EP1 completo 01/12), via `material/vozes_livres` | ver a licença de cada voz em `material/vozes_livres` | Oliveira, Luan e a fala do Nicolas na 57 |
+| LOGO OFICIAL "The Green Path — A Silent War" (enviada pelo diretor, 01/12) | do projeto | título do EP1 |
 | PSX Horror Music Pack 1 — sxtempu | (sem licença explícita — conferir) | trilha |
 
 ## Animações aplicadas (24/11) — elenco v2

@@ -25,7 +25,7 @@ window.SETUP = async () => {
   A.assar(cena, postes.map(p => p.luz()), '#1b3524');
   // o carro por dentro, com a dupla; anda no +x pela faixa (mesma direção do plano 46)
   const gc = new THREE.Group(); gc.rotation.y = Math.PI / 2; cena.add(gc);
-  const D = await V.carroComDupla(gc), fala = await V.vozes(), v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const D = await V.carroComDupla(gc), fala = await V.vozes('ep1a'), v3 = (x, y, z) => new THREE.Vector3(x, y, z);
   for (const ml of D.Ad.malhas) if (/head/i.test(ml.name)) ml.visible = false;                       // primeira pessoa: a cabeça do Adryan é a câmera
   const X0 = -122, VEL = 8.4;
   S.update = t => {
@@ -36,7 +36,7 @@ window.SETUP = async () => {
     P.luz({ keyDir: [-.9, .35, .5], keyCor: mix('#9fc7aa', '#ffcf66', amar), fillDir: [.4, -.6, .2], fillCor: mix('#1c5a30', '#39ff6a', .55 * aberta), amb: mix('#2c4434', '#5a4c22', amar * .6) });
     // Nicolas: olha a maleta (cabeça baixa) → olha pro Adryan quando ele grita → responde (sem voz) → volta pra maleta
     const olha = P.suave(4.6, 5.1, t) * (1 - P.suave(9.0, 9.6, t)), fNi = t > 6.3 && t < 8.6 ? Math.abs(Math.sin(t * 8.3)) * .7 + .2 : 0;
-    D.atualizar(t, { giro: .06 * Math.sin(t * .5), falaAd: fala('57', t, 'adryan'), olhaNi: .95 * olha, acenaNi: .32 * (1 - olha) - .05 * olha });
+    D.atualizar(t, { giro: .06 * Math.sin(t * .5), falaAd: fala('57', t, 'adryan'), falaNi: fala('57', t, 'nicolas'), olhaNi: .95 * olha, acenaNi: .32 * (1 - olha) - .05 * olha });
     if (fNi > 0) V.falar(D.Ni, fNi, t);
     D.mal.abrir?.(1.25 * aberta); D.mal.brilho?.(.8 + .2 * Math.sin(t * 6));
     // câmera = cabeça do Adryan: estrada → vira pro Nicolas e a maleta → volta pra estrada (a placa vem chegando)

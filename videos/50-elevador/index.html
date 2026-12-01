@@ -18,7 +18,7 @@ window.SETUP = async () => {
   const co = F.corredor({ comp: 13, lamps: [-.8, -5.5, -10] }); cena.add(co);
   const Gu = await E4.ator('gusta'), Ad = await E4.ator('adryan'); cena.add(Gu.obj, Ad.obj);
   const mal = T.maleta(); mal.scale.setScalar(.72); cena.add(mal);
-  const fala = await V.vozes();
+  const fala = await V.vozes('ep1a');   // EP1 (01/12): a fala do Gusta com ARG-14 (a v1 fica em index_v1.html)
   const PISCA = [.4, .55, 4.9, 5.05, 9.6, 9.72, 16.2, 16.3];
   const Z0 = co.zf - .9, ZF = -.6;
   S.update = t => {

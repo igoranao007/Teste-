@@ -23,3 +23,4 @@ d703 1  # "Não, não, não, não..." — as pausas entre os "não" (o silêncio
 d704 1  # "Eu preciso que ele esteja errado... e ele está errado." — a 3 acrescenta "Aí, então..."; a 2 corre demais
 d705 2  # "Não. Já chamei certas pessoas para esta operação." — mais lenta, mais ameaçadora
 d711 4  # "Phantom... podemos conversar?" — texto exato (0,94), pausa depois do nome, termina limpo; a 1 e a 3 inventam palavras
+n57 2   # Nicolas (cena 57, EP1 completo): "Como assim? Não abri nada, pô." — voz livre provisória (Jeff); a mais curta e natural

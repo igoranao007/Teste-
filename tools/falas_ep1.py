@@ -28,6 +28,8 @@ FALAS = {
  'luan': [('l701', "Não esperava que o Igor iria se esconder justo nesta cidade que ele odiava tanto.", .6, .45, .75),
           ('l702', "Dom, já que sabemos a localidade, podemos matar ele, né? Eu e o Oliveira podemos ir agora pra Casmiron City.", .8, .35, .8),
           ('l703', "Quem?", .6, .45, .75)],
+ # EP1 completo (01/12): a fala do NICOLAS na cena 57 (no v4 era só legenda; o diretor não aceita legenda no lugar da voz) — voz LIVRE provisória
+ 'nicolas': [('n57', "Como assim? Não abri nada, pô.", .65, .4, .8)],
  'dom': [('d701', "Vocês já tiveram contato com o Igor. Eu esperava que vocês soubessem que ele faz de tudo em prol dos seus objetivos.", .6, .4, .7),
          ('d702', "Entenda: se for pra se aliar a um satanás, ele se alia. Pra ele não existem limites éticos.", .7, .4, .7),
          ('d703', "Não, não, não, não. Eu não quero que matem o Igor. Ele precisa ser capturado vivo.", .7, .4, .7),
@@ -46,7 +48,8 @@ def ref_de(quem, padrao):
     return out
 REF = {'igor': 'audio/voz/igor-ref.wav', 'adryan': ref_de('adryan', 'audio/voz/v4/cortadas/adryan_p*.wav'), 'gusta': ref_de('gusta', 'audio/voz/v4/cortadas/gusta_p*.wav'),
        # timbre das vozes livres escolhidas (Piper pt_BR, CC0 — as amostras já gravadas) · o Dom fica SEM referência (a voz pública da cena 67) e passa no tools/vilao.sh
-       'oliveira': ref_de('oliveira', 'audio/voz/ep1/amostras/cadu-*[an].wav'), 'luan': ref_de('luan', 'audio/voz/ep1/amostras/faber-*[an].wav')}
+       'oliveira': ref_de('oliveira', 'audio/voz/ep1/amostras/cadu-*[an].wav'), 'luan': ref_de('luan', 'audio/voz/ep1/amostras/faber-*[an].wav'),
+       'nicolas': ref_de('nicolas', 'audio/voz/ep1/amostras/jeff-*[an].wav')}   # Jeff (Piper pt_BR, CC0): a voz livre que sobrou (Cadu = Oliveira, Faber = Luan)
 import perth
 if perth.PerthImplicitWatermarker is None: perth.PerthImplicitWatermarker = perth.DummyWatermarker   # (marca-d'água indisponível neste Python, como no v5)
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
