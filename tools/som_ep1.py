@@ -489,7 +489,79 @@ def cena71_v2():
     c.cue('boom', T_PRETO, gain=-7); c.cue('sub_drop', T_FIM, gain=-12)
     c.gravar(); return c
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71_v2}   # 71: v2 (01/12); a cena71 (v1) fica no código
+C71 = 'material/modelos/oga/cena71/'   # GRAVAÇÕES reais baixadas do OpenGameArt pra cena 71 v3 (licenças em cada pasta: LICENCA.txt; créditos CC-BY no ASSETS.md)
+def cena71_v3():
+    """71 v3 (01/12, diretor: "esses sons parecem de IA — pega da internet algo que impacte"): SÓ GRAVAÇÕES (nada sintetizado), mesmos tempos da v2."""
+    T_ABRE, T_TREME, T_BAL, T_EX, T_DOM, T_GIRA, T_FALA, T_FRZ, T_PRETO, T_FIM = 3.2, 19.0, 23.3, 25.0, 31.0, 35.3, 38.2, 45.0, 48.6, 49.2
+    c = Cena('71-ep1-casa-phantom', 54.0); rng = np.random.default_rng(713)
+    BFH = C71 + '75-cc0-breaking-falling-hit-sfx/x/bfh1_'
+    def trecho(a, b, extra=''):                                   # pedaço [a, b] de um arquivo, com rampas pra não estalar
+        return f'atrim=start={a}:end={b},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - .06)}:d=0.06' + (',' + extra if extra else '')
+    def grave(k, lp=None):                                        # abaixa o tom (k < 1): a mesma gravação, mais pesada
+        return f'aresample=48000,asetrate={int(48000 * k)},aresample=48000' + (f',lowpass=f={lp}' if lp else '')
+    # 4 HORAS ANTES: a máquina de escrever (teclas gravadas, sorteadas)
+    for k in range(len('4 HORAS ANTES')):
+        if '4 HORAS ANTES'[k] != ' ': c.som(C71 + 'typewriter-sounds/typewriter%d.wav' % (1 + int(rng.random() * 4)), .6 + 1.1 * k / 13, ganho=-8, filtro='atrim=end=0.25,afade=t=out:st=0.18:d=0.07')
+    c.som(C71 + 'typewriter-sounds/typewriter5.wav', 1.85, ganho=-8)
+    # A CASA: grilos lá fora (CC0), o RELÓGIO de pêndulo (christoph, CC-BY 3.0) — que PARA quando o suspense começa
+    c.som(C71 + 'crickets-ambient-noise-loopable/crickets-oneloop.mp3', T_ABRE, ganho=-20, filtro=f'atrim=end={T_TREME - T_ABRE + .4},afade=t=in:d=1.5,afade=t=out:st={T_TREME - T_ABRE - .2}:d=0.6')
+    c.som(C71 + 'clock-ticking/clock.ogg', T_ABRE - .5, ganho=-2, filtro=f'atrim=end={T_TREME - T_ABRE + .45},afade=t=out:st={T_TREME - T_ABRE + .35}:d=0.08')
+    for t0 in (5.1, 11.4, 16.9): c.som(C71 + 'office-chair-roll-sfx-sound-effect/Office Chair Roll Sfx.wav', t0, ganho=-20, filtro=trecho(.55, 1.4))   # a cadeira de rodinhas
+    for t0 in (10.8, 13.0, 16.4): c.som(OGA + 'paper_0%d.ogg' % (1 + int(t0) % 4), t0, ganho=-22)
+    # SUSPENSE: o RONCO que sobe (gravação de rumble, mais grave), a caneca tilintando, o CORAÇÃO acelerando, a luminária estalando
+    c.som(C71 + 'background-rumble-noise/background_ambience.wav', T_TREME, ganho=-20, filtro=trecho(.5, .5 + T_EX - T_TREME - .3, grave(.7, 900) + f',afade=t=in:d={T_EX - T_TREME - .6}:curve=exp'))
+    c.som(C71 + 'rumble-fx/rumble.wav', T_TREME + .5, ganho=-15, filtro=trecho(1, 1 + T_EX - T_TREME - .8, 'afade=t=in:d=4'))
+    k = T_TREME + .2
+    while k < 20.9: c.som(BFH + 'glass_hit_0%d.ogg' % (1 + int(rng.random() * 2)), k, ganho=-30 - 6 * rng.random(), filtro='atrim=end=0.08,afade=t=out:st=0.05:d=0.03'); k += .08 + .06 * rng.random()
+    for k, t0 in enumerate((20.2, 21.0, 21.7, 22.3, 22.8, 23.25, 23.65, 24.0, 24.3, 24.55)):
+        c.som(C71 + 'heartbeat-single-sound/heartbeat.mp3_.flac', t0, ganho=-17 + k * .7, filtro=trecho(.05, .95, 'lowpass=f=400'))
+    for t0 in np.arange(19.0, T_EX, 1 / 7.3):
+        if int(t0 * 7.3) % 5 == 0 and t0 > 20.1: c.som(C71 + 'electricity-sound-effects/electricFX.mp3', t0, ganho=-24, filtro=trecho(.95, 1.12))
+    for g0 in (21.6, 23.2, T_DOM + 1.4, T_GIRA + 1.2, T_FALA - .4, 41.7):                           # ゴゴゴ: um tremor de terra grave a cada rastro de letras
+        c.som(C71 + 'earthquake-and-open-sesame/shake.flac', g0, ganho=-20 if g0 < T_EX else -14, filtro=trecho(0, 1.2, grave(.75, 500)))
+    c.som(C71 + 'office-chair-roll-sfx-sound-effect/Office Chair Roll Sfx.wav', T_BAL + .2, ganho=-12, filtro=trecho(.55, 2.2))   # quase cai
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX - 1.05, ganho=-10, filtro='areverse,' + trecho(.6, 1.65))   # o ar sugado (a explosão AO CONTRÁRIO)
+    # A PAREDE EXPLODE: duas explosões gravadas em camadas + a mesma mais grave (peso), entulho de verdade
+    c.som(EXP + 'explosion04.wav', T_EX - .02, ganho=5); c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX, ganho=4)
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX + .02, ganho=5, filtro=grave(.55, 300))
+    c.som(BFH + 'wood_breaking_0%d.ogg' % 1, T_EX + .15, ganho=-8); c.som(BFH + 'rock_breaking_01.ogg', T_EX + .1, ganho=-6)
+    for k in range(20):
+        t0 = T_EX + .4 + 1.8 * rng.random() ** 1.6; c.som(BFH + ['rock_falling_0%d', 'wood_falling_0%d', 'rock_hit_01'][k % 3].replace('%d', str(1 + k % 2)) + '.ogg' if k % 3 != 2 else BFH + 'rock_hit_01.ogg', t0, ganho=-12 - 9 * rng.random())
+    c.som(BFH + 'glass_breaking_03.ogg', T_EX + .5, ganho=-12); c.som(BFH + 'wood_hit_02.ogg', T_EX + .22, ganho=-10)   # o vidro do quadro · a cadeira bate
+    c.som(BFH + 'glass_falling_02.ogg', T_EX + .66, ganho=-16)                                                         # o porta-retrato cai no chão
+    for k in range(7): c.som(BFH + 'rock_falling_0%d.ogg' % (3 + k % 6), T_EX + 2.4 + k * .5 + .3 * rng.random(), ganho=-24)
+    # O PODER CHEGANDO: estalos elétricos de verdade na fumaça, o ronco subindo
+    segs = [(2.35, 3.0), (4.7, 5.3), (6.75, 7.4), (7.85, 8.5), (11.25, 11.9), (3.2, 3.8), (5.6, 6.2)]
+    for i, t0 in enumerate(np.arange(T_EX + 2.6, T_DOM, .55)):
+        a, b = segs[i % len(segs)]; c.som(C71 + 'electricity-sound-effects/electricFX.mp3', t0, ganho=-20 + 8 * (t0 - T_EX - 2.6) / 3.4, filtro=trecho(a, b))
+    c.som(C71 + 'background-rumble-noise/background_ambience.wav', T_EX + 2.4, ganho=-6, filtro=trecho(3, 3 + T_DOM - T_EX - 2.4, grave(.6, 700) + ',afade=t=in:d=2.5:curve=exp'))
+    # O SURTO: ele aparece flutuando — explosão grave + magia sombria (qubodup, CC0) mais grave + terremoto
+    c.som(C71 + 'air-whoosh/whoosh2_0.wav', T_DOM - .5, ganho=4, filtro=trecho(1.2, 2.2))
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_DOM, ganho=4, filtro=grave(.5, 400))
+    c.som(C71 + '3-dark-magic-spells/x/dark_magic/fout-03.flac', T_DOM, ganho=1, filtro=grave(.7))
+    c.som(C71 + 'earthquake-and-open-sesame/shake.flac', T_DOM + .05, ganho=0, filtro=grave(.8, 600))
+    c.som(BFH + 'rock_falling_01.ogg', T_DOM + .4, ganho=-12, filtro='areverse'); c.som(BFH + 'rock_falling_03.ogg', T_DOM + .7, ganho=-14, filtro='areverse')   # o entulho SUBINDO (queda ao contrário)
+    c.som(C71 + 'wooden-debris/Moving Wood.wav', T_DOM + .6, ganho=-10, filtro=grave(.8))
+    c.som(C71 + '3-dark-magic-spells/x/dark_magic/fout-02.flac', T_DOM + .8, ganho=-4)                                 # os olhos acendem
+    hum = T_FRZ - T_DOM - .5                                                                                                # a AURA: o zumbido do campo de força, mais grave (Varkalandar, CC-BY)
+    for k in range(int(hum // 9.5) + 1):
+        d = min(9.9, hum - k * 9.5)
+        if d > .3: c.som(C71 + 'force-field-electric-hum/hjm-shield_hum_50.wav', T_DOM + .5 + k * 9.5, ganho=-14, filtro=trecho(0, d, grave(.75)) + (',afade=t=in:d=1' if k == 0 else ''))
+    for i, t0 in enumerate(np.arange(T_DOM + 1.2, T_FRZ, 1.1)):
+        a, b = segs[(i + 3) % len(segs)]; c.som(C71 + 'electricity-sound-effects/electricFX.mp3', t0 + .3 * rng.random(), ganho=-24, filtro=trecho(a, b))
+    c.som(C71 + 'office-chair-roll-sfx-sound-effect/Office Chair Roll Sfx.wav', T_GIRA, ganho=-10, filtro=trecho(.55, 2.3, 'atempo=0.8'))   # a cadeira GIRA
+    f = arq70('dom', 'd711')
+    if f: c.fala(f, T_FALA, 'dom', 'Phantom... podemos conversar?')
+    else: print('  (falta a fala d711)')
+    # TO BE CONTINUED: o quadro congela num golpe seco; a seta entra com o vento
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explodemini.wav', T_FRZ, ganho=-4, filtro=trecho(0, .5, grave(.6, 500)))
+    c.som(C71 + 'air-whoosh/whoosh2_0.wav', T_FRZ + .1, ganho=6, filtro=trecho(1.4, 2.0))
+    c.som(C71 + '4-atmospheric-ghostly-loops/x/atmosmoody/atmoseerie03.mp3.flac', T_FRZ + .3, ganho=-8, filtro=trecho(0, T_PRETO - T_FRZ - .3, 'afade=t=in:d=0.8'))
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_PRETO, ganho=0, filtro=grave(.45, 300))
+    c.som(C71 + 'earthquake-and-open-sesame/shake.flac', T_FIM, ganho=-12, filtro=trecho(0, 3.5, grave(.6, 300)))
+    c.gravar(); return c
+
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71_v3}   # 71: v3 (01/12, só gravações); cena71 (v1) e cena71_v2 ficam no código
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():

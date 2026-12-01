@@ -256,3 +256,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - **71 v2 (01/12)**: reformulação pedida pelo diretor — casa decorada (`lib/casaphantom2.js`, móveis PSX do itch), cadeira de escritório vermelha giratória,
   suspense (relógio para, caneca, luz vermelha nas juntas), entrada do Dom "nível Doutor Destino" (`lib/vfx.js`, PVFX CC0: surto, aura, raios, entulho levitando,
   ele flutuando), letras ゴゴゴ, quadro congelado com TO BE CONTINUED antes do FIM. Auditoria: `entrega/ep1/AUDITORIA_CENA71_v2.md`.
+- **71 v3 (01/12)**: som 100% GRAVADO (OpenGameArt, `tools/oga.py`), pegada do porta-retrato como na referência do diretor (laterais, polegar na frente) e ele o larga no estouro,
+  chapéu do Dom consertado (linha engolida por comentário), contorno amarelo-alaranjado + halo + partículas no Dom. `tools/sintaxe.py` agora acha código depois de `//`.
+  Auditoria: `entrega/ep1/AUDITORIA_CENA71_v3.md`.

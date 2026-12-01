@@ -40,12 +40,45 @@ window.SETUP = async () => {
   const T_ABRE = 3.2, T_TREME = 19.0, T_BALANCA = 23.3, T_EXPLODE = 25.0, T_DOM = 31.0, T_GIRA = 35.3, T_FALA = 38.2, T_FREEZE = 45.0, T_PRETO = 48.6, T_FIM = 49.2;
   // ── o PHANTOM na cadeira de escritório: cad (inclina nos rodízios de trás) → gira (o assento gira) → hold (onde ele senta)
   const Ph = await E4.ator('phantom_v3'); cena.add(Ph.obj); T.poses(Ph.modelo);
+  // ORIENTA a mão (o rig não tem dedos: gira a mão inteira): os dedos apontam pra 'dir', a PALMA olha pra 'palma' (eixos no mundo)
+  const EIXO = { z: [0, 0, 1], '-z': [0, 0, -1], x: [1, 0, 0], '-x': [-1, 0, 0] };
+  const orientaMao = (s, dir, palma, ax = 'z') => { const n = 'hand.' + s, b = Ph.osso(n), W = v => b.localToWorld(v3(...v)).sub(b.getWorldPosition(v3(0, 0, 0))).normalize();
+    const d = W([0, 1, 0]), q1 = new THREE.Quaternion().setFromUnitVectors(d, dir); const aa = new THREE.Vector3(), ang = 2 * Math.acos(Math.min(1, Math.abs(q1.w))); aa.set(q1.x, q1.y, q1.z).normalize().multiplyScalar(q1.w < 0 ? -1 : 1);
+    if (ang > 1e-4) Ph.modelo.virar(n, aa.toArray(), ang);
+    const pn = W(EIXO[ax]); pn.addScaledVector(dir, -pn.dot(dir)).normalize(); const pt = palma.clone().addScaledVector(dir, -palma.dot(dir)).normalize();
+    const r = Math.atan2(dir.dot(pn.clone().cross(pt)), pn.dot(pt)); Ph.modelo.virar(n, dir.toArray(), r); };
   const pega = (s, G_, polo) => { Ph.modelo.alcancar(s, G_.toArray(), polo, .005); Ph.obj.updateMatrixWorld(true); };   // rig sem dedos: IK só do braço
   const hold = new THREE.Group(); giraCad.add(hold); hold.position.set(0, .5, 0);
   // ── o DOM: silhueta inteira, olhos vermelhos — lá fora, FLUTUANDO acima do chão
   const fala = await V.vozes('ep1');
   const Dm = await E4.ator('dom'); cena.add(Dm.obj); T.poses(Dm.modelo); const DD = await T.acessoriosDom(Dm); silhuetaTotal(Dm, DD);
   const DOMP = v3(.15, 0, G.FUNDO + 1.0); Dm.obj.position.copy(DOMP); Dm.obj.rotation.y = Math.PI;
+  { Dm.pose('idle', T_DOM); Dm.obj.updateMatrixWorld(true); const hd = osso(Dm, 'spine.005'), F0 = fr(Math.PI), cabO = Dm.osso('spine.005');
+    Dm.olhos.position.copy(hd).addScaledVector(F0, .33).add(v3(0, .12, 0)); Dm.olhos.rotation.set(0, Math.PI, 0); Dm.miolo.position.copy(hd).addScaledVector(F0, .02).add(v3(0, .1, 0));
+    cena.add(Dm.olhos); cena.add(Dm.miolo); cabO.attach(Dm.olhos); cabO.attach(Dm.miolo); }   // presos na cabeça: acompanham a pose e o aceno
+  // o CONTORNO de luz AMARELO-ALARANJADA em volta dele (casca invertida em todas as malhas: corpo, chapéu, cajado)
+  const contornoM = P.mat({ cor: '#000000', semLuz: true, lados: THREE.BackSide, inflar: 0 }), contorno = [];
+  { const lista = []; Dm.obj.traverse(m => { if (m.isMesh && m !== Dm.miolo && !Dm.olhos.children.includes(m)) lista.push(m); });
+    for (const m of lista) { m.updateWorldMatrix(true, false); const esc = m.getWorldScale(v3(0, 0, 0)).x || 1, mat = contornoM.clone(); mat.uniforms = { ...contornoM.uniforms, uInflar: { value: .007 / esc } };
+      const h = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat); if (m.isSkinnedMesh) h.bind(m.skeleton, m.bindMatrix);
+      h.position.copy(m.position); h.quaternion.copy(m.quaternion); h.scale.copy(m.scale); h.frustumCulled = false; m.parent.add(h); contorno.push(h); } }
+  // o HALO quente atrás dele e as PARTÍCULAS que ele EXALA (faíscas miúdas saindo do corpo, subindo)
+  const haloM = P.mat({ mapa: P.textura(32, 32, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffc060'); g.addColorStop(.4, '#c06010'); g.addColorStop(1, '#000000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), semLuz: true, aditivo: true, cor: '#000' });
+  const halo = P.malha(new THREE.PlaneGeometry(2.4, 3.4), haloM); halo.rotation.y = Math.PI; cena.add(halo);
+  const NP = 380, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(NP * 3), pCor = new Float32Array(NP * 3);
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCor, 3));
+  const pMat = new THREE.PointsMaterial({ size: .03, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, sizeAttenuation: true });
+  const faiscas = new THREE.Points(pGeo, pMat); faiscas.frustumCulled = false; faiscas.renderOrder = 12; cena.add(faiscas);
+  const OSSOS_P = ['spine', 'spine.001', 'spine.002', 'spine.003', 'spine.004', 'spine.005', 'upper_arm.L', 'upper_arm.R', 'forearm.L', 'forearm.R', 'hand.L', 'hand.R', 'thigh.L', 'thigh.R', 'shin.L', 'shin.R'].filter(n => Dm.osso(n));
+  const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const particulas = (t, k) => { const ossos = OSSOS_P.map(n => osso(Dm, n));
+    for (let i = 0; i < NP; i++) { const L = 1.1 + 1.3 * hsh(i), fase = hsh(i + 900) * L, c = Math.floor((t + fase) / L), u = ((t + fase) % L) / L, sd = i * 131 + c * 977;
+      const b = ossos[Math.floor(hsh(sd) * ossos.length)], ox = (hsh(sd + 1) - .5) * .22, oy = (hsh(sd + 2) - .5) * .2, oz = (hsh(sd + 3) - .5) * .22, sob = .35 + .5 * hsh(sd + 4), lat = (hsh(sd + 5) - .5) * .5;
+      const tt = u * L, x = b.x + ox * (1 + tt * 1.5) + lat * tt + .05 * Math.sin(tt * 6 + i), y = b.y + oy + sob * tt, z = b.z + oz * (1 + tt * 1.5) + .05 * Math.cos(tt * 5 + i);
+      pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
+      const e = k * Math.pow(1 - u, 1.4) * Math.min(1, u * 10) * (.7 + .3 * Math.sin(t * 23 + i)), f = 1 - u;   // amarelo → laranja → vermelho, apagando
+      pCor[i * 3] = e; pCor[i * 3 + 1] = e * (.25 + .55 * f); pCor[i * 3 + 2] = e * .12 * f; }
+    pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true; };
   // a névoa lá fora: luar frio (fraco) + o BRILHO VERMELHO do poder dele (aditivo, pulsa)
   const grad = (c0, c1, c2) => P.textura(32, 32, (x, w, h) => { const g = x.createRadialGradient(w * .5, h * .6, 1, w * .5, h * .6, w * .62); g.addColorStop(0, c0); g.addColorStop(.45, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   const lua = P.mat({ mapa: grad('#8aa4c8', '#3e5274', '#0a0e16'), semLuz: true, cor: '#000' }), brasa = P.mat({ mapa: grad('#ff5a2a', '#a01408', '#000000'), semLuz: true, aditivo: true, cor: '#000' });
@@ -137,13 +170,29 @@ window.SETUP = async () => {
     gira(Ph, 'spine.002', [1, 0, 0], -.3 * (1 - bate) + .15 * encolhe); gira(Ph, 'spine.002', [0, 1, 0], -.4 * olha); gira(Ph, 'spine.004', [0, 1, 0], -.3 * olha);
     const examina = (bum ? 0 : 1) * (1 - P.suave(T_TREME + 2, T_TREME + 4, t) * .7), queixo = env(t, 13.0, 13.6, 14.8, 15.4), perto = env(t, 10.8, 11.8, 12.6, 13.4), vira = env(t, 16.0, 16.4, 17.2, 17.8);
     gira(Ph, 'spine.005', [1, 0, 0], .28 * (1 - bate) + .12 * perto - .1 * encolhe + .08 * P.suave(T_GIRA + 1.5, T_GIRA + 2.5, t)); gira(Ph, 'spine.005', [0, 0, 1], .18 * Math.sin(t * .9) * examina + .25 * vira); gira(Ph, 'spine.005', [0, 1, 0], -.8 * olha);
-    { const ry = Math.PI + giraCad.rotation.y, F0 = fr(ry), D0 = ld(ry), cab = osso(Ph, 'spine.005'), peito = osso(Ph, 'spine.003');
-      const C = cab.clone().addScaledVector(F0, .38 - .12 * perto).add(v3(0, -.1, 0)).lerp(peito.clone().addScaledVector(F0, .2).add(v3(0, -.05, 0)), P.suave(T_EXPLODE, T_EXPLODE + .3, t));
-      retrato.position.copy(C); retrato.lookAt(cab); retrato.rotateZ(.25 * Math.sin(t * .7) * examina + .4 * vira);
-      const ex1 = v3(.085, 0, 0).applyQuaternion(retrato.quaternion), gL = C.clone().sub(ex1), gR = C.clone().add(ex1);
-      const qx = cab.clone().addScaledVector(F0, .13).addScaledVector(D0, .03).add(v3(0, -.04, 0));
-      pega('R', gR.clone().addScaledVector(ex1.clone().normalize(), .03).lerp(qx, queixo), [D0.x * .8, -.7, D0.z * .8 + .2]);
-      pega('L', gL.clone().addScaledVector(ex1.clone().normalize(), -.03), [-D0.x * .8, -.7, -D0.z * .8 + .2]); }
+    { const ry = Math.PI + giraCad.rotation.y, F0 = fr(ry), D0 = ld(ry), cab = osso(Ph, 'spine.005');
+      // v3 (diretor: "a mão tá bem errada"): as duas mãos nas LATERAIS do quadro, a palma virada pra ele, os dedos subindo pela borda.
+      // No ESTOURO ele LARGA o porta-retrato (cai no chão girando); as mãos ficam livres (o susto: encolhe).
+      if (t < T_EXPLODE) {
+        const C = cab.clone().addScaledVector(F0, .38 - .12 * perto).add(v3(0, -.1, 0));
+        retrato.position.copy(C); retrato.lookAt(cab); retrato.rotateZ(.25 * Math.sin(t * .7) * examina + .4 * vira);
+        const ex1 = v3(.085, 0, 0).applyQuaternion(retrato.quaternion), gL = C.clone().sub(ex1), gR = C.clone().add(ex1), up = v3(0, 1, 0).applyQuaternion(retrato.quaternion), lado = ex1.clone().normalize();
+        const qx = cab.clone().addScaledVector(F0, .13).addScaledVector(D0, .03).add(v3(0, -.04, 0));
+        // como na referência do diretor: a mão na METADE DE BAIXO da lateral, o pulso abaixo do quadro, os dedos ATRÁS e o polegar NA FRENTE (do lado dele)
+        const nF = v3(0, 0, 1).applyQuaternion(retrato.quaternion), DES = +(q0.get('desce') ?? .1), FORA = +(q0.get('fora') ?? .015), ATR = +(q0.get('atras') ?? .02);
+        const pR = gR.clone().addScaledVector(up, -DES).addScaledVector(lado, FORA).addScaledVector(nF, -ATR), pL = gL.clone().addScaledVector(up, -DES).addScaledVector(lado, -FORA).addScaledVector(nF, -ATR);
+        pega('R', pR.lerp(qx, queixo), [D0.x * .8, -.7, D0.z * .8 + .2]);
+        pega('L', pL, [-D0.x * .8, -.7, -D0.z * .8 + .2]);
+        const dirQ = up.clone().addScaledVector(lado, 0).normalize();   // os dedos sobem pela lateral
+        const TW = +(q0.get('tw') ?? .6);   // torce a palma pra frente/trás (o polegar aparece na frente do quadro)
+        orientaMao('R', dirQ.clone().lerp(v3(0, 1, 0), queixo).normalize(), lado.clone().negate().addScaledVector(nF, TW).normalize().lerp(F0.clone().negate(), queixo).normalize());   // no queixo: a palma vira pro rosto
+        orientaMao('L', dirQ, lado.clone().addScaledVector(nF, TW).normalize());
+      } else {
+        const u = ex, P0 = v3(.152, 1.098, -.751), V0 = v3(.9, 1.8, .2), yc = .012;   // o susto joga o quadro pro lado (cai no chão ao lado da cadeira, longe da mesa)
+        const tc = (V0.y + Math.sqrt(V0.y * V0.y + 19.6 * (P0.y - yc))) / 9.8, uu = Math.min(u, tc);
+        retrato.position.set(P0.x + V0.x * uu, Math.max(yc, P0.y + V0.y * uu - 4.9 * uu * uu), P0.z + V0.z * uu);
+        if (u < tc) retrato.rotation.set(-.26 + u * 9, u * 4, -.07 + u * 6); else retrato.rotation.set(-Math.PI / 2, 0, .4);   // gira no ar; no chão, deitado com a foto pra cima
+      } }
     // ═══ SUSPENSE: a caneca treme, a luminária pisca, a luz vermelha nas juntas, os tijolos vibram
     const sus = P.suave(T_TREME, T_EXPLODE - .2, t) * (bum ? 0 : 1);
     caneca.position.x = .62 + Math.sin(t * 91) * .004 * sus; caneca.rotation.y = 2.2 + Math.sin(t * 73) * .08 * sus;
@@ -166,8 +215,13 @@ window.SETUP = async () => {
     for (const f of FUMO) f.p.em(ex - f.d, cp, f.pos.clone().add(v3(0, 0, -.4 * Math.max(0, ex - f.d))), { opac: 1 - P.suave(T_DOM, T_DOM + .6, t) });
     // ═══ O DOM: a energia cresce na fumaça (raios vermelhos) → SURTO (onda vermelha que limpa a fumaça) → ele aparece FLUTUANDO, o entulho sobe, os olhos acendem
     const sobe = P.suave(T_DOM - .2, T_DOM + 1.6, t), voa = .28 * sobe + .04 * Math.sin(t * 1.6) * sobe;
-    Dm.obj.visible = t > T_DOM - .05; Dm.miolo.visible = Dm.obj.visible;   // o miolo (oclusor da cabeça) só existe junto com ele Dm.obj.position.set(DOMP.x, voa, DOMP.z); Dm.pose('idle', t); DD.atualizar?.(t, { pisca: 0 });
+    // (v2 tinha um comentário no meio desta linha: a pose não rodava e o giro da cabeça ACUMULAVA quadro a quadro — o chapéu entrava na cabeça)
+    Dm.obj.visible = t > T_DOM - .05; Dm.miolo.visible = Dm.obj.visible;
+    Dm.obj.position.set(DOMP.x, voa, DOMP.z); Dm.pose('idle', t); DD.atualizar?.(t, { pisca: 0 });
     gira(Dm, 'spine.005', [1, 0, 0], .07 * fala.peso('71', t, 'dom') - .04);
+    { const k = sobe * (.85 + .15 * Math.sin(t * 7.1)); contornoM.uniforms.uCor.value.setRGB(1 * k, .62 * k, .16 * k); for (const h of contorno) h.visible = Dm.obj.visible;
+      halo.position.set(DOMP.x, 1.15 + voa, DOMP.z + .4); haloM.uniforms.uCor.value.setScalar(.75 * sobe * (.9 + .1 * Math.sin(t * 3.7)));
+      faiscas.visible = Dm.obj.visible; if (faiscas.visible) { Dm.obj.updateMatrixWorld(true); particulas(t, sobe); } }
     const ini = P.suave(T_EXPLODE + 2.5, T_DOM, t), poder = Math.max(ini * .6, P.suave(T_DOM, T_DOM + .3, t));
     for (const [i, r] of RAIOS.entries()) { const t0 = T_EXPLODE + 2.6 + i * .31, u = (t - t0) % r.per;
       const th = (i + .5) / 6 * Math.PI + .2 * Math.sin(t * .4 + i);   // meia-volta ATRÁS dele (z ≥ o Dom): nunca na frente do corpo
@@ -181,9 +235,9 @@ window.SETUP = async () => {
       e.b.rotation.set(e.w.x * (t - T_DOM) * u, e.w.y * (t - T_DOM) * u, e.w.z * (t - T_DOM) * u); }
     ROCHA.forEach((r, i) => r.em(dm - .1 - i * .25, cp, v3(DOMP.x + [-1.0, .9, -.3][i], .3, DOMP.z + [-.1, .2, .6][i])));
     { const hd = osso(Dm, 'spine.005'), F0 = fr(Math.PI), brilho = P.suave(T_DOM + .8, T_DOM + 1.1, t) * (1 + .45 * fala('71', t, 'dom') + 1.2 * env(t, T_DOM + .8, T_DOM + .95, T_DOM + 1.2, T_DOM + 2.0));   // acendem com um ESTOURO de brilho
-      Dm.olhos.visible = brilho > .02; Dm.olhos.position.copy(hd).addScaledVector(F0, .33).add(v3(0, .12, 0)); Dm.olhos.rotation.y = Math.PI; Dm.miolo.position.copy(hd).addScaledVector(F0, .02).add(v3(0, .1, 0));
+      Dm.olhos.visible = brilho > .02 && Dm.obj.visible;
       Dm.olhos.children.forEach(o => o.material.uniforms.uCor.value.setRGB(brilho, .1 * brilho, .05 * brilho));
-      const fl = env(t, T_DOM + .8, T_DOM + .95, T_DOM + 1.2, T_DOM + 2.2); risco.position.copy(Dm.olhos.position).addScaledVector(F0, .05); risco.quaternion.copy(cp.quaternion);
+      const fl = env(t, T_DOM + .8, T_DOM + .95, T_DOM + 1.2, T_DOM + 2.2); risco.position.copy(Dm.olhos.getWorldPosition(v3(0, 0, 0))).addScaledVector(F0, .05); risco.quaternion.copy(cp.quaternion);
       risco.visible = false; }   // (o risco horizontal saía acima do chapéu vista de baixo: fora — o clarão agora é o próprio olho)
     // ═══ LUZ: luminária + abajures (quente) → suspense (um vermelho vaza pela parede) → CLARÃO → frio de luar + o VERMELHO do poder dele
     const fria = P.suave(T_EXPLODE + .3, T_EXPLODE + 3, t), flash = bum ? Math.exp(-ex * 5) : 0, red = Math.max(.25 * sus, poder * (1 + (dm > 0 ? .5 * Math.exp(-dm * 2) : 0)));

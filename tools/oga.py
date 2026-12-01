@@ -1,29 +1,31 @@
-"""Baixa pacotes do OpenGameArt.org pela página do conteúdo, imprimindo a LICENÇA e o autor de cada um.
-uso: python3 tools/oga.py <pasta-saida> <slug-ou-url> [...]     (slug = o fim de opengameart.org/content/<slug>)
-Grava <pasta>/<slug>/ com os arquivos e um LICENCA.txt (licença, autor, link). Zips são descompactados ao lado."""
-import sys, re, os, html, zipfile, urllib.request
-out, itens = sys.argv[1], sys.argv[2:]
+"""Baixa os arquivos de páginas do OpenGameArt (opengameart.org/content/<nome>), mostrando a LICENÇA de cada uma.
+uso: python3 tools/oga.py <pasta-saida> <nome-da-pagina> [...]      (ex.: heartbeat-sounds)
+Pula a página se a licença não for uma das aceitas (CC0, CC-BY 3.0/4.0, OGA-BY): a aceita fica anotada em <pasta>/<nome>/LICENCA.txt.
+Não usa conta nem chave. Arquivos > 40 MB são pulados."""
+import sys, re, os, html, requests
+out, nomes = sys.argv[1], sys.argv[2:]
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) asset-fetch"}
-def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120)
-for it in itens:
-    slug = it.rstrip('/').split('/content/')[-1]; url = 'https://opengameart.org/content/' + slug
-    try:
-        pg = get(url).read().decode('utf-8', 'replace')
-        titulo = html.unescape((re.search(r'<title>([^<|]+)', pg) or [None, slug])[1]).strip()
-        bloco = lambda campo: (re.search(r'field-name-field-' + campo + r'.*?</div>\s*</div>\s*</div>', pg, re.S) or [''])[0]
-        lic = sorted(set(html.unescape(x).strip() for x in re.findall(r'>\s*((?:CC0|CC-BY[^<]*|CC BY[^<]*|GPL[^<]*|OGA-BY[^<]*|LGPL[^<]*))\s*<', bloco('art-licenses'))))
-        autor = sorted(set(html.unescape(x) for x in re.findall(r'href="/users/[^"]+"[^>]*>([^<]+)<', pg[:pg.find('field-name-field-art-files')] if 'field-name-field-art-files' in pg else pg)))[:3]
-        arqs = sorted(set(re.findall(r'https://opengameart\.org/sites/default/files/[^"\'<> ]+', bloco('art-files'))))
-        d = os.path.join(out, slug); os.makedirs(d, exist_ok=True)
-        print(f"== {slug} | {titulo} | licença: {lic} | autor: {autor} | arquivos: {len(arqs)}")
-        open(os.path.join(d, 'LICENCA.txt'), 'w').write(f"{titulo}\n{url}\nLicença: {', '.join(lic) or 'NÃO ENCONTRADA — conferir'}\nAutor (página): {', '.join(autor)}\n")
-        for a in arqs:
-            fn = os.path.join(d, re.sub(r'[^\w.\- ]', '_', urllib.request.unquote(a.rsplit('/', 1)[1])))
-            if not os.path.exists(fn):
-                with get(a) as r, open(fn, 'wb') as f: f.write(r.read())
-            print(f"   ok {os.path.basename(fn)} ({os.path.getsize(fn) / 1e6:.1f} MB)")
-            if fn.lower().endswith('.zip'):
-                try: zipfile.ZipFile(fn).extractall(fn[:-4])
-                except Exception as e: print('   zip ruim:', e)
-    except Exception as e:
-        print(f"-- {slug}: ERRO {type(e).__name__}: {str(e)[:150]}")
+ACEITAS = ('CC0', 'CC-BY 3.0', 'CC-BY 4.0', 'OGA-BY 3.0', 'CC-BY-SA 3.0', 'CC-BY-SA 4.0')
+for nome in nomes:
+    url = 'https://opengameart.org/content/' + nome
+    pg = requests.get(url, headers=UA, timeout=60).text
+    lic = sorted(set(re.findall(r"<div class='license-name'>([^<]+)</div>", pg)))
+    autor = re.search(r'field-name-author-submitter.*?<a href="/users/[^"]+">([^<]+)</a>', pg, re.S)
+    autor = html.unescape(autor.group(1)) if autor else '?'
+    arqs = sorted(set(u for u in re.findall(r'https://opengameart.org/sites/default/files/[^"\'\s<>]+', pg)
+                      if '/styles/' not in u and 'audio_preview' not in u and 'license_images' not in u and 'pictures/' not in u))
+    ok = [l for l in lic if l in ACEITAS]
+    print(f'== {nome} | autor: {autor} | licença: {lic} | arquivos: {[a.rsplit("/", 1)[1] for a in arqs]}')
+    if not ok: print('   (licença não aceita: pulei)'); continue
+    d = os.path.join(out, nome); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'LICENCA.txt'), 'w').write(f'{url}\nautor: {autor}\nlicença(s): {", ".join(lic)}\n')
+    for a in arqs:
+        fn = requests.utils.unquote(a.rsplit('/', 1)[1]); dst = os.path.join(d, fn)
+        if os.path.exists(dst): continue
+        h = requests.head(a, headers=UA, timeout=60, allow_redirects=True); tam = int(h.headers.get('content-length', 0))
+        if tam > 40e6: print(f'   pulei {fn} ({tam / 1e6:.0f} MB)'); continue
+        with requests.get(a, headers=UA, stream=True, timeout=300) as g:
+            g.raise_for_status()
+            with open(dst, 'wb') as f:
+                for ch in g.iter_content(1 << 16): f.write(ch)
+        print(f'   ok {fn} ({os.path.getsize(dst) / 1e6:.1f} MB)')
