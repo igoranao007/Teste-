@@ -49,6 +49,7 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 | ★ 9 Explosion Sounds — OpenGameArt | CC BY-SA 3.0 (crédito) | explosão da parede do Phantom |
 | ★ Old Locations — Horror Ambiences — canvas-coven | CC BY 4.0 (crédito) | ambiências (bunker, porão, fábrica) |
 | ★ Sons GRAVADOS da cena 71 v3 — OpenGameArt (01/12, `material/modelos/oga/cena71/`, baixados com `tools/oga.py`; cada pasta tem LICENCA.txt) | CC-BY: qubodup (explosões, rumble), digitl (eletricidade), Varkalandar (zumbido), christoph (relógio), Nicole Marie T (cadeira de escritório), gryc (ronco), spookymodem (madeira). CC0: rubberduck (75 quebra/queda), cinameng, mieki256 (terremoto), qubodup (magia, ambiência, coração), Cassie-OrbitGames (máquina de escrever), pyranostudios (vento), Wolfgang_ (grilos) | som inteiro da cena 71 v3 (nada sintetizado) |
+| Gun reload sounds — SpringySpringo (OpenGameArt, 01/12) | CC0 | saque e engatilhar das pistolas do Phantom (cena 71 v4) |
 | PSX Horror Music Pack 1 — sxtempu | (sem licença explícita — conferir) | trilha |
 
 ## Animações aplicadas (24/11) — elenco v2

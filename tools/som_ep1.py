@@ -490,7 +490,7 @@ def cena71_v2():
     c.gravar(); return c
 
 C71 = 'material/modelos/oga/cena71/'   # GRAVAÇÕES reais baixadas do OpenGameArt pra cena 71 v3 (licenças em cada pasta: LICENCA.txt; créditos CC-BY no ASSETS.md)
-def cena71_v3():
+def cena71_v3(armas=False):
     """71 v3 (01/12, diretor: "esses sons parecem de IA — pega da internet algo que impacte"): SÓ GRAVAÇÕES (nada sintetizado), mesmos tempos da v2."""
     T_ABRE, T_TREME, T_BAL, T_EX, T_DOM, T_GIRA, T_FALA, T_FRZ, T_PRETO, T_FIM = 3.2, 19.0, 23.3, 25.0, 31.0, 35.3, 38.2, 45.0, 48.6, 49.2
     c = Cena('71-ep1-casa-phantom', 54.0); rng = np.random.default_rng(713)
@@ -559,9 +559,15 @@ def cena71_v3():
     c.som(C71 + '4-atmospheric-ghostly-loops/x/atmosmoody/atmoseerie03.mp3.flac', T_FRZ + .3, ganho=-8, filtro=trecho(0, T_PRETO - T_FRZ - .3, 'afade=t=in:d=0.8'))
     c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_PRETO, ganho=0, filtro=grave(.45, 300))
     c.som(C71 + 'earthquake-and-open-sesame/shake.flac', T_FIM, ganho=-12, filtro=trecho(0, 3.5, grave(.6, 300)))
+    if armas:   # v4: na hora do giro ele SACA duas pistolas (vento do saque, a mão pegando) e ENGATILHA as duas apontando pro Dom (SpringySpringo, CC0)
+        RG = C71 + 'gun-reload-sounds/gunreload1.wav'
+        c.som(C71 + 'air-whoosh/whoosh2_0.wav', T_GIRA + .25, ganho=-2, filtro=trecho(1.5, 1.9))
+        c.som(RG, T_GIRA + .42, ganho=-10, filtro=trecho(.08, .3)); c.som(RG, T_GIRA + .5, ganho=-11, filtro=trecho(.08, .3))
+        c.som(RG, T_GIRA + 1.5, ganho=-3, filtro=trecho(1.2, 1.55)); c.som(RG, T_GIRA + 1.68, ganho=-4, filtro=trecho(1.2, 1.55))
     c.gravar(); return c
+def cena71_v4(): return cena71_v3(armas=True)
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71_v3}   # 71: v3 (01/12, só gravações); cena71 (v1) e cena71_v2 ficam no código
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71_v4}   # 71: v4 (01/12: só gravações + as pistolas); cena71, _v2 e _v3 ficam no código
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():

@@ -20,6 +20,7 @@ import * as E4 from '../../lib/elenco4.js';
 import * as T from '../../lib/tgp.js';
 import * as CP from '../../lib/casaphantom2.js';
 import * as VFX from '../../lib/vfx.js';
+import * as M from '../../lib/modelo.js';
 import { silhuetaTotal } from '../../lib/basedom2.js';
 const { THREE } = P;
 window.SETUP = async () => {
@@ -47,8 +48,14 @@ window.SETUP = async () => {
     if (ang > 1e-4) Ph.modelo.virar(n, aa.toArray(), ang);
     const pn = W(EIXO[ax]); pn.addScaledVector(dir, -pn.dot(dir)).normalize(); const pt = palma.clone().addScaledVector(dir, -palma.dot(dir)).normalize();
     const r = Math.atan2(dir.dot(pn.clone().cross(pt)), pn.dot(pt)); Ph.modelo.virar(n, dir.toArray(), r); };
+  // (inspeção) ?eixos=1: bolinhas nos eixos locais da mão direita — vermelho +x, verde +y (dedos), azul +z
+  const EIXOS = q0.get('eixos') ? ['#ff0000', '#00ff00', '#0040ff'].map(c => { const e = P.esfera(1, P.mat({ cor: c, semLuz: true }), { seg: 6, segV: 4, esc: [.012, .012, .012] }); e.renderOrder = 30; e.material.depthTest = false; cena.add(e); return e; }) : null;
   const pega = (s, G_, polo) => { Ph.modelo.alcancar(s, G_.toArray(), polo, .005); Ph.obj.updateMatrixWorld(true); };   // rig sem dedos: IK só do braço
   const hold = new THREE.Group(); giraCad.add(hold); hold.position.set(0, .5, 0);
+  // v4 (diretor): quando a cadeira GIRA, ele saca DUAS PISTOLAS e aponta pro Dom (pistola 'service_pistol' do Poly Haven, CC0, já em PSX — a mesma do Nicolas na 62)
+  const PIST = 'material/modelos/psx/service_pistol_uma.glb';   // recortada: o original traz 2 pistolas e 2 pentes (tools/blender/recortar_prop.py)
+  const armas = []; for (let i = 0; i < 2; i++) { const g = (await M.carregar(PIST, { texMax: 128 })).obj; g.scale.setScalar(+(q0.get('escArma') ?? 1)); g.visible = false; cena.add(g); armas.push(g); }
+  const SINAL = +(q0.get('sinal') ?? 1);   // qual ponta do modelo é o cano (+x ou −x)
   // ── o DOM: silhueta inteira, olhos vermelhos — lá fora, FLUTUANDO acima do chão
   const fala = await V.vozes('ep1');
   const Dm = await E4.ator('dom'); cena.add(Dm.obj); T.poses(Dm.modelo); const DD = await T.acessoriosDom(Dm); silhuetaTotal(Dm, DD);
@@ -156,7 +163,7 @@ window.SETUP = async () => {
       if (t < T_GIRA) { const u = P.suave(T_DOM, T_GIRA, t); return C2([.3, .3 + .06 * u, 1.2 + .3 * u], [.15, 1.7, G.FUNDO + 1], 58 - 10 * u); }        // de BAIXO: o Dom flutuando, o entulho no ar
       if (t < T_FALA - .6) { const u = P.suave(T_GIRA, T_FALA - .6, t); return C2([.9 - .05 * u, 1.25, .3 - .05 * u], [.12, .98, -.85], 42 - 4 * u); }             // a cadeira GIRA: o Phantom de frente pra ele
       if (t < 41.5) { const u = P.suave(T_FALA - .6, 41.5, t); return C2([.35, 1.32, 1.25 + .25 * u], [.15, 1.8, G.FUNDO + 1], 40 - 6 * u); }               // o Dom fala
-      { const u = P.suave(41.5, T_FREEZE, t); return C2([.95 - .05 * u, 1.3, -1.8 + .15 * u], [.1, 1.4, 1.5], 44 - 4 * u); }                            // os dois
+      { const u = P.suave(41.5, T_FREEZE, t); return C2([-.85 + .05 * u, 1.25, -1.75 + .12 * u], [.3, 1.45, 1.5], 42 - 4 * u); }   // os dois: o braço dele com a PISTOLA apontada, o Dom no rombo                            // os dois
     })();
     // ═══ O PHANTOM: inclinado, pés na mesa, examina o retrato · quase cai · o estouro bate a cadeira · ele olha por cima do ombro · a cadeira GIRA pro Dom
     const balanca = env(t, T_BALANCA, T_BALANCA + .5, T_BALANCA + 1.0, T_BALANCA + 1.6), bate = P.suave(T_EXPLODE + .02, T_EXPLODE + .22, t);
@@ -179,12 +186,12 @@ window.SETUP = async () => {
         const ex1 = v3(.085, 0, 0).applyQuaternion(retrato.quaternion), gL = C.clone().sub(ex1), gR = C.clone().add(ex1), up = v3(0, 1, 0).applyQuaternion(retrato.quaternion), lado = ex1.clone().normalize();
         const qx = cab.clone().addScaledVector(F0, .13).addScaledVector(D0, .03).add(v3(0, -.04, 0));
         // como na referência do diretor: a mão na METADE DE BAIXO da lateral, o pulso abaixo do quadro, os dedos ATRÁS e o polegar NA FRENTE (do lado dele)
-        const nF = v3(0, 0, 1).applyQuaternion(retrato.quaternion), DES = +(q0.get('desce') ?? .1), FORA = +(q0.get('fora') ?? .015), ATR = +(q0.get('atras') ?? .02);
+        const nF = v3(0, 0, 1).applyQuaternion(retrato.quaternion), DES = +(q0.get('desce') ?? .06), FORA = +(q0.get('fora') ?? -.025), ATR = +(q0.get('atras') ?? .015);
         const pR = gR.clone().addScaledVector(up, -DES).addScaledVector(lado, FORA).addScaledVector(nF, -ATR), pL = gL.clone().addScaledVector(up, -DES).addScaledVector(lado, -FORA).addScaledVector(nF, -ATR);
         pega('R', pR.lerp(qx, queixo), [D0.x * .8, -.7, D0.z * .8 + .2]);
         pega('L', pL, [-D0.x * .8, -.7, -D0.z * .8 + .2]);
         const dirQ = up.clone().addScaledVector(lado, 0).normalize();   // os dedos sobem pela lateral
-        const TW = +(q0.get('tw') ?? .6);   // torce a palma pra frente/trás (o polegar aparece na frente do quadro)
+        const TW = +(q0.get('tw') ?? -.3);   // torce a palma pra frente/trás (o polegar aparece na frente do quadro)
         orientaMao('R', dirQ.clone().lerp(v3(0, 1, 0), queixo).normalize(), lado.clone().negate().addScaledVector(nF, TW).normalize().lerp(F0.clone().negate(), queixo).normalize());   // no queixo: a palma vira pro rosto
         orientaMao('L', dirQ, lado.clone().addScaledVector(nF, TW).normalize());
       } else {
@@ -193,6 +200,23 @@ window.SETUP = async () => {
         retrato.position.set(P0.x + V0.x * uu, Math.max(yc, P0.y + V0.y * uu - 4.9 * uu * uu), P0.z + V0.z * uu);
         if (u < tc) retrato.rotation.set(-.26 + u * 9, u * 4, -.07 + u * 6); else retrato.rotation.set(-Math.PI / 2, 0, .4);   // gira no ar; no chão, deitado com a foto pra cima
       } }
+    if (EIXOS) { const b = Ph.osso('hand.R'); [[.07, 0, 0], [0, .07, 0], [0, 0, .07]].forEach((v, i) => EIXOS[i].position.copy(b.localToWorld(v3(...v).divideScalar(b.getWorldScale(v3(0, 0, 0)).x)))); }
+    // ═══ AS ARMAS: saca na cintura (durante o giro) → estica os braços e aponta pra cabeça do Dom
+    for (const g of armas) g.visible = false;
+    if (t >= T_GIRA) { const ry = Math.PI + giraCad.rotation.y, D0 = ld(ry), alvo = osso(Dm, 'spine.005').add(v3(0, .14, 0));
+      const saca = P.suave(T_GIRA, T_GIRA + .45, t), mira = P.suave(T_GIRA + .9, T_GIRA + 1.7, t), quadril = osso(Ph, 'spine');
+      for (const [k, s] of ['R', 'L'].entries()) { const sg = s === 'R' ? 1 : -1, livre = osso(Ph, 'hand.' + s), ombro = osso(Ph, 'upper_arm.' + s);
+        const coldre = quadril.clone().addScaledVector(D0, .2 * sg).add(v3(0, .02, 0)), d = alvo.clone().sub(ombro).normalize();
+        const ponta = ombro.clone().addScaledVector(d, .62).addScaledVector(D0, -.06 * sg);
+        const G_ = livre.clone().lerp(coldre, saca).lerp(ponta, mira);
+        pega(s, G_, [D0.x * sg * .7, -.6, D0.z * sg * .7]);
+        const dirM = v3(0, -1, 0).lerp(d, mira).normalize(), palma = D0.clone().multiplyScalar(-sg);
+        orientaMao(s, dirM, palma.addScaledVector(dirM, -palma.dot(dirM)).normalize());
+        if (t > T_GIRA + .4) { const g = armas[k], h = Ph.osso('hand.' + s), hp = h.getWorldPosition(v3(0, 0, 0)), hy = h.localToWorld(v3(0, 1, 0)).sub(hp).normalize();
+          const cano = hy.clone(), cima = v3(0, 1, 0).addScaledVector(cano, -cano.dot(v3(0, 1, 0))).normalize(), lat = cano.clone().cross(cima);
+          g.visible = true; g.matrix.makeBasis(cano.clone().multiplyScalar(SINAL), cima, lat.multiplyScalar(SINAL)); g.quaternion.setFromRotationMatrix(g.matrix);
+          const E = g.scale.x, palmaP = hp.clone().addScaledVector(hy, .05);   // o CABO (x≈−0,03, y≈0,05 no modelo) encaixa na palma
+          g.position.copy(palmaP).addScaledVector(cano, .03 * E * SINAL).addScaledVector(cima, -.05 * E); } } }
     // ═══ SUSPENSE: a caneca treme, a luminária pisca, a luz vermelha nas juntas, os tijolos vibram
     const sus = P.suave(T_TREME, T_EXPLODE - .2, t) * (bum ? 0 : 1);
     caneca.position.x = .62 + Math.sin(t * 91) * .004 * sus; caneca.rotation.y = 2.2 + Math.sin(t * 73) * .08 * sus;
@@ -254,7 +278,7 @@ window.SETUP = async () => {
     if (t >= T_DOM + 1.2 && t < T_GIRA) { const [x, y] = tela(osso(Dm, 'spine.005').add(v3(-.55, .35, 0))); gogogo(x, Math.max(6, y - 40), T_DOM + 1.4, t, 1, 1.1); }
     if (t >= T_GIRA + 1.1 && t < T_FALA - .6) { const [x, y] = tela(osso(Ph, 'spine.005').add(v3(0, .3, 0))); gogogo(x - 40, Math.max(6, y - 30), T_GIRA + 1.2, t, -1, .95); }
     if (t >= T_FALA - .6 && t < 41.5) { const [x, y] = tela(osso(Dm, 'spine.005').add(v3(-.45, .3, 0))); gogogo(x, Math.max(6, y - 50), T_FALA - .4, t, 1, 1.15); }
-    if (t >= 41.5) { const [x1, y1] = tela(osso(Dm, 'spine.005')), [x2, y2] = tela(osso(Ph, 'spine.005')); gogogo(x1 - 30, Math.max(6, y1 - 60), 41.7, t, -1, .8); gogogo(x2 - 20, Math.max(6, y2 - 120), 42.1, t, -1, .8); }
+    if (t >= 41.5) { const [x1, y1] = tela(osso(Dm, 'spine.005')), [x2, y2] = tela(osso(Ph, 'spine.005')); gogogo(x1 + 40, Math.max(6, y1 - 60), 41.7, t, 1, .8); gogogo(x2 + 40, Math.max(6, y2 - 110), 42.1, t, 1, .8); }
     // ═══ QUADRO CONGELADO + TO BE CONTINUED (sépia), depois PRETO e FIM
     const tb = tReal - T_FREEZE, sep = tb >= 0 ? 'sepia(.9) saturate(1.7) hue-rotate(-10deg) contrast(1.15) brightness(.92)' : 'none';
     cv.style.filter = sep; LC.style.filter = sep;

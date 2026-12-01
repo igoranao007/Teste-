@@ -808,6 +808,36 @@
    "start": 49.2,
    "dur": 5.83,
    "ganho": -12
+  },
+  {
+   "file": "audio/voz/ep1/mix/71_135.wav",
+   "start": 35.55,
+   "dur": 0.4,
+   "ganho": -2
+  },
+  {
+   "file": "audio/voz/ep1/mix/71_136.wav",
+   "start": 35.72,
+   "dur": 0.22,
+   "ganho": -10
+  },
+  {
+   "file": "audio/voz/ep1/mix/71_137.wav",
+   "start": 35.8,
+   "dur": 0.22,
+   "ganho": -11
+  },
+  {
+   "file": "audio/voz/ep1/mix/71_138.wav",
+   "start": 36.8,
+   "dur": 0.35,
+   "ganho": -3
+  },
+  {
+   "file": "audio/voz/ep1/mix/71_139.wav",
+   "start": 36.98,
+   "dur": 0.35,
+   "ganho": -4
   }
  ],
  "voz_db": -12,
