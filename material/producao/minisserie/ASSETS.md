@@ -29,6 +29,14 @@ Arquivos ficam LOCAIS (fora do git): `material/modelos/itch/minisserie/` (itch.i
 | Low Poly Interior Junk — sebcs (30/11) | (sem licença explícita — conferir antes de publicar) | baixado, não usado |
 | PSX Doors Pack — iishazlyii | (sem licença explícita — conferir) | portas (alojamento) |
 | Low Poly Rocks — itchga1 | (sem licença explícita — conferir) | pedrinha do Metalis |
+| PSX Office Chair — sillyshrimp (01/12) | "use for any purpose, no need to credit" | a cadeira giratória do Phantom (couro recolorido pra vermelho) |
+| Retro Furniture PSX Style — swickster (01/12) | uso livre, comercial; não revender; crédito apreciado ("3D models by Swickster") | sofá, mesa de centro, tapete, abajures, relógio de pêndulo, cômoda, aquecedor (casa do Phantom) |
+| [PSX] Furniture Pack — akneeee (01/12) | grátis (name your price), sem licença explícita — conferir | a planta da casa do Phantom |
+| PS1 Interior Pack Small — dragomy (01/12) | CC0 | baixado (interruptor, tomada, quadros), reserva |
+| Table and chair PS1/PSX — artemoq; Low poly office set — mariusmopar (01/12) | grátis (conferir) | baixados, reserva (cadeiras de escritório) |
+| PVFX Foundry 1.2 (253 efeitos) — nerijs (01/12) | CC0 | explosão, onda de choque, fumaça, raios, aura, surto, brasas da cena 71 (`lib/vfx.js`) |
+| Free Pixel Loops / Free Pixel Effects — cs5475; Explosion minipack — reactorcore; 11 Pixel Explosions — free-game-assets (01/12) | CC0 / CC0 / CC0 / uso comercial (craftpix) | baixados, reserva |
+| Patrick Hand (Google Fonts) | SIL OFL 1.1 | a letra de mão do "To Be Continued" (`lib/fonts/`) |
 | OFFICE_1 (enviado pelo diretor) | (licença não veio no zip) | computador do Igor com mouse, mesas, cadeiras, TV… |
 
 ## Som e música

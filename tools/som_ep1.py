@@ -433,7 +433,63 @@ def cena71():
     c.cue('sub_drop', T_FIM, gain=-12)
     c.gravar(); return c
 
-CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71}
+def cena71_v2():
+    """71 v2 · a casa do Phantom — FIM DO EP1, versão "mais épica" (01/12). Tempos = videos/71-ep1-casa-phantom (v2):
+    T_ABRE 3,2 · T_TREME 19 · T_BALANCA 23,3 · T_EXPLODE 25 · T_DOM 31 · T_GIRA 35,3 · T_FALA 38,2 · T_FREEZE 45 · T_PRETO 48,6 · T_FIM 49,2."""
+    T_ABRE, T_TREME, T_BAL, T_EX, T_DOM, T_GIRA, T_FALA, T_FRZ, T_PRETO, T_FIM = 3.2, 19.0, 23.3, 25.0, 31.0, 35.3, 38.2, 45.0, 48.6, 49.2
+    c = Cena('71-ep1-casa-phantom', 54.0); rng = np.random.default_rng(712)
+    for k in range(len('4 HORAS ANTES')):
+        if '4 HORAS ANTES'[k] != ' ': c.cue('key', .6 + 1.1 * k / 13, gain=-10)
+    c.cue('carriage', 1.85, gain=-12)
+    # A CASA (quente): grilos, rádio baixinho, a luminária, o RELÓGIO DE PÊNDULO — que PARA quando o suspense começa
+    c.cue('grilos', T_ABRE, d=T_TREME - T_ABRE + .3, gain=-28); c.cue('radio', T_ABRE, d=T_TREME - T_ABRE, gain=-36)
+    c.cue('lampada', T_ABRE, d=T_EX - T_ABRE, rede=60, pisca=0, gain=-30)
+    k = T_ABRE + .3
+    while k < T_TREME: c.cue('tick', k, gain=-13); k += 1.0
+    for t0 in (5.1, 11.4, 16.9): c.cue('range', t0, d=.9, gain=-26)                                # a cadeira de rodinhas rangendo baixinho
+    for t0 in (10.8, 13.0, 16.4): c.som(OGA + 'paper_0%d.ogg' % (1 + int(t0) % 4), t0, ganho=-24)
+    # SUSPENSE: o ronco que sobe, a caneca tilintando, o coração, a luminária falhando, as letras ゴゴゴ (rufar grave)
+    c.cue('sobe', T_TREME, d=T_EX - T_TREME - .35, root=24, sem=7, gain=-12)
+    c.cue('drone', T_TREME + .5, d=T_EX - T_TREME - .85, root=22, gain=-16)
+    k = T_TREME + .2
+    while k < 20.9: c.cue('click', k, gain=-22 - 6 * rng.random()); k += .07 + .05 * rng.random()   # a caneca vibrando no tampo
+    for k, t0 in enumerate((20.2, 21.0, 21.7, 22.3, 22.8, 23.25, 23.65, 24.0, 24.3, 24.55)): c.cue('heart', t0, gain=-14 + k * .5)
+    for t0 in np.arange(19.0, T_EX, 1 / 7.3):
+        if int(t0 * 7.3) % 5 == 0 and t0 > 20.1: c.cue('lamp_click', t0, gain=-24)               # a luminária falha (mesmo ritmo do pisca do vídeo)
+    for g0 in (21.6, 23.2, T_DOM + 1.4, T_GIRA + 1.2, T_FALA - .4, 41.7):
+        for i in range(6): c.cue('tom', g0 + i * .14, f=52 + 3 * i, gain=-17 - i)                   # ゴ ゴ ゴ…
+    c.cue('range', T_BAL + .2, d=1.4, gain=-15)                                                    # quase cai
+    c.cue('reverse', T_EX - 1.05, d=1.0, gain=-10)                                                 # o ar sendo puxado… e
+    # A PAREDE EXPLODE
+    c.som(EXP + 'explosion04.wav', T_EX - .02, ganho=-1); c.som(EXP + 'explosion07.wav', T_EX + .12, ganho=-6)
+    c.cue('estrondo', T_EX, d=1.6, gain=-3); c.cue('boom', T_EX, gain=-5); c.cue('sub_drop', T_EX + .05, gain=-7)
+    c.som(OGA + 'wooden_01.ogg', T_EX + .2, ganho=-10)
+    for k in range(18):
+        t0 = T_EX + .45 + 1.7 * rng.random() ** 1.6; c.som(OGA + 'hit_0%d.ogg' % (1 + k % 4), t0, ganho=-16 - 9 * rng.random())
+    c.som(OGA + 'glass_02.ogg', T_EX + .5, ganho=-17); c.som(OGA + 'slam_03.ogg', T_EX + .75, ganho=-15)
+    c.cue('zumbido', T_EX + .25, d=5.0, gain=-20)
+    for k in range(6): c.som(OGA + 'hit_0%d.ogg' % (1 + k % 4), T_EX + 2.6 + k * .55 + .3 * rng.random(), ganho=-27)
+    # O PODER DELE CHEGANDO: estalos elétricos na fumaça, o ronco que sobe
+    for t0 in np.arange(T_EX + 2.6, T_DOM, .45): c.cue('zap', t0 + .2 * rng.random(), gain=-24 + 8 * (t0 - T_EX - 2.6) / 3.4)
+    c.cue('sobe', T_EX + 2.5, d=T_DOM - T_EX - 2.5, root=26, sem=12, gain=-10)
+    # O SURTO: o Dom aparece flutuando
+    c.cue('whoosh_in', T_DOM - .3, gain=-6); c.cue('braam', T_DOM, d=4.5, root=24, gain=-4); c.cue('taiko', T_DOM, gain=-4); c.cue('boom', T_DOM, gain=-6)
+    c.cue('sub_drop', T_DOM + .05, gain=-6); c.cue('impact', T_DOM, gain=-8)
+    c.som(OGA + 'weird_02.ogg', T_DOM + .3, ganho=-16)                                              # o entulho subindo do chão
+    c.cue('hit_soft', T_DOM + .8, gain=-10); c.cue('zap', T_DOM + .82, gain=-12)                   # os olhos acendem
+    c.cue('drone', T_DOM + .5, d=T_FRZ - T_DOM - .5, root=24, gain=-13)                            # a aura (o zumbido grave do poder)
+    for t0 in np.arange(T_DOM + 1.2, T_FRZ, .9): c.cue('zap', t0 + .3 * rng.random(), gain=-26)
+    c.cue('range', T_GIRA, d=2.3, gain=-18)                                                        # a cadeira GIRA pro Dom
+    f = arq70('dom', 'd711')
+    if f: c.fala(f, T_FALA, 'dom', 'Phantom... podemos conversar?')
+    else: print('  (falta a fala d711)')
+    # TO BE CONTINUED: o quadro congela (fita parando), a seta entra
+    c.cue('tape_stop', T_FRZ - .05, gain=-8); c.cue('cut', T_FRZ, gain=-8); c.cue('swoosh', T_FRZ + .15, gain=-10)
+    c.cue('braam', T_FRZ + .55, d=3.6, root=26, gain=-12)
+    c.cue('boom', T_PRETO, gain=-7); c.cue('sub_drop', T_FIM, gain=-12)
+    c.gravar(); return c
+
+CENAS = {'60': cena60, '61': cena61, '62': cena62, '63': cena63, '64': cena64, '65': cena65, '66': cena66, '67': cena67, '68': cena68, '69': cena69, '70': cena70, '71': cena71_v2}   # 71: v2 (01/12); a cena71 (v1) fica no código
 if __name__ == '__main__':
     pre = sys.argv[1:]; voz = json.load(open('material/voz-ep1.json')) if os.path.exists('material/voz-ep1.json') else {}
     for k, fn in CENAS.items():

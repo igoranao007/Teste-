@@ -253,3 +253,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - **71 v1 (01/12)**: casa do Phantom, FIM DO EPISÓDIO 1 (`lib/casaphantom.js`). Phantom na cadeira inclinada examinando o porta-retrato (IK de braço: o rig dele não tem dedos);
   parede explode; Dom em contraluz de luar no rombo, "Phantom... podemos conversar?" (d711-4); letreiro do fim. Explosão CC BY-SA 3.0 (crédito nos créditos).
   Auditoria: `entrega/ep1/AUDITORIA_CENA71_v1.md`.
+- **71 v2 (01/12)**: reformulação pedida pelo diretor — casa decorada (`lib/casaphantom2.js`, móveis PSX do itch), cadeira de escritório vermelha giratória,
+  suspense (relógio para, caneca, luz vermelha nas juntas), entrada do Dom "nível Doutor Destino" (`lib/vfx.js`, PVFX CC0: surto, aura, raios, entulho levitando,
+  ele flutuando), letras ゴゴゴ, quadro congelado com TO BE CONTINUED antes do FIM. Auditoria: `entrega/ep1/AUDITORIA_CENA71_v2.md`.

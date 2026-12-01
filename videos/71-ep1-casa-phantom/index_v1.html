@@ -1,0 +1,122 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EPISÓDIO 1 · CENA 71 · A CASA DO PHANTOM — FIM DO EPISÓDIO. Roteiro: MINISSERIE_NOTAS §4b, itens 31–36. Plano: entrega/ep1/PLANO_CENA71_CASA_PHANTOM.md
+     "4 HORAS ANTES" · o quarto quente (luminária, noite, livros, as capas que ele fez) · o Phantom largado na cadeira inclinada, pés na mesa, examinando o
+     porta-retrato · a cadeira quase cai · A PAREDE EXPLODE atrás dele · poeira, luz fria · a SILHUETA DO DOM no buraco · "Phantom... podemos conversar?" ·
+     FIM DO EPISÓDIO 1.  ?cam=x,y,z,ax,ay,az,fov (inspeção) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:40}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}
+.tit{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:800;color:#e8dcc4;font-size:64px;letter-spacing:.2em;text-shadow:4px 4px 0 #000}
+.fim{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:800;color:#d8d0c0;letter-spacing:.25em}
+.fim b{font-size:72px}.fim small{font-size:26px;letter-spacing:.5em;color:#8a7a60;margin-top:18px}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as F from '../../lib/filme.js';
+import * as V from '../../lib/v4.js';
+import * as E4 from '../../lib/elenco4.js';
+import * as T from '../../lib/tgp.js';
+import * as CP from '../../lib/casaphantom.js';
+import { silhuetaTotal } from '../../lib/basedom2.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, cam: [1.8, 1.6, 1.4], alvo: [0, 1, -1], fundo: '#000', nevoa: { cor: '#0a0806', perto: 4, longe: 11 },
+    luz: { keyDir: [-.25, .45, -.85], keyCor: '#e8a456', fillDir: [0, .2, -1], fillCor: '#1c2638', amb: '#2a1a10' } }), cena = S.scene;
+  S.camera.near = .03;
+  const K = await CP.montar(S), G = CP.GEO, { blocos, cad, retrato, capas, lampada } = K;
+  const q0 = new URLSearchParams(location.search), camQ = q0.get('cam')?.split(',').map(Number);
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z), env = (t, a, b, c, d) => P.suave(a, b, t) * (1 - P.suave(c, d, t));
+  const fr = r => v3(Math.sin(r), 0, Math.cos(r)), ld = r => v3(-Math.cos(r), 0, Math.sin(r)), Y0 = v3(0, 1, 0);
+  const osso = (A, n) => A.osso(n).getWorldPosition(v3(0, 0, 0)), gira = (A, n, e, a) => V.girar(A, n, e, a);
+  const tit = F.camada(''); tit.className = 'layer tit'; const fim = F.camada(''); fim.className = 'layer fim'; fim.style.opacity = 0;
+  fim.innerHTML = '<b>FIM DO EPISÓDIO 1</b><small>THE GREEN PATH</small>'; fim.style.zIndex = 5; tit.style.zIndex = 5;   // os letreiros ficam POR CIMA do preto
+  const preto = F.camada('background:#000;opacity:1'), clarao = F.camada('background:#ffe2b0;opacity:0;mix-blend-mode:screen');
+  // ── TEMPOS (s)
+  const T_ABRE = 3.2, T_BALANCA = 18.2, T_EXPLODE = 20.6, T_DOM = 26.0, T_FALA = 27.6, T_PRETO = 33.6, T_FIM = 34.4;
+  window.VIDEO.dur = 40;
+  // ── o PHANTOM preso na cadeira (a cadeira gira no pé de trás; ele vai junto)
+  const Ph = await E4.ator('phantom_v3'); cena.add(Ph.obj); T.poses(Ph.modelo);
+  // o rig do Phantom não tem DEDOS (luva inteira): a mão vai pro ponto com o braço (IK) e a palma vira pro alvo
+  const pega = (s, G, polo) => { Ph.modelo.alcancar(s, G.toArray(), polo, .005); Ph.obj.updateMatrixWorld(true); };
+  const hold = new THREE.Group(); cad.add(hold); hold.position.set(0, .46, -.22); cad.position.z = G.CADEIRA[1] + .22 - .48;
+  // ── o DOM: silhueta inteira (chapéu, véu, cajado), olhos vermelhos, lá fora no escuro
+  const fala = await V.vozes('ep1');   // a fala do Dom (material/voz-ep1.json, plano '71'): os olhos ardem com a voz
+  const Dm = await E4.ator('dom'); cena.add(Dm.obj); T.poses(Dm.modelo); const DD = await T.acessoriosDom(Dm); silhuetaTotal(Dm, DD);
+  Dm.obj.position.set(.15, 0, G.FUNDO + .95); Dm.obj.rotation.y = Math.PI;
+  // CONTRALUZ do Dom: a névoa de luar lá fora (o quintal some numa bruma fria) — o preto dele recorta contra ela
+  const brumaTx = P.textura(32, 32, (x, w, h) => { const g = x.createRadialGradient(w * .5, h * .62, 1, w * .5, h * .62, w * .62); g.addColorStop(0, '#8aa4c8'); g.addColorStop(.45, '#3e5274'); g.addColorStop(1, '#0a0e16'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const brumaM = P.mat({ mapa: brumaTx, semLuz: true, cor: '#000000' }), bruma = P.malha(new THREE.PlaneGeometry(6, 3.4), brumaM); bruma.position.set(.15, 1.5, G.FUNDO + 2.1); bruma.rotation.y = Math.PI; cena.add(bruma);
+  // ── a EXPLOSÃO: os tijolos do meio (um rombo irregular) voam pra dentro; os outros ficam
+  const rng = P.rng(711), voam = blocos.map(o => { const dx = (o.p0.x - .15) / 1.15, dy = (o.p0.y - 1.05) / 1.0, d = dx * dx + dy * dy + (rng() - .5) * .35;
+    return d < 1 ? { o, v: v3((o.p0.x - .15) * (1.5 + rng() * 2), 1.2 + rng() * 2.6, -(3.5 + rng() * 4.5)), w: v3(rng() * 9 - 4.5, rng() * 9 - 4.5, rng() * 9 - 4.5), atraso: rng() * .06 } : null; }).filter(Boolean);
+  // poeira: PLACAS pontilhadas (o PS1 não tinha transparência suave: a densidade vem do pontilhado de 1 bit)
+  const poeira = []; for (let i = 0; i < 70; i++) { const m = P.mat({ cor: i % 3 ? '#6e6254' : '#8a7c6a', pont: 0 }), pl = P.malha(new THREE.PlaneGeometry(1, 1), m); pl.visible = false; cena.add(pl);
+    poeira.push({ pl, m, p0: v3(.15 + (rng() - .5) * 1.8, .3 + rng() * 1.6, G.FUNDO - .1), v: v3((rng() - .5) * 1.6, (rng() - .2) * .6, -(.8 + rng() * 2.6)), s0: .25 + rng() * .45, vida: 4 + rng() * 6 }); }
+  const queda = (p0, v, u) => { let y = p0.y + v.y * u - 4.9 * u * u, x = p0.x + v.x * u, z = p0.z + v.z * u;
+    if (y < .15) { const tc = (v.y + Math.sqrt(v.y * v.y + 19.6 * (p0.y - .15))) / 9.8; x = p0.x + v.x * tc + v.x * .15 * Math.min(u - tc, .4); z = p0.z + v.z * tc + v.z * .15 * Math.min(u - tc, .4); y = .15; }
+    return v3(Math.max(G.ESQ + .2, Math.min(G.DIR - .2, x)), y, Math.max(G.FRENTE + .2, z)); };
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  S.update = t => {
+    const ex = t - T_EXPLODE, bum = ex > 0;
+    // ═══ CÂMERAS (+ tremor no estouro) — antes de tudo: a poeira olha pra câmera DESTE quadro
+    (() => {
+    const treme = bum ? .06 * Math.exp(-ex * 2.2) : 0, tr = v3(Math.sin(t * 53) * treme, Math.sin(t * 61 + 1) * treme, Math.sin(t * 47 + 2) * treme * .5);
+    const C2 = (p, a, f) => cam([p[0] + tr.x, p[1] + tr.y, p[2] + tr.z], a, f);
+    if (camQ) return cam(camQ.slice(0, 3), camQ.slice(3, 6), camQ[6]);
+    if (t < 9.4) { const u = P.suave(T_ABRE, 9.4, t); return C2([1.65 - .1 * u, 2.0 - .45 * u, 1.75 - 1.0 * u], [-.2 * (1 - u), .95, -1.1], 62 - 10 * u); }   // a casa: estantes, as capas, a luminária, a janela → o Phantom
+    if (t < 15.0) { const u = P.suave(9.4, 15.0, t); return C2([1.55 - .3 * u, 1.3, -.95 + .05 * u], [.05, 1.05, -.55], 46 - 8 * u); }                                                               // de lado: ele e o retrato
+    if (t < T_BALANCA - .1) return C2([.55, 1.36, -.22], [.15, 1.05, -.66], 27);                                                    // por cima do ombro: o RETRATO
+    if (t < T_EXPLODE) return C2([1.9, 1.05, -.6], [0, .95, -.55], 50);                                                             // de lado, baixo: a cadeira quase cai
+    if (t < T_DOM - .3) { const u = P.suave(T_EXPLODE, T_DOM, t); return C2([1.9, 1.15 + .1 * u, -1.55], [.1, 1.0, .9], 62); }       // a explosão: o rombo atrás dele
+    if (t < T_FALA + 3.2) { const u = P.suave(T_DOM, T_FALA + 3.2, t); return C2([-.4, 1.3, -1.2 + .45 * u], [.15, 1.35, G.FUNDO + .9], 46 - 8 * u); }   // do lado dele, olhando o rombo: o DOM
+    { const u = P.suave(T_FALA + 3.2, T_PRETO, t); return C2([1.15 - .1 * u, 1.25, -1.75 + .1 * u], [.3, 1.2, -.1], 46 - 4 * u); }   // os dois: o Phantom olhando pra trás, o Dom no rombo
+    })();
+    // ═══ O PHANTOM: cadeira inclinada · pés na mesa · examina o retrato · quase cai · a explosão bate a cadeira no chão · ele olha pra trás
+    const balanca = env(t, T_BALANCA, T_BALANCA + .5, T_BALANCA + 1.1, T_BALANCA + 1.8), bate = P.suave(T_EXPLODE + .02, T_EXPLODE + .22, t);
+    const tilt = P.lerp(.4 + .16 * balanca + .02 * Math.sin(t * 1.3), -.02, bate) + (bate > .99 ? .03 * Math.exp(-(ex - .2) * 6) * Math.sin(ex * 40) : 0);
+    cad.rotation.x = tilt; cad.updateMatrixWorld(true);
+    const desce = P.suave(T_EXPLODE + .1, T_EXPLODE + .7, t), olha = P.suave(T_EXPLODE + 2.2, T_EXPLODE + 3.6, t), encolhe = env(t, T_EXPLODE, T_EXPLODE + .1, T_EXPLODE + 1.2, T_EXPLODE + 2.2);
+    cena.add(Ph.obj); Ph.pose('u_Sitting_Idle_Loop', t); Ph.obj.position.set(0, 0, 0); Ph.obj.rotation.set(0, 0, 0); Ph.obj.updateMatrixWorld(true);
+    const h = Ph.osso('spine').getWorldPosition(v3(0, 0, 0)); hold.add(Ph.obj); Ph.obj.rotation.y = Math.PI; Ph.obj.position.set(h.x, -h.y, h.z); Ph.obj.updateMatrixWorld(true);
+    for (const s of ['L', 'R']) { gira(Ph, 'thigh.' + s, [1, 0, 0], -1.0 * (1 - desce) - .12 * encolhe); gira(Ph, 'shin.' + s, [1, 0, 0], .05 * (1 - desce)); }
+    gira(Ph, 'spine.002', [1, 0, 0], -.3 * (1 - bate) + .15 * encolhe); gira(Ph, 'spine.002', [0, 1, 0], -.55 * olha); gira(Ph, 'spine.004', [0, 1, 0], -.35 * olha);
+    const examina = (bum ? 0 : 1), queixo = env(t, 12.0, 12.6, 14.0, 14.6), perto = env(t, 9.8, 10.8, 11.6, 12.4), vira = env(t, 15.0, 15.4, 16.2, 16.8);
+    gira(Ph, 'spine.005', [1, 0, 0], .28 * (1 - bate) + .12 * perto - .1 * encolhe); gira(Ph, 'spine.005', [0, 0, 1], .18 * Math.sin(t * .9) * examina + .25 * vira); gira(Ph, 'spine.005', [0, 1, 0], -.85 * olha);
+    // o PORTA-RETRATO: nas duas mãos, na frente do rosto (aproxima, afasta, inclina) · a direita sai pro QUEIXO · na explosão ele aperta contra o peito
+    { const ry = Math.PI, F0 = fr(ry), D0 = ld(ry), cab = osso(Ph, 'spine.005'), peito = osso(Ph, 'spine.003');
+      const C = cab.clone().addScaledVector(F0, .38 - .12 * perto).add(v3(0, -.1, 0)).lerp(peito.clone().addScaledVector(F0, .2).add(v3(0, -.05, 0)), P.suave(T_EXPLODE, T_EXPLODE + .3, t));
+      retrato.position.copy(C); retrato.lookAt(cab); retrato.rotateZ(.25 * Math.sin(t * .7) * examina + .4 * vira);
+      const ex1 = v3(.085, 0, 0).applyQuaternion(retrato.quaternion), gL = C.clone().sub(ex1), gR = C.clone().add(ex1);
+      const dentro = ex1.clone().normalize(), up = Y0.clone().applyQuaternion(retrato.quaternion);
+      const qx = cab.clone().addScaledVector(F0, .13).addScaledVector(D0, .03).add(v3(0, -.04, 0));
+      pega('R', gR.clone().addScaledVector(ex1.clone().normalize(), .03).lerp(qx, queixo), [D0.x * .8, -.7, D0.z * .8 + .2]);
+      pega('L', gL.clone().addScaledVector(ex1.clone().normalize(), -.03), [-D0.x * .8, -.7, -D0.z * .8 + .2]); }
+    // ═══ a PAREDE: tijolos voando, poeira, um quadro cai, a luminária pisca
+    for (const b of voam) { const u = ex - b.atraso; if (u <= 0) { b.o.b.position.copy(b.o.p0); b.o.b.rotation.copy(b.o.r0); continue; }
+      b.o.b.position.copy(queda(b.o.p0, b.v, u)); const gir = Math.min(u, .9); b.o.b.rotation.set(b.o.r0.x + b.w.x * gir, b.o.r0.y + b.w.y * gir, b.o.r0.z + b.w.z * gir); }
+    for (const d of poeira) { const u = ex; d.pl.visible = u > 0 && u < d.vida + 6;
+      if (!d.pl.visible) continue; const k = 1 - Math.exp(-u * 1.4); d.pl.position.copy(d.p0).add(d.v.clone().multiplyScalar(k * 1.2)).add(v3(.1 * Math.sin(u * .7 + d.s0 * 9), .05 * u, 0));
+      d.pl.scale.setScalar(d.s0 * (1 + 2.5 * k)); d.pl.lookAt(S.camera.position); d.m.uniforms.uPont.value = Math.max(0, .55 * Math.min(1, u * 4) * (1 - P.suave(2.5, d.vida + 2.5, u)));
+      if (d.pl.position.distanceTo(S.camera.position) < 1.0) d.pl.visible = false; }   // placa colada na lente vira uma tela de pontos: some
+    capas[2].rotation.z = bum ? Math.min(1.4, ex * 3) * (ex < .45 ? 1 : 1) : 0; capas[2].position.y = bum ? 1.75 - Math.min(1.45, Math.max(0, ex - .3) * 3.2) : 1.75;
+    const pisca = bum && ex < 1.4 ? (Math.floor(ex * 18) % 3 === 0 ? .15 : 1) : 1; lampada.visible = pisca > .5;
+    // ═══ o DOM no buraco: aparece na poeira (só depois que ela baixa um pouco); os olhos acendem; respira devagar
+    Dm.obj.visible = t > T_DOM - .4; Dm.pose('idle', t); K.DD = DD; DD.atualizar?.(t, { pisca: 0 });
+    gira(Dm, 'spine.005', [1, 0, 0], .07 * fala.peso('71', t, 'dom') - .04);   // a cabeça baixa um pouco, inclina ao falar
+    { const hd = osso(Dm, 'spine.005'), F0 = fr(Math.PI), brilho = P.suave(T_DOM + .6, T_DOM + 1.2, t) * (1 + .45 * fala('71', t, 'dom'));
+      Dm.olhos.visible = brilho > .02; Dm.olhos.position.copy(hd).addScaledVector(F0, .33).add(v3(0, .12, 0)); Dm.olhos.rotation.y = Math.PI; Dm.miolo.position.copy(hd).addScaledVector(F0, .02).add(v3(0, .1, 0));
+      Dm.olhos.children.forEach(o => o.material.uniforms.uCor.value.setRGB(brilho, .1 * brilho, .05 * brilho)); }
+    // ═══ LUZ: a luminária (quente, de frente pra ele) → no estouro, CLARÃO → a luz fria da lua entrando pelo rombo, a luminária quase apagada
+    const fria = P.suave(T_EXPLODE + .3, T_EXPLODE + 3, t), flash = bum ? Math.exp(-ex * 5) : 0;
+    clarao.style.opacity = Math.min(.9, flash * 1.1);
+    brumaM.uniforms.uCor.value.setScalar(P.suave(T_EXPLODE + .5, T_EXPLODE + 4, t) * (.85 + .05 * Math.sin(t * 1.7)) + flash);
+    P.luz({ keyDir: [-.25, .45, -.85], keyCor: '#' + new THREE.Color('#e8a456').multiplyScalar((1.2 - .75 * fria) * pisca).getHexString(),
+      fillDir: [0, .35, 1], fillCor: '#' + new THREE.Color('#0c1018').lerp(new THREE.Color('#4a6a9a'), fria).add(new THREE.Color('#ffb060').multiplyScalar(flash)).getHexString(),
+      amb: '#' + new THREE.Color('#3a2414').lerp(new THREE.Color('#141820'), fria).getHexString() });
+    // ═══ LETREIROS e PRETO
+    const L = '4 HORAS ANTES', n = Math.floor(P.clamp((t - .6) / 1.1) * L.length); tit.textContent = t > .5 && t < T_ABRE ? L.slice(0, n) : ''; tit.style.opacity = 1 - P.suave(T_ABRE - .5, T_ABRE, t);
+    preto.style.opacity = Math.max(1 - P.suave(T_ABRE, T_ABRE + .8, t), t >= T_PRETO ? 1 : 0);
+    fim.style.opacity = P.suave(T_FIM, T_FIM + 1.2, t) * (1 - P.suave(38.6, 39.6, t));
+  };
+};
+</script></body></html>
