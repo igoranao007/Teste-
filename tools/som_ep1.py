@@ -522,13 +522,13 @@ def cena71_v3(armas=False):
     c.som(C71 + 'office-chair-roll-sfx-sound-effect/Office Chair Roll Sfx.wav', T_BAL + .2, ganho=-12, filtro=trecho(.55, 2.2))   # quase cai
     c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX - 1.05, ganho=-10, filtro='areverse,' + trecho(.6, 1.65))   # o ar sugado (a explosão AO CONTRÁRIO)
     # A PAREDE EXPLODE: duas explosões gravadas em camadas + a mesma mais grave (peso), entulho de verdade
-    c.som(EXP + 'explosion04.wav', T_EX - .02, ganho=5); c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX, ganho=4)
-    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX + .02, ganho=5, filtro=grave(.55, 300))
+    c.som(EXP + 'explosion04.wav', T_EX + .035, ganho=5); c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX + .04, ganho=4)   # v5: medido no MP4 — o clarão aparece no quadro 751 (25,033 s); antes o som vinha 53 ms ADIANTADO
+    c.som(C71 + '2-high-quality-explosions/x/explosions/explode.wav', T_EX + .05, ganho=5, filtro=grave(.55, 300))
     c.som(BFH + 'wood_breaking_0%d.ogg' % 1, T_EX + .15, ganho=-8); c.som(BFH + 'rock_breaking_01.ogg', T_EX + .1, ganho=-6)
     for k in range(20):
         t0 = T_EX + .4 + 1.8 * rng.random() ** 1.6; c.som(BFH + ['rock_falling_0%d', 'wood_falling_0%d', 'rock_hit_01'][k % 3].replace('%d', str(1 + k % 2)) + '.ogg' if k % 3 != 2 else BFH + 'rock_hit_01.ogg', t0, ganho=-12 - 9 * rng.random())
     c.som(BFH + 'glass_breaking_03.ogg', T_EX + .5, ganho=-12); c.som(BFH + 'wood_hit_02.ogg', T_EX + .22, ganho=-10)   # o vidro do quadro · a cadeira bate
-    c.som(BFH + 'glass_falling_02.ogg', T_EX + .66, ganho=-16)                                                         # o porta-retrato cai no chão
+    c.som(BFH + 'glass_falling_02.ogg', T_EX + .69, ganho=-16)                                                         # o porta-retrato cai no chão
     for k in range(7): c.som(BFH + 'rock_falling_0%d.ogg' % (3 + k % 6), T_EX + 2.4 + k * .5 + .3 * rng.random(), ganho=-24)
     # O PODER CHEGANDO: estalos elétricos de verdade na fumaça, o ronco subindo
     segs = [(2.35, 3.0), (4.7, 5.3), (6.75, 7.4), (7.85, 8.5), (11.25, 11.9), (3.2, 3.8), (5.6, 6.2)]
@@ -562,8 +562,8 @@ def cena71_v3(armas=False):
     if armas:   # v4: na hora do giro ele SACA duas pistolas (vento do saque, a mão pegando) e ENGATILHA as duas apontando pro Dom (SpringySpringo, CC0)
         RG = C71 + 'gun-reload-sounds/gunreload1.wav'
         c.som(C71 + 'air-whoosh/whoosh2_0.wav', T_GIRA + .25, ganho=-2, filtro=trecho(1.5, 1.9))
-        c.som(RG, T_GIRA + .42, ganho=-10, filtro=trecho(.08, .3)); c.som(RG, T_GIRA + .5, ganho=-11, filtro=trecho(.08, .3))
-        c.som(RG, T_GIRA + 1.5, ganho=-3, filtro=trecho(1.2, 1.55)); c.som(RG, T_GIRA + 1.68, ganho=-4, filtro=trecho(1.2, 1.55))
+        c.som(RG, T_GIRA + .58, ganho=-10, filtro=trecho(.08, .3)); c.som(RG, T_GIRA + .61, ganho=-11, filtro=trecho(.08, .3))   # v5: a mão PEGA a coronha em +0,58 s (medido no vídeo)
+        c.som(RG, T_GIRA + 1.52, ganho=-3, filtro=trecho(1.2, 1.55)); c.som(RG, T_GIRA + 1.66, ganho=-4, filtro=trecho(1.2, 1.55))   # engatilha quando os braços assentam (+1,55 s)
     c.gravar(); return c
 def cena71_v4(): return cena71_v3(armas=True)
 

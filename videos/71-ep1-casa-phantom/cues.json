@@ -1,7 +1,9 @@
 {
- "dur": 54,
+ "dur": 54.0,
  "bpm": 120,
  "fps": 30,
- "music": null,
+ "music": {
+  "style": "nenhum"
+ },
  "cues": []
 }

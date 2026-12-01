@@ -24,3 +24,14 @@ for V in classica amarela; do
 done
 ```
 - Motor: `E4.ator('phantom')` / `E4.ator('phantom_amarelo')` (10 animações) · folha no motor: `videos/91-luan/?p=phantom` · Folha: `folha_phantom.jpg`.
+
+## v4 (01/12) — DEDOS e POLEGAR (pra segurar objetos de verdade)
+A luva tem 4 dedos + polegar modelados (~115 vértices por mão), mas o rig não tinha ossos neles. `tools/blender/phantom_dedos.py`
+acrescenta `dedos.01/.02.<L|R>` (os 4 dedos juntos) e `polegar.01/.02.<L|R>`, medidos na própria luva, com pesos só nos vértices da mão.
+O v3 fica intacto. No motor: `E4.ator('phantom_v4')`. Dobrar = girar no X local NEGATIVO (testado no Blender: `entrega/ep1/auditoria71v5/`).
+```
+P=material/producao/personagens/phantom
+blender -b $P/phantom_classica_anim_v3.blend -P tools/blender/phantom_dedos.py -- $P/phantom_classica_anim_v4.blend
+blender -b $P/phantom_classica_anim_v4.blend -P tools/blender/exportar_glb.py -- $P/phantom_classica_anim_v4.glb
+```
+Armas: nas cenas ele saca AS MALORIAN DELE (`malorian.glb`; as dos coldres são as malhas `malorian_coldre_L/R`, que somem no saque).

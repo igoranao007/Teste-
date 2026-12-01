@@ -261,3 +261,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   Auditoria: `entrega/ep1/AUDITORIA_CENA71_v3.md`.
 - **71 v4 (01/12)**: pegada do porta-retrato refeita COMO A REFERÊNCIA (polegar na frente, dedos atrás — a v3 estava ao contrário); no giro da cadeira ele
   saca DUAS PISTOLAS e aponta pro Dom (service_pistol recortada, CC0); o To Be Continued congela nele mirando. Auditoria: `entrega/ep1/AUDITORIA_CENA71_v4.md`.
+- **71 v5 (01/12, DIRETIVA GERAL DE QUALIDADE)**: rig do Phantom ganhou DEDOS e POLEGAR (phantom_v4); pegada POR CONTATO (polegar na frente, dedos atrás),
+  medida; torção distribuída no antebraço (pulso 149°→38°); ele saca as MALORIAN DELE dos coldres; plano do retrato em PRIMEIRA PESSOA; som da explosão
+  alinhado ao quadro do clarão (era 53 ms adiantado). Relatório A–F: `entrega/ep1/AUDITORIA_CENA71_v5.md`.
