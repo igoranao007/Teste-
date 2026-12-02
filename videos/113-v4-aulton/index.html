@@ -13,6 +13,7 @@ import * as P from '../../lib/ps1.js';
 import * as A from '../../lib/arh.js';
 import * as RU from '../../lib/ruina.js';
 import * as CI from '../../lib/cidade.js';
+import * as GU from '../../lib/guerra.js';
 const { THREE } = P;
 window.SETUP = async () => {
   const S = P.palco({ fov: 42, cam: [0, 60, 260], alvo: [0, 10, 0], fundo: '#2a2e34', divisor: 3, nevoa: { cor: '#4a4e54', perto: 60, longe: 340 },
@@ -41,12 +42,23 @@ window.SETUP = async () => {
   // (Low Poly Teddy, Studio NIK, CC BY 4.0 — creditar)
   await C.poe('tdy:teddy.glb', { x: 7.4, z: 33.2, alt: .42, rot: -2.3 + Math.PI, psx: ['Photoreal_Wood_06', .35, '#ffffff'], centro: true });
   RU.entulho(cena, [8, 0, 32.5], { raio: 2.6, n: 70, semente: 12, alt: .2, esc: .5 });
-  window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Aulton é a MAIS DEVASTADA (Doc §4.4/4.5): metade dos prédios altos com o topo/um canto desabado (cada um de um jeito),
+  // queimados, entulho nas calçadas; fogo quase apagado (brasas) e COLUNAS DE FUMAÇA altas ao longe; cinza caindo. Nenhum NPC.
+  window.__INTER = C.intersecoes();   // (checagem feita ANTES de arrasar: os cacos são entulho, não prédio)
+  const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+  const ARR = GU.arrasar(C, cena, { semente: 61, de: .3, ate: .75, filtro: p => /Building|Prebuild|kc:|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && (hsh(p.bb.min.x, p.bb.min.z) < .55 || /kc:/.test(p.chave)) && Math.abs(p.bb.min.x) < 160 && p.bb.min.z < 150 && p.bb.max.z > -230 });
+  const FOC = GU.focos(cena, [
+    { pos: [-30, 0, -40], tam: 3, alt: 140, larg: 14, n: 60, vento: [.5, .15], opac: .6 }, { pos: [60, 0, -120], tam: 3, alt: 160, larg: 16, n: 60, vento: [.5, .15], opac: .6 },
+    { pos: [-90, 0, -180], tam: 3, alt: 150, larg: 14, n: 60, vento: [.5, .15], opac: .55 }, { pos: [110, 0, 40], tam: 2.5, alt: 120, larg: 12, n: 50, vento: [.5, .15], opac: .55 },
+    { pos: [-140, 0, 60], tam: 2.5, alt: 130, larg: 12, n: 50, vento: [.5, .15], opac: .5 },
+    { pos: [6.5, .2, 60], tam: 1.2, alt: 18, opac: .35, int: .8 }, { pos: [-7, .2, -12], tam: 1.4, alt: 22, opac: .35, int: .8 }, { pos: [9, .2, -64], tam: 1, alt: 16, opac: .3, int: .7 }],
+    { vento: [3, 1], nFumaca: 34, semente: 5 });
+  const CINZA = RU.cinza(cena, { centro: [0, 0, 60], caixa: [60, 30, 120], n: 900, tam: .1, vel: .04, cor: '#8a8682' }); window.__C = C;
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // geral LENTO de fora (silhueta) → entra baixo pelo bulevar vazio
   const TRAJ = new THREE.CatmullRomCurve3([[0, 42, 250], [0, 26, 200], [0, 9, 158], [1.5, 2.4, 116], [1.5, 2.2, 50]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[0, 16, 0], [0, 10, 0], [0, 5, 0], [0, 3, -20], [0, 3, -60]].map(v => new THREE.Vector3(...v)));
-  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 44); CEU.position.copy(S.camera.position); };
+  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 44); CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); CINZA.atualizar(t + 20); };
 };
 </script></body></html>
