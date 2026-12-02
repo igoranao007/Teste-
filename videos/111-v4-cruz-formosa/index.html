@@ -41,7 +41,15 @@ window.SETUP = async () => {
   for (let x = -66; x < 66; x += 2.7) await C.poe(CERCA, { x: x + 1.35, z: -100 });
   const CONC = ['#8a8a84', .8], OLIVA = ['#5a6040', .92], FERRUGEM = ['#6a4a34', .95], OLIVA_V = ['#4e5638', .75];
   // portão: guarita, barreiras de concreto (Jersey) e dentes de dragão na boca da avenida, sacos de areia
-  await C.poe('mil:GateKeeperStation.fbx', { x: 11, z: 3, alt: 3.2, tinge: CONC, centro: true, rot: -Math.PI / 2 });
+  // GUARITA de concreto (feita aqui): caixa com faixa de vidro, laje em balanço, e a CANCELA listrada quebrada caída na pista
+  { const conc = P.mat({ mapa: await ES.sbs('Photoreal_Concrete_03'), cor: '#9a968c' }), vid = P.mat({ cor: '#2a3438' }), G = new THREE.Group(); G.position.set(12, 0, 4); cena.add(G);
+    G.add(P.caixa(3.2, 1.1, 3.2, conc, { pos: [0, .55, 0] }), P.caixa(3.2, .5, 3.2, conc, { pos: [0, 2.55, 0] }), P.caixa(3.9, .2, 3.9, conc, { pos: [0, 2.9, 0] }));
+    for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) G.add(P.caixa(.2, 1.2, .2, conc, { pos: [x, 1.7, z] }));
+    G.add(P.caixa(3.0, 1.15, 3.0, vid, { pos: [0, 1.68, 0] }));
+    const list = P.textura(16, 2, (x, w, h) => { for (let i = 0; i < 16; i++) { x.fillStyle = Math.floor(i / 2) % 2 ? '#d8d4c8' : '#a82018'; x.fillRect(i, 0, 1, h); } });
+    G.add(P.caixa(.4, 1.1, .4, P.mat({ cor: '#3a3a38' }), { pos: [-2.2, .55, 2.4] }));
+    const braco = P.caixa(4.2, .14, .14, P.mat({ mapa: list }), { pos: [-4.2, .22, 3.4] }); braco.rotation.y = .35; braco.rotation.z = .05; G.add(braco);
+    const toco = P.caixa(1.3, .14, .14, P.mat({ mapa: list }), { pos: [-2.9, 1.05, 2.4] }); toco.rotation.z = .25; G.add(toco); }
   const JB = n => `urb:Cones & Barriers/Concrete Barriers/${n}.glb`;
   for (const [x, z, r, n] of [[-7.5, 14, .1, 'Jersey_barrier_dirty'], [-4.6, 14.3, -.08, 'Jersey_barrier_broken_center_dirty'], [-1.5, 14, .05, 'Jersey_barrier_dirty'], [2, 14.2, .2, 'Jersey_barrier_broken_edge_dirty'], [5.2, 14, -.1, 'Jersey_barrier_dirty']]) await C.poe(JB(n), { x, z, rot: r, centro: true });
   for (const x of [-8, -4, 0, 4, 8]) await C.poe('arm:dragon_teeth.glb', { x, z: 26, centro: true });

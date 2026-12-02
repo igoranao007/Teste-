@@ -64,6 +64,8 @@ window.SETUP = async () => {
   for (const [x, z] of [[-55, 150], [-62, 156], [-48, 160], [62, -150]]) await C.poe(FM('hay_bale_round'), { x, z, alt: 1.6, rot: x, centro: true });
   for (let i = 0; i < 70; i++) { const s = i % 2 ? 1 : -1, x = s * (48 + (i * 37 % 120)), z = 240 - (i * 71 % 480);
     if (Math.abs(x) > 44) await C.poe(ARV[i % ARV.length], { x, z, alt: 8 + (i * 13 % 7), rot: i, centro: true }); }
+  // um BECO brasileiro atrás do centrinho (Brazilian Backstreets PSX, Gataki: casas de reboco, botijões, caixas) — o lado de trás da cidade
+  await C.poe('gat:brasil.glb', { x: -36, z: 10, rot: Math.PI / 2, centro: true });
   // carros largados na estrada (fuga): no centrinho e no campo
   const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', 'eb:x/Models/Car_01.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_03.glb'];
   for (const [i, [x, z, r]] of [[2.2, 24, .05], [-2.4, 12, 3.1], [1.4, -6, .6], [-2.6, -22, 2.9], [2, 66, .1], [-1, 120, -.4], [2.4, -90, .2]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });
