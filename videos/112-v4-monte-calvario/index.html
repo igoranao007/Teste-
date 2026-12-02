@@ -15,6 +15,7 @@ import * as F from '../../lib/filme.js';
 import * as RU from '../../lib/ruina.js';
 import * as CI from '../../lib/cidade.js';
 import * as GU from '../../lib/guerra.js';
+import * as CV from '../../lib/civis.js';
 const { THREE } = P;
 window.SETUP = async () => {
   // fim de tarde quente e empoeirado (diferente do frio de Cruz Formosa e do crepúsculo de Santa Clarissa)
@@ -77,6 +78,11 @@ window.SETUP = async () => {
   const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
   GU.arrasar(C, cena, { semente: 17, de: .45, ate: .7, celula: 1.6, filtro: p => /sw:|shu:houses|Siding/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .2 });
   const casasQ = C.pecas.filter(p => /sw:|shu:houses|Siding/.test(p.chave) && hsh(p.bb.min.x * 1.7, p.bb.min.z) < .3).slice(0, 7);
+  // ETAPA F — CIVIS FUGINDO pela rua do centrinho (Doc §4.3/§9): 14 pessoas diferentes (roupa, sexo, comportamento, ritmo, rumo),
+  // correndo na direção da câmera, longe do fogo; nenhuma atravessa carro, poste, loja ou outra pessoa (o caminho é conferido antes)
+  const OBS = C.pecas.filter(p => !/Street|Intersection|Pavement|GasRoof|Light_Sign|pole_wood/.test(p.chave)).map(p => p.bb);
+  const POVO = await CV.povoar(cena, { obstaculos: OBS, n: 14, area: { x0: -7, x1: 7, z0: -34, z1: 14 }, rumo: 0, espalha: .45, dur: 10, semente: 5 });
+  window.__POVO = POVO.n;
   const FOC = GU.focos(cena, [
     ...casasQ.map(p => ({ pos: [(p.bb.min.x + p.bb.max.x) / 2, 1, (p.bb.min.z + p.bb.max.z) / 2], tam: 3.5, alt: 70 })),
     { pos: [-9, .5, 18], tam: 2.4, alt: 45 }, { pos: [9, .5, -12], tam: 2, alt: 40 }, { pos: [-70, 1, 120], tam: 5, alt: 90, int: 1.6 },
@@ -87,6 +93,6 @@ window.SETUP = async () => {
   // geral rural alto, de lado → desce na estrada na entrada da cidade → segue pela rua do centrinho
   const TRAJ = new THREE.CatmullRomCurve3([[62, 34, 120], [28, 20, 92], [2, 5, 64], [0, 2.4, 30], [0, 2.2, -10]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[-10, 0, -10], [0, 0, 20], [0, 2, -10], [0, 2, -40], [0, 2, -70]].map(v => new THREE.Vector3(...v)));
-  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); };
+  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); POVO.atualizar(t); };
 };
 </script></body></html>

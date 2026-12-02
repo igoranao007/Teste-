@@ -53,6 +53,14 @@ def retarget(nome, S, fa, mapa, quadril):
     perna = lambda arm, a_, b_: ((arm.matrix_world @ arm.data.bones[a_].head_local) - (arm.matrix_world @ arm.data.bones[b_].head_local)).length
     coxa_s, pe_s = ('LeftLeg', 'LeftFoot') if quadril == 'Hips' else ('thigh_l', 'foot_l')
     esc = perna(T, NB('thigh.L'), NB('foot.L')) / max(1e-4, perna(S, coxa_s, pe_s))
+    # ALINHAR=1: personagem em pose T (Mixamo) × captura em outra pose de descanso (braços pra baixo): gira o descanso de cada osso
+    # do destino pra mesma DIREÇÃO do osso de origem antes de aplicar o delta (senão os braços ficam abertos em T o clipe inteiro)
+    alin = {}
+    if os.environ.get('ALINHAR') == '1':
+        for tn, fn in mapa:
+            if not any(k in tn for k in ('Arm', 'Hand', 'upper_arm', 'forearm', 'hand')): continue   # só os braços: quadril, coluna e pernas já batem
+            dt = trest_de[tn] @ Vector((0, 1, 0)); ds = srest[fn] @ Vector((0, 1, 0))
+            alin[tn] = dt.rotation_difference(ds)
     if nome in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions[nome])
     nova = bpy.data.actions.new(nome); nova.use_fake_user = True
     T.animation_data.action = nova
@@ -61,7 +69,7 @@ def retarget(nome, S, fa, mapa, quadril):
         sc.frame_set(f)
         D = {b.name: q_pose(S, S.pose.bones[b.name]) @ srest[b.name].inverted() for b in S.data.bones}
         for tn, fn in mapa:
-            R = D[fn] @ trest_de[tn]
+            R = D[fn] @ alin[tn] @ trest_de[tn] if tn in alin else D[fn] @ trest_de[tn]
             pb = T.pose.bones[tn]
             bpy.context.view_layer.update()
             if tn == RAIZ:

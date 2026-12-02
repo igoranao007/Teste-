@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (não vai pro trailer): retarget dos civis — ?a=<glb em civis/>&c=<clipe>; mostra 4 instantes lado a lado -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:1}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as CV from '../../lib/civis.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const q = new URLSearchParams(location.search), arq = q.get('a') ?? 'Character_05', clip = q.get('c') ?? 'run_sprint';
+  const S = P.palco({ fov: 30, cam: [0, 1.2, 9], alvo: [0, .9, 0], fundo: '#5a6068', divisor: 2, nevoa: { cor: '#5a6068', perto: 50, longe: 90 },
+    luz: { keyDir: [.4, .7, .6], keyCor: '#c8c4bc', amb: '#5a5c62', fillCor: '#506070' } }), cena = S.scene;
+  for (let i = 0; i < 4; i++) { const p = await CV.pessoa(cena, arq, { x: -3.6 + i * 2.4, z: 0, rot: Math.PI / 2, clip, off: .6 + i * .37 }); p.atualizar(0); p.g.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(p.g); p.g.position.x -= (b.min.x + b.max.x) / 2 - (-3.6 + i * 2.4); p.g.position.z -= (b.min.z + b.max.z) / 2; }
+};
+</script></body></html>
