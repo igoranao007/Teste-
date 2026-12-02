@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v4 · AULTON — BLOCKOUT (Documento Mestre §4.4, etapa C). A cidade mais DENSA e ALTA das quatro (centro de prédios de
+     escritório e de apartamentos ao longo de um bulevar de 4 faixas), que na etapa E vira a mais devastada: fachadas abertas,
+     telhados caídos, ruas cobertas de entulho. Aqui: o traçado intacto + os veículos largados. NENHUM NPC (Doc §9). Luz fria e baixa,
+     mas legível (Doc §4.4: não esconder geometria no escuro). Plano: geral lento da silhueta → travelling pela rua vazia → close num
+     objeto largado → plano amplo sem vida. ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:10}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as RU from '../../lib/ruina.js';
+import * as CI from '../../lib/cidade.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 42, cam: [0, 60, 260], alvo: [0, 10, 0], fundo: '#2a2e34', divisor: 3, nevoa: { cor: '#4a4e54', perto: 60, longe: 340 },
+    luz: { keyDir: [.3, .5, -.6], keyCor: '#8a8e96', amb: '#363a42', fillCor: '#5a4436', fillDir: [-.4, .2, .8] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();
+  const CEU = RU.ceu(cena, ['#6a6460', '#4e5056', '#33363c', '#1c1e22'], 600);
+  { const ch = A.chaoA({ w: 800, d: 800, seg: 80, mapa: P.TEX.concreto({ cor: '#5e605e', junta: '#4a4c4a' }), rep: [200, 200] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .6, '#2a2a2a'); }
+  const C = CI.cidade(cena, { semente: 61 });
+  const U = n => `urb:Buildings Prebuild/${n}.glb`;
+  // prédios ALTOS no centro (escritórios e apartamentos), mais baixos na borda
+  const altos = ['downtown:Building_Large_2', 'downtown:Building_Medium_2_001', U('flat_Lshape_large_alt'), U('flat_square_concrete'), U('flat_square_concrete_alt'), 'psx:Rooftop_Tenement', 'downtown:Building_Large_2'];
+  const bordas = ['downtown:Building_Medium_2_001', 'downtown:Building_Small_1', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'psx:Industrial_Cold_Storage', U('flat_square_brick'), 'psx:Corner_Pawn_Shop', 'psx:Corner_Laundromat'];
+  const XS = [-210, -140, -70, 0, 70, 140, 210], ZS = [140, 70, 0, -70, -140, -210, -280];
+  await C.grade({ xs: XS, zs: ZS, lista: bordas, larga: (e, v) => e === 'z' && v === 0,
+    listaDa: (e, v) => (e === 'z' && Math.abs(v) <= 70) || (e === 'x' && v <= 0 && v >= -140) ? altos : null });
+  // veículos LARGADOS no bulevar e nas transversais: queimados, amassados, de porta aberta (ninguém volta pra buscar)
+  const V = ['atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'sor:veh_sedan_wreck.glb', 'loth2:Vehicles/TinCan/TinCan_Destroyed.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb',
+    'atr:Psx_Junkyard_Crushed_Car_Cube/psx_junkyard_crushed_car_cube.glb', 'loth2:Vehicles/TinCan/TinCan_Abandoned.glb', 'atr:Psx_80s_Tow_Truck/psx_80s_tow_truck.glb'];
+  for (const [i, [x, z, r]] of [[-4, 118, .4], [3, 96, -2.8], [-6.5, 80, 1.5], [5.5, 50, .2], [-1, 32, -.9], [6, 18, 3.0], [-5, -22, .3], [2, -40, 2.2], [-3, -96, -.5], [6, -112, .1], [22, -71, 1.4], [-30, -68, -1.7], [44, 2, 1.6]].entries())
+    await C.poe(V[i % V.length], { x, z, rot: r, centro: true });
+  for (const [x, z, r] of [[-7, 58, .3], [7.5, -30, -.2], [-7.6, -60, 1.1], [8, 104, .6]]) await C.poe('zen:FREE_SAMPLE_PSX_City_Pack/GLB/PSX_Prop_Dumpster.glb', { x, z, rot: r, centro: true });
+  window.__INTER = C.intersecoes(); window.__C = C;
+  window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // geral LENTO de fora (silhueta) → entra baixo pelo bulevar vazio
+  const TRAJ = new THREE.CatmullRomCurve3([[0, 42, 250], [0, 26, 200], [0, 9, 158], [1.5, 2.4, 116], [1.5, 2.2, 50]].map(v => new THREE.Vector3(...v)));
+  const ALVO = new THREE.CatmullRomCurve3([[0, 16, 0], [0, 10, 0], [0, 5, 0], [0, 3, -20], [0, 3, -60]].map(v => new THREE.Vector3(...v)));
+  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 44); CEU.position.copy(S.camera.position); };
+};
+</script></body></html>
