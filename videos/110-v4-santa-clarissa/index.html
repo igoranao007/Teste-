@@ -1,0 +1,58 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v4 · SANTA CLARISSA — BLOCKOUT (Documento Mestre, etapa C). Uma cidade dos ANOS 90: rua comercial de 2 faixas com calçada e
+     meio-fio (Downtown MegaKit), prédios de tijolo e lojas PSX encostados, mobiliário urbano (orelhão, banca, semáforo, poste, hidrante),
+     carros dos anos 80/90; no fim da rua, a PRAÇA com a igreja histórica (patrimônio). Ainda SEM destruição (etapa E).
+     Plano (Doc §4.1): geral da cidade → aproxima da igreja → fogo refletindo nas fachadas → termina na rua comercial. ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:10}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as CI from '../../lib/cidade.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 42, cam: [30, 30, 60], alvo: [0, 0, -40], fundo: '#3a3436', divisor: 3, nevoa: { cor: '#5a4c46', perto: 40, longe: 260 },
+    luz: { keyDir: [-.4, .6, .5], keyCor: '#a89484', amb: '#403a3c', fillCor: '#6a4030', fillDir: [.3, .2, -1] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();   // near maior: sem z-fighting entre praça e chão de longe
+  const CEU = RU.ceu(cena, ['#9a6a4a', '#6a5650', '#3a3438', '#202024'], 600);
+  // chão da cidade: concreto com juntas (terrenos, pátios, estacionamentos), não grama
+  { const ch = A.chaoA({ w: 700, d: 700, seg: 70, mapa: P.TEX.concreto({ cor: '#6e6b66', junta: '#55524e' }), rep: [175, 175] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .35, '#3a3836'); }
+  const C = CI.cidade(cena, { semente: 7 });
+  // GRADE de quarteirões (Doc §5: montar o quarteirão primeiro). A RUA COMERCIAL é a linha x = 0, que desce até a PRAÇA da igreja;
+  // a transversal em z = −42.3 também é de comércio. O resto são quarteirões residenciais/escritórios de tijolo, com pátio no miolo.
+  const XS = [-132, -66, 0, 66, 132], ZS = [138, 78, 18, -42.3, -102.6, -162.9, -223.2];
+  const lojas = ['psx:Corner_Bodega', 'psx:Corner_Laundromat', 'psx:Corner_Pawn_Shop', 'psx:Rusty_Corner_Diner', 'psx:Corner_Smoke_Shop', 'psx:Neon_After_Dark', 'psx:Butthole_Readjustment_Center', 'psx:Green_Corner_Dispensary', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'downtown:Building_Small_1', 'downtown:Building_Medium_2_001'];
+  const fundo = ['downtown:Building_Large_2', 'downtown:Building_Medium_2_001', 'downtown:Building_Small_1', 'psx:Rooftop_Tenement', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'psx:Industrial_Cold_Storage', 'psx:Rusty_Backstreet_Clinic', 'psx:Corner_Laundromat'];
+  const PRACA = (i, j) => j === 4 && (i === 1 || i === 2);
+  await C.grade({ xs: XS, zs: ZS, lista: fundo, vazio: PRACA, listaDa: (e, v) => (e === 'z' && v === 0) || (e === 'x' && v === -42.3) ? lojas : null,
+    semRua: (e, v, a, b) => e === 'z' && v === 0 && b === -162.9 });
+  // a PRAÇA no fim da rua comercial, calçada de pedra clara, com a IGREJA histórica de frente pra rua
+  { const pr = A.chaoA({ w: 107.6, d: 47.9, seg: 20, mapa: P.TEX.concreto({ cor: '#8a8478', junta: '#6a655c' }), rep: [54, 24] }); pr.position.set(0, .04, -132.75); cena.add(pr); }
+  // a praça é cercada de fachadas viradas pra ela (fundo e laterais), como um largo de centro histórico
+  await C.ladoDaRua({ x0: -156.7, z0: -59.8, comp: 119.6, lado: -1, eixo: 'x', lista: fundo });
+  await C.ladoDaRua({ x0: -59.8, z0: -108.8, comp: 47.9, lado: -1, lista: lojas }); await C.ladoDaRua({ x0: 59.8, z0: -108.8, comp: 47.9, lado: 1, lista: lojas });
+  const ig = await M.carregar('material/modelos/oga/trailer3/medieval-church/igreja_hreikin_tex.glb', { texMax: 64 }); ig.obj.rotation.y = Math.PI; ig.obj.scale.multiplyScalar(1.6); cena.add(ig.obj); ig.obj.updateMatrixWorld(true);
+  { const b = new THREE.Box3().setFromObject(ig.obj); ig.obj.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -134 - (b.min.z + b.max.z) / 2); }
+  // MOBILIÁRIO dos anos 90 e CARROS estacionados
+  const PIP = n => ({ chave: `pip:${n}/${n}.glb`, esc: .5 });
+  const mob = [PIP('P22_PhoneBooth'), PIP('P03_LampModern'), PIP('P25_NewsStand'), PIP('P13_FireHydrant'), PIP('P05_TrashBin'), PIP('P30_ParkingMeter'), PIP('P08_BusStop')];
+  const LONGE = z => ZS.some(c => Math.abs(z - c) < 14);   // nada de poste/carro dentro do cruzamento
+  await C.enfeita({ x: 0, z0: 130, comp: 225, lado: 1, itens: mob, passo: 9, pula: LONGE }); await C.enfeita({ x: 0, z0: 126, comp: 221, lado: -1, itens: mob, passo: 10, pula: LONGE });
+  const carros = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_01.glb', 'eb:x/Models/Car_03.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb'].map(c => ({ chave: c, recuo: 2.3, rot: Math.PI / 2 }));   // carro de comprido ao longo da rua, encostado no meio-fio
+  await C.enfeita({ x: 0, z0: 128, comp: 220, lado: 1, itens: carros, passo: 11, pula: LONGE }); await C.enfeita({ x: 0, z0: 124, comp: 216, lado: -1, itens: carros, passo: 13, pula: LONGE });
+  window.__INTER = C.intersecoes(); window.__C = C;
+  window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ""), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // travelling (blockout) por cima do EIXO da rua: geral alto sobre os telhados → desce entre as fachadas → anda até a praça da igreja
+  const TRAJ = new THREE.CatmullRomCurve3([[0, 46, 92], [0, 30, 48], [.5, 12, 14], [1.2, 2.4, -14], [1.2, 2.1, -80]].map(v => new THREE.Vector3(...v)));
+  const ALVO = new THREE.CatmullRomCurve3([[0, 0, -40], [0, 2, -60], [0, 6, -90], [0, 7, -134], [0, 8, -134]].map(v => new THREE.Vector3(...v)));
+  S.update = t => { const u = P.suave(0, 10, t);
+    cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46);
+    CEU.position.copy(S.camera.position); };
+};
+</script></body></html>
