@@ -3,7 +3,9 @@
      meio-fio (Downtown MegaKit), prédios de tijolo e lojas PSX encostados, mobiliário urbano (orelhão, banca, semáforo, poste, hidrante),
      carros dos anos 80/90; no fim da rua, a PRAÇA com a igreja histórica (patrimônio). Ainda SEM destruição (etapa E).
      Plano (Doc §4.1): geral da cidade → aproxima da igreja → fogo refletindo nas fachadas → termina na rua comercial. ?cam=… -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:10}</script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:10}; window.ABERTURA = new URLSearchParams(location.search).get('modo') === 'abertura'; if (ABERTURA) VIDEO.dur = 12;</script>
+<!-- ?modo=abertura (videos/117-v4-abertura): a MESMA cidade ANTES — de dia (céu PSX Daysky, enviado pelo diretor), intacta, sem fogo;
+     a câmera desce devagar sobre os telhados; no fim, o PRIMEIRO ESTRONDO no horizonte (clarão + fogo), onde entra o corte. -->
 <script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
 <div id="stage"></div>
@@ -22,6 +24,9 @@ window.SETUP = async () => {
     luz: { keyDir: [-.4, .6, .5], keyCor: '#a89484', amb: '#403a3c', fillCor: '#6a4030', fillDir: [.3, .2, -1] } }), cena = S.scene;
   S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();   // near maior: sem z-fighting entre praça e chão de longe
   const CEU = RU.ceu(cena, ['#9a6a4a', '#6a5650', '#3a3438', '#202024'], 600);
+  if (ABERTURA) { P.luz({ keyDir: [-.5, .7, .4], keyCor: '#d8d0c0', amb: '#6a7078', fillCor: '#7a8aa0', fillDir: [.4, .3, -.8] }); P.nevoa({ cor: '#9aa8b8', perto: 80, longe: 420 });
+    const img = await M.imagem('material/modelos/usuario/trailer4/PSX_Daysky_HDRI/daysky_1024.jpg'); const tx = new THREE.Texture(img); tx.needsUpdate = true; tx.colorSpace = THREE.NoColorSpace;
+    tx.magFilter = THREE.NearestFilter; CEU.material = new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }); CEU.geometry = new THREE.SphereGeometry(600, 32, 16); }
   // chão da cidade: concreto com juntas (terrenos, pátios, estacionamentos), não grama
   { const ch = A.chaoA({ w: 700, d: 700, seg: 70, mapa: P.TEX.concreto({ cor: '#6e6b66', junta: '#55524e' }), rep: [175, 175] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .35, '#3a3836'); }
   const C = CI.cidade(cena, { semente: 7 });
@@ -42,7 +47,7 @@ window.SETUP = async () => {
   { const b = new THREE.Box3().setFromObject(ig.obj); ig.obj.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -134 - (b.min.z + b.max.z) / 2); }
   // a PRAÇA vestida: a ESTÁTUA da santa (a da bandeira de Santa Barbara, Doc: confirmado pelo diretor) quebrada no meio da praça,
   // o VITRAL na rosácea da igreja, árvores nos canteiros, bancos e postes
-  const EST = await SA.estatua(cena, { x: 0, z: -114, quebrada: true });
+  const EST = await SA.estatua(cena, { x: 0, z: -114, quebrada: !ABERTURA });
   const VI = await SA.vitral({ raio: .78 * 1.6 }); VI.malha.position.set(-.85 * 1.6, 6.55 * 1.6, -134 + 6.95 * 1.6 + .05); cena.add(VI.malha); VI.brilho(1);
   const ARVP = ['rw:Vegetation/Trees/Oak_A.glb', 'rw:Vegetation/Trees/Oak_B.glb', 'rw:Vegetation/Trees/Birch_A.glb'];
   for (const [i, [x, z]] of [[-40, -112], [-28, -112], [28, -112], [40, -112], [-48, -128], [48, -128], [-48, -144], [48, -144], [-22, -150], [22, -150]].entries())
@@ -61,10 +66,11 @@ window.SETUP = async () => {
   // igreja desabaram; a cidade continua reconhecível (só alguns prédios com o topo caído); incêndios em VÁRIOS pontos diferentes
   // (não uma parede de fogo), fogo refletindo nas fachadas da rua comercial, fumaça no horizonte
   ig.obj.updateMatrixWorld(true); C.pecas.push({ chave: 'igreja', g: ig.obj, bb: new THREE.Box3().setFromObject(ig.obj) });
-  GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35 });
   const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
-  GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 });
-  const FOC = GU.focos(cena, [
+  if (!ABERTURA) { GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35 });
+    GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 }); }
+  // abertura: só o primeiro estrondo, longe, no horizonte (o fogo nasce em t = 10,2; o clarão vem junto)
+  const FOC = ABERTURA ? GU.focos(cena, [{ pos: [-120, 0, -330], tam: 16, alt: 0, int: 0, t0: 10.2 }], {}) : GU.focos(cena, [
     { pos: [0, 1, -126], tam: 4, alt: 60, opac: .55, int: 1.8, raio: 30 },                          // dentro da igreja (pela porta)
     { pos: [9, .3, 6], tam: 2.6, alt: 40 }, { pos: [-9, .3, -18], tam: 3, alt: 45 }, { pos: [8.5, 3.5, -26], tam: 2, alt: 30 },   // lojas da rua comercial
     { pos: [-10, .3, 22], tam: 2.2, alt: 35 }, { pos: [30, .3, -40], tam: 2.4, alt: 40 },
@@ -75,7 +81,13 @@ window.SETUP = async () => {
   // travelling (blockout) por cima do EIXO da rua: geral alto sobre os telhados → desce entre as fachadas → anda até a praça da igreja
   const TRAJ = new THREE.CatmullRomCurve3([[0, 46, 92], [0, 30, 48], [.5, 12, 14], [1.2, 2.4, -14], [1.2, 2.1, -80]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[0, 0, -40], [0, 2, -60], [0, 6, -90], [0, 7, -134], [0, 8, -134]].map(v => new THREE.Vector3(...v)));
+  // abertura: grua lenta sobre os telhados, olhando pro horizonte (a cidade inteira, viva); clarão laranja no horizonte em 10,2 s
+  const TRAJ_A = new THREE.CatmullRomCurve3([[60, 70, 160], [40, 52, 110], [20, 40, 70]].map(v => new THREE.Vector3(...v)));
+  const clarao = new THREE.Mesh(new THREE.CircleGeometry(70, 16), new THREE.MeshBasicMaterial({ map: F.TEX.brilho(), color: '#ffa850', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide })); clarao.position.set(-120, 18, -330); clarao.visible = false; cena.add(clarao);
   S.update = t => { const u = P.suave(0, 10, t);
+    if (ABERTURA) { const ua = P.suave(0, 12, t); cam(TRAJ_A.getPoint(ua).toArray(), [P.lerp(-20, -60, ua), P.lerp(14, 10, ua), P.lerp(-160, -260, ua)], 50);
+      const k = t < 10.2 ? 0 : Math.exp(-(t - 10.2) * 2.2); clarao.visible = k > .02; clarao.material.opacity = k; clarao.scale.setScalar(.6 + .8 * (1 - k)); clarao.lookAt(S.camera.position);
+      CEU.position.copy(S.camera.position); FOC.atualizar(t, S.camera); return; }
     cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46);
     CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); };
 };
