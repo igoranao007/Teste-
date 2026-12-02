@@ -13,6 +13,8 @@ import * as A from '../../lib/arh.js';
 import * as RU from '../../lib/ruina.js';
 import * as CI from '../../lib/cidade.js';
 import * as ES from '../../lib/estadio.js';
+import * as GU from '../../lib/guerra.js';
+import * as RU2 from '../../lib/ruina.js';
 const { THREE } = P;
 window.SETUP = async () => {
   // luz mais FRIA e cinzenta que Santa Clarissa (Doc §4.5: não repetir a mesma composição): céu de chumbo, sol baixo e pálido
@@ -81,11 +83,22 @@ window.SETUP = async () => {
   const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_02.glb', 'atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', 'eb:x/Models/Car_04.glb'];
   for (const [i, [x, z, r]] of [[-3.5, 34, .5], [2.6, 40, -.3], [-5.8, 52, .15], [5.5, 60, -.05], [-2, 70, 1.2], [4, 98, .1], [-5.6, 118, 0]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });
   window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Cruz Formosa (Doc §4.2): INFRAESTRUTURA MILITAR devastada — um alojamento e um hangar desabados, o refeitório queimado,
+  // blindados e caminhões queimados no parque de viaturas, crateras no pátio, a cerca arrebentada; fogo controlado e fumaça
+  // (menos fogo que Santa Clarissa, mais metal retorcido). A cidade em volta quase intacta: o alvo foi o quartel.
+  GU.arrasar(C, cena, { semente: 31, de: .3, ate: .6, filtro: p => (/flat_square_concrete_alt|Hangar1/.test(p.chave) && p.bb.min.z < -20 && p.bb.min.z > -100 && Math.abs(p.bb.min.x) < 70) });
+  for (const p of C.pecas) if (/tank_light|mbt|hummer|Tow_Truck|Pickup|Refectory|Container/.test(p.chave) && p.bb.min.z < 10 && Math.abs(p.bb.min.x) < 70 && Math.sin(p.bb.min.x * 3.1 + p.bb.min.z) > -.2) RU2.queimar(p.g, .7, '#1a1816');
+  { const preto = P.mat({ cor: '#161411', opac: .88 }); for (const [x, z, r] of [[2, -8, 5], [-14, -40, 4], [20, -64, 6], [-38, -60, 4.5], [34, -30, 3.5]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 9), preto); d.rotation.x = -Math.PI / 2; d.position.set(x, .06, z); cena.add(d); RU2.entulho(cena, [x, 0, z], { raio: r * .9, n: 50, esc: 1.2, alt: .5, semente: Math.round(x * 7 + z) }); } }
+  for (const p of C.pecas) if (/metalfence/.test(p.chave) && ((p.bb.min.z > 8 && p.bb.min.x > 20 && p.bb.min.x < 34) || (p.bb.min.x < -60 && p.bb.min.z < -30 && p.bb.min.z > -46))) p.g.visible = false;   // trechos da cerca arrebentados
+  const FOC = GU.focos(cena, [
+    { pos: [-22, .5, -90], tam: 3.5, alt: 70, int: 1.6 }, { pos: [-50, 2, -34], tam: 3, alt: 60 }, { pos: [13, .5, -44], tam: 2.2, alt: 40 }, { pos: [-26, .5, -58], tam: 2, alt: 35 },
+    { pos: [48, 0, -55], tam: 2.6, alt: 50 }, { pos: [-140, 0, -120], tam: 3, alt: 110, larg: 12, n: 45, vento: [.6, .2], opac: .5 }, { pos: [150, 0, 60], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .45 }],
+    { vento: [1.8, .4], corFumaca: '#34322f', semente: 4 });
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // aproximação pela avenida, baixo (altura de viatura), subindo no fim pra revelar a instalação por cima da barreira
   const TRAJ = new THREE.CatmullRomCurve3([[1.5, 3, 160], [1.5, 3.2, 110], [1, 4, 70], [0, 6.5, 42], [0, 10, 25]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[0, 3, 60], [0, 3, 20], [0, 2, -10], [0, 1, -36], [0, 1, -44]].map(v => new THREE.Vector3(...v)));
-  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); DEST.atualizar(t + 30); };
+  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); DEST.atualizar(t + 30); FOC.atualizar(t + 20, S.camera); };
 };
 </script></body></html>
