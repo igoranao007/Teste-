@@ -1,0 +1,102 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v4 · AS 4 BANDEIRAS PROVINCIAIS (Doc §7, etapa G). Os arquivos ORIGINAIS das bandeiras (sem redesenhar), em tecido
+     (lib/bandeira.js), cada uma no CENÁRIO v4 da sua cidade (não mais muralha medieval): primeiro RECONHECÍVEL, tremulando inteira;
+     depois destruída de um jeito diferente; cortes cada vez mais curtos (3,6 → 3,2 → 2,8 → 2,4 s).
+     A Santa Barbara — QUEIMA diante da igreja de Santa Clarissa em chamas
+     C St. Albans — RASGADA pelo vento no quartel de Cruz Formosa
+     B Aurum Port — CAI do mastro, com as casas de Monte Calvário queimando atrás
+     D Casmiron — coberta de CINZA, perdendo a cor, entre os prédios arrasados de Aulton
+     A câmera anda sempre pra DIREITA (o corte casa o movimento). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:12}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as BD from '../../lib/bandeira.js';
+import * as CI from '../../lib/cidade.js';
+import * as GU from '../../lib/guerra.js';
+import * as IGR from '../../lib/igreja.js';
+import * as SA from '../../lib/santa.js';
+const { THREE } = P;
+const O = 'material/producao/minisserie/trailer_v3_origem/';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 2, 6], alvo: [0, 2, 0], fundo: '#2a2224', divisor: 3, nevoa: { cor: '#3a2e2c', perto: 20, longe: 110 } }), cena = S.scene;
+  S.camera.far = 900; S.camera.near = .2; S.camera.updateProjectionMatrix();
+  const CEU = RU.ceu(cena, ['#8a5032', '#5a3e36', '#2e2628', '#18161c'], 300);
+  const SET = [0, 400, 800, 1200], C = CI.cidade(cena, { semente: 3 }), U = n => `urb:Buildings Prebuild/${n}.glb`;
+  const chao = (X, mapa, q) => { const c = A.chaoA({ w: 220, d: 220, seg: 30, mapa, rep: [55, 55] }); c.position.set(X, -.05, 0); cena.add(c); RU.queimar(c, q); };
+  // ── A · Santa Clarissa (Santa Barbara): a PRAÇA DA MATRIZ — a igreja nova ao fundo (vai queimar), o coreto, árvores, postes
+  { const X = SET[0]; chao(X, P.TEX.concreto({ cor: '#8a8478', junta: '#6a655c' }), .35);
+    const IG = await IGR.matriz(cena, { x: X - 3, z: -30, rot: .18, esc: .9, NL: 30 }); IG.grupo.updateMatrixWorld(true);
+    const VI = await SA.vitral({ raio: 1.25 }); IG.oculo.add(VI.malha); VI.malha.position.z = .12; VI.brilho(1.1);
+    C.pecas.push({ chave: 'igreja', g: IG.grupo, bb: new THREE.Box3().setFromObject(IG.grupo) });
+    await IGR.coreto(cena, { x: X - 26, z: -20, rot: .4 });
+    for (const [x, z] of [[-14, -10], [12, -12], [24, -22], [-36, -32], [30, -40]]) await C.poe('rw:Vegetation/Trees/Oak_B.glb', { x: X + x, z, alt: 9, rot: x, centro: true });
+    for (const [x, z] of [[-8, -6], [9, -8]]) await C.poe('pip:P03_LampModern/P03_LampModern.glb', { x: X + x, z, esc: .5, centro: true });
+    await C.ladoDaRua({ x0: -58, z0: X - 60, comp: 120, lado: -1, eixo: 'x', lista: ['psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'downtown:Building_Medium_2_001', 'psx:Corner_Bodega'] }); }
+  // ── C · Cruz Formosa: alojamento de concreto, alambrado, barreiras, céu frio
+  { const X = SET[1]; chao(X, P.TEX.concreto({ cor: '#68685f', junta: '#50504a' }), .3);
+    await C.poe(U('flat_square_concrete_alt'), { x: X - 6, z: -34, centro: true }); await C.poe(U('flat_square_concrete'), { x: X + 22, z: -40, centro: true });
+    for (let x = -30; x < 30; x += 2.7) if (Math.abs(x - 6) > 4) await C.poe('urb:Fences/metal_fence/metalfence_both_sides_topbar.glb', { x: X + x, z: -12 });
+    for (const [x, n] of [[-6, 'Jersey_barrier_broken_center_dirty'], [-3.4, 'Jersey_barrier_dirty'], [7, 'Jersey_barrier_broken_edge_dirty']]) await C.poe(`urb:Cones & Barriers/Concrete Barriers/${n}.glb`, { x: X + x, z: -6, rot: x * .03, centro: true });
+    await C.poe('arm:tank_light.glb', { x: X + 12, z: -18, rot: .5, centro: true });
+    // o portão do quartel com profundidade: guarita, sacos de areia, outro blindado mais atrás, torre de vigia, alojamentos em fileira
+    await C.poe('mbt:armor_tank_mbt/armor_tank_mbt.glb', { x: X - 18, z: -22, alt: 2.6, rot: -.7, centro: true });
+    for (const [x, z, r] of [[3.5, -8, 0], [6.5, -8, 0], [-10, -9, .2], [-13, -9.5, .1]]) await C.poe('sor:sandbag_wall_3m.glb', { x: X + x, z, rot: r, centro: true });
+    await C.poe('mil:SniperTower.fbx', { x: X + 26, z: -16, alt: 9, tinge: ['#5a6040', .92], centro: true });
+    for (const x of [-34, -14]) await C.poe('mil:Quarter.fbx', { x: X + x, z: -52, alt: 7.5, tinge: ['#5a6040', .92], centro: true });
+    { const conc = P.mat({ cor: '#8a867e' }), G = new THREE.Group(); G.position.set(X + 9, 0, -10); cena.add(G);
+      G.add(P.caixa(3, 1.1, 3, conc, { pos: [0, .55, 0] }), P.caixa(3, .5, 3, conc, { pos: [0, 2.5, 0] }), P.caixa(3.6, .2, 3.6, conc, { pos: [0, 2.85, 0] }), P.caixa(2.8, 1.1, 2.8, P.mat({ cor: '#2a3438' }), { pos: [0, 1.65, 0] })); } }
+  // ── B · Monte Calvário (Aurum Port): a PREFEITURA do centrinho (prédio cívico), a rua com lojas e postes com fiação, casas atrás
+  { const X = SET[2]; const SECO = P.textura(32, 32, (x, w, h, r) => { x.fillStyle = '#6a6840'; x.fillRect(0, 0, w, h); for (let i = 0; i < 320; i++) { x.fillStyle = ['#5a5a36', '#7a7448', '#4e4e30', '#86795a'][Math.floor(r() * 4)]; x.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1 + Math.floor(r() * 3)); } }, { seed: 9 });
+    chao(X, SECO, .4); { const pv = A.chaoA({ w: 40, d: 22, seg: 6, mapa: P.TEX.concreto({ cor: '#8a847a', junta: '#6a655c' }), rep: [20, 11] }); pv.position.set(X + 2, .02, -14); cena.add(pv); }
+    await C.poe('shu:town-streets/civic-town-hall.glb', { x: X + 2, z: -30, alt: 13, tinge: ['#c8bca4', .75], centro: true });
+    await C.ladoDaRua({ x0: -26, z0: X - 50, comp: 36, lado: -1, eixo: 'x', lista: ['psx:Rusty_Corner_Diner', 'psx:Corner_Bodega', 'psx:Corner_Laundromat'] });
+    await C.ladoDaRua({ x0: -26, z0: X + 18, comp: 36, lado: -1, eixo: 'x', lista: ['psx:Corner_Pawn_Shop', 'psx:Green_Corner_Dispensary', 'psx:Corner_Smoke_Shop'] });
+    await C.postes({ x: X - 30, z0: -8, z1: -8, passo: 30 }); await C.poe('sw:Starter_Bungalow.glb', { x: X + 34, z: -44, rot: -.5, centro: true }); }
+  // ── D · Aulton (Casmiron): o TRIBUNAL de colunas (edifício público) no meio dos arranha-céus arrasados, escadaria, entulho, cinza
+  { const X = SET[3]; chao(X, P.TEX.concreto({ cor: '#5e605e', junta: '#4a4c4a' }), .65);
+    await C.poe('shu:town-streets/low-poly-courthouse.glb', { x: X + 1, z: -26, alt: 14, tinge: ['#a8a69e', .85], centro: true });
+    const L = [['downtown:Building_Large_2', -30, -44], [{ chave: 'kc:building-skyscraper-b.glb', alt: 70, psx: ['Photoreal_Concrete_04', 4] }, 30, -60], [{ chave: 'kc:building-skyscraper-d.glb', alt: 58, psx: ['Photoreal_Concrete_07', 4] }, -48, -70], [U('flat_Lshape_large_alt'), 46, -40]];
+    for (const [it, x, z] of L) { const o = typeof it === 'string' ? { chave: it } : it; await C.poe(o.chave, { x: X + x, z, alt: o.alt, psx: o.psx, centro: true }); }
+    for (let k = 0; k < 6; k++) RU.entulho(cena, [X + (k - 3) * 7, 0, -6 - (k % 3) * 4], { raio: 3, n: 40, semente: 50 + k, alt: 1.0, esc: 1.4, cores: ['#6a5a54', '#5a5450', '#4a4644'] }); }
+  // destruição dos fundos (igreja e prédios de Aulton com o alto caído; o alojamento de Cruz Formosa também)
+  GU.arrasar(C, cena, { semente: 4, de: .5, ate: .72, celula: 2, filtro: p => p.chave === 'igreja' || (/Building|kc:|Prebuild|courthouse/.test(p.chave) && p.bb.min.x > 1000) || /flat_square_concrete_alt/.test(p.chave) });
+  // ── as BANDEIRAS (as imagens originais). PRE: pré-rolagem; a destruição começa ~1,4 s depois do corte (antes disso: reconhecível)
+  const PRE = 2.2, T0 = [0, 3.6, 6.8, 9.6], T1 = [3.6, 6.8, 9.6, 12], D = [1.5, 1.3, 1.1, .9];
+  const bA = await BD.bandeira(cena, { img: O + 'bandeira_A_santa_coroada_aspa_roxa.png', pos: [SET[0] - 1.5, 2.4, 0], focos: [[.97, .08, PRE + D[0]], [.92, .92, PRE + D[0] + .6]], vel: .16, amb: '#2a1c18', key: '#5a4030' });
+  const bC = await BD.bandeira(cena, { img: O + 'bandeira_C_cruz_branca_aspa_dourada.png', pos: [SET[1] - 1.5, 2.4, 0], vento: 10, rasgos: [{ v: .64, t0: PRE + D[1], dur: 1.4, ate: .12 }, { v: .33, t0: PRE + D[1] + .4, dur: 1.4, ate: .25 }], desfiar: { t0: PRE + D[1] - .3, dur: 1.6 } });
+  const bB = await BD.bandeira(cena, { img: O + 'bandeira_B_pescador_mineiro_one_and_all.png', pos: [SET[2] - 1.5, 2.4, 0], cair: { t0: PRE + D[2], dur: .9 }, chao: -2.4, vento: 6.5, amb: '#2e2018', key: '#a07a58' });
+  const bD = await BD.bandeira(cena, { img: O + 'bandeira_D_listras_chaves.png', pos: [SET[3] - 1.5, 2.4, 0], vento: 1.4, cinza: { t0: PRE + D[3], dur: 1.4 }, amb: '#2a2a2c', key: '#7a7a78' });
+  const BS = [bA, bC, bB, bD];
+  // A: fogo na PORTA e no TELHADO da nave (não solto no ar)
+  const FOC = [GU.focos(cena, [{ pos: [SET[0] - 4, .6, -28.6], tam: 4, alt: 50, int: 1.8, raio: 40 }, { pos: [SET[0] + 2, 13.5, -44], tam: 5, alt: 70 }, { pos: [SET[0] - 9, 13.2, -52], tam: 4, alt: 55 }], { vento: [1, .2], semente: 1 }),
+    GU.focos(cena, [{ pos: [SET[1] - 6, 6, -30], tam: 3.5, alt: 60 }, { pos: [SET[1] + 30, 0, -70], tam: 3, alt: 90, larg: 12, opac: .5 }], { vento: [1.4, .2], corFumaca: '#34322f', semente: 2 }),
+    GU.focos(cena, [{ pos: [SET[2] + 4, 2, -24], tam: 5, alt: 60, int: 1.8, raio: 35 }, { pos: [SET[2] - 14, 1.5, -30], tam: 4, alt: 50 }, { pos: [SET[2] + 24, 2, -36], tam: 4, alt: 55 }], { vento: [1.6, .4], corFumaca: '#3a3530', semente: 3 }),
+    GU.focos(cena, [{ pos: [SET[3] + 30, 0, -90], tam: 2, alt: 110, larg: 14, opac: .55, int: .5 }, { pos: [SET[3] - 20, 0, -70], tam: 2, alt: 100, larg: 12, opac: .5, int: .5 }], { vento: [.6, 0], semente: 4 })];
+  const CZ = RU.cinza(cena, { centro: [SET[3], 0, 0], caixa: [14, 9, 10], n: 700, tam: .045, vel: .05, cor: '#b0aca6' });
+  const LUZ = [{ keyDir: [-.4, .5, .7], keyCor: '#8a6a56', amb: '#3a2c2c', fillCor: '#c0501a', fillDir: [.2, .3, -1], nevoa: '#3a2e2c', ceu: ['#8a5032', '#5a3e36', '#2e2628', '#18161c'] },
+    { keyDir: [.5, .6, .4], keyCor: '#8a96a0', amb: '#2e363c', fillCor: '#3a4a56', fillDir: [-.4, .3, -1], nevoa: '#525a60', ceu: ['#6a7278', '#4a5258', '#2c3236', '#181c20'] },
+    { keyDir: [.6, .5, .3], keyCor: '#b89070', amb: '#3e3430', fillCor: '#c0501a', fillDir: [-.2, .3, -1], nevoa: '#6a5246', ceu: ['#a85a28', '#6a4434', '#3a2c2a', '#1c1818'] },
+    { keyDir: [.3, .8, .4], keyCor: '#8a8a88', amb: '#3a3a3c', fillCor: '#2a2a2c', fillDir: [-.4, .3, -1], nevoa: '#6a6866', ceu: ['#7a7672', '#5a5856', '#3a3a3a', '#222224'] }];
+  let ceuAtual = -1;
+  S.update = t => {
+    const k = t < T1[0] ? 0 : t < T1[1] ? 1 : t < T1[2] ? 2 : 3, X = SET[k], u = (t - T0[k]) / (T1[k] - T0[k]), L = LUZ[k];
+    P.luz({ keyDir: L.keyDir, keyCor: L.keyCor, amb: L.amb, fillCor: L.fillCor, fillDir: L.fillDir }); P.nevoa({ cor: L.nevoa, perto: 20, longe: 110 });
+    if (ceuAtual !== k) { CEU.removeFromParent(); ceuAtual = k; const c2 = RU.ceu(cena, L.ceu, 300); CEU.geometry = c2.geometry; CEU.material = c2.material; c2.removeFromParent(); cena.add(CEU); }
+    BS[k].atualizar(PRE + (t - T0[k]), S.camera);
+    FOC[k].atualizar(t + 20, S.camera); CZ.atualizar(t + 3);
+    const cams = [[[X - 4.2 + 1.4 * u, 1.2, 5.0 - .3 * u], [X + .2 + .6 * u, 4.2, -2], 46],                   // A: de baixo pra cima, a igreja por trás
+      [[X + 3.5 - 1.2 * u, 2.4, 6.4], [X - .5 + .4 * u, 3.0, 0], 38],                                       // C: de lado (a câmera vem da direita), o quartel ao fundo
+      [[X - 7 + 2.5 * u, 3.2, 11 - 1.5 * u], [X + .3 + .8 * u, 2.6 - .8 * P.suave(.4, .95, u), -4], 44],  // B: mais aberto, a prefeitura e a rua inteiras
+      [[X - 1.6 + .8 * u, 2.0 - .2 * u, 3.6 - .5 * u], [X + .2 + .4 * u, 3.2, 0], 40]][k];                 // D: perto, a cinza caindo no pano
+    S.camera.fov = cams[2]; S.camera.position.set(...cams[0]); S.camera.lookAt(...cams[1]); S.camera.updateProjectionMatrix();
+    CEU.position.copy(S.camera.position);
+  };
+};
+</script></body></html>
