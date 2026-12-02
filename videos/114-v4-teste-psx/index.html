@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (não vai pro trailer): prédios Kenney CC0 ANTES (cor de brinquedo) e DEPOIS da conversão PSX (cidade.js, op.psx). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:1}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as CI from '../../lib/cidade.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 30, 110], alvo: [0, 22, 0], fundo: '#4a4e54', divisor: 3, nevoa: { cor: '#4a4e54', perto: 200, longe: 500 },
+    luz: { keyDir: [.3, .5, .6], keyCor: '#9a9ea6', amb: '#40444a', fillCor: '#5a4436', fillDir: [-.4, .2, .8] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.updateProjectionMatrix();
+  const ch = A.chaoA({ w: 400, d: 400, seg: 20, mapa: P.TEX.concreto({ cor: '#5e605e', junta: '#4a4c4a' }), rep: [100, 100] }); cena.add(ch);
+  const C = CI.cidade(cena);
+  const L = [['kc:building-skyscraper-a.glb', 62], ['kc:building-skyscraper-c.glb', 54], ['kc:building-skyscraper-e.glb', 70], ['kc:building-b.glb', 20], ['ki:building-c.glb', 14]];
+  for (const [i, [k, alt]] of L.entries()) { await C.poe(k, { x: -60 + i * 26, z: 25, alt, centro: true });
+    await C.poe(k, { x: -60 + i * 26, z: -25, alt, centro: true, psx: [i % 2 ? 'Photoreal_Concrete_04' : 'Photoreal_Concrete_07', 4] }); }
+  S.camera.position.set(-10, 30, 120); S.camera.lookAt(-8, 25, 0);
+};
+</script></body></html>
