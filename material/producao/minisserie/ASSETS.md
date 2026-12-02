@@ -70,3 +70,15 @@ para **Adryan, Gusta, Nicolas, Frentista, Dom, Luan**: as 10 antigas + 49 novas.
   sidestep_dodge, hit_react_face, stagger_backward, knockdown_fall, get_up, block_high.
 - Pipeline: `animar_bvh.py` (UAL → locomoção → luta) → `aterrar.py` (pés no chão) → `qa_animacoes.py` → `exportar_glb.py`.
 - QA: 57/59 OK em todos; u_Punch_Jab e u_Sprint_Loop marcados só por serem golpes/passos rápidos (conferido no visual: sem defeito).
+
+## Trailer v3 (02/12) — baixados em `material/modelos/itch/trailer3/` e `material/modelos/oga/trailer3/` (fora do git)
+| Pacote | Licença | Uso |
+|---|---|---|
+| Medieval Church — Daniel74 (enviado por hreikin, OpenGameArt) | CC0 | a igreja de Santa Clarissa (texturas religadas: `tools/blender/igreja_texturas.py` → `igreja_hreikin_tex.glb`) |
+| Medieval Village MegaKit[Standard] — Quaternius | CC0 | casas de Santa Clarissa e de Monte Calvário |
+| Retro Medieval Kit, Castle Kit, Retro Urban Kit — Kenney | CC0 | forte de Cruz Formosa, ruínas de Aulton, caminhões, barreiras |
+| Low poly tank assets — pixelmannen (OpenGameArt) | CC0 | tanque abandonado (Cruz Formosa) |
+| Universal Base Characters + Modular Character Outfits – Fantasy (camponês/camponesa) — Quaternius | CC0 | a população em fuga de Monte Calvário (animações: Universal Animation Library, CC0) |
+| LowPoly Animated Animals (Farm Animals) — Quaternius | CC0 | vacas, cavalos, ovelhas, porcos fugindo |
+| Church 3D model — pernil75 (itch) | sem licença na página | baixado, NÃO usado |
+| Bandeiras A–D e mapa político (enviados pelo diretor, 02/12; `trailer_v3_origem/`) | do projeto | bandeiras provinciais e a divisão |

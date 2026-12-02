@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (inspeção): as 4 bandeiras provinciais em tecido (lib/bandeira.js), cada uma com uma destruição:
+     A Santa Barbara — QUEIMA devagar · C St. Albans — RASGADA pelo vento · B Aurum Port — CAI do mastro · D Casmiron — CINZA, perde a cor. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as BD from '../../lib/bandeira.js';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 1.2, 15], alvo: [0, .8, 0], fundo: '#2a2c30', divisor: 3, nevoa: { cor: '#2a2c30', perto: 30, longe: 60 } }), cena = S.scene;
+  const O = 'material/producao/minisserie/trailer_v3_origem/';
+  const bs = [
+    await BD.bandeira(cena, { img: O + 'bandeira_A_santa_coroada_aspa_roxa.png', pos: [-8.6, 0, 0], focos: [[.97, .05, .5], [.9, .95, 2.5]], vel: .09 }),
+    await BD.bandeira(cena, { img: O + 'bandeira_C_cruz_branca_aspa_dourada.png', pos: [-4.2, 0, 0], vento: 9.5, rasgos: [{ v: .62, t0: .8, dur: 3.2, ate: .25 }, { v: .3, t0: 2.2, dur: 3.5, ate: .45 }], desfiar: { t0: .3, dur: 4, fundo: .35 } }),
+    await BD.bandeira(cena, { img: O + 'bandeira_B_pescador_mineiro_one_and_all.png', pos: [.2, 0, 0], cair: { t0: 1.5, dur: 1.4 }, chao: -2.0 }),
+    await BD.bandeira(cena, { img: O + 'bandeira_D_listras_chaves.png', pos: [4.6, 0, 0], vento: 2.2, cinza: { t0: .5, dur: 6 } }),
+  ];
+  S.update = t => { for (const b of bs) b.atualizar(t, S.camera); };
+};
+</script></body></html>

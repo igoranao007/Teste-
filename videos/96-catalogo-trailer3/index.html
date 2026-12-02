@@ -1,0 +1,42 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- CATÁLOGO (folha de inspeção, não vai pro trailer): os modelos baixados pro trailer v3, lado a lado, cada um encaixado numa caixa de 2 m.
+     ?f=1|2|3 escolhe a folha. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:1}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}.r{position:absolute;color:#ff0;font:600 15px sans-serif;text-shadow:0 0 3px #000;transform:translateX(-50%);white-space:nowrap}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+const { THREE } = P;
+const IT = 'material/modelos/itch/trailer3/', KM = IT + 'kenney-assets__retro-medieval-kit/x/Models/GLB format/', KU = IT + 'kenney-assets__retro-urban-kit/x/Models/GLB format/',
+  KC = IT + 'kenney-assets__castle-kit/x/Models/GLB format/', MV = IT + 'quaternius__medieval-village-megakit/x/Medieval Village MegaKit[Standard]/glTF/',
+  OU = IT + 'quaternius__modular-character-outfits-fantasy/x/Modular Character Outfits - Fantasy[Standard]/Exports/glTF (Godot-Unreal)/Outfits/',
+  AN = IT + 'quaternius__lowpoly-animated-animals/x/FBX/', BK = 'material/modelos/itch/minisserie/juggypuggy__low-poly-psx-bunker-pack/PSXPack_SovietBunker_01 _2_/PSXPack_SovietBunker_01/GLB/';
+const FOLHAS = {
+  1: ['material/modelos/oga/trailer3/medieval-church/igreja_hreikin.glb', IT + 'pernil75__church/Buildings_Church_ver1.0.glb', KC + 'tower-square-base.glb', KC + 'tower-square-mid-windows.glb', KC + 'tower-square-top-roof-high.glb', KC + 'wall-corner-half-tower.glb',
+      KC + 'wall.glb', KC + 'gate.glb', KC + 'siege-tower-demolished.glb', KC + 'siege-catapult-demolished.glb', KC + 'flag-wide.glb', KC + 'tower-hexagon-top.glb',
+      KM + 'column-damaged.glb', KM + 'wall-fortified-window.glb', KM + 'tower.glb', KM + 'wall-pane-wood-window.glb', KM + 'roof-high-side.glb', KM + 'structure-wall-cross.glb'],
+  2: [MV + 'Wall_Plaster_WoodGrid.gltf', MV + 'Wall_UnevenBrick_Straight.gltf', MV + 'Wall_Plaster_Window_Wide_Round.gltf', MV + 'Roof_RoundTiles_6x8.gltf', MV + 'Roof_Wooden_2x1.gltf', MV + 'Prop_Wagon.gltf',
+      MV + 'Prop_Chimney.gltf', MV + 'Wall_Arch.gltf', MV + 'Stairs_Exterior_Straight.gltf', KU + 'wall-a-window.glb', KU + 'wall-broken-type-a.glb', KU + 'wall-b-roof-detailed.glb',
+      KU + 'truck-green-cargo.glb', KU + 'truck-grey.glb', KU + 'detail-barrier-strong-damaged.glb', KU + 'scaffolding-structure.glb', KU + 'detail-light-traffic.glb', KU + 'road-asphalt-damaged.glb'],
+  3: [OU + 'Male_Peasant.gltf', OU + 'Female_Peasant.gltf', OU + 'Male_Ranger.gltf', OU + 'Female_Ranger.gltf', AN + 'Cow.fbx', AN + 'Horse.fbx', AN + 'Sheep.fbx', AN + 'Pig.fbx', AN + 'Llama.fbx',
+      BK + 'SM_Prop_Sandbags_01.glb', BK + 'SM_Prop_Barrel_01.glb', BK + 'SM_Prop_Radio_01.glb'],
+  4: ['material/modelos/oga/trailer3/medieval-church/igreja_hreikin_tex.glb'],
+};
+window.SETUP = async () => {
+  const f = +(new URLSearchParams(location.search).get('f') || 1), lista = FOLHAS[f];
+  const S = P.palco({ fov: 30, cam: [0, 0, 30], alvo: [0, 0, 0], fundo: '#3a4048', divisor: 2, nevoa: { cor: '#3a4048', perto: 200, longe: 400 }, luz: { keyDir: [.4, .8, .6], keyCor: '#ffffff', amb: '#8890a0', fillCor: '#506070' } }), cena = S.scene;
+  const COL = lista.length === 1 ? 1 : 6, W = 3.2, H = 3.4, rot = []; if (lista.length === 1) { S.camera.position.set(0, .6, 8); S.camera.lookAt(0, .3, 0); }
+  const lay = document.createElement('div'); lay.className = 'layer'; document.getElementById('stage').appendChild(lay);
+  for (const [i, c] of lista.entries()) {
+    let m; try { m = await M.carregar(c); } catch (e) { console.log('falhou', c, e.message); continue; }
+    const o = m.obj, bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()), k = 2.2 / Math.max(sz.x, sz.y, sz.z);
+    const g = new THREE.Group(); g.add(o); o.scale.multiplyScalar(k); const c2 = bb.getCenter(new THREE.Vector3()).multiplyScalar(k); o.position.sub(c2);
+    const x = (i % COL - (COL - 1) / 2) * W, y = lista.length === 1 ? 0 : -(Math.floor(i / COL) - 1) * H + .2; g.position.set(x, y, 0); g.rotation.set(.25, -.6, 0); cena.add(g);
+    const d = document.createElement('div'); d.className = 'r'; d.textContent = c.split('/').pop().replace(/\.(glb|gltf|fbx)$/, '') + `  ${sz.x.toFixed(1)}×${sz.y.toFixed(1)}×${sz.z.toFixed(1)}m`;
+    rot.push([d, new THREE.Vector3(x, y - 1.45, 0)]); lay.appendChild(d);
+  }
+  S.update = () => { S.camera.updateMatrixWorld(); for (const [d, p] of rot) { const v = p.clone().project(S.camera); d.style.left = ((v.x + 1) / 2 * 100) + '%'; d.style.top = ((1 - v.y) / 2 * 100) + '%'; } };
+};
+</script></body></html>
