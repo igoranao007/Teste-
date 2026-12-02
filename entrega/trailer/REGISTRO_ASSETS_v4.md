@@ -85,3 +85,37 @@ Arquivos em `material/modelos/freesound/trailer4/` (fora do git); a lista com au
 
 Ficaram de fora 7 sons que o Freesound bloqueou por limite de acessos (429): alphatone/555465, pointparkcinema/407240,
 SpaceJoe/485962, BenjaminNelan/435508, jackieAZ/395828, EricsSoundschmiede/447767, Jofae/366440. Tento de novo na etapa I.
+
+## Terceira rodada (2/12) — links enviados pelo diretor + pesquisa mais funda
+| pacote | origem | licença (lida na página / no arquivo) | baixado | uso previsto |
+|---|---|---|---|---|
+| Brazilian Backstreets PSX (Gataki) | gataki.itch.io/psx-environment-brazil-theme | uso comercial e modificação liberados; proibido redistribuir | sim (blend → `brasil.glb`, 22 malhas, 14 texturas) | casas e objetos brasileiros (botijão, caixas) em Monte Calvário |
+| PSX Style Urban Stacked (Valsekamerplant) | link do diretor | CC0 (já estava em uso) | já tinha | barreiras, cercas, prédios de concreto |
+| Industrial exterior (Godgoldfear) | zip do diretor | (o mesmo pacote que já estava baixado) | já tinha `Industrial_exterior_v2.glb` | área industrial / quartel |
+| PSX Daysky HDRI | zip do diretor | enviado pelo diretor (autorizado) | sim (`material/modelos/usuario/`, fora do git) | céu de dia (abertura / Monte Calvário) |
+| Generic PSX Horror Music (TheRealSwirls) | therealswirls.itch.io/psx-horror-music | **CC BY**: creditar "Svirls" | sim, 34 faixas m4a | trilha / tensão |
+| Post-Dream Ambient (Crowshade) | crowshade.itch.io/post-dream-music | **CC BY 4.0** (LICENSE.txt): creditar Crowshade; sem Content ID | 14 faixas OGG + loops (52 MB; os WAV de 883 MB não, por falta de disco) | camas de ambiente |
+| PSX Ambient Pack (CAPTNPHANTOM) | captnphantom.itch.io/psx-ambient-pack | license.txt: uso comercial em vídeos liberado, crédito opcional ("Ambience by CAPTNPHANTOM") | 2 das 10 faixas (Distant, Hollow), lidas direto do zip remoto (870 MB) e convertidas para MP3 192k | ambiente das cidades vazias (Aulton) |
+| Photorealistic Texture Pack 1 (Screaming Brain) | screamingbrainstudios.itch.io/photorealistic-texture-pack | CC0 | 128 px e 512 px (fogo, concreto, grama, metal…) | converter prédios para PSX, fogo, chão |
+| PSX Industrial Area Pack (Bowley3D) | bowley3d.itch.io/psx-industrial-area-pack | CC0 | sim (`buildings.glb`, 5 prédios texturizados) | galpões e prédios industriais |
+| Free PSX-style assets (jamzuz) | jamzuz.itch.io/free-psx-style-assets | uso em projetos comerciais | sim (casa abandonada, kit de paredes, banco, poste, lixeira) | Aulton / Monte Calvário |
+| PSX Houses (Domi) | domi236.itch.io/psx-houses | CC0 | sim (FBX; texturas não vieram ligadas) | reserva |
+| Low-poly buildings (Sam Grady) | samgrady.itch.io/low-poly-buildings-pack | **CC BY 4.0** (creditar) | sim (11 prédios sem textura) | silhueta distante de Aulton |
+| City Kit Commercial 2.1 / Industrial 2.0 / Roads 2.2 / Suburban (Kenney) | opengameart.org e kenney-assets.itch.io | CC0 | sim (só os GLB) | arranha-céus de Aulton, fábricas; **convertidos para PSX** (textura de 128 px projetada + cor original) |
+
+Ferramenta nova: `tools/zip_remoto.py` lê só os arquivos escolhidos de um zip grande do itch (HTTP Range), sem baixar o zip inteiro.
+
+### Pagos encontrados (não comprei; o diretor decide)
+- PSX Building Set 1 (Kasuga), US$ 0,25: kasuga.itch.io/psx-building-set-1
+- PSX Building 0 (Kasuga), US$ 0,05: kasuga.itch.io/psx-building-0
+- PSX City Pack (WaffleAWT), US$ 1: waffleawt.itch.io/psx-city-props
+- PSX Border Town Pack (sszpirit, CC0), US$ 9,98: sszpirit.itch.io/psx-border-town-pack
+- Retro City Modular Building Kit (Orbitoff), US$ 6,99: orbitoff.itch.io/zount
+- 5 PSX Houses (postdev): exige compra: postdev.itch.io/5-psx-houses-pack
+
+### Estádio (Cruz Formosa)
+Não há estádio PSX gratuito pronto para baixar sem login. Os de Sketchfab ("Stadium Low Poly", Supra; "Low Poly Football Stadium",
+AWBMECREATIONS) são CC BY, mas o Sketchfab exige conta para baixar. O "Soccer Stadium" do BlendSwap é CC0, mas também exige conta.
+**Decisão:** o estádio é construído aqui mesmo, no estilo PSX: arquibancadas em degraus, cobertura, torres de iluminação, gramado,
+fachada. O escudo do Cruz Formosa F.C. (imagem enviada pelo diretor, `material/producao/minisserie/trailer_v4_origem/escudo_cruz_formosa_fc_1931.png`)
+vira uma estrutura de metal na praça do estádio, destruída em pedaços.
