@@ -1,0 +1,92 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v2 · IGOR NO COMPUTADOR (02/12): a mesma ação física da cena 82 (mouse que anda, digitação, cabeça lendo a tela) com 6 PLANOS NOVOS,
+     cada vez mais curtos (a urgência): a tela macro · o rosto · a mão no mouse de cima · os dedos no teclado · o alerta por cima do ombro · a sala vermelha. -->
+<!-- TRAILER OFICIAL · CENA 03 · IGOR NO COMPUTADOR, FRENÉTICO (01/12). A sala ORIGINAL do Igor (a da cena 65: V.salaIgor4 + o computador novo
+     do pacote OFFICE do diretor), só ele. Interação física de verdade:
+     - a mão DIREITA no MOUSE: o mouse ANDA sobre a mesa (o objeto se desloca) e a mão vai junto (IK no próprio mouse), cliques rápidos;
+     - a mão ESQUERDA no TECLADO digitando (toques curtos e rápidos nas teclas);
+     - a cabeça acompanha a tela (olha de um ponto a outro, reage), a postura vai pra frente com a urgência.
+     Tela: o universo do ARG-14 do EP1 (código, ACESSANDO…, CARREGANDO %, e o alerta ACESSO EXTERNO DETECTADO piscando).
+     Planos: por cima do ombro · detalhe do mouse na mesa · close no rosto iluminado · a tela com o alerta. ?cam=… (inspeção) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:11.8}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from "../../lib/ps1.js";
+import * as F from "../../lib/filme.js";
+import * as E from "../../lib/ep1.js";
+import * as V from "../../lib/v4.js";
+import * as BK from "../../lib/bunker.js";
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, divisor: 3, cam: [0, 1, 1.75], alvo: [0, 1.02, 0], fundo: '#020604', nevoa: { cor: F.SOMBRA, perto: 3, longe: 11 }, luz: F.LUZ_SALA }), cena = S.scene;
+  const sala = await V.salaIgor4(cena), { I, Y, lamp, pc, vcr, est, rot } = sala; await E.computadorNovo(sala); BK.arrumarSala(cena, sala); const fichas = BK.pastaFichas(cena, Y);
+  // a pasta de fichas (mesma da sala) fica um palmo pra esquerda: no EP1 ela estava em cima do lugar do mouse — aqui o mouse ANDA, e a mão precisa aparecer
+  fichas.position.x -= .26; fichas.position.z += .12;
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...rot(...p)); S.camera.lookAt(...rot(...a)); S.camera.updateProjectionMatrix(); };
+  const suave = P.suave, h = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  // ── a TELA (canvas do próprio monitor): ARG-14 — código rolando, janelas, CARREGANDO, e o alerta
+  const tela = (t) => { const x = pc.ctx, W = pc.cv.width, H = pc.cv.height; x.fillStyle = '#021006'; x.fillRect(0, 0, W, H);
+    const rol = Math.floor(t * 14);
+    for (let j = 0; j < 12; j++) { const rr = P.rng(2000 + j + rol); let px = 3 + Math.floor(rr() * 3) * 4; x.fillStyle = j % 5 === 4 ? '#b9ffc9' : '#39ff6a'; const n = 2 + Math.floor(rr() * 5);
+      for (let k = 0; k < n; k++) { const L = 3 + Math.floor(rr() * 14); x.fillRect(px, 4 + j * 5, L, 2); px += L + 3; if (px > W - 8) break; } }
+    x.fillStyle = '#39ff6a'; x.font = `bold ${Math.floor(H * .13)}px monospace`; x.textAlign = 'left'; x.fillText('ARG-14', 3, H * .14);
+    // janelas que abrem e fecham (ele clica rápido)
+    const jan = Math.floor(t * 2.2); for (let k = 0; k < 2; k++) { const r = P.rng(300 + jan * 3 + k), wx = W * (.1 + r() * .45), wy = H * (.25 + r() * .3), ww = W * .4, wh = H * .25;
+      x.fillStyle = '#010a04'; x.fillRect(wx, wy, ww, wh); x.strokeStyle = '#39ff6a'; x.lineWidth = 1; x.strokeRect(wx + .5, wy + .5, ww - 1, wh - 1); x.fillStyle = '#39ff6a'; x.fillRect(wx + 2, wy + 2, ww * (.2 + r() * .6), 2); }
+    // CARREGANDO
+    const pc_ = Math.min(99, Math.floor(12 + t * 7.5)); x.fillStyle = '#010a04'; x.fillRect(W * .15, H * .78, W * .7, H * .12); x.strokeStyle = '#39ff6a'; x.strokeRect(W * .15 + .5, H * .78 + .5, W * .7 - 1, H * .12 - 1);
+    x.fillStyle = '#39ff6a'; x.fillRect(W * .15 + 2, H * .78 + 2, (W * .7 - 4) * pc_ / 100, H * .12 - 4);
+    // o ALERTA (a partir de 8,6 s): ACESSO EXTERNO DETECTADO, vermelho, piscando
+    if (t > 7.0 && Math.floor(t * 4) % 2 === 0) { x.fillStyle = '#c8140c'; x.fillRect(W * .06, H * .36, W * .88, H * .3); x.fillStyle = '#1a0000'; x.font = `bold ${Math.floor(H * .095)}px monospace`; x.textAlign = 'center';
+      x.fillText('ACESSO EXTERNO', W / 2, H * .5); x.fillText('DETECTADO', W / 2, H * .61); }
+    pc.tex.needsUpdate = true; };
+  // ── o MOUSE anda sobre a mesa (coordenadas locais do computador): movimentos rápidos e curtos, paradas, cliques
+  const M0 = pc.mouse.position.clone();
+  const alvosMouse = Array.from({ length: 30 }, (_, k) => [(h(k * 3.1) - .5) * .11, (h(k * 5.7) - .5) * .08]);
+  const posMouse = t => { const k = Math.floor(t * 2.6), f = t * 2.6 - k, a = alvosMouse[k % 30], b = alvosMouse[(k + 1) % 30], u = suave(0, .45, f); return [P.lerp(a[0], b[0], u), P.lerp(a[1], b[1], u)]; };
+  const clique = t => { const f = (t * 2.6) % 1; return f > .55 && f < .68 ? 1 : 0; };
+  // o MACRO da tela: um plano com a textura do monitor, preso na câmera, levemente curvo (CRT) + linhas de varredura
+  cena.add(S.camera);
+  const macro = new THREE.Mesh(new THREE.PlaneGeometry(.36, .27, 12, 8), new THREE.ShaderMaterial({ uniforms: { uT: { value: pc.tex } }, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; p.z -= 0.04 * (p.x * p.x + p.y * p.y) * 4.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+    fragmentShader: 'uniform sampler2D uT; varying vec2 vUv; void main(){ vec3 c = texture2D(uT, vUv).rgb; float l = 0.75 + 0.25 * sin(vUv.y * 900.0); vec2 d = vUv - 0.5; float v = 1.0 - dot(d, d) * 1.6; gl_FragColor = vec4(c * l * v * 1.25, 1.0); }' }));
+  macro.position.z = -.25; macro.renderOrder = 998; macro.visible = false; S.camera.add(macro);
+  S.update = TT => {
+    const t = TT;
+    tela(t); vcr.led(true); I.girar(1);
+    V.luzSalaVerde(sala, t + 20, S.camera);
+    // a mão direita: segue o MOUSE (que se move de verdade); o indicador clica
+    const [mx, mz] = posMouse(t); pc.mouse.position.set(M0.x + mx, M0.y, M0.z + mz); pc.updateMatrixWorld(true);
+    const MW = pc.MOUSE(), m = {};
+    // o alvo é o PULSO: recua do mouse em direção ao Igor (a palma fica em cima do mouse, os dedos nos botões)
+    I.obj.updateMatrixWorld(true); const ig = I.obj.getWorldPosition(new THREE.Vector3()), rec = ig.clone().sub(MW).setY(0).normalize();
+    m.R = MW.clone().addScaledVector(rec, .075).add(new THREE.Vector3(0, .05 - .006 * clique(t), 0)).toArray();
+    // a mão esquerda: digitando rápido (toques curtos em teclas diferentes)
+    const tk = Math.max(0, Math.sin(t * 26)) * .018, kx = .1 + .045 * Math.sin(Math.floor(t * 6.5) * 2.1);
+    m.L = rot(kx, Y + .075 + tk, .2); m.kL = 1;
+    m.poloR = rot(-.9, -.3, -.2); m.poloL = rot(.9, -.3, -.2); m.plana = true; m.extra = .04;
+    m.pegada = { R: { dedos: rot(0, -.45, 1), indice: rot(1, 0, 0) }, L: { dedos: rot(0, -.45, 1), indice: rot(-1, 0, 0) } };
+    // postura: vai pra frente (urgência); respiração mais rápida
+    m.inclina = .06 + .05 * suave(6, 9, t) + .01 * Math.sin(t * 4.2);
+    I.pose(t, m); I.animar(t, { boca: 0, pisca: (t % 2.3) > 2.18 ? 1 : 0 });
+    // a cabeça acompanha a TELA: olha um ponto, depois outro (saltos curtos, como olho lendo), e reage ao alerta
+    const olho = Math.floor(t * 1.6), dx = (h(olho * 2.3) - .5) * .22, dy = (h(olho * 4.1) - .5) * .12, u = suave(0, .18, (t * 1.6) % 1);
+    const dx0 = (h((olho - 1) * 2.3) - .5) * .22, dy0 = (h((olho - 1) * 4.1) - .5) * .12;
+    I.cabeca.rotation.y += P.lerp(dx0, dx, u); I.cabeca.rotation.x += .1 + P.lerp(dy0, dy, u) - .08 * suave(7.0, 7.3, t);
+    // luz: a tela pisca vermelho no alerta
+    const verm = t > 7.0 && Math.floor(t * 4) % 2 === 0 ? 1 : 0, tremor = .8 + .2 * Math.sin(t * 23) * Math.sin(t * 7);
+    const luzTela = { ...F.LUZ_SALA, keyDir: rot(0, .15, 1), keyCor: '#' + new THREE.Color(verm ? '#ff3a20' : '#39ff6a').multiplyScalar(tremor).getHexString(), fillDir: rot(-.6, .6, -.4), fillCor: verm ? '#3a0c08' : '#16321f', amb: verm ? '#24100c' : '#12241a' };
+    P.luz(luzTela); est.visible = true; lamp.visible = true;
+    // TRAILER v2 · 6 planos novos (cada vez mais curtos: a urgência)
+    macro.visible = t < 1.8;
+    if (t < 1.8) { cam([.42, 1.48, .92], [0, 1.38, 0], 33); macro.scale.setScalar(1.06 + .03 * t); }   // a TELA, macro: a própria imagem do monitor enche o quadro (fósforo, linhas de varredura)
+    else if (t < 4.0) cam([.42, 1.48, .92 - (t - 1.8) * .03], [0, 1.38, 0], 33);                                            // o ROSTO iluminado
+    else if (t < 5.6) { const mw = pc.MOUSE(); const u = P.suave(4.0, 5.6, t); S.camera.fov = 40 - 4 * u; S.camera.position.copy(mw).add(new THREE.Vector3(.35 - .04 * u, .27 - .03 * u, -.34 + .04 * u)); S.camera.lookAt(mw); S.camera.updateProjectionMatrix(); }   // a mão no MOUSE, de lado e de trás (de cima a mão tampava tudo)
+    else if (t < 7.0) { const kb = pc.tecladoNovo.getWorldPosition(new THREE.Vector3()); S.camera.fov = 40; S.camera.position.copy(kb).add(new THREE.Vector3(-.05, .3, .38)); S.camera.lookAt(kb.clone().add(new THREE.Vector3(.02, .02, 0))); S.camera.updateProjectionMatrix(); }   // os DEDOS no teclado
+    else if (t < 9.2) cam([-.82 + (t - 7) * .02, 1.42, -.45], [.05, Y + .3, .5], 36);                                      // por cima do ombro: o ALERTA
+    else { const u = P.suave(9.2, 11.8, t); cam([-1.3 - .15 * u, 1.35 + .1 * u, .5 + .1 * u], [-.04, Y + .24, .3], 48 + 4 * u); }                // a sala inteira VERMELHA
+  };
+};
+</script></body></html>

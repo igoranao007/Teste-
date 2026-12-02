@@ -1,0 +1,86 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v2 · A SALA DO IGOR DESTRUÍDA (02/12) — 3 planos novos em 4,5 s, a mesma sala da cena 84 (sem ninguém):
+     19 o monitor caído soltando FAÍSCAS e fumaça (0–1,4) · 20 PAPÉIS caindo no ar, na luz de emergência (1,4–2,6)
+     21 a ESTANTE ABRINDO SOZINHA, a luz verde vazando, poeira (2,6–4,5). Divisor 3. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:4.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as F from '../../lib/filme.js';
+import * as E from '../../lib/ep1.js';
+import * as BK from '../../lib/bunker.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, cam: [0, 1.6, 1.6], alvo: [0, 1.0, 0], fundo: '#020302', nevoa: { cor: '#060303', perto: 3, longe: 12 }, luz: F.LUZ_SALA, divisor: 3 }), cena = S.scene;
+  const B = await BK.montar(S), { sala, I, Y, pc, Ad, Gu } = B, { lamp } = sala;
+  for (const A of [Ad, Gu]) A.obj.visible = false; I.obj.visible = false;                       // NINGUÉM na sala
+  B.tombar(1.42); B.usarTerminal(false);                                                         // a cadeira caída (a mesma da cena 67)
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  // a PASSAGEM SECRETA (a mesma da cena 68): a estante correu, o vão está aberto; dentro, só um resto de verde (não revela o que tem)
+  const itens = cena.children.filter(o => o.position.x > .8 && o.position.x < 2.4 && Math.abs(o.position.z + 1.43) < .03);
+  const secreta = E.salaSecreta(cena, itens); secreta.abrir(0);
+  // um véu de escuridão logo atrás do vão: o verde aparece, o que tem lá dentro NÃO (só formas)
+  const veu = P.malha(new THREE.PlaneGeometry(1.7, 2.5), P.mat({ cor: '#000000', opac: .72, semLuz: true }), { pos: [1.42, 1.2, -1.95] }); cena.add(veu);
+  // o COMPUTADOR destruído: monitor tombado de lado na mesa, tela rachada; teclado torto; o mouse pendurado pelo fio fora da mesa
+  pc.monitor.rotation.z += 1.35; pc.monitor.rotation.y += .4; pc.monitor.position.y -= .12;
+  pc.tecladoNovo.rotation.y += .9; pc.tecladoNovo.position.x += .12; pc.tecladoNovo.rotation.z += .08;
+  pc.mouse.position.y -= .42; pc.mouse.position.x -= .18; pc.mouse.rotation.x = 1.2;
+  const telaRachada = t => { const x = pc.ctx, W = pc.cv.width, H = pc.cv.height; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    if (Math.floor(t * 9) % 4 !== 0) for (let k = 0; k < 90; k++) { const r = P.rng(Math.floor(t * 18) * 131 + k); x.fillStyle = `rgba(120,160,130,${.35 * r()})`; x.fillRect(r() * W | 0, r() * H | 0, 2, 1); }
+    x.strokeStyle = 'rgba(210,220,210,.55)'; x.lineWidth = 1; const r = P.rng(77); const cx = W * .62, cy = H * .38;
+    for (let k = 0; k < 9; k++) { x.beginPath(); x.moveTo(cx, cy); let px = cx, py = cy; const a = k / 9 * 6.28 + r(); for (let s = 0; s < 4; s++) { px += Math.cos(a + (r() - .5) * .8) * W * .09; py += Math.sin(a + (r() - .5) * .8) * H * .09; x.lineTo(px, py); } x.stroke(); }
+    pc.tex.needsUpdate = true; };
+  // PAPÉIS por todo lado (chão e mesa), LIVROS caídos perto das estantes, um copo quebrado
+  const papel = P.mat({ cor: '#c9c2aa', corVertice: true }), livroCor = ['#5a2a1e', '#1e3a2a', '#2a2a4a', '#6a5a2a'];
+  for (let k = 0; k < 46; k++) { const r = P.rng(8400 + k), na = k < 10, p = P.caixa(.21, .003, .29, papel, { pos: na ? [(r() - .5) * 1.1, Y + .006 + k * .001, (r() - .5) * .7] : [(r() - .5) * 4.6, .004 + k * .0004, -1.4 + r() * 4.2] });
+    p.rotation.set((r() - .5) * .1, r() * 6.3, (r() - .5) * .1); cena.add(p); }
+  for (let k = 0; k < 18; k++) { const r = P.rng(9100 + k), l = P.caixa(.16, .04 + r() * .03, .24, P.mat({ cor: livroCor[k % 4], corVertice: true }), { pos: [-1.9 + r() * 1.2 + (k > 11 ? 3.6 : 0), .03 + (k % 3) * .045, -1.25 + r() * .5] });
+    l.rotation.y = r() * 6.3; cena.add(l); }
+  // POEIRA no ar (desce devagar), na luz da emergência
+  const NP = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  cena.add(Object.assign(new THREE.Points(pg, new THREE.PointsMaterial({ size: .01, color: 0xb0a090, transparent: true, opacity: .5, depthWrite: false })), { frustumCulled: false }));
+  // FAÍSCAS (rajadas saindo do monitor) e FUMAÇA; PAPÉIS no ar; um sprite redondo e macio pra tudo
+  const bol = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  cena.updateMatrixWorld(true); let telaM = null; cena.traverse(o => { if (o.isMesh && o.material?.uniforms?.uMapa?.value === pc.tex) telaM = o; });
+  // a tela rachada vai JUNTO com o monitor tombado (presa na face dele), não flutuando onde a tela ficava em pé
+  const mm = cena.getObjectByName('computer_monitor'), qM = mm.getWorldQuaternion(new THREE.Quaternion()), bbM = new THREE.Box3().setFromObject(mm);
+  const NRM = new THREE.Vector3(0, 0, 1).applyQuaternion(qM), cM = bbM.getCenter(new THREE.Vector3()), szM = bbM.getSize(new THREE.Vector3());
+  const MON = cM.clone().addScaledVector(NRM, Math.abs(NRM.x) * szM.x / 2 + Math.abs(NRM.z) * szM.z / 2 + .006);
+  cena.attach(telaM); telaM.position.copy(MON); telaM.quaternion.copy(qM);
+  const NF = 140, fg = new THREE.BufferGeometry(), fp = new Float32Array(NF * 3); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3));
+  const fais = Object.assign(new THREE.Points(fg, new THREE.PointsMaterial({ size: .035, map: bol, color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), { frustumCulled: false }); cena.add(fais);
+  const NS = 40, sg = new THREE.BufferGeometry(), sp = new Float32Array(NS * 3); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const fumo = Object.assign(new THREE.Points(sg, new THREE.PointsMaterial({ size: .3, map: bol, color: 0x6a625a, transparent: true, opacity: .1, depthWrite: false })), { frustumCulled: false }); cena.add(fumo);
+  const RAJ = [.12, .55, .95, 1.25];
+  const papelV = P.mat({ cor: '#ece4cc', corVertice: true }), folhas = []; for (let k = 0; k < 24; k++) { const r = P.rng(5100 + k), f = P.caixa(.21, .003, .29, papelV); f.userData = { x: -.9 + r() * 1.8, z: -.2 + r() * 1.6, y0: 1.45 + r() * 1.15, v: .22 + r() * .16, ph: r() * 6, w: 1.5 + r() * 1.5 }; cena.add(f); folhas.push(f); }
+  const flash = P.malha(new THREE.PlaneGeometry(1, 1), P.mat({ cor: '#ffe0a0', opac: 0, aditivo: true, semLuz: true })); cena.add(flash);
+  S.update = t => {
+    const kA = P.suave(2.75, 4.3, t); secreta.abrir(kA); telaRachada(t); secreta.atualizar(t, .05 + .4 * kA); veu.visible = kA > .05;
+    let fl = 0;
+    for (let i = 0; i < NF; i++) { const r = P.rng(i * 31 + 7), b = RAJ[i % RAJ.length], dt = t - b - r() * .06;
+      if (dt < 0 || dt > .55 || t > 1.45) { fp[i * 3 + 1] = -9; continue; }
+      const sN = .6 + r() * 1.4, vx = NRM.x * sN + (r() - .5) * 1.2, vy = .3 + r() * 1.4, vz = NRM.z * sN + (r() - .5) * 1.2; fp[i * 3] = MON.x + NRM.x * .03 + vx * dt; fp[i * 3 + 1] = MON.y + vy * dt - 4.9 * dt * dt; fp[i * 3 + 2] = MON.z + NRM.z * .03 + vz * dt;
+      if (dt < .08) fl = Math.max(fl, 1 - dt / .08); }
+    fg.attributes.position.needsUpdate = true;
+    for (let i = 0; i < NS; i++) { const r = P.rng(i * 13 + 2), u = (t * .25 + r()) % 1; sp[i * 3] = MON.x + (r() - .5) * .2 + u * .15; sp[i * 3 + 1] = MON.y + u * .9; sp[i * 3 + 2] = MON.z + (r() - .5) * .2; }
+    sg.attributes.position.needsUpdate = true; fumo.material.opacity = .1 * (1 - P.suave(1.2, 1.4, t));
+    for (const f of folhas) { const d = f.userData, y = d.y0 - d.v * (t - 1.4); f.position.set(d.x + .18 * Math.sin(t * d.w + d.ph), Math.max(.01, y), d.z + .1 * Math.cos(t * d.w * .7 + d.ph));
+      f.rotation.set(.6 * Math.sin(t * d.w + d.ph), t * .8 + d.ph, .5 * Math.cos(t * d.w * 1.3 + d.ph)); f.visible = t > 1.3 && t < 2.7; } lamp.visible = true; lamp.rotation.z = .08 * Math.sin(t * 1.1);
+    for (let i = 0; i < NP; i++) { const r = P.rng(i * 17 + 3); pp[i * 3] = (r() - .5) * 4.5 + .05 * Math.sin(t * .4 + i); pp[i * 3 + 1] = (2.6 - ((r() * 2.6 + t * .05) % 2.6)); pp[i * 3 + 2] = -1.5 + r() * 4.5; }
+    pg.attributes.position.needsUpdate = true;
+    // só a luz de EMERGÊNCIA: vermelha, girando devagar (como na 67/68) + o resto de verde da passagem
+    const gira = .5 + .5 * Math.sin(t * 2.2), red = new THREE.Color('#ff2a12').multiplyScalar(.25 + .75 * gira);
+    P.luz({ keyDir: [Math.sin(t * 2.2), .45, Math.cos(t * 2.2)], keyCor: '#' + red.getHexString(), fillDir: [.6, .3, -1], fillCor: '#0c2a14', amb: '#1a0a08' });
+    const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+    if (t < 1.4) { const u = P.suave(0, 1.4, t); cam([MON.x + NRM.x * .75 - .25 + .06 * u, MON.y + .24, MON.z + NRM.z * .75 + .25 * u], [MON.x, MON.y - .05, MON.z], 44 - 4 * u);              // 19 · FAÍSCAS
+      P.luz({ keyDir: [.3, .6, .8], keyCor: '#' + new THREE.Color('#ffb040').multiplyScalar(.06 + .55 * fl).getHexString(), fillDir: [Math.sin(t * 2.2), .45, Math.cos(t * 2.2)], fillCor: '#802010', amb: '#1a0a08' }); }
+    else if (t < 2.6) { const u = P.suave(1.4, 2.6, t); cam([-.1, 1.1 - .1 * u, 1.95], [.0, 1.05 - .15 * u, -.6], 50);
+      P.luz({ keyDir: [.2, .6, 1], keyCor: '#' + new THREE.Color('#ff3a1a').multiplyScalar(.35 + .5 * (.5 + .5 * Math.sin(t * 2.2))).getHexString(), fillDir: [-.4, .3, -1], fillCor: '#1a3a24', amb: '#1e0e0a' }); }                                         // 20 · PAPÉIS no ar
+    else { const u = P.suave(2.6, 4.5, t); cam([.05 + .15 * u, 1.4, 1.5 - .35 * u], [1.42, 1.1, -1.7], 48 - 6 * u);                                                   // 21 · a ESTANTE abrindo sozinha
+      P.luz({ keyDir: [Math.sin(t * 2.2), .45, Math.cos(t * 2.2)], keyCor: '#' + new THREE.Color('#ff2a12').multiplyScalar(.2 + .4 * (.5 + .5 * Math.sin(t * 2.2))).getHexString(), fillDir: [-.4, .3, 1], fillCor: '#' + new THREE.Color('#2aa050').multiplyScalar(.15 + .6 * kA).getHexString(), amb: '#120a08' }); }
+    flash.position.copy(S.camera.position).add(new THREE.Vector3(0, 0, -1).applyQuaternion(S.camera.quaternion).multiplyScalar(.3)); flash.quaternion.copy(S.camera.quaternion); flash.scale.setScalar(.6); flash.material.uniforms.uOpac.value = t < 1.4 ? .25 * fl : 0;
+  };
+};
+</script></body></html>

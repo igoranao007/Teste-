@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v2 · ABERTURA (02/12) — 4 planos novos em 7,5 s (pesquisa: a abertura apresenta lugar e estilo "em 10 segundos ou menos"):
+     1 AÉREA (0–2,8): a estrada no meio da mata, o farol do carro, a câmera descendo · 2 a RODA girando na terra, rente ao chão, poeira (2,8–4,6)
+     3 DENTRO: as mãos no volante, o painel (4,6–6,2) · 4 DE FRENTE: o carro vem e o farol ESTOURA em branco (6,2–7,5).
+     Cenário/carro/personagens ORIGINAIS (cena 41). Resolução interna maior (divisor 3). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:7.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as V from '../../lib/v4.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = F.noite({ fov: 40, perto: 8, longe: 60, divisor: 3, luz: { keyDir: [.2, .8, .6], keyCor: '#a8cdb2', amb: '#1a2e20', fillCor: '#1c5a30' } }), cena = S.scene, R = P.rng(4);
+  const ext = new THREE.Group(), int = new THREE.Group(); cena.add(ext, int);
+  ext.add(A.chaoA({ w: 260, d: 90, seg: 90, mapa: F.TEX.capim(), rep: [80, 28], z: -6 }));
+  ext.add(A.chaoA({ w: 260, d: 7.5, seg: 70, mapa: F.TEX.terra(), rep: [70, 2], y: .02 }));
+  const g1 = new THREE.Group(); ext.add(g1); F.mata(g1, R, { x0: -60, x1: 160, z0: -7, z1: -40, n: 170, h: 6 }); F.mata(g1, R, { x0: -60, x1: 160, z0: 6, z1: 32, n: 90, h: 5 });
+  const postes = [-30, -6, 18, 42, 66, 90, 114].map(x => F.posteVerde(x, -9.5, { rot: Math.PI / 2 })); postes.forEach(p => ext.add(p));
+  A.assar(ext, postes.map(p => p.luz()), '#1b3524');
+  const sup = new THREE.Group(); ext.add(sup); const car = await F.carro(); car.rotation.y = Math.PI / 2; sup.add(car);
+  const D = await V.carroComDupla(int); int.position.set(0, -50, 0);
+  const flare = P.malha(new THREE.PlaneGeometry(1, 1), P.mat({ cor: '#fff4d0', opac: 0, aditivo: true, semLuz: true })); cena.add(flare);
+  // poeira levantada pela roda (pontos que ficam pra trás e caem)
+  const NP = 160, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const poeira = new THREE.Points(pg, new THREE.PointsMaterial({ size: .05, color: 0x8a8a70, transparent: true, opacity: .45, depthWrite: false })); poeira.frustumCulled = false; ext.add(poeira);
+  const V0 = 8.4, xDe = t => -20 + t * V0;
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  S.update = t => {
+    const x = xDe(t);
+    const b1 = Math.sin(x * 2.1) * .012 + Math.sin(x * 5.3 + 1) * .006, b2 = Math.sin((x - 2.6) * 2.1) * .012 + Math.sin((x - 2.6) * 5.3 + 1) * .006;
+    sup.position.set(x, .02 + (b1 + b2) * .5, .4); sup.rotation.z = (b1 - b2) * .9; car.rodar(x + 20); car.luzes?.(1);
+    for (let i = 0; i < NP; i++) { const r = P.rng(i * 7 + 1), u = ((t * 2.2 + r()) % 1); pp[i * 3] = x - 1.3 - u * 2.2 + (r() - .5) * .3; pp[i * 3 + 1] = .05 + u * .55 * r() - u * u * .3; pp[i * 3 + 2] = .4 + (r() - .5) * 1.6; }
+    pg.attributes.position.needsUpdate = true;
+    const dentro = t >= 4.6 && t < 6.2; ext.visible = !dentro; int.visible = dentro; int.position.y = dentro ? 0 : -50;
+    let fk = 0;
+    if (t < 2.8) { const u = P.suave(0, 2.8, t);                                                     // 1 · AÉREA
+      P.nevoa({ perto: 12, longe: 70 }); cam([x - 14 + 4 * u, 22 - 7 * u, 16 - 5 * u], [x + 2, 0, .4], 42); }
+    else if (t < 4.6) { P.nevoa({ perto: 8, longe: 40 });                                           // 2 · a RODA na terra (rente ao chão, acompanhando)
+      P.luz({ keyDir: [.3, .5, .8], keyCor: '#bcd8c4', amb: '#2a4434', fillCor: '#2a6a40' }); cam([x + .45, .4, 3.0], [x - .95, .35, 1.1], 40); }
+    else if (t < 6.2) { const u = P.suave(4.6, 6.2, t);                                              // 3 · DENTRO: mãos no volante, o painel
+      P.nevoa({ perto: 3, longe: 22 }); P.luz({ keyDir: [.2, .4, 1], keyCor: '#b8dcc2', fillDir: [-.2, -.3, .9], fillCor: '#2f9a50', amb: '#35503d' });
+      D.atualizar(t, { giro: .05 * Math.sin(t * 1.3) }); cam([.2, 1.25, .05], [.35 + .01 * u, .86, .5], 50 - 2 * u); }
+    else { P.nevoa({ perto: 8, longe: 40 });                                                         // 4 · DE FRENTE: o farol estoura
+      cam([xDe(7.6) + 7.5, .6, .35], [x + 1.6, .72, .4], 36); fk = P.suave(6.7, 7.45, t); }
+    if (!dentro && (t < 2.8 || t >= 6.2)) P.luz({ keyDir: [.2, .8, .6], keyCor: '#a8cdb2', amb: '#1a2e20', fillCor: '#1c5a30' });
+    flare.position.copy(S.camera.position).add(new THREE.Vector3(0, 0, -1).applyQuaternion(S.camera.quaternion).multiplyScalar(.3)); flare.quaternion.copy(S.camera.quaternion); flare.scale.setScalar(.6); flare.material.uniforms.uOpac.value = fk;
+    for (const p of postes) P.encarar(p.halo, S.camera), p.halo.quaternion.premultiply(p.getWorldQuaternion(new THREE.Quaternion()).invert());
+  };
+};
+</script></body></html>

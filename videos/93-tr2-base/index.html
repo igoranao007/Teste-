@@ -1,0 +1,88 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v2 · A BASE DO DOM ABANDONADA (02/12): o mesmo cenário vazio da cena 83 (alerta de Casmiron no telão) com 4 PLANOS NOVOS que fazem
+     perguntas: a luz do teto PISCANDO e a câmera avançando · uma CADEIRA GIRATÓRIA ainda girando (alguém acabou de sair) · um CAFÉ ainda
+     soltando VAPOR · o telão de perto: ALVO LOCALIZADO. -->
+<!-- TRAILER OFICIAL · CENA 04 · A BASE DO DOM ABANDONADA (01/12). O cenário ORIGINAL da cena 70 (lib/basedom2.js), COMPLETAMENTE VAZIO:
+     ninguém (Dom, Oliveira e Luan escondidos), a parede de monitores DESLIGADA (telas pretas, um ou outro com chiado morrendo), as luzes do
+     teto quase apagadas, papéis no chão, uma cadeira caída, um copo virado. A ÚNICA coisa que continua funcionando: o ALERTA de Casmiron
+     no telão (o MESMO desenho da cena 70: "ILHA DE BARLOTH · CASMIRON (CAPITAL) · ALVO LOCALIZADO", a mira pulsando) — ele ilumina a sala.
+     A câmera atravessa a sala vazia devagar até o telão (a ausência das pessoas). ?cam=… (inspeção) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:7.0}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as BD from '../../lib/basedom2.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, divisor: 3, cam: [0, 1.8, 4], alvo: [0, 1.2, -2], fundo: '#000', nevoa: { cor: '#020203', perto: 3.5, longe: 11 },
+    luz: { keyDir: [.1, .3, -1], keyCor: '#3a2e18', fillDir: [0, .3, -1], fillCor: '#0a1216', amb: '#060607' } }), cena = S.scene;
+  S.camera.near = .03;
+  const K = await BD.montar(S, { dom: 'dom_v3', oliveira: 'oliveira_v3', luan: 'luan_v3' }), { Dom, Ol, Lu, telao, telas } = K;
+  for (const A of [Dom, Ol, Lu]) A.obj.visible = false;                                        // A BASE ESTÁ VAZIA
+  const R = 'material/producao/minisserie/referencia/', MAPA = await M.imagem(R + 'logo_star_comics.png').catch(() => null), CASM = [1690 / 2048, 742 / 1536];
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z), suave = P.suave;
+  // o TELÃO: o mesmo alerta da cena 70 (cópia fiel do desenho), com a imagem tremendo de leve (o sinal ainda chega)
+  const telaoDesenha = t => { const x = telao.x, W = 320, H = 180; x.fillStyle = '#020506'; x.fillRect(0, 0, W, H);
+    if (MAPA) { const z = 3.2, bw = W * .95, bh = bw * .75; x.globalAlpha = .75; x.drawImage(MAPA, W / 2 - CASM[0] * bw * z, H / 2 + 6 - CASM[1] * bh * z, bw * z, bh * z); x.globalAlpha = 1; }
+    x.strokeStyle = 'rgba(242,200,90,.22)'; for (let gx = 0; gx < W; gx += 20) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); } for (let gy = 0; gy < H; gy += 20) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+    const cx = W / 2, cy = H / 2 + 6; x.strokeStyle = '#f2c85a'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 14 + 2 * Math.sin(t * 3), 0, 7); x.stroke();
+    x.beginPath(); x.moveTo(cx - 30, cy); x.lineTo(cx - 18, cy); x.moveTo(cx + 18, cy); x.lineTo(cx + 30, cy); x.moveTo(cx, cy - 30); x.lineTo(cx, cy - 18); x.moveTo(cx, cy + 18); x.lineTo(cx, cy + 30); x.stroke(); x.lineWidth = 1;
+    x.fillStyle = '#ffd86a'; x.font = 'bold 11px monospace'; x.textAlign = 'left'; x.fillText('CASMIRON CITY', cx + 22, cy - 14);
+    x.fillStyle = 'rgba(0,0,0,.65)'; x.fillRect(0, 0, W, 18); x.fillRect(0, H - 16, W, 16);
+    x.fillStyle = '#f2c85a'; x.font = 'bold 10px monospace'; x.fillText('ILHA DE BARLOTH · CASMIRON (CAPITAL)', 6, 12); x.textAlign = 'right'; x.fillText('ALVO LOCALIZADO', W - 6, 12);
+    x.textAlign = 'left'; x.fillStyle = '#c9a24a'; x.font = '9px monospace'; x.fillText('LAT 41°07\'N  LON 12°53\'L  ·  SINAL: TRAVADO', 6, H - 5);
+    for (let y = 0; y < H; y += 2) { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, y, W, 1); }
+    if (Math.floor(t * 7) % 9 === 0) { const yy = (t * 400) % H; x.fillStyle = 'rgba(255,220,140,.12)'; x.fillRect(0, yy, W, 6); }   // uma faixa de interferência de vez em quando
+    telao.tex.needsUpdate = true; };
+  // os monitores: DESLIGADOS (preto); dois ainda com chiado, morrendo
+  const monitores = t => telas.forEach((tl, i) => { const x = tl.x; x.fillStyle = '#000'; x.fillRect(0, 0, 64, 48);
+    if (i % 5 === 2 && Math.sin(t * 3 + i) > .2) { for (let k = 0; k < 120; k++) { const r = P.rng(i * 999 + Math.floor(t * 24) * 7 + k); x.fillStyle = `rgba(160,170,160,${.25 * r()})`; x.fillRect(r() * 64 | 0, r() * 48 | 0, 2, 1); } }
+    tl.tex.needsUpdate = true; });
+  // abandonada: papéis espalhados pelo chão, uma cadeira caída, um copo virado (perto da mesa do Dom)
+  const papel = P.mat({ cor: '#b9b29a', corVertice: true });
+  for (let k = 0; k < 26; k++) { const r = P.rng(4400 + k), p = P.caixa(.21, .003, .29, papel, { pos: [(r() - .5) * 4.2, .004 + k * .0005, -1.2 - r() * 3.4] }); p.rotation.y = r() * 6.3; cena.add(p); }
+  const cad = new THREE.Group(); cad.position.set(1.15, 0, -2.2); cad.rotation.set(0, .7, Math.PI / 2 - .05); cena.add(cad);
+  const madeira = P.mat({ cor: '#2b2520', corVertice: true });
+  cad.add(P.caixa(.42, .04, .42, madeira, { pos: [0, .45, 0] }), P.caixa(.42, .5, .04, madeira, { pos: [0, .72, -.19] }));
+  for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) cad.add(P.caixa(.035, .45, .035, madeira, { pos: [a, .22, b] }));
+  const copo = P.cilindro(.035, .03, .1, P.mat({ cor: '#9aa2a0' }), { seg: 8, pos: [-.6, .035, -2.0] }); copo.rotation.z = Math.PI / 2; cena.add(copo);
+  // a CADEIRA GIRATÓRIA (base de 5 pés, coluna, assento, encosto) — ainda girando, desacelerando
+  const CG = new THREE.Group(); CG.position.set(1.55, 0, -1.15); cena.add(CG); const preto = P.mat({ cor: '#2a2a2e', corVertice: true }), estof = P.mat({ cor: '#3e444c', corVertice: true });
+  for (let k = 0; k < 5; k++) { const p = P.caixa(.32, .04, .05, preto, { pos: [.16, .07, 0] }); const g = new THREE.Group(); g.rotation.y = k / 5 * Math.PI * 2; g.add(p); CG.add(g); }
+  CG.add(P.cilindro(.03, .03, .38, preto, { seg: 8, pos: [0, .27, 0] }));
+  const giro = new THREE.Group(); giro.position.y = .47; CG.add(giro); giro.add(P.caixa(.46, .08, .44, estof, { pos: [0, 0, 0] }), P.caixa(.44, .52, .07, estof, { pos: [0, .3, -.2] }));
+  // o CAFÉ: copo na mesa, ainda quente (o vapor sobe e se desfaz)
+  const COPO = new THREE.Vector3(.72, .755, -1.75);
+  cena.add(P.cilindro(.04, .033, .1, P.mat({ cor: '#d8d2c2', corVertice: true }), { seg: 10, pos: [COPO.x, COPO.y + .05, COPO.z] }), P.cilindro(.036, .036, .004, P.mat({ cor: '#2a1608' }), { seg: 10, pos: [COPO.x, COPO.y + .093, COPO.z] }));
+  const NV = 90, vg = new THREE.BufferGeometry(), vp = new Float32Array(NV * 3); vg.setAttribute('position', new THREE.BufferAttribute(vp, 3));
+  const bol = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const vapor = new THREE.Points(vg, new THREE.PointsMaterial({ size: .05, map: bol, color: 0xd8d0c0, transparent: true, opacity: .16, depthWrite: false })); vapor.frustumCulled = false; cena.add(vapor);
+  // a luz do teto que FALHA (uma lâmpada de grade que acende e apaga)
+  const lampF = P.mat({ cor: '#e8f0e0', semLuz: true }); cena.add(P.caixa(.9, .05, .18, lampF, { pos: [.2, 2.9, -1.0] }));
+  // poeira suspensa na luz do telão
+  const NP = 220, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const poeira = new THREE.Points(pg, new THREE.PointsMaterial({ size: .012, color: 0xc9a060, transparent: true, opacity: .55, depthWrite: false })); poeira.frustumCulled = false; cena.add(poeira);
+  S.update = t => {
+    telaoDesenha(t); monitores(t);
+    giro.rotation.y = 1.0 + 1.9 * (1 - Math.exp(-1.6 * Math.max(0, t - 2.2)));                     // girando cada vez mais devagar
+    for (let i = 0; i < NV; i++) { const r = P.rng(i * 5 + 3), u = ((t * .5 + r()) % 1); vp[i * 3] = COPO.x + .015 * Math.sin(u * 9 + i) + (r() - .5) * .02 * u; vp[i * 3 + 1] = COPO.y + .1 + u * .28; vp[i * 3 + 2] = COPO.z + .015 * Math.cos(u * 7 + i); }
+    vg.attributes.position.needsUpdate = true;
+    const falha = (Math.floor(t * 11) % 7 === 0 || Math.floor(t * 5.3) % 9 === 0) ? .08 : 1; lampF.uniforms.uCor.value.set('#e8f0e0').multiplyScalar(falha);
+    for (let i = 0; i < NP; i++) { const r = P.rng(i * 13 + 7); pp[i * 3] = (r() - .5) * 4 + .08 * Math.sin(t * .3 + i); pp[i * 3 + 1] = .3 + r() * 2.4 + .05 * Math.sin(t * .2 + i * 2); pp[i * 3 + 2] = -1 - r() * 4; }
+    pg.attributes.position.needsUpdate = true;
+    // a luz: o TELÃO (dourado, pulsando com a mira) é quase a única fonte; um resto de luz fria de emergência
+    const pul = .75 + .25 * Math.sin(t * 3) + (Math.floor(t * 7) % 9 === 0 ? .15 : 0);
+    P.luz({ keyDir: [0, .35, -1], keyCor: '#' + new THREE.Color('#b08a40').multiplyScalar(pul).getHexString(), fillDir: [.2, 1, .2], fillCor: '#' + new THREE.Color('#5a6a62').multiplyScalar(falha).getHexString(), amb: '#16161a' });
+    // a câmera atravessa a sala vazia, devagar, até o telão (o teaser: um movimento só, sem corte)
+    const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+    if (t < 2.2) { const u = suave(0, 2.2, t); cam([2.4 - .9 * u, 1.1, 1.4 - .9 * u], [.2, 1.3, -3.0], 54); }                                     // a sala vazia, a luz falhando
+    else if (t < 3.8) { const u = suave(2.2, 3.8, t); cam([2.8 - .12 * u, .9, -.05 - .08 * u], [1.55, .52, -1.15], 46 - 4 * u);
+      P.luz({ keyDir: [.7, .5, .6], keyCor: '#' + new THREE.Color('#9a8a6a').multiplyScalar(falha).getHexString(), fillDir: [0, .35, -1], fillCor: '#6a5428', amb: '#1c1c22' }); }                 // a CADEIRA ainda girando
+    else if (t < 5.2) { const u = suave(3.8, 5.2, t); cam([COPO.x + .32 - .06 * u, COPO.y + .2, COPO.z + .34 - .06 * u], [COPO.x, COPO.y + .12, COPO.z], 40); }   // o CAFÉ ainda quente
+    else { const u = suave(5.2, 7.0, t); cam([.1, 1.7, -1.1 - .6 * u], [0, 1.8, -3.9], 44 - 14 * u); }                                            // o TELÃO: ALVO LOCALIZADO
+  };
+};
+</script></body></html>
