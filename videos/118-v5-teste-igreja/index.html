@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (não vai pro trailer): a igreja matriz nova (lib/igreja.js) sozinha, pra conferir arquitetura, escala e materiais. ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:1}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as IGR from '../../lib/igreja.js';
+import * as SA from '../../lib/santa.js';
+import * as M from '../../lib/modelo.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 45, cam: [26, 10, 40], alvo: [0, 10, -15], fundo: '#8a9aaa', divisor: 3, nevoa: { cor: '#9aa8b8', perto: 120, longe: 400 },
+    luz: { keyDir: [-.5, .7, .4], keyCor: '#d8d0c0', amb: '#6a7078', fillCor: '#7a8aa0', fillDir: [.4, .3, -.8] } }), cena = S.scene;
+  const ch = A.chaoA({ w: 200, d: 200, seg: 20, mapa: P.TEX.concreto({ cor: '#8a8478', junta: '#6a655c' }), rep: [80, 80] }); cena.add(ch);
+  const IG = await IGR.matriz(cena, { x: 0, z: 0 });
+  const VI = await SA.vitral({ raio: 1.25 }); VI.oculo = IG.oculo; IG.oculo.add(VI.malha); VI.malha.position.z = .12; VI.brilho(.9);
+  // gente pra escala: um civil de 1,75 m na escadaria
+  const m = await M.carregar('material/modelos/itch/trailer4/civis/Character_05.glb'); m.obj.position.set(3, .54, 4); cena.add(m.obj);
+};
+</script></body></html>

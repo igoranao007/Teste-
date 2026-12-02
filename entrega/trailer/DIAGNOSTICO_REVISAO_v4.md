@@ -51,3 +51,7 @@ País/território: **Ilha de Barloth**. Nenhuma outra cidade aparece com destaqu
 ## 5. Dúvidas para o diretor (não invento)
 1. **As 2 músicas:** qual era a "versão inicial com duas músicas"? Nenhuma versão no projeto teve exatamente duas: v1/v2 usaram a trilha do teaser de Backrooms (sem licença para publicar); v3, trilha sintetizada; v4, cinco faixas.
 2. **Província ou estado?** O mapa diz "Capital estadual"; os documentos dizem "província".
+
+## 6. Decisões do diretor (2/12)
+- **Duas músicas:** escolher entre as licenciadas → Música 1 (abertura, cidades, vida antes): **"Post-Dream" (Crowshade, CC BY 4.0)**; Música 2 (guerra até o encerramento): **"Doom Approaches" (Svirls, CC BY)**. Efeitos sonoros continuam (não são música).
+- **Letreiros:** "CIDADE / PROVÍNCIA DE ..." → SANTA CLARISSA / PROVÍNCIA DE SANTA BARBARA · CRUZ FORMOSA / PROVÍNCIA DE ST. ALBANS · MONTE CALVÁRIO / PROVÍNCIA DE AURUM PORT · AULTON / PROVÍNCIA DE CASMIRON.

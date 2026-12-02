@@ -1,0 +1,108 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v4 · SANTA CLARISSA — BLOCKOUT (Documento Mestre, etapa C). Uma cidade dos ANOS 90: rua comercial de 2 faixas com calçada e
+     meio-fio (Downtown MegaKit), prédios de tijolo e lojas PSX encostados, mobiliário urbano (orelhão, banca, semáforo, poste, hidrante),
+     carros dos anos 80/90; no fim da rua, a PRAÇA com a igreja histórica (patrimônio). Ainda SEM destruição (etapa E).
+     Plano (Doc §4.1): geral da cidade → aproxima da igreja → fogo refletindo nas fachadas → termina na rua comercial. ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:18}; window.ABERTURA = new URLSearchParams(location.search).get('modo') === 'abertura'; if (ABERTURA) VIDEO.dur = 12;</script>
+<!-- ?modo=abertura (videos/117-v4-abertura): a MESMA cidade ANTES — de dia (céu PSX Daysky, enviado pelo diretor), intacta, sem fogo;
+     a câmera desce devagar sobre os telhados; no fim, o PRIMEIRO ESTRONDO no horizonte (clarão + fogo), onde entra o corte. -->
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as CI from '../../lib/cidade.js';
+import * as SA from '../../lib/santa.js';
+import * as GU from '../../lib/guerra.js';
+import * as IGR from '../../lib/igreja.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 42, cam: [30, 30, 60], alvo: [0, 0, -40], fundo: '#3a3436', divisor: 3, nevoa: { cor: '#5a4c46', perto: 40, longe: 260 },
+    luz: { keyDir: [-.4, .6, .5], keyCor: '#a89484', amb: '#403a3c', fillCor: '#6a4030', fillDir: [.3, .2, -1] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();   // near maior: sem z-fighting entre praça e chão de longe
+  const CEU = RU.ceu(cena, ['#9a6a4a', '#6a5650', '#3a3438', '#202024'], 600);
+  if (ABERTURA) { P.luz({ keyDir: [-.5, .7, .4], keyCor: '#d8d0c0', amb: '#6a7078', fillCor: '#7a8aa0', fillDir: [.4, .3, -.8] }); P.nevoa({ cor: '#9aa8b8', perto: 80, longe: 420 });
+    const img = await M.imagem('material/modelos/usuario/trailer4/PSX_Daysky_HDRI/daysky_1024.jpg'); const tx = new THREE.Texture(img); tx.needsUpdate = true; tx.colorSpace = THREE.NoColorSpace;
+    tx.magFilter = THREE.NearestFilter; CEU.material = new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false }); CEU.geometry = new THREE.SphereGeometry(600, 32, 16); }
+  // chão da cidade: concreto com juntas (terrenos, pátios, estacionamentos), não grama
+  { const ch = A.chaoA({ w: 700, d: 700, seg: 70, mapa: P.TEX.concreto({ cor: '#6e6b66', junta: '#55524e' }), rep: [175, 175] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .35, '#3a3836'); }
+  const C = CI.cidade(cena, { semente: 7 });
+  // GRADE de quarteirões (Doc §5: montar o quarteirão primeiro). A RUA COMERCIAL é a linha x = 0, que desce até a PRAÇA da igreja;
+  // a transversal em z = −42.3 também é de comércio. O resto são quarteirões residenciais/escritórios de tijolo, com pátio no miolo.
+  const XS = [-132, -66, 0, 66, 132], ZS = [138, 78, 18, -42.3, -102.6, -162.9, -223.2];
+  const lojas = ['psx:Corner_Bodega', 'psx:Corner_Laundromat', 'psx:Corner_Pawn_Shop', 'psx:Rusty_Corner_Diner', 'psx:Corner_Smoke_Shop', 'psx:Neon_After_Dark', 'psx:Butthole_Readjustment_Center', 'psx:Green_Corner_Dispensary', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'downtown:Building_Small_1', 'downtown:Building_Medium_2_001'];
+  const fundo = ['downtown:Building_Large_2', 'downtown:Building_Medium_2_001', 'downtown:Building_Small_1', 'psx:Rooftop_Tenement', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'psx:Industrial_Cold_Storage', 'psx:Rusty_Backstreet_Clinic', 'psx:Corner_Laundromat'];
+  const PRACA = (i, j) => j === 4 && (i === 1 || i === 2);
+  await C.grade({ xs: XS, zs: ZS, lista: fundo, vazio: PRACA, listaDa: (e, v) => (e === 'z' && v === 0) || (e === 'x' && v === -42.3) ? lojas : null,
+    semRua: (e, v, a, b) => e === 'z' && v === 0 && b === -162.9 });
+  // a PRAÇA no fim da rua comercial, calçada de pedra clara, com a IGREJA histórica de frente pra rua
+  { const pr = A.chaoA({ w: 107.6, d: 47.9, seg: 20, mapa: P.TEX.concreto({ cor: '#8a8478', junta: '#6a655c' }), rep: [54, 24] }); pr.position.set(0, .04, -132.75); cena.add(pr); }
+  // a praça é cercada de fachadas viradas pra ela (fundo e laterais), como um largo de centro histórico
+  await C.ladoDaRua({ x0: -156.7, z0: -59.8, comp: 119.6, lado: -1, eixo: 'x', lista: fundo });
+  await C.ladoDaRua({ x0: -59.8, z0: -108.8, comp: 47.9, lado: -1, lista: lojas }); await C.ladoDaRua({ x0: 59.8, z0: -108.8, comp: 47.9, lado: 1, lista: lojas });
+  // a IGREJA MATRIZ (revisão V5, Diretiva §3): construída em lib/igreja.js — fachada com duas torres, nave com laterais, telhado,
+  // capela-mor; a frente do adro em z = −114,7, de frente pra rua comercial
+  const IG = await IGR.matriz(cena, { x: 0, z: -118, esc: .9, NL: 30 });
+  const ig = { obj: IG.grupo };
+  // a PRAÇA vestida: a ESTÁTUA da santa (a da bandeira de Santa Barbara, Doc: confirmado pelo diretor) quebrada no meio da praça,
+  // o VITRAL na rosácea da igreja, árvores nos canteiros, bancos e postes
+  // a PRAÇA DA MATRIZ (Diretiva §3.2): a igreja no meio; na ala oeste o CORETO com bancos em volta; na ala leste o MONUMENTO da santa
+  // (a estátua da bandeira A) num canteiro; fileiras de árvores nas bordas, postes, uma banca de jornal, caminhos livres pra circular
+  const EST = await SA.estatua(cena, { x: 30, z: -122, rot: -.35, quebrada: !ABERTURA });
+  const VI = await SA.vitral({ raio: 1.25 }); IG.oculo.add(VI.malha); VI.malha.position.z = .12; VI.brilho(1);
+  const COR = await IGR.coreto(cena, { x: -31, z: -130, rot: Math.PI / 2 });
+  { const canteiro = A.chaoA({ w: 9, d: 9, seg: 3, mapa: F.TEX.capim(), rep: [3, 3] }); canteiro.position.set(30, .06, -122); cena.add(canteiro); }
+  const ARVP = ['rw:Vegetation/Trees/Oak_A.glb', 'rw:Vegetation/Trees/Oak_B.glb', 'rw:Vegetation/Trees/Birch_A.glb', 'rw:Vegetation/Trees/Oak_C.glb'];
+  let ia = 0; for (const s of [-1, 1]) { for (let z = -116; z >= -152; z -= 9) await C.poe(ARVP[ia++ % 4], { x: s * 49, z, alt: 9 + (ia % 3) * 1.2, rot: ia * 1.7, centro: true });
+    for (const x of [18, 42]) await C.poe(ARVP[ia++ % 4], { x: s * x, z: -112.5, alt: 8.5 + (ia % 3), rot: ia, centro: true }); }
+  for (const [x, z, r] of [[-31, -122.5, 0], [-31, -137.5, Math.PI], [-23.5, -130, Math.PI / 2], [-38.5, -130, -Math.PI / 2], [30, -115.5, 0], [22, -127, Math.PI / 2], [38, -127, -Math.PI / 2]])
+    await C.poe('jam:Bench.glb', { x, z, rot: r, alt: .9, centro: true });
+  for (const [x, z] of [[-16, -112], [16, -112], [-44, -120], [44, -120], [-44, -142], [44, -142], [-20, -150], [20, -150]]) await C.poe('pip:P03_LampModern/P03_LampModern.glb', { x, z, esc: .5, centro: true });
+  await C.poe('pip:P25_NewsStand/P25_NewsStand.glb', { x: 15, z: -116.5, esc: .5, rot: Math.PI, centro: true });
+  // MOBILIÁRIO dos anos 90 e CARROS estacionados
+  const PIP = n => ({ chave: `pip:${n}/${n}.glb`, esc: .5 });
+  const mob = [PIP('P22_PhoneBooth'), PIP('P03_LampModern'), PIP('P25_NewsStand'), PIP('P13_FireHydrant'), PIP('P05_TrashBin'), PIP('P30_ParkingMeter'), PIP('P08_BusStop')];
+  const LONGE = z => ZS.some(c => Math.abs(z - c) < 14);   // nada de poste/carro dentro do cruzamento
+  await C.enfeita({ x: 0, z0: 130, comp: 225, lado: 1, itens: mob, passo: 9, pula: LONGE }); await C.enfeita({ x: 0, z0: 126, comp: 221, lado: -1, itens: mob, passo: 10, pula: LONGE });
+  const carros = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_01.glb', 'eb:x/Models/Car_03.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb'].map(c => ({ chave: c, recuo: 2.3, rot: Math.PI / 2 }));   // carro de comprido ao longo da rua, encostado no meio-fio
+  await C.enfeita({ x: 0, z0: 128, comp: 220, lado: 1, itens: carros, passo: 11, pula: LONGE }); await C.enfeita({ x: 0, z0: 124, comp: 216, lado: -1, itens: carros, passo: 13, pula: LONGE });
+  window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Santa Clarissa (Doc §4.1): a destruição atinge ESPECIALMENTE o patrimônio religioso — a torre e o alto da fachada da
+  // igreja desabaram; a cidade continua reconhecível (só alguns prédios com o topo caído); incêndios em VÁRIOS pontos diferentes
+  // (não uma parede de fogo), fogo refletindo nas fachadas da rua comercial, fumaça no horizonte
+  ig.obj.updateMatrixWorld(true); C.pecas.push({ chave: 'igreja', g: ig.obj, bb: new THREE.Box3().setFromObject(ig.obj) });
+  const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+  if (!ABERTURA) { GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35 });
+    GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 }); }
+  // abertura: só o primeiro estrondo, longe, no horizonte (o fogo nasce em t = 10,2; o clarão vem junto)
+  const FOC = ABERTURA ? GU.focos(cena, [{ pos: [-120, 0, -330], tam: 16, alt: 0, int: 0, t0: 10.2 }], {}) : GU.focos(cena, [
+    { pos: [0, 1, -126], tam: 4, alt: 60, opac: .55, int: 1.8, raio: 30 },                          // dentro da igreja (pela porta)
+    { pos: [9, .3, 6], tam: 2.6, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0] }, { pos: [-9, .3, -18], tam: 3, alt: 12, larg: 2.6, opac: .32, vento: [-1.2, 0] }, { pos: [8.5, 3.5, -26], tam: 2, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0] },   // lojas da rua comercial
+    { pos: [-10, .3, 22], tam: 2.2, alt: 12, larg: 2.6, opac: .32, vento: [-1.2, 0] }, { pos: [30, .3, -40], tam: 2.4, alt: 40 },
+    { pos: [7.2, .4, -8], tam: 4.2, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0], int: 1.8 }, { pos: [-7.4, .4, 2], tam: 3.8, alt: 12, larg: 2.6, opac: .32, vento: [-1.2, 0], int: 1.6 }, { pos: [8.4, 4.5, 12], tam: 2.6, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0] },   // vitrines e um andar de cima em chamas
+    { pos: [-70, 0, -60], tam: 3, alt: 110, larg: 12, n: 50, vento: [.6, .2], opac: .55 }, { pos: [90, 0, -150], tam: 3, alt: 120, larg: 12, n: 50, vento: [.6, .2], opac: .5 },
+    { pos: [-110, 0, 40], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .5 }], { vento: [1.5, .5], semente: 2 });
+  window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ""), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // travelling (blockout) por cima do EIXO da rua: geral alto sobre os telhados → desce entre as fachadas → anda até a praça da igreja
+  const TRAJ = new THREE.CatmullRomCurve3([[0, 46, 92], [0, 30, 48], [0, 12, 14], [0, 2.5, -14], [0, 2.2, -80]].map(v => new THREE.Vector3(...v)));
+  const ALVO = new THREE.CatmullRomCurve3([[0, 0, -40], [0, 2, -60], [0, 6, -90], [0, 7, -134], [0, 8, -134]].map(v => new THREE.Vector3(...v)));
+  // abertura: grua lenta sobre os telhados, olhando pro horizonte (a cidade inteira, viva); clarão laranja no horizonte em 10,2 s
+  const TRAJ_A = new THREE.CatmullRomCurve3([[60, 70, 160], [40, 52, 110], [20, 40, 70]].map(v => new THREE.Vector3(...v)));
+  const clarao = new THREE.Mesh(new THREE.CircleGeometry(70, 16), new THREE.MeshBasicMaterial({ map: F.TEX.brilho(), color: '#ffa850', blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide })); clarao.position.set(-120, 18, -330); clarao.visible = false; cena.add(clarao);
+  S.update = t => { const u = P.suave(0, 10, t);
+    if (ABERTURA) { const ua = P.suave(0, 12, t); cam(TRAJ_A.getPoint(ua).toArray(), [P.lerp(-20, -60, ua), P.lerp(14, 10, ua), P.lerp(-160, -260, ua)], 50);
+      const k = t < 10.2 ? 0 : Math.exp(-(t - 10.2) * 2.2); clarao.visible = k > .02; clarao.material.opacity = k; clarao.scale.setScalar(.6 + .8 * (1 - k)); clarao.lookAt(S.camera.position);
+      CEU.position.copy(S.camera.position); FOC.atualizar(t, S.camera); return; }
+    // 0–10: o travelling contínuo (geral → rua → praça); 10–14: a ESTÁTUA quebrada e a igreja sem torre (aproximação lenta, baixa);
+    // 14–18: contraplano — a rua comercial tomada de fogo e fumaça, câmera recuando devagar (Doc §4.1: termina na rua comercial)
+    if (t < 10) cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46);
+    else if (t < 14) { const v = P.suave(10, 14, t); cam([P.lerp(4.5, 2.2, v), P.lerp(1.6, 2.4, v), P.lerp(-103, -108.5, v)], [P.lerp(-.5, 0, v), P.lerp(3.2, 5.5, v), -118], P.lerp(50, 44, v)); }
+    else { const v = P.suave(14, 18, t); cam([P.lerp(-.6, -.2, v), P.lerp(2.0, 2.8, v), P.lerp(-26, -21, v)], [P.lerp(1, 2.5, v), 3.0, 20], 54); }
+    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); };
+};
+</script></body></html>
