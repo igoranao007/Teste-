@@ -23,7 +23,10 @@ window.SETUP = async () => {
   const C = CI.cidade(cena, { semente: 61 });
   const U = n => `urb:Buildings Prebuild/${n}.glb`;
   // prédios ALTOS no centro (escritórios e apartamentos), mais baixos na borda
-  const altos = ['downtown:Building_Large_2', 'downtown:Building_Medium_2_001', U('flat_Lshape_large_alt'), U('flat_square_concrete'), U('flat_square_concrete_alt'), 'psx:Rooftop_Tenement', 'downtown:Building_Large_2'];
+  // arranha-céus do centro: Kenney City Kit (CC0) convertidos pra PSX (paleta → cor de vértice + concreto fotográfico de 64 px)
+  const KS = (l, alt, tx) => ({ chave: `kc:building-skyscraper-${l}.glb`, alt, psx: [tx, 4] });
+  const altos = ['downtown:Building_Large_2', 'downtown:Building_Medium_2_001', U('flat_Lshape_large_alt'), U('flat_square_concrete'), 'psx:Rooftop_Tenement',
+    KS('a', 62, 'Photoreal_Concrete_07'), KS('b', 70, 'Photoreal_Concrete_04'), KS('c', 54, 'Photoreal_Concrete_07'), KS('d', 58, 'Photoreal_Concrete_02'), KS('e', 76, 'Photoreal_Concrete_04')];
   const bordas = ['downtown:Building_Medium_2_001', 'downtown:Building_Small_1', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'psx:Industrial_Cold_Storage', U('flat_square_brick'), 'psx:Corner_Pawn_Shop', 'psx:Corner_Laundromat'];
   const XS = [-210, -140, -70, 0, 70, 140, 210], ZS = [140, 70, 0, -70, -140, -210, -280];
   await C.grade({ xs: XS, zs: ZS, lista: bordas, larga: (e, v) => e === 'z' && v === 0,
@@ -34,6 +37,10 @@ window.SETUP = async () => {
   for (const [i, [x, z, r]] of [[-4, 118, .4], [3, 96, -2.8], [-6.5, 80, 1.5], [5.5, 50, .2], [-1, 32, -.9], [6, 18, 3.0], [-5, -22, .3], [2, -40, 2.2], [-3, -96, -.5], [6, -112, .1], [22, -71, 1.4], [-30, -68, -1.7], [44, 2, 1.6]].entries())
     await C.poe(V[i % V.length], { x, z, rot: r, centro: true });
   for (const [x, z, r] of [[-7, 58, .3], [7.5, -30, -.2], [-7.6, -60, 1.1], [8, 104, .6]]) await C.poe('zen:FREE_SAMPLE_PSX_City_Pack/GLB/PSX_Prop_Dumpster.glb', { x, z, rot: r, centro: true });
+  // o OBJETO LARGADO do close (Doc §4.4): um ursinho de pelúcia sentado na calçada do bulevar, no meio do entulho e da cinza
+  // (Low Poly Teddy, Studio NIK, CC BY 4.0 — creditar)
+  await C.poe('tdy:teddy.glb', { x: 7.4, z: 33.2, alt: .42, rot: -2.3 + Math.PI, psx: ['Photoreal_Wood_06', .35, '#ffffff'], centro: true });
+  RU.entulho(cena, [8, 0, 32.5], { raio: 2.6, n: 70, semente: 12, alt: .2, esc: .5 });
   window.__INTER = C.intersecoes(); window.__C = C;
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
