@@ -15,6 +15,7 @@ import * as F from '../../lib/filme.js';
 import * as RU from '../../lib/ruina.js';
 import * as CI from '../../lib/cidade.js';
 import * as SA from '../../lib/santa.js';
+import * as GU from '../../lib/guerra.js';
 const { THREE } = P;
 window.SETUP = async () => {
   const S = P.palco({ fov: 42, cam: [30, 30, 60], alvo: [0, 0, -40], fundo: '#3a3436', divisor: 3, nevoa: { cor: '#5a4c46', perto: 40, longe: 260 },
@@ -56,6 +57,19 @@ window.SETUP = async () => {
   const carros = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_01.glb', 'eb:x/Models/Car_03.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb'].map(c => ({ chave: c, recuo: 2.3, rot: Math.PI / 2 }));   // carro de comprido ao longo da rua, encostado no meio-fio
   await C.enfeita({ x: 0, z0: 128, comp: 220, lado: 1, itens: carros, passo: 11, pula: LONGE }); await C.enfeita({ x: 0, z0: 124, comp: 216, lado: -1, itens: carros, passo: 13, pula: LONGE });
   window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Santa Clarissa (Doc §4.1): a destruição atinge ESPECIALMENTE o patrimônio religioso — a torre e o alto da fachada da
+  // igreja desabaram; a cidade continua reconhecível (só alguns prédios com o topo caído); incêndios em VÁRIOS pontos diferentes
+  // (não uma parede de fogo), fogo refletindo nas fachadas da rua comercial, fumaça no horizonte
+  ig.obj.updateMatrixWorld(true); C.pecas.push({ chave: 'igreja', g: ig.obj, bb: new THREE.Box3().setFromObject(ig.obj) });
+  GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35 });
+  const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+  GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 });
+  const FOC = GU.focos(cena, [
+    { pos: [0, 1, -126], tam: 4, alt: 60, opac: .55, int: 1.8, raio: 30 },                          // dentro da igreja (pela porta)
+    { pos: [9, .3, 6], tam: 2.6, alt: 40 }, { pos: [-9, .3, -18], tam: 3, alt: 45 }, { pos: [8.5, 3.5, -26], tam: 2, alt: 30 },   // lojas da rua comercial
+    { pos: [-10, .3, 22], tam: 2.2, alt: 35 }, { pos: [30, .3, -40], tam: 2.4, alt: 40 },
+    { pos: [-70, 0, -60], tam: 3, alt: 110, larg: 12, n: 50, vento: [.6, .2], opac: .55 }, { pos: [90, 0, -150], tam: 3, alt: 120, larg: 12, n: 50, vento: [.6, .2], opac: .5 },
+    { pos: [-110, 0, 40], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .5 }], { vento: [1.5, .5], semente: 2 });
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ""), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // travelling (blockout) por cima do EIXO da rua: geral alto sobre os telhados → desce entre as fachadas → anda até a praça da igreja
@@ -63,6 +77,6 @@ window.SETUP = async () => {
   const ALVO = new THREE.CatmullRomCurve3([[0, 0, -40], [0, 2, -60], [0, 6, -90], [0, 7, -134], [0, 8, -134]].map(v => new THREE.Vector3(...v)));
   S.update = t => { const u = P.suave(0, 10, t);
     cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46);
-    CEU.position.copy(S.camera.position); };
+    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); };
 };
 </script></body></html>
