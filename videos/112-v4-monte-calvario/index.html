@@ -4,7 +4,7 @@
      no terreno com cerca e árvore, posto de gasolina na entrada, postes de madeira com fiação, celeiro, silo e roça atrás das casas.
      Ainda SEM destruição e SEM NPCs (etapas E e F). Plano (Doc §4.3): geral rural → travelling pela rua (civis fugindo, etapa F) →
      veículos largados e comércio → saída com fumaça atrás das casas. ?cam=… -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:10}</script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:20}</script>
 <script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
 <div id="stage"></div>
@@ -82,7 +82,9 @@ window.SETUP = async () => {
   // correndo na direção da câmera, longe do fogo; nenhuma atravessa carro, poste, loja ou outra pessoa (o caminho é conferido antes)
   const OBS = C.pecas.filter(p => !/Street|Intersection|Pavement|GasRoof|Light_Sign|pole_wood/.test(p.chave)).map(p => p.bb);
   const POVO = await CV.povoar(cena, { obstaculos: OBS, n: 14, area: { x0: -7, x1: 7, z0: -34, z1: 14 }, rumo: 0, espalha: .45, dur: 10, semente: 5 });
-  window.__POVO = POVO.n;
+  // segunda leva, perto dos carros largados e das lojas (o plano médio, 11–15 s); cada leva só aparece no seu plano
+  const POVO2 = await CV.povoar(cena, { obstaculos: OBS, n: 9, area: { x0: -7, x1: 7, z0: -40, z1: -6 }, rumo: .25, espalha: .8, dur: 5, semente: 23 });
+  window.__POVO = POVO.n + POVO2.n;
   const FOC = GU.focos(cena, [
     ...casasQ.map(p => ({ pos: [(p.bb.min.x + p.bb.max.x) / 2, 1, (p.bb.min.z + p.bb.max.z) / 2], tam: 3.5, alt: 70 })),
     { pos: [-9, .5, 18], tam: 2.4, alt: 45 }, { pos: [9, .5, -12], tam: 2, alt: 40 }, { pos: [-70, 1, 120], tam: 5, alt: 90, int: 1.6 },
@@ -93,6 +95,14 @@ window.SETUP = async () => {
   // geral rural alto, de lado → desce na estrada na entrada da cidade → segue pela rua do centrinho
   const TRAJ = new THREE.CatmullRomCurve3([[62, 34, 120], [28, 20, 92], [2, 5, 64], [0, 2.4, 30], [0, 2.2, -10]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[-10, 0, -10], [0, 0, 20], [0, 2, -10], [0, 2, -40], [0, 2, -70]].map(v => new THREE.Vector3(...v)));
-  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); POVO.atualizar(t); };
+  S.update = t => { const u = P.suave(0, 10, t); 
+    // 0–5: geral rural; 5–11: travelling pela rua com os civis fugindo na direção da câmera; 11–15: plano médio dos carros largados e
+    // das lojas (outra leva atravessa); 15–20: saída — a fumaça subindo atrás das casas (Doc §4.3)
+    if (t < 5) { const v = P.suave(0, 5, t); cam([P.lerp(62, 44, v), P.lerp(34, 24, v), P.lerp(120, 100, v)], [P.lerp(-10, -4, v), 0, P.lerp(-10, 6, v)], 46); }
+    else if (t < 11) { const v = P.suave(5, 11, t); cam([.4, P.lerp(2.6, 2.2, v), P.lerp(38, 14, v)], [0, 1.8, P.lerp(0, -24, v)], 50); }
+    else if (t < 15) { const v = P.suave(11, 15, t); cam([P.lerp(-4.6, -4.2, v), 1.5, P.lerp(-15, -13.5, v)], [P.lerp(1.6, 2.6, v), 1.1, -5], 52); }
+    else { const v = P.suave(15, 20, t); cam([P.lerp(1.5, 2.5, v), P.lerp(2.6, 4.2, v), P.lerp(-74, -88, v)], [P.lerp(-4, -8, v), P.lerp(6, 10, v), 0], 50); }   // de costas pra saída da cidade: a fumaça sobre o centro
+    POVO.povo.forEach(p => p.g.visible = t >= 5 && t < 11); POVO2.povo.forEach(p => p.g.visible = t >= 11 && t < 15);
+    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); POVO.atualizar(t - 5); POVO2.atualizar(t - 11); };
 };
 </script></body></html>
