@@ -1,0 +1,80 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · MONTE CALVÁRIO (província de Aurum Port) — o CAOS HUMANO na roça. (02/12)
+     A cidade é RURAL: estrada de terra entre campos, casas de madeira e o celeiro (MegaKit, CC0) pegando fogo, cercas, feno, árvores, a
+     capela no alto do morro com a cruz (o "monte"). A POPULAÇÃO FOGE pela estrada e pelos campos: ~45 civis (Quaternius, CC0, animados com a
+     UAL, CC0) — correndo, trotando, carregando trouxas, agachados; velocidades, direções e fases diferentes; uns olham pra trás. ANIMAIS
+     fugindo (vacas, cavalos). Fumaça cobrindo o horizonte. Planos: 1 DO ALTO, a multidão na estrada (0–3,2) · 2 ACOMPANHANDO, de lado
+     (3,2–5,8) · 3 DE FRENTE, rente ao chão, gente passando pela câmera, o celeiro queimando atrás (5,8–8) · 4 os ANIMAIS no campo (8–9,8)
+     · 5 GERAL, a fumaça vem na lente (9,8–12). ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:12}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as VL from '../../lib/vila.js';
+import * as MU from '../../lib/multidao.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 42, cam: [10, 22, 50], alvo: [0, 0, 0], fundo: '#4a3a30', divisor: 3, nevoa: { cor: '#6a5246', perto: 25, longe: 150 },
+    luz: { keyDir: [.6, .5, .3], keyCor: '#c8a078', amb: '#3e3430', fillCor: '#9a4a1a', fillDir: [-.3, .2, -1] } }), cena = S.scene;
+  const CEU = RU.ceu(cena, ['#a85a28', '#6a4434', '#3a2c2a', '#1c1818'], 140);
+  const R = P.rng(77);
+  cena.add(A.chaoA({ w: 360, d: 360, seg: 90, mapa: F.TEX.capim(), rep: [110, 110] }));
+  const estrada = A.chaoA({ w: 7, d: 260, seg: 40, mapa: F.TEX.terra(), rep: [2, 70], y: .03 }); cena.add(estrada);
+  // o MORRO com a capela e a cruz (o "Monte Calvário"), ao fundo
+  const morro = P.malha(new THREE.SphereGeometry(40, 18, 10, 0, Math.PI * 2, 0, .55), P.mat({ mapa: F.TEX.capim(), corVertice: true }), { pos: [-30, -33, -95] }); cena.add(morro);
+  const fogoPts = [];
+  const capela = await VL.casa(cena, { x: -30, y: 6.3, z: -95, rot: .3, w: 2, d: 3, andares: 1, estilo: 'pedra', dano: 1, semente: 7 }); fogoPts.push(...capela.fogo);
+  const cruzM = P.mat({ cor: '#2a1e14', corVertice: true }); cena.add(P.caixa(.4, 7, .4, cruzM, { pos: [-22, 9.8, -92] }), P.caixa(3.2, .4, .4, cruzM, { pos: [-22, 11.8, -92] }));
+  // casas de MADEIRA dos dois lados da estrada (queimando) e o CELEIRO
+  const casas = [[-9, -10, Math.PI / 2, 2, 2, 1, 2], [-10, 6, Math.PI / 2, 2, 3, 1, 1], [9, -4, -Math.PI / 2, 2, 2, 2, 2], [10, 14, -Math.PI / 2, 2, 2, 1, 1], [-11, -28, Math.PI / 2, 3, 2, 1, 2],
+    [12, -26, -Math.PI / 2, 2, 3, 1, 2], [-12, 24, Math.PI / 2, 2, 2, 1, 0], [-26, -6, .2, 2, 2, 1, 2], [28, 4, -.3, 2, 3, 1, 3], [24, -40, 0, 2, 2, 2, 2], [-30, -44, .5, 2, 2, 1, 1], [34, -18, 0, 2, 2, 1, 2]];
+  for (const [k, [x, z, rot, w, d, a, dano]] of casas.entries()) { const c = await VL.casa(cena, { x, z, rot, w, d, andares: a, estilo: 'madeira', dano, semente: 50 + k }); fogoPts.push(...c.fogo); }
+  const celeiro = await VL.casa(cena, { x: 16, z: -14, rot: -Math.PI / 2, w: 3, d: 4, andares: 1, estilo: 'madeira', dano: 2, semente: 91 }); fogoPts.push(...celeiro.fogo, { pos: [16, 4, -14], tam: 6 }, { pos: [14, 3, -10], tam: 4.5 });
+  // cercas de madeira ao longo da estrada (algumas derrubadas), carroças, feno, árvores
+  for (let z = -60; z < 40; z += 2.1) for (const lado of [-4.2, 4.2]) { if (R() < .12) continue; const m = await M.carregar(VL.MV + 'Prop_WoodenFence_Single.gltf'); m.obj.position.set(lado, 0, z); m.obj.rotation.y = Math.PI / 2; if (R() < .1) { m.obj.rotation.z = 1.3; m.obj.position.y = .2; } cena.add(m.obj); }
+  for (const [x, z, r] of [[5.6, -8, .4], [-6, 18, 2.2], [3.2, 30, 1.2]]) { const m = await M.carregar(VL.MV + 'Prop_Wagon.gltf'); m.obj.position.set(x, 0, z); m.obj.rotation.set(0, r, x > 4 ? .25 : 0); cena.add(m.obj); if (x === 5.6) RU.queimar(m.obj, .7); }
+  for (let k = 0; k < 16; k++) { const x = (R() < .5 ? -1 : 1) * (16 + R() * 40), z = -60 + R() * 100; cena.add(P.cilindro(1.1, 1.2, 1.4, P.mat({ cor: '#a08a4a', corVertice: true }), { seg: 9, pos: [x, .7, z] })); if (R() < .35) fogoPts.push({ pos: [x, 1.4, z], tam: 2.5 }); }
+  const g1 = new THREE.Group(); cena.add(g1); F.mata(g1, R, { x0: -120, x1: 120, z0: -150, z1: -70, n: 90, h: 7 }); F.mata(g1, R, { x0: 40, x1: 120, z0: -60, z1: 60, n: 40, h: 6 }); F.mata(g1, R, { x0: -120, x1: -40, z0: -60, z1: 60, n: 40, h: 6 });
+  // a linha de FOGO no campo do fundo (o fogo vem de lá)
+  for (let k = 0; k < 26; k++) fogoPts.push({ pos: [-70 + k * 5.5 + R() * 2, 0, -62 - R() * 6], tam: 3 + R() * 2.5 });
+  const FG = RU.chamas(cena, fogoPts, { porPonto: 4 });
+  const fumacas = [...[[16, -14], [-9, -10], [9, -4], [-11, -28], [12, -26], [28, 4], [24, -40]].map(([x, z], k) => RU.fumaca(cena, { base: [x, 4, z], alt: 45, larg: 3, n: 45, tam0: 5, tam1: 24, vento: [.6, .6], opac: .55, embaixo: '#b0501a', semente: k })),
+    ...[-60, -30, 0, 30, 60].map((x, k) => RU.fumaca(cena, { base: [x, 0, -66], alt: 60, larg: 10, n: 50, tam0: 12, tam1: 40, vento: [.4, .5], cor: '#2e2826', opac: .65, embaixo: '#c05a1c', semente: 20 + k }))];
+  const CZ = RU.cinza(cena, { centro: [0, 0, 10], caixa: [50, 16, 60], n: 400, tam: .06, vel: .05, cor: '#8a8070' });
+  // ── a MULTIDÃO: ninguém igual (animação, velocidade, fase, trajeto, cor, cabelo); alguns pelo campo, alguns olhando pra trás
+  const POVO = await MU.carregar(), gente = [];
+  const sorteia = () => { const r = R(); return r < .34 ? 'Sprint_Loop' : r < .64 ? 'Jog_Fwd_Loop' : r < .84 ? 'Walk_Carry_Loop' : r < .9 ? 'Crouch_Fwd_Loop' : 'Walk_Loop'; };
+  for (let k = 0; k < 44; k++) { const naEstrada = k < 30, an = sorteia(), vel = MU.VEL[an] * (.85 + .3 * R()), x0 = naEstrada ? (R() - .5) * 5.4 : (R() < .5 ? -1 : 1) * (6 + R() * 16), z0 = -70 + R() * 40;
+    const dx = naEstrada ? (R() - .5) * 1.5 : (R() - .5) * 18;
+    gente.push(await MU.pessoa(cena, POVO, { sexo: R() < .5 ? 'F' : 'M', anim: an, vel, de: [x0, z0], para: [x0 + dx, z0 + 160], t0: -R() * 12, fase: R() * 4, semente: 300 + k, serpente: naEstrada ? .5 : 1.4,
+      olhaTras: R() < .25 ? [1 + R() * 9, .8 + R() * .8] : null })); }
+  // os que passam pela CÂMERA no plano 3 (rente ao chão): três correndo, um carregando, uma olhando pra trás
+  for (const [k, [x, an, dt, sx, ol]] of [[.8, 'Sprint_Loop', 0, 'M', null], [-1.2, 'Jog_Fwd_Loop', .5, 'F', [6.6, 1.2]], [1.9, 'Walk_Carry_Loop', -.6, 'M', null], [-.3, 'Sprint_Loop', 1.0, 'F', null], [2.6, 'Sprint_Loop', 1.4, 'M', [7.2, .8]]].entries())
+    gente.push(await MU.pessoa(cena, POVO, { sexo: sx, anim: an, vel: MU.VEL[an], de: [x, -14], para: [x + .3, 40], t0: 5.8 - dt - 14 / MU.VEL[an] + 1.2, fase: k * .7, semente: 700 + k, serpente: .3, olhaTras: ol }));
+  // ANIMAIS atravessando o campo (plano 4)
+  const bichos = [];
+  for (let k = 0; k < 7; k++) bichos.push(await MU.animal(cena, k % 3 === 0 ? 'Horse' : 'Cow', { de: [-34 - k * 4.2, 30 + (k % 3) * 3 + R() * 2], para: [70, 26 + (k % 3) * 3], vel: k % 3 === 0 ? 9 : 6.5, t0: 5.6 + R() * .6, fase: R(), ritmo: 1.4 }));
+  const veu = RU.fumaca(cena, { base: [6, 4, 26], alt: 6, larg: 10, n: 40, tam0: 14, tam1: 22, vento: [.3, 0], cor: '#5a4c44', opac: 0, vel: .03, semente: 9 });
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  S.update = t => {
+    const tr = .8 + .2 * Math.sin(t * 11) * Math.sin(t * 4.3);
+    P.luz({ keyDir: [.6, .5, .3], keyCor: '#b89070', amb: '#3e3430', fillCor: '#' + new THREE.Color('#c0501a').multiplyScalar(tr).getHexString(), fillDir: [-.2, .3, -1] });
+    for (const p of gente) p.atualizar(t); for (const b of bichos) b.atualizar(t);
+    for (const f of fumacas) f.atualizar(t + 30); CZ.atualizar(t); FG.atualizar(t);
+    if (t < 3.2) { const u = P.suave(0, 3.2, t); cam([14 - 4 * u, 26 - 6 * u, 40 - 4 * u], [-2, 0, -20], 44); }                                             // 1 · DO ALTO: a multidão na estrada
+    else if (t < 5.8) { const u = t - 3.2; cam([5.2, 1.7, -18 + 3.4 * u], [-.5, 1.2, -13 + 3.4 * u], 46); }                                                 // 2 · ACOMPANHANDO, de lado
+    else if (t < 8.0) { cam([.6, .55, 8], [0, 1.5, -10], 52); }                                                                                              // 3 · DE FRENTE, rente ao chão
+    else if (t < 9.8) { const u = P.suave(8, 9.8, t); cam([4 + 6 * u, 2.2, 52], [-6 + 10 * u, 1.2, 28], 40); }                                               // 4 · os ANIMAIS no campo
+    else { const u = P.suave(9.8, 12, t); cam([2 - 2 * u, 9 + 4 * u, 46 + 2 * u], [0, 3, -30], 46); veu.mat.opacity = .95 * P.suave(10.6, 12, t); }           // 5 · GERAL; a fumaça vem na lente
+    if (t < 9.8) veu.mat.opacity = 0;
+    { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(S.camera.quaternion); veu.pts.position.copy(S.camera.position).addScaledVector(f, 9).sub(new THREE.Vector3(6, 4 + 2, 26)); } veu.atualizar(t);
+    CEU.position.copy(S.camera.position);
+  };
+};
+</script></body></html>

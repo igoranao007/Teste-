@@ -1,0 +1,120 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · CRUZ FORMOSA (província de St. Albans) — a destruição MILITAR. (02/12)
+     Outra cidade, outra luz: manhã FRIA (azul-acinzentada), concreto, pedra de fortaleza, aço. A muralha do forte (Kenney Retro Medieval,
+     CC0) ROMPIDA, os quartéis de concreto desabados, as torres de vigia (andaime de aço, Kenney Retro Urban) tombadas, o TANQUE abandonado
+     (pixelmannen, CC0), caminhões queimados, sacos de areia, capacetes, caixas de munição (bunker pack, CC0), arame farpado, crateras.
+     Explosões DISTANTES (PVFX, CC0). Planos: 1 GERAL, saindo da fumaça (0–3,6) · 2 o TANQUE na brecha do portão (3,6–5,6) · 3 a TORRE DE
+     VIGIA tombada, capacetes (5,6–7,4) · 4 o QUARTEL desabado; uma explosão perto clareia tudo (7,4–9). ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:9}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as VFX from '../../lib/vfx.js';
+import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
+const { THREE } = P;
+const IT = 'material/modelos/itch/trailer3/', KM = IT + 'kenney-assets__retro-medieval-kit/x/Models/GLB format/', KU = IT + 'kenney-assets__retro-urban-kit/x/Models/GLB format/',
+  BK = 'material/modelos/itch/minisserie/juggypuggy__low-poly-psx-bunker-pack/PSXPack_SovietBunker_01 _2_/PSXPack_SovietBunker_01/GLB/';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 10, 60], alvo: [0, 3, 0], fundo: '#3a4248', divisor: 3, nevoa: { cor: '#525a60', perto: 20, longe: 130 },
+    luz: { keyDir: [.5, .6, .4], keyCor: '#9aa6b0', amb: '#2e363c', fillCor: '#3a4a56', fillDir: [-.4, .3, -1] } }), cena = S.scene;
+  const CEU = RU.ceu(cena, ['#6a7278', '#4a5258', '#2c3236', '#181c20'], 140);
+  const R = P.rng(61), v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const chao = A.chaoA({ w: 320, d: 320, seg: 80, mapa: F.TEX.terra(), rep: [80, 80] }); cena.add(chao); RU.queimar(chao, .35, '#3a3a36');
+  const pega = async (c, esc, pos, rot = 0, o = {}) => { const m = await M.carregar(c, o); m.obj.scale.multiplyScalar(esc); m.obj.position.set(...pos); m.obj.rotation.y = rot; cena.add(m.obj); return m.obj; };
+  // concreto (textura procedural PS1: cinza com manchas e escorridos)
+  const concreto = P.textura(32, 32, (x, w, h, r) => { x.fillStyle = '#7a7c78'; x.fillRect(0, 0, w, h); for (let i = 0; i < 220; i++) { x.fillStyle = ['#6a6c68', '#8a8a84', '#5c5e5a', '#72746e'][Math.floor(r() * 4)]; x.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1 + Math.floor(r() * 2), 1 + Math.floor(r() * 3)); }
+    for (let i = 0; i < 6; i++) { x.fillStyle = 'rgba(40,40,36,.35)'; x.fillRect(Math.floor(r() * w), 0, 1, Math.floor(r() * h)); } }, { seed: 21 });
+  const oliva = P.textura(32, 32, (x, w, h, r) => { x.fillStyle = '#3e4430'; x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { x.fillStyle = ['#353a28', '#464c36', '#2a2c22', '#5a3a22', '#1e1e1a'][Math.floor(r() * 5)]; x.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1 + Math.floor(r() * 3), 1 + Math.floor(r() * 2)); } }, { seed: 33 });
+  const matTinta = P.mat({ mapa: oliva, cor: '#9a9a90' }), pintar = (o, m) => o.traverse(n => { if (n.isMesh) n.material = m; });
+  const matConc = P.mat({ mapa: concreto, corVertice: true }), matAco = P.mat({ cor: '#4a5054', corVertice: true }), matOliva = P.mat({ cor: '#4a5236', corVertice: true });
+  // ── a MURALHA do forte: blocos de pedra fortificada (4 m), em L, com a BRECHA (blocos faltando, entulho) onde fica o portão
+  const fogoPts = [], muralha = new THREE.Group(); cena.add(muralha);
+  for (let k = -9; k <= 9; k++) { const x = k * 4; if (k >= -1 && k <= 1) continue;
+    for (let a = 0; a < 2; a++) { if ((k === -2 || k === 2) && a === 1) continue; const o = await pega(KM + (a === 1 ? 'wall-fortified-window.glb' : 'wall-fortified.glb'), 4, [x, a * 4, 0]); muralha.add(o); } }
+  for (const x of [-38, 38]) { for (let a = 0; a < 3; a++) await pega(KM + 'tower.glb', 5.5, [x, a * 5.5, 0]); }
+  RU.queimar(muralha, .3, '#2a2a28');
+  RU.entulho(cena, [0, 0, 1.5], { raio: 7, n: 160, semente: 3, alt: 1.6, esc: 2.2, cores: ['#6a6862', '#5a5852', '#7a7872', '#4a4842'], tabuas: .05 });
+  RU.entulho(cena, [-6.5, 0, 0], { raio: 3, n: 50, semente: 4, alt: 2.5, esc: 2.0, cores: ['#6a6862', '#5a5852'] });
+  // ── os QUARTÉIS (concreto, telhado de chapa), dentro do forte (z < 0): dois inteiros, dois DESABADOS (fraturados, os pedaços no chão)
+  const quartel = (x, z, rot, cai) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; cena.add(g);
+    const corpo = new THREE.Mesh(new THREE.BoxGeometry(26, 4.2, 9, 18, 4, 7), matConc); corpo.position.y = 2.1; g.add(corpo);
+    for (let i = 0; i < 9; i++) for (const lz of [4.52, -4.52]) g.add(P.caixa(1.4, 1.1, .05, P.mat({ cor: '#101214' }), { pos: [-11 + i * 2.75, 2.6, lz] }));
+    const teto = new THREE.Mesh(new THREE.BoxGeometry(27, .3, 10, 18, 1, 7), P.mat({ cor: '#5a5e60', corVertice: true })); teto.position.y = 4.4; g.add(teto);
+    g.updateMatrixWorld(true);
+    if (cai) { const lim = new THREE.Vector3(cai.x, 0, 0).applyMatrix4(g.matrixWorld);
+      // a ponta do quartel DESABOU: os triângulos além do corte (borda irregular, mais baixa no meio) somem
+      const ped = RU.fraturar(g, c => c.x - lim.x > -1.2 * Math.sin(c.y * 1.7 + c.z * .9) + (c.y < 1.0 + .8 * Math.abs(Math.sin(c.z * 1.3)) ? 99 : 0), { celula: 1.4, cena });
+      for (const pp of ped) pp.malha.removeFromParent();
+      // a laje do telhado caiu inclinada sobre o entulho; ferros de armação à mostra
+      const laje = P.caixa(11, .3, 9.4, P.mat({ cor: '#5a5e60', corVertice: true }), { pos: [lim.x + 6.5, 1.6, lim.z] }); laje.rotation.set(.12, .08, -.32); cena.add(laje);
+      for (let k = 0; k < 14; k++) { const f = P.caixa(.05, 1.4 + R(), .05, P.mat({ cor: '#3a2a20' }), { pos: [lim.x + (R() - .3) * 1.2, 3.3 + R() * .8, lim.z + (R() - .5) * 8] }); f.rotation.set((R() - .5) * 1.2, 0, (R() - .5) * 1.4); cena.add(f); }
+      RU.entulho(cena, [lim.x + 4, 0, lim.z], { raio: 7, n: 150, semente: Math.floor(x + 50), alt: 1.8, esc: 2.4, cores: ['#7a7c78', '#6a6c68', '#5a5c58', '#4a4a46'], tabuas: .06 });
+      fogoPts.push({ pos: [lim.x + 3, 2.2, lim.z + 1], tam: 4 }, { pos: [lim.x - 4, 3.5, lim.z - 2], tam: 2.5 }); }
+    RU.queimar(g, cai ? .55 : .3, '#2a2826'); return g; };
+  quartel(-20, -22, 0, null); quartel(18, -24, 0, { x: -2, y: .4 }); quartel(-22, -42, 0, { x: 4, y: 1.5 }); quartel(20, -44, 0, null);
+  // ── TORRES DE VIGIA: andaime de aço + plataforma + telhado de chapa. Uma em pé (longe), uma TOMBADA no chão
+  const torre = async (pos, tomba) => { const g = new THREE.Group(); g.position.set(...pos); cena.add(g);
+    for (let a = 0; a < 3; a++) { const m = await M.carregar(KU + 'scaffolding-structure.glb'); m.obj.scale.multiplyScalar(2.6); m.obj.position.set(0, a * 2.6, 0); g.add(m.obj); }
+    if (!tomba) { g.add(P.caixa(3.4, .2, 3.4, P.mat({ cor: '#3a3a34', corVertice: true }), { pos: [0, 7.9, 0] }), P.caixa(3.8, .15, 3.8, P.mat({ cor: '#4a4e50', corVertice: true }), { pos: [0, 10.2, 0] }));
+      for (const [px, pz] of [[1.6, 1.6], [-1.6, 1.6], [1.6, -1.6], [-1.6, -1.6]]) g.add(P.caixa(.12, 2.2, .12, matAco, { pos: [px, 9.1, pz] }));
+      g.add(P.caixa(3.4, .9, .08, matOliva, { pos: [0, 8.45, 1.7] })); }
+    else { // a cabine se soltou na queda: o telhado de chapa e a plataforma caídos no chão, tortos
+      const tt = P.caixa(3.8, .15, 3.8, P.mat({ cor: '#4a4e50', corVertice: true }), { pos: [pos[0] - 6, .35, pos[2] + 7.5] }); tt.rotation.set(.18, .4, -.25); cena.add(tt);
+      const pf = P.caixa(3.4, .2, 3.4, P.mat({ cor: '#3a3a34', corVertice: true }), { pos: [pos[0] - 4.5, .2, pos[2] + 5.5] }); pf.rotation.set(-.1, 1.0, .12); cena.add(pf); }
+    if (tomba) { g.rotation.set(0, tomba.ry, Math.PI / 2 - .12); g.position.y = 1.6; }
+    RU.queimar(g, tomba ? .5 : .2, '#222'); return g; };
+  await torre([-30, 0, -8], null); await torre([30, 0, -10], null); await torre([14, 0, 5], { ry: 1.1 });
+  // ── o TANQUE (Collada, CC0) na brecha, abandonado e queimado
+  const dae = async c => new Promise((ok, err) => new ColladaLoader().load(M.RAIZ + c, r => ok(r.scene), undefined, err));
+  const T0 = 'material/modelos/oga/trailer3/low-poly-tank-assets/x/Tanks/', tanque = new THREE.Group(); cena.add(tanque);
+  for (const n of ['Body', 'Gun']) { try { const sc = await dae(T0 + n + '.dae'); sc.traverse(m => { if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map(x => M.converter(x)) : M.converter(m.material); }); tanque.add(sc); } catch (e) { console.log('tanque', e.message); } }
+  { const b = new THREE.Box3().setFromObject(tanque), sz = b.getSize(v3()), k = 7.2 / Math.max(sz.x, sz.z); tanque.scale.setScalar(k); tanque.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(tanque); tanque.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
+    const piv = new THREE.Group(); piv.position.set(1.5, 0, 9); piv.rotation.y = .35; cena.add(piv); piv.add(tanque); piv.updateMatrixWorld(true);
+    const b3 = new THREE.Box3().setFromObject(piv); window.__TQ = [b3.min.toArray(), b3.max.toArray()]; }
+  pintar(tanque, matTinta); RU.queimar(tanque, .45, '#1a1a18'); fogoPts.push({ pos: [2.2, 2.6, 9.4], tam: 2.2 });
+  // caminhões (Kenney) queimados, crateras, sacos de areia, caixas, capacetes, barris, ARAME FARPADO
+  for (const [x, z, r, n] of [[-14, 14, .3, 'truck-grey.glb'], [-19, 10, 1.9, 'truck-grey.glb'], [22, 18, -1.1, 'truck-grey.glb']]) { const o = await pega(KU + n, 4.2, [x, 0, z], r); pintar(o, matTinta); RU.queimar(o, .5, '#1c1c1a'); fogoPts.push({ pos: [x, 1.6, z], tam: 1.8 }); }
+  const crat = (x, z, r) => { const d = P.malha(new THREE.CircleGeometry(r, 14), P.mat({ cor: '#2e2a24' }), { pos: [x, .03, z] }); d.rotation.x = -Math.PI / 2; cena.add(d);
+    const b = P.malha(new THREE.TorusGeometry(r, r * .16, 3, 14), P.mat({ cor: '#4e4a40', corVertice: true }), { pos: [x, .02, z] }); b.rotation.x = -Math.PI / 2; b.scale.z = .18; cena.add(b); };
+  for (let k = 0; k < 14; k++) crat(-40 + R() * 80, -10 + R() * 40, 1.5 + R() * 2.5);
+  for (let k = 0; k < 10; k++) { const o = await pega(BK + 'SM_Prop_SandbagStack_01.glb', 2.2, [-14 + k * 1.9 + (R() - .5), 0, 19 + (R() - .5) * 1.5], R() * 6); if (k % 3 === 1) o.rotation.z = 1.2; }
+  for (let k = 0; k < 9; k++) await pega(BK + 'SM_Prop_Helmet_01.glb', 1.5, [4 + R() * 7, .1, 11 + R() * 5], R() * 6);
+  for (let k = 0; k < 6; k++) { const o = await pega(BK + (k % 2 ? 'SM_Prop_CrateAmmo_01.glb' : 'SM_Prop_BarrelRust_01.glb'), 1.6, [6 + R() * 8, 0, 7 + R() * 6], R() * 6); if (k % 2 === 0) o.rotation.z = Math.PI / 2; }
+  const arame = P.mat({ cor: '#2a2a28' });
+  for (let k = 0; k < 40; k++) { const x = -28 + k * 1.4, z = 20 + Math.sin(k * .7) * .6; if (Math.abs(x) < 4) continue; const anel = P.malha(new THREE.TorusGeometry(.55, .02, 3, 10), arame, { pos: [x, .55, z] }); anel.rotation.y = Math.PI / 2 + .3 * Math.sin(k); cena.add(anel);
+    if (k % 4 === 0) cena.add(P.caixa(.06, 1.2, .06, P.mat({ cor: '#3a2a1a' }), { pos: [x, .6, z] })); }
+  // ── fogo, fumaça PRETA (óleo) dos veículos, fumaça cinza dos quartéis, cinza no ar
+  const FG = RU.chamas(cena, fogoPts);
+  const fumacas = [RU.fumaca(cena, { base: [2.2, 3, 9.4], alt: 40, larg: 2, n: 70, tam0: 3, tam1: 22, vento: [.9, -.3], cor: '#141414', opac: .75, embaixo: '#a04018', semente: 1 }),
+    RU.fumaca(cena, { base: [-15, 2, 15], alt: 35, larg: 2, n: 50, tam0: 3, tam1: 18, vento: [.9, -.3], cor: '#181818', opac: .7, semente: 2 }),
+    RU.fumaca(cena, { base: [16, 4, -24], alt: 50, larg: 4, n: 70, tam0: 6, tam1: 30, vento: [.9, -.3], cor: '#4a4c4c', opac: .55, embaixo: '#904018', semente: 3 }),
+    RU.fumaca(cena, { base: [-18, 4, -42], alt: 50, larg: 4, n: 70, tam0: 6, tam1: 30, vento: [.9, -.3], cor: '#3e4040', opac: .55, embaixo: '#904018', semente: 4 }),
+    RU.fumaca(cena, { base: [60, 0, -80], alt: 70, larg: 8, n: 60, tam0: 12, tam1: 45, vento: [.9, -.3], cor: '#3a3c3e', opac: .5, semente: 5 })];
+  const CZ = RU.cinza(cena, { centro: [0, 0, 12], caixa: [60, 20, 40], n: 500, tam: .07, vel: .05, cor: '#8a8c8a' });
+  // a fumaça na FRENTE da câmera no começo (a transição: a fumaça de Santa Clarissa continua e revela o forte)
+  const veu = RU.fumaca(cena, { base: [6, 12, 48], alt: 8, larg: 14, n: 40, tam0: 26, tam1: 34, vento: [.3, 0], cor: '#5a5654', opac: .95, vel: .02, semente: 9 });
+  // ── EXPLOSÕES distantes (e uma perto, no fim)
+  const fxE = await VFX.efeito('explosions/big-explosion'), EXP = [[2.4, [46, 6, -95], 28], [4.6, [-70, 4, -110], 30], [7.85, [27, 4, -36], 14]].map(([t0, p, tam]) => ({ t0, p: v3(...p), pl: VFX.placa(fxE, { tam, aditivo: true }) }));
+  for (const e of EXP) cena.add(e.pl.obj);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  S.update = t => {
+    let flash = 0; for (const e of EXP) { const u = t - e.t0; if (u > 0 && u < 1.2) flash = Math.max(flash, (1 - u / 1.2) * (e.p.distanceTo(S.camera.position) < 60 ? 1 : .35)); }
+    P.luz({ keyDir: [.5, .6, .4], keyCor: '#' + new THREE.Color('#8a96a0').lerp(new THREE.Color('#ffc890'), flash * .7).getHexString(), amb: '#2e363c', fillCor: '#' + new THREE.Color('#6a3a1a').multiplyScalar(.6 + flash).getHexString(), fillDir: [-.4, .3, -1] });
+    for (const f of fumacas) f.atualizar(t + 30); CZ.atualizar(t); FG.atualizar(t);
+    veu.mat.opacity = .95 * (1 - P.suave(0, 1.6, t)); veu.atualizar(t);
+    if (t < 3.6) { const u = P.suave(0, 3.6, t); cam([-26 + 6 * u, 17 - 2 * u, 30 - 4 * u], [8, 0, -14], 44); }                                           // 1 · GERAL, saindo da fumaça
+    else if (t < 5.6) { const u = P.suave(3.6, 5.6, t); cam([-9 + 1.5 * u, 2.4 - .3 * u, 25 - 1.5 * u], [1.7, 1.7, 9.5], 38); }                                  // 2 · o TANQUE na brecha
+    else if (t < 7.4) { const u = P.suave(5.6, 7.4, t); cam([20 - 1.0 * u, 1.7 + .2 * u, 16 - 1.2 * u], [11, .7, 8], 44); }                            // 3 · a torre tombada, os capacetes
+    else { const u = P.suave(7.4, 9, t); cam([6 - 1.2 * u, 3.0, -4 - 1.5 * u], [18, 2.0, -26], 46); }                                                       // 4 · o QUARTEL desabado; explosão
+    for (const e of EXP) e.pl.em(t - e.t0, S.camera, e.p);
+    CEU.position.copy(S.camera.position);
+  };
+};
+</script></body></html>

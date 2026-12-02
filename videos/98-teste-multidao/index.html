@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (inspeção): a multidão (lib/multidao.js) — corpos, roupas, cabelos, animações e animais. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:4}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as MU from '../../lib/multidao.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 2.2, 12], alvo: [0, 1, 0], fundo: '#5a6068', divisor: 3, nevoa: { cor: '#5a6068', perto: 30, longe: 80 }, luz: { keyDir: [.4, .7, .6], keyCor: '#d0c8b8', amb: '#4a4a50' } }), cena = S.scene;
+  cena.add(A.chaoA({ w: 100, d: 100, seg: 20, mapa: F.TEX.terra(), rep: [30, 30] }));
+  const POVO = await MU.carregar(), gente = [];
+  const anims = ['Sprint_Loop', 'Jog_Fwd_Loop', 'Walk_Carry_Loop', 'Crouch_Fwd_Loop', 'Sprint_Loop', 'Jog_Fwd_Loop'];
+  for (let k = 0; k < 6; k++) gente.push(await MU.pessoa(cena, POVO, { sexo: k % 2 ? 'F' : 'M', anim: anims[k], de: [-5 + k * 2, -6], para: [-5 + k * 2 + .5, 30], vel: MU.VEL[anims[k]] * .02, semente: 30 + k, olhaTras: k === 4 ? [1, 1.5] : null }));
+  const bichos = [await MU.animal(cena, 'Cow', { de: [-8, -12], para: [10, -12], vel: .3 }), await MU.animal(cena, 'Horse', { de: [-8, -16], para: [10, -16], vel: .3 }), await MU.animal(cena, 'Sheep', { de: [6, -10], para: [-10, -10], vel: .3 })];
+  window.__clipsAnimal = bichos.map(b => b.clips);
+  S.update = t => { for (const p of gente) p.atualizar(t); for (const b of bichos) b.atualizar(t); };
+};
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · ABERTURA (02/12) — a dimensão da tragédia: amanhecer cinzento sobre a ilha, vista do alto. A mata, os campos, o mar no
+     horizonte e QUATRO colunas enormes de fumaça subindo em pontos distantes (as quatro províncias), com o clarão do fogo na base; um
+     clarão de explosão muito longe. A câmera voa baixo sobre a mata, desce e ATRAVESSA a fumaça (a transição pra Santa Clarissa). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:6.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 50, cam: [0, 60, 200], alvo: [0, 0, 0], fundo: '#3a3434', divisor: 3, nevoa: { cor: '#7a6458', perto: 200, longe: 1300 },
+    luz: { keyDir: [.6, .35, -.6], keyCor: '#b09080', amb: '#3a3436', fillCor: '#5a3a2a', fillDir: [-.3, .2, 1] } }), cena = S.scene;
+  S.camera.far = 4000; S.camera.updateProjectionMatrix();
+  const CEU = RU.ceu(cena, ['#c88a5c', '#9a7262', '#5a4c50', '#2a2830'], 1500), R = P.rng(9);
+  // o chão em ondulações (morros baixos), mata, campos; o mar lá no fim
+  const geo = new THREE.PlaneGeometry(1400, 1400, 120, 120); geo.rotateX(-Math.PI / 2); const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); pos.setY(i, 6 * Math.sin(x * .012) * Math.cos(z * .009) + 3 * Math.sin(x * .031 + z * .02) - (z < -480 ? (-480 - z) * .4 : 0)); }
+  geo.computeVertexNormals(); const tx = F.TEX.capim(); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(160, 160);
+  cena.add(P.malha(geo, P.mat({ mapa: tx, rep: [160, 160], corVertice: true }), { pos: [0, 0, 0] }));
+  const mar = P.malha(new THREE.PlaneGeometry(3000, 1400), P.mat({ cor: '#3a4a5a' }), { pos: [0, -6, -1200] }); mar.rotation.x = -Math.PI / 2; cena.add(mar);
+  const mata = new THREE.Group(); cena.add(mata);
+  for (let k = 0; k < 16; k++) F.mata(mata, R, { x0: -500 + R() * 800, x1: -400 + R() * 900, z0: -450 + R() * 600, z1: -400 + R() * 600, n: 60, h: 9 });
+  // as QUATRO colunas de fumaça (uma por província), com o fogo no pé
+  const COL = [[-210, -120], [170, -170], [-40, -330], [330, -60]];
+  const fumacas = COL.map(([x, z], k) => RU.fumaca(cena, { base: [x, 0, z], alt: 300, larg: 18, n: 120, tam0: 44, tam1: 190, vento: [.35, .15], cor: '#2c2626', opac: .8, embaixo: '#d0601c', vel: .035, semente: 10 + k, nevoa: false }));
+  const fogo = RU.chamas(cena, COL.flatMap(([x, z]) => [0, 1, 2, 3].map(j => ({ pos: [x + (j - 1.5) * 12, 2, z + (j % 2) * 8], tam: 26 }))), { porPonto: 3 });
+  // a fumaça na frente da câmera no fim (o mergulho na fumaça → Santa Clarissa)
+  const veu = RU.fumaca(cena, { base: [0, 0, 0], alt: 4, larg: 10, n: 40, tam0: 14, tam1: 22, vento: [0, 0], cor: '#3a302c', opac: 0, vel: .03, semente: 9 });
+  const CZ = RU.cinza(cena, { centro: [0, 30, 60], caixa: [120, 60, 120], n: 500, tam: .25, vel: .03, cor: '#9a9088' });
+  S.update = t => {
+    for (const f of fumacas) f.atualizar(t + 40); fogo.atualizar(t); CZ.atualizar(t);
+    const u = P.suave(0, 6.5, t);
+    S.camera.position.set(-10 + 30 * u, 150 - 70 * u, 420 - 300 * u); S.camera.lookAt(20 * u, 70 - 30 * u, -200); S.camera.fov = 50; S.camera.updateProjectionMatrix();
+    veu.mat.opacity = .95 * P.suave(5.2, 6.5, t); { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(S.camera.quaternion); veu.pts.position.copy(S.camera.position).addScaledVector(f, 7).sub(new THREE.Vector3(0, 2, 0)); } veu.atualizar(t);
+    CEU.position.copy(S.camera.position);
+  };
+};
+</script></body></html>

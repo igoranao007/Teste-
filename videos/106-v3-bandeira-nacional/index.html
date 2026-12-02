@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · A ÚLTIMA BANDEIRA — A BANDEIRA NACIONAL DA ILHA DE BARLOTH (02/12). A mais elaborada: o arquivo ORIGINAL vira tecido
+     (lib/bandeira.js, a física da bandeira aprovada), mais fino (58×39), e a destruição é FÍSICA e PROGRESSIVA — nada de sumir por
+     transparência. 0–2,6 ondulando devagar, inteira, de longe · a câmera se APROXIMA · 2,6 o fogo pega na ponta de baixo, depois na de cima,
+     depois embaixo no meio — avança DEVAGAR (o brasão no centro resiste até perto do fim: continua reconhecível) · 5,2 o vento RASGA o pano
+     e a ponta solta se DESFIA; pedaços queimados se soltam e caem · fumaça, cinza e brasas · 10,5–16 sobram só as BRASAS subindo no escuro
+     (o título nasce delas na montagem). Sem narração. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:18}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as RU from '../../lib/ruina.js';
+import * as BD from '../../lib/bandeira.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 38, cam: [0, 1.1, 9], alvo: [0, 1.1, 0], fundo: '#040202', divisor: 3, nevoa: { cor: '#0b0504', perto: 8, longe: 30 } }), cena = S.scene;
+  const ceuTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), g = x.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#3a1206'); g.addColorStop(.25, '#1c0905'); g.addColorStop(.6, '#0b0505'); g.addColorStop(1, '#050304'); x.fillStyle = g; x.fillRect(0, 0, 4, 64); return new THREE.CanvasTexture(c); })();
+  const ceu = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshBasicMaterial({ map: ceuTex, fog: false })); ceu.position.set(0, 2, -12); cena.add(ceu);
+  const B = await BD.bandeira(cena, { img: 'material/producao/minisserie/bandeira_ilha_de_barloth.png', NX: 58, NY: 39, pos: [-1.55, .35, 0], vento: t => 5.4 + 1.6 * P.suave(5, 7, t),
+    focos: [[.98, .04, 2.6], [.96, .96, 4.0], [.62, .0, 6.0], [.3, .02, 8.2], [.12, .98, 8.8]], vel: .075,
+    rasgos: [{ v: .7, t0: 5.2, dur: 2.6, ate: .35 }, { v: .26, t0: 6.4, dur: 2.4, ate: .4 }], desfiar: { t0: 4.6, dur: 3.0, fundo: .3, tiras: 8 },
+    amb: '#140a08', key: '#3a2a22', keyDir: [.2, .5, .9], escFogo: 1.1, mastro: 6.2 });
+  // fumaça de fundo (a guerra continua lá atrás) e CINZA no ar
+  const fum = [RU.fumaca(cena, { base: [-6, -3, -10], alt: 16, larg: 3, n: 50, tam0: 4, tam1: 14, vento: [.5, 0], cor: '#2a1a14', opac: .5, embaixo: '#a03a10', semente: 1 }),
+    RU.fumaca(cena, { base: [7, -3, -11], alt: 16, larg: 3, n: 50, tam0: 4, tam1: 14, vento: [.5, 0], cor: '#2a1a14', opac: .5, embaixo: '#a03a10', semente: 2 })];
+  const CZ = RU.cinza(cena, { centro: [0, -1, 0], caixa: [12, 8, 6], n: 500, tam: .03, vel: .05, cor: '#8a8078' });
+  // as BRASAS que sobram (e sobem) depois que a bandeira acaba — o fundo do título
+  const NB = 500, bg = new THREE.BufferGeometry(), bp = new Float32Array(NB * 3), bc = new Float32Array(NB * 3); bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); bg.setAttribute('color', new THREE.BufferAttribute(bc, 3));
+  const brasas = new THREE.Points(bg, new THREE.PointsMaterial({ size: .045, map: RU.bolinha(), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); brasas.frustumCulled = false; cena.add(brasas);
+  const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  S.update = t => {
+    const r = B.atualizar(t, S.camera);
+    for (const f of fum) f.atualizar(t + 20); CZ.atualizar(t);
+    // brasas: crescem quando o fogo diminui; sobem devagar, balançam, piscam
+    const kB = P.suave(7.5, 11, t);
+    for (let i = 0; i < NB; i++) { const r1 = hash(i * 1.7), r2 = hash(i * 3.1), r3 = hash(i * 5.3), u = (t * (.06 + .05 * r3) + r1) % 1;
+      bp[i * 3] = -3.5 + r2 * 7 + .3 * Math.sin(t * .6 + i); bp[i * 3 + 1] = -1.5 + u * 5.5; bp[i * 3 + 2] = (r3 - .5) * 3;
+      const a = kB * (1 - u) * (.5 + .5 * Math.sin(t * (3 + 5 * r1) + i)); bc[i * 3] = 1.2 * a; bc[i * 3 + 1] = (.35 + .25 * r2) * a; bc[i * 3 + 2] = .06 * a; }
+    bg.attributes.position.needsUpdate = bg.attributes.color.needsUpdate = true;
+    // a câmera: de longe (a bandeira inteira no céu de fumaça) → chega perto do brasão → recua um pouco quando ela acaba
+    const a1 = P.suave(0, 8.5, t), a2 = P.suave(9, 13, t);
+    S.camera.position.set(.15 * Math.sin(t * .35) + .2 * a1, 1.15 + .05 * Math.sin(t * .6) + .1 * a1, 9 - 5.6 * a1 + 2.2 * a2);
+    S.camera.lookAt(-.05 + .1 * a1, 1.32 + .02 * Math.sin(t * .5), 0); S.camera.fov = 38; S.camera.updateProjectionMatrix();
+  };
+};
+</script></body></html>

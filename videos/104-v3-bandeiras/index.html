@@ -1,0 +1,77 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · AS 4 BANDEIRAS PROVINCIAIS (02/12) — o desaparecimento das identidades. Os arquivos ORIGINAIS das bandeiras (sem redesenhar)
+     viram TECIDO (lib/bandeira.js: a física da bandeira aprovada), cada uma no LUGAR da sua província e com uma destruição DIFERENTE:
+     A Santa Barbara — QUEIMA devagar diante da igreja em chamas de Santa Clarissa (0–2,2)
+     C St. Albans — RASGADA pelo vento no mastro do forte de Cruz Formosa, céu frio (2,2–4,2)
+     B Aurum Port — CAI do mastro, no campo enfumaçado de Monte Calvário (4,2–6,2)
+     D Casmiron — coberta de CINZA, perdendo a cor, no entulho de Aulton (6,2–8)
+     Os cortes casam o MOVIMENTO: a câmera anda sempre pra direita, no ritmo do vento. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as VL from '../../lib/vila.js';
+import * as BD from '../../lib/bandeira.js';
+const { THREE } = P;
+const O = 'material/producao/minisserie/trailer_v3_origem/', KM = 'material/modelos/itch/trailer3/kenney-assets__retro-medieval-kit/x/Models/GLB format/', KU = 'material/modelos/itch/trailer3/kenney-assets__retro-urban-kit/x/Models/GLB format/';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 2, 6], alvo: [0, 2, 0], fundo: '#2a2224', divisor: 3, nevoa: { cor: '#3a2e2c', perto: 15, longe: 90 } }), cena = S.scene;
+  const CEU = RU.ceu(cena, ['#8a5032', '#5a3e36', '#2e2628', '#18161c'], 140), R = P.rng(5);
+  // quatro "sets", longe um do outro (x = 0, 400, 800, 1200)
+  const SET = [0, 400, 800, 1200];
+  // ── A · Santa Clarissa: a igreja queimando ao fundo, praça de pedra
+  { const X = SET[0]; const ch = A.chaoA({ w: 160, d: 160, seg: 30, mapa: F.TEX.terra(), rep: [40, 40] }); ch.position.x = X; cena.add(ch); RU.queimar(ch, .5);
+    const ig = await M.carregar('material/modelos/oga/trailer3/medieval-church/igreja_hreikin_tex.glb', { texMax: 64 }); ig.obj.rotation.y = Math.PI + .4; cena.add(ig.obj); ig.obj.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(ig.obj); ig.obj.position.set(X - 6 - (bb.min.x + bb.max.x) / 2, -bb.min.y, -26 - (bb.min.z + bb.max.z) / 2); RU.queimar(ig.obj, .6); }
+  // ── C · Cruz Formosa: a muralha de pedra e uma torre de vigia, céu frio
+  { const X = SET[1]; const ch = A.chaoA({ w: 160, d: 160, seg: 30, mapa: F.TEX.terra(), rep: [40, 40] }); ch.position.x = X; cena.add(ch); RU.queimar(ch, .35, '#3a3a36');
+    for (let k = -6; k <= 6; k++) for (let a = 0; a < 2; a++) { if (k === 1 && a === 1) continue; const m = await M.carregar(KM + 'wall-fortified.glb'); m.obj.scale.setScalar(4); m.obj.position.set(X + k * 4, a * 4, -18); cena.add(m.obj); RU.queimar(m.obj, .3); } }
+  // ── B · Monte Calvário: campo, celeiro queimando
+  { const X = SET[2]; { const ch = A.chaoA({ w: 160, d: 160, seg: 30, mapa: F.TEX.capim(), rep: [40, 40] }); ch.position.x = X; cena.add(ch); }
+    await VL.casa(cena, { x: X + 6, z: -22, rot: .2, w: 3, d: 3, andares: 1, estilo: 'madeira', dano: 2, semente: 5 }); await VL.casa(cena, { x: X - 14, z: -30, rot: -.3, w: 2, d: 2, andares: 1, estilo: 'madeira', dano: 2, semente: 6 }); }
+  // ── D · Aulton: entulho, prédios quebrados, cinza
+  { const X = SET[3]; const ch = A.chaoA({ w: 160, d: 160, seg: 30, mapa: F.TEX.terra(), rep: [40, 40] }); ch.position.x = X; cena.add(ch); RU.queimar(ch, .7, '#4a4846');
+    for (let c = -4; c <= 4; c++) { const h = 1 + Math.floor(R() * 5); for (let a = 0; a < h; a++) { const m = await M.carregar(KU + (a ? 'wall-a-window.glb' : 'wall-a.glb')); m.obj.scale.setScalar(3.2); m.obj.position.set(X + c * 3.2, a * 3.2, -16 - (c % 2) * 3); cena.add(m.obj); RU.queimar(m.obj, .65, '#3a3634'); } }
+    for (let k = 0; k < 6; k++) RU.entulho(cena, [X + (R() - .5) * 20, 0, -4 - R() * 10], { raio: 2 + R() * 2, n: 30, semente: 50 + k, alt: 1.0, esc: 1.3, cores: ['#6a5a54', '#5a5450', '#4a4644'] }); }
+  // ── as BANDEIRAS (as imagens originais)
+  const PRE = 2.2;
+  const bA = await BD.bandeira(cena, { img: O + 'bandeira_A_santa_coroada_aspa_roxa.png', pos: [SET[0] - 1.5, 2.4, 0], focos: [[.97, .08, PRE + .3], [.92, .92, PRE + 1.0]], vel: .16, amb: '#2a1c18', key: '#5a4030' });
+  const bC = await BD.bandeira(cena, { img: O + 'bandeira_C_cruz_branca_aspa_dourada.png', pos: [SET[1] - 1.5, 2.4, 0], vento: 10, rasgos: [{ v: .64, t0: PRE + .2, dur: 1.4, ate: .12 }, { v: .33, t0: PRE + .7, dur: 1.4, ate: .25 }], desfiar: { t0: PRE - .5, dur: 1.6, fundo: .45, tiras: 9 }, amb: '#26303a', key: '#8a96a2' });
+  const bB = await BD.bandeira(cena, { img: O + 'bandeira_B_pescador_mineiro_one_and_all.png', pos: [SET[2] - 1.5, 2.4, 0], cair: { t0: PRE + .35, dur: .9 }, chao: -2.4, vento: 6.5, amb: '#2e2018', key: '#a07a58' });
+  const bD = await BD.bandeira(cena, { img: O + 'bandeira_D_listras_chaves.png', pos: [SET[3] - 1.5, 2.4, 0], vento: 1.4, cinza: { t0: PRE + .1, dur: 1.9 }, amb: '#2a2a2c', key: '#7a7a78' });
+  const BS = [bA, bC, bB, bD], T0 = [0, 2.2, 4.2, 6.2], T1 = [2.2, 4.2, 6.2, 8.0];
+  const fogo = RU.chamas(cena, [[SET[0] - 8, 6, -22, 6], [SET[0] - 3, 8, -24, 5], [SET[0] - 12, 4, -20, 4], [SET[2] + 6, 3, -22, 5], [SET[2] + 3, 2, -20, 4], [SET[2] - 14, 2.5, -30, 4]].map(([x, y, z, tam]) => ({ pos: [x, y, z], tam })));
+  const fum = [RU.fumaca(cena, { base: [SET[0] - 6, 10, -26], alt: 50, larg: 5, n: 70, tam0: 8, tam1: 34, vento: [.6, -.2], embaixo: '#c05a1c', opac: .6, semente: 1 }),
+    RU.fumaca(cena, { base: [SET[1] + 10, 2, -40], alt: 50, larg: 4, n: 60, tam0: 6, tam1: 30, vento: [.9, -.2], cor: '#2a2a2a', opac: .6, semente: 2 }),
+    RU.fumaca(cena, { base: [SET[2] + 6, 3, -22], alt: 45, larg: 4, n: 60, tam0: 6, tam1: 28, vento: [.6, .3], embaixo: '#c05a1c', opac: .6, semente: 3 }),
+    RU.fumaca(cena, { base: [SET[3] + 30, 0, -90], alt: 70, larg: 8, n: 40, tam0: 12, tam1: 50, vento: [.3, 0], cor: '#3a3838', opac: .5, semente: 4 })];
+  const poB = RU.fumaca(cena, { base: [SET[2], 0, 2], alt: 4, larg: 12, n: 40, tam0: 6, tam1: 12, vento: [.3, 0], cor: '#8a6a50', opac: .35, vel: .05, semente: 8 });
+  const CZ = RU.cinza(cena, { centro: [SET[3], 0, 0], caixa: [14, 9, 10], n: 700, tam: .045, vel: .05, cor: '#b0aca6' });
+  const LUZ = [{ keyDir: [-.4, .5, .7], keyCor: '#8a6a56', amb: '#3a2c2c', fillCor: '#c0501a', fillDir: [.2, .3, -1], nevoa: '#3a2e2c', ceu: ['#8a5032', '#5a3e36', '#2e2628', '#18161c'] },
+    { keyDir: [.5, .6, .4], keyCor: '#8a96a0', amb: '#2e363c', fillCor: '#3a4a56', fillDir: [-.4, .3, -1], nevoa: '#525a60', ceu: ['#6a7278', '#4a5258', '#2c3236', '#181c20'] },
+    { keyDir: [.6, .5, .3], keyCor: '#b89070', amb: '#3e3430', fillCor: '#c0501a', fillDir: [-.2, .3, -1], nevoa: '#6a5246', ceu: ['#a85a28', '#6a4434', '#3a2c2a', '#1c1818'] },
+    { keyDir: [.3, .8, .4], keyCor: '#8a8a88', amb: '#3a3a3c', fillCor: '#2a2a2c', fillDir: [-.4, .3, -1], nevoa: '#6a6866', ceu: ['#7a7672', '#5a5856', '#3a3a3a', '#222224'] }];
+  let ceuAtual = -1;
+  S.update = t => {
+    const k = t < 2.2 ? 0 : t < 4.2 ? 1 : t < 6.2 ? 2 : 3, X = SET[k], u = (t - T0[k]) / (T1[k] - T0[k]), L = LUZ[k];
+    P.luz({ keyDir: L.keyDir, keyCor: L.keyCor, amb: L.amb, fillCor: L.fillCor, fillDir: L.fillDir }); P.nevoa({ cor: L.nevoa, perto: 15, longe: 90 });
+    if (ceuAtual !== k) { CEU.removeFromParent(); ceuAtual = k; const c2 = RU.ceu(cena, L.ceu, 140); CEU.geometry = c2.geometry; CEU.material = c2.material; c2.removeFromParent(); cena.add(CEU); }
+    // a bandeira do plano: o tempo dela começa em PRE (a pré-rolagem já deixou o pano tremulando)
+    BS[k].atualizar(PRE + (t - T0[k]), S.camera);
+    fogo.atualizar(t); for (const f of fum) f.atualizar(t + 30); poB.atualizar(t); CZ.atualizar(t + 3);
+    // a câmera anda pra DIREITA em todos os planos (o corte casa o movimento), cada um com seu enquadramento
+    const cams = [[[X - 3.2 + 1.6 * u, 2.6, 5.6 - .4 * u], [X + .2 + .8 * u, 3.2, 0], 40],
+      [[X - 3.0 + 1.8 * u, 2.0, 5.2], [X + .3 + 1.0 * u, 3.4, 0], 42],
+      [[X - 2.6 + 1.6 * u, 1.8, 6.0], [X + .2 + .9 * u, 2.4 - .8 * P.suave(.3, .9, u), 0], 42],
+      [[X - 2.4 + 1.2 * u, 2.6 - .2 * u, 5.2 - .8 * u], [X + .2 + .6 * u, 3.0, 0], 38]][k];
+    S.camera.fov = cams[2]; S.camera.position.set(...cams[0]); S.camera.lookAt(...cams[1]); S.camera.updateProjectionMatrix();
+    CEU.position.copy(S.camera.position);
+  };
+};
+</script></body></html>

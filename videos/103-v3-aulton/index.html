@@ -1,0 +1,69 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · AULTON (província de Casmiron) — a devastação EXTREMA, a AUSÊNCIA de vida. (02/12)
+     O fim do processo: uma rua de prédios de tijolo (Kenney Retro Urban, CC0) IRRECONHECÍVEIS — alturas quebradas em degraus, buracos,
+     lajes expostas, ferros, montes de entulho; carros queimados (o sedã da série, carbonizado), postes caídos, asfalto rachado. NINGUÉM.
+     Nenhuma luz acesa, nenhum fogo perto: só fumaça muito longe, poeira parada no ar e CINZA caindo. Cinza e frio, quase sem cor.
+     Planos: 1 a câmera percorre DEVAGAR a rua, na altura do olho (0–4,6) · 2 ela SOBE devagar e revela a cidade inteira em ruínas (4,6–8). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+const { THREE } = P;
+const KU = 'material/modelos/itch/trailer3/kenney-assets__retro-urban-kit/x/Models/GLB format/';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 44, cam: [0, 1.7, 20], alvo: [0, 3, -20], fundo: '#5a5a5a', divisor: 3, nevoa: { cor: '#6a6866', perto: 12, longe: 110 },
+    luz: { keyDir: [.3, .8, .4], keyCor: '#8a8a88', amb: '#3a3a3c', fillCor: '#2a2a2c', fillDir: [-.4, .3, -1] } }), cena = S.scene;
+  const CEU = RU.ceu(cena, ['#7a7672', '#5a5856', '#3a3a3a', '#222224'], 140);
+  const R = P.rng(13), E = 3.2;
+  { const ch = A.chaoA({ w: 400, d: 400, seg: 60, mapa: F.TEX.terra(), rep: [100, 100] }); cena.add(ch); RU.queimar(ch, .7, '#4a4846'); }
+  const bloco = async (n, x, y, z, ry = 0) => { const m = await M.carregar(KU + n + '.glb'); m.obj.scale.setScalar(E); m.obj.position.set(x, y, z); m.obj.rotation.y = ry; return m.obj; };
+  // a RUA: asfalto rachado (blocos de 3,2 m), calçadas
+  const rua = new THREE.Group(); cena.add(rua);
+  for (let z = -140; z <= 24; z += E) for (let i = -2; i <= 2; i++) rua.add(await bloco(R() < .45 ? 'road-asphalt-damaged' : 'road-asphalt-center', i * E, 0, z));
+  // os PRÉDIOS: fachadas de blocos (tijolo), cada coluna quebra numa altura; buracos; lajes expostas; ferros; entulho embaixo
+  const conc = P.mat({ cor: '#7a7874', corVertice: true }), ferro = P.mat({ cor: '#2a2420' });
+  const predio = async (x0, z0, cols, andares, lado, semente) => { const RR = P.rng(semente), g = new THREE.Group(); cena.add(g); const ry = lado > 0 ? -Math.PI / 2 : Math.PI / 2;
+    const tipo = RR() < .5 ? 'a' : 'b';
+    for (let c = 0; c < cols; c++) { const z = z0 - c * E, hmax = Math.max(0, Math.round(andares * (RR() < .25 ? RR() * .35 : .45 + .55 * RR())));
+      for (let a = 0; a < hmax; a++) { if (a > 0 && a < hmax - 1 && RR() < .12) continue;           // um buraco
+        const n = a === 0 ? (RR() < .3 ? `wall-${tipo}-door` : `wall-${tipo}`) : (RR() < .7 ? `wall-${tipo}-window` : `wall-${tipo}`);
+        g.add(await bloco(n, x0, a * E, z, ry)); }
+      // a laje exposta e os ferros no topo de cada coluna quebrada
+      if (hmax > 0 && hmax < andares) { const l = P.caixa(E * 1.1, .25, E * .9, conc, { pos: [x0 - lado * .6, hmax * E + .1, z] }); l.rotation.set((RR() - .5) * .3, 0, (RR() - .5) * .4); g.add(l);
+        for (let k = 0; k < 4; k++) { const f = P.caixa(.05, .8 + RR(), .05, ferro, { pos: [x0 + (RR() - .5) * E, hmax * E + .5, z + (RR() - .5) * E] }); f.rotation.set((RR() - .5), 0, (RR() - .5) * 1.2); g.add(f); } }
+      if (hmax < andares * .5) RU.entulho(cena, [x0 - lado * 2.2, 0, z], { raio: 3.2, n: 34, semente: semente * 7 + c, alt: 1.6, esc: 1.6, cores: ['#6a4a3e', '#5a4a44', '#7a6a60', '#4a4440'], tabuas: .05 }); }
+    RU.queimar(g, .62, '#3a3634'); return g; };
+  for (let k = 0; k < 9; k++) { await predio(-9.6, 22 - k * 18, 5, 4 + Math.floor(R() * 4), -1, 100 + k); await predio(9.6, 20 - k * 18, 5, 4 + Math.floor(R() * 4), 1, 200 + k); }
+  // além da rua: a cidade inteira em ruínas até o horizonte (silhuetas de blocos quebrados)
+  const silh = P.mat({ cor: '#4a4644', corVertice: true });
+  for (let k = 0; k < 160; k++) { const x = (R() < .5 ? -1 : 1) * (22 + R() * 110), z = -160 + R() * 180, h = 2 + Math.pow(R(), 2) * 22, w = 6 + R() * 10;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 6 + R() * 10), silh); b.position.set(x, h / 2, z); b.rotation.y = R() * .3; cena.add(b);
+    if (R() < .5) { const t2 = new THREE.Mesh(new THREE.BoxGeometry(w * .5, h * .4, 4), silh); t2.position.set(x + (R() - .5) * w * .5, h + h * .2 - 1, z); t2.rotation.z = (R() - .5) * .6; cena.add(t2); } }
+  // CARROS queimados (o sedã da série, carbonizado), POSTES caídos, blocos caídos na rua
+  for (const [x, z, r] of [[-3.2, 6, .3], [2.8, -10, 2.9], [-2.5, -34, -.4], [3.4, -52, 1.2], [-3.6, -76, 2.6], [1.8, -96, .1]]) { const c = await F.carro(); c.position.set(x, 0, z); c.rotation.y = r + Math.PI / 2; c.rotation.z = (R() - .5) * .12; cena.add(c); RU.queimar(c, .93, '#1a1816'); }
+  for (let k = 0; k < 10; k++) { const z = 14 - k * 14, x = (k % 2 ? 1 : -1) * 6.8, o = await bloco('detail-light-single', x, 0, z, k % 2 ? -Math.PI / 2 : Math.PI / 2); o.scale.setScalar(5);
+    if (k % 3 !== 0) { o.rotation.set(0, (k % 2 ? -1 : 1) * Math.PI / 2 + (R() - .5), (k % 2 ? 1 : -1) * (1.2 + R() * .35)); o.position.y = .3; } cena.add(o); }
+  for (let k = 0; k < 14; k++) { const o = await bloco(R() < .5 ? 'wall-a' : 'wall-b-window', (R() - .5) * 12, -.6 + R() * .5, 10 - R() * 120); o.rotation.set((R() - .5) * 1.2, R() * 6.3, (R() - .5) * 1.2); o.scale.setScalar(E * (.5 + .4 * R())); cena.add(o); RU.queimar(o, .7, '#3a3634'); }
+  for (let k = 0; k < 18; k++) RU.entulho(cena, [(R() - .5) * 13, 0, 16 - R() * 130], { raio: 1.2 + R() * 2.2, n: 18, semente: 900 + k, alt: .7, esc: 1.1, cores: ['#6a5a54', '#5a5450', '#4a4644'] });
+  // fumaça só MUITO longe; poeira parada; cinza caindo; algumas brasas apagando no entulho (sem fogo)
+  const fumacas = [[-90, -170], [60, -190], [140, -120], [-150, -90], [20, -230]].map(([x, z], k) => RU.fumaca(cena, { base: [x, 0, z], alt: 90, larg: 10, n: 40, tam0: 16, tam1: 60, vento: [.3, .1], cor: '#3a3838', opac: .5, vel: .03, semente: 40 + k }));
+  const poeira = RU.fumaca(cena, { base: [0, 0, -30], alt: 8, larg: 30, n: 70, tam0: 14, tam1: 20, vento: [.1, 0], cor: '#7a7470', opac: .28, vel: .01, semente: 7 });
+  const CZ = RU.cinza(cena, { centro: [0, 0, -10], caixa: [26, 16, 70], n: 1200, tam: .06, vel: .035, cor: '#b0aca6', vento: .2 });
+  const brasas = RU.chamas(cena, [[-5.8, -20], [6.2, -44], [-6.4, -68]].map(([x, z]) => ({ pos: [x, .3, z], tam: .5 })), { porPonto: 3 });
+  const veu = RU.fumaca(cena, { base: [0, 0, 0], alt: 4, larg: 10, n: 40, tam0: 14, tam1: 22, vento: [0, 0], cor: '#5a4c44', opac: .95, vel: .03, semente: 9 });
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  S.update = t => {
+    for (const f of fumacas) f.atualizar(t + 40); poeira.atualizar(t + 10); CZ.atualizar(t); brasas.atualizar(t);
+    if (t < 4.6) { const z = 22 - 1.3 * t; cam([.4 + .15 * Math.sin(t * .6), 1.7 + .03 * Math.sin(t * 1.9), z], [.2 + .3 * Math.sin(t * .3), 2.6, z - 20], 50); }     // 1 · a rua, devagar
+    else { const u = P.suave(4.6, 8, t), z = 22 - 1.3 * t; cam([.4, 1.7 + 20 * u, z + 4 * u], [0, 2.6 - 2 * u, z - 20 - 30 * u], 50 + 6 * u); }                     // 2 · sobe e revela a cidade
+    veu.mat.opacity = .95 * (1 - P.suave(0, 1.4, t)); { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(S.camera.quaternion); veu.pts.position.copy(S.camera.position).addScaledVector(f, 7).sub(new THREE.Vector3(0, 2, 0)); } veu.atualizar(t);
+    CEU.position.copy(S.camera.position);
+  };
+};
+</script></body></html>

@@ -1,0 +1,78 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v3 · A DIVISÃO (02/12) — "ILHA DE BARLOTH FOI DIVIDIDA EM DUAS". O MAPA ORIGINAL (sem redesenhar nada) parte na fronteira que JÁ
+     EXISTE entre OESTE (St. Albans + Santa Barbara) e LESTE (Casmiron + Aurum Port) — decisão do diretor. A linha foi extraída da própria
+     imagem (as 4 províncias = as 4 regiões separadas pelas fronteiras grossas; mapa_divisao_linha.json, mapa_metade_*.png).
+     0–1,2 o mapa inteiro, a câmera chegando · 1,2–3,0 a RACHADURA incandescente corre do norte ao sul pela fronteira; as bordas do corte
+     carbonizam (mapa de distância até a fenda) · 3,0 a RUPTURA (tremor) · 3,0–6,5 as duas metades se AFASTAM e giram; no vão, o escuro com
+     brasa; poeira e brasas caem na fenda. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:6.5}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as RU from '../../lib/ruina.js';
+const { THREE } = P;
+const D = '../../material/producao/minisserie/trailer_v3_origem/';
+window.SETUP = async () => {
+  const S = P.palco({ fov: 34, cam: [0, -.2, 7.2], alvo: [0, 0, 0], fundo: '#050403', divisor: 2, nevoa: { cor: '#050403', perto: 40, longe: 80 } }), cena = S.scene;
+  const L = new THREE.TextureLoader(), carrega = async n => { const t = await L.loadAsync(D + n); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; return t; };
+  const [tO, tL, tD] = await Promise.all([carrega('mapa_metade_oeste.png'), carrega('mapa_metade_leste.png'), carrega('mapa_distancia_fenda.png')]);
+  const LIN = await fetch(D + 'mapa_divisao_linha.json').then(r => r.json()), W = 4, H = W * LIN.h / LIN.w;
+  const U = { uT: { value: 0 }, uFenda: { value: 0 }, uAbre: { value: 0 } };
+  // a metade: textura original + carvão/brasa perto do corte (cresce com o tempo) + borda irregular (queimada) que vai comendo o papel
+  const metade = tx => new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, uTex: { value: tx }, uDist: { value: tD } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex, uDist; uniform float uT, uFenda, uAbre; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      void main(){ vec4 c = texture2D(uTex, vUv); if (c.a < 0.5) discard;
+        float d = texture2D(uDist, vUv).r * 48.0;                                    // distância (px do mapa) até o corte
+        float frente = 1.0 - vUv.y;                                                   // a rachadura desce do norte (y alto) pro sul
+        float chegou = smoothstep(frente - 0.04, frente, uFenda * 1.08);              // a fenda já passou por aqui?
+        float n = rn(vUv * vec2(160.0, 120.0)) * 0.6 + rn(vUv * vec2(40.0, 30.0)) * 0.4;
+        float queima = chegou * (3.0 + 16.0 * uAbre) * (0.6 + 0.8 * n);              // quanto do papel já foi comido a partir do corte
+        if (d < queima * 0.55) discard;                                               // borda irregular, queimada
+        float carv = chegou * (1.0 - smoothstep(queima * 0.55, queima * 1.4 + 2.0, d));
+        vec3 col = c.rgb * (0.82 + 0.18 * n);
+        col = mix(col, vec3(0.05, 0.03, 0.02), carv * 0.9);
+        float brasa = chegou * (1.0 - smoothstep(queima * 0.55, queima * 0.55 + 2.5, d)) * (0.7 + 0.3 * sin(uT * 19.0 + vUv.y * 90.0));
+        col += vec3(1.6, 0.55, 0.12) * brasa;
+        gl_FragColor = vec4(col, 1.0); }` }));
+  const mO = metade(tO), mL = metade(tL), gO = new THREE.Group(), gL = new THREE.Group(); gO.add(mO); gL.add(mL); cena.add(gO, gL);
+  // no fundo do vão: o escuro com uma luz de brasa vinda de baixo (só aparece quando as metades se afastam)
+  const fundo = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, H * 3), new THREE.ShaderMaterial({ uniforms: U, depthWrite: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uT, uAbre; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      void main(){ float x = (vUv.x - 0.5) * 12.0; float g = exp(-x * x * 2.2) * uAbre; float n = rn(vUv * vec2(30.0, 18.0) + vec2(0.0, -uT * 0.8)) * 0.6 + rn(vUv * vec2(70.0, 40.0) + vec2(0.0, -uT * 1.7)) * 0.4;
+        float fundoY = 0.35 + 0.65 * (1.0 - vUv.y);
+        gl_FragColor = vec4(vec3(0.015, 0.01, 0.008) + vec3(0.55, 0.16, 0.035) * g * fundoY * (0.45 + 0.75 * n), 1.0); }` }));
+  fundo.position.z = -1.2; cena.add(fundo);
+  // a LINHA da rachadura (fita brilhante sobre a fronteira), revelada do norte pro sul
+  const pts = LIN.linha.map(([x, y]) => new THREE.Vector3((x / LIN.w - .5) * W, (.5 - y / LIN.h) * H, .01));
+  const curva = new THREE.CatmullRomCurve3(pts), NS = 400, rg = new THREE.BufferGeometry(), rp = new Float32Array(NS * 2 * 3), rv = new Float32Array(NS * 2 * 2), ri = [];
+  for (let i = 0; i < NS; i++) { const u = i / (NS - 1), p = curva.getPointAt(u), tg = curva.getTangentAt(u), nx = -tg.y, ny = tg.x, j = (Math.sin(i * 1.7) * .5 + Math.sin(i * 4.3) * .5) * .012;
+    for (const [s, k] of [[-1, 0], [1, 1]]) { rp[(i * 2 + k) * 3] = p.x + nx * (.012 * s + j); rp[(i * 2 + k) * 3 + 1] = p.y + ny * (.012 * s + j); rp[(i * 2 + k) * 3 + 2] = .02; rv[(i * 2 + k) * 2] = k; rv[(i * 2 + k) * 2 + 1] = u; }
+    if (i < NS - 1) ri.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2); }
+  rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('uv', new THREE.BufferAttribute(rv, 2)); rg.setIndex(ri);
+  const fita = new THREE.Mesh(rg, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uT, uFenda, uAbre; varying vec2 vUv; void main(){ float vis = step(vUv.y, uFenda); float ponta = exp(-pow((uFenda - vUv.y) * 40.0, 2.0));
+      float e = 1.0 - abs(vUv.x - 0.5) * 2.0; float i = vis * e * (0.8 + 0.2 * sin(uT * 30.0 + vUv.y * 200.0)) * (1.0 - uAbre * 0.8) + ponta * e * 2.0;
+      gl_FragColor = vec4(vec3(1.0, 0.7, 0.35) * i, i); }` }));
+  cena.add(fita);
+  // poeira e brasas caindo no vão
+  const CZ = RU.cinza(cena, { centro: [0, -H / 2, .4], caixa: [.6, H * 1.1, .6], n: 260, tam: .018, vel: .25, cor: '#c08050' });
+  CZ.pts.material.blending = THREE.AdditiveBlending;
+  S.update = t => {
+    const f = P.suave(1.2, 3.0, t), ab = P.suave(3.0, 6.5, t), choque = Math.max(0, 1 - Math.abs(t - 3.05) * 4) * (t > 2.95 ? 1 : 0);
+    U.uT.value = t; U.uFenda.value = f; U.uAbre.value = ab;
+    gO.position.set(-.85 * ab, -.04 * ab, 0); gO.rotation.z = .07 * ab; gL.position.set(.85 * ab, .05 * ab, 0); gL.rotation.z = -.06 * ab;
+    fita.position.x = 0; fita.visible = ab < .99;
+    CZ.pts.visible = ab > .02; CZ.pts.material.opacity = .9 * ab; CZ.atualizar(t);
+    const z = 5.9 - 1.2 * P.suave(0, 6.5, t), sh = choque * .05;
+    S.camera.position.set(.0 + sh * Math.sin(t * 90), -.2 + sh * Math.cos(t * 77), z); S.camera.lookAt(0, 0, 0); S.camera.fov = 34; S.camera.updateProjectionMatrix();
+  };
+};
+</script></body></html>
