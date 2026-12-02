@@ -27,3 +27,16 @@ uma. Não vem de enchimento.
 - Tensão e batida: Generic PSX Horror Music (TheRealSwirls, CC BY, creditar "Svirls").
 - Efeitos: Freesound CC0 (vidro, sirene, rajada distante, motor, alarme, chuva, vento com tiros distantes).
 - Os créditos de áudio vão na descrição do YouTube (arquivo de créditos v4, na etapa K).
+
+## Tempos reais da montagem (tools/trailer_v4.py --tempos), 1:53
+| início | plano | duração |
+|---|---|---|
+| 0:00 | abertura — Santa Clarissa ANTES, de dia (117); "UM PAÍS." 0:04–0:09; corte no clarão | 10,5 s |
+| 0:10 | Santa Clarissa (110): travelling → estátua e igreja → rua comercial em chamas | 18 s |
+| 0:28 | Cruz Formosa (111): avenida → quartel → **o escudo partido** → estádio queimando | 20 s |
+| 0:47 | Monte Calvário (112): geral rural → civis fugindo → carros e lojas → saída com fumaça | 20 s |
+| 1:06 | Aulton (113): silhueta → rua vazia → ursinho → amplo sem vida | 15 s |
+| 1:21 | as 4 bandeiras (116), cortes acelerando; "NENHUMA IDENTIDADE SOBROU." 1:31 | 12 s |
+| 1:32 | bandeira nacional queimando e rasgando (106) | 7,6 s |
+| 1:40 | o mapa rachando (105); "DUAS PARTES." 1:43 | 6,5 s |
+| 1:45 | as brasas: THE GREEN PATH / A SILENT WAR → ESTREIA NO YOUTUBE / 11 DE DEZEMBRO DE 2026 / 20:30 → Toca do Anão | 7,8 s |
