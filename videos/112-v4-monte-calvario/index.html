@@ -14,6 +14,7 @@ import * as A from '../../lib/arh.js';
 import * as F from '../../lib/filme.js';
 import * as RU from '../../lib/ruina.js';
 import * as CI from '../../lib/cidade.js';
+import * as GU from '../../lib/guerra.js';
 const { THREE } = P;
 window.SETUP = async () => {
   // fim de tarde quente e empoeirado (diferente do frio de Cruz Formosa e do crepúsculo de Santa Clarissa)
@@ -71,11 +72,21 @@ window.SETUP = async () => {
   for (const [i, [x, z, r]] of [[2.2, 24, .05], [-2.4, 12, 3.1], [1.4, -6, .6], [-2.6, -22, 2.9], [2, 66, .1], [-1, 120, -.4], [2.4, -90, .2]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });
   await C.poe('farm:tractor_red.glb', { x: -12, z: 140, alt: 2.8, rot: 1.2, tinge: ['#7a5a40', .6], centro: true });
   window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Monte Calvário (Doc §4.3): CAOS ATIVO — incêndios em pontos diferentes (casas atrás da estrada, uma loja do centrinho,
+  // o celeiro), FUMAÇA ATRÁS DAS CASAS (o plano de saída), duas casas com o telhado desabado; o posto ainda de pé (abandonado)
+  const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+  GU.arrasar(C, cena, { semente: 17, de: .45, ate: .7, celula: 1.6, filtro: p => /sw:|shu:houses|Siding/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .2 });
+  const casasQ = C.pecas.filter(p => /sw:|shu:houses|Siding/.test(p.chave) && hsh(p.bb.min.x * 1.7, p.bb.min.z) < .3).slice(0, 7);
+  const FOC = GU.focos(cena, [
+    ...casasQ.map(p => ({ pos: [(p.bb.min.x + p.bb.max.x) / 2, 1, (p.bb.min.z + p.bb.max.z) / 2], tam: 3.5, alt: 70 })),
+    { pos: [-9, .5, 18], tam: 2.4, alt: 45 }, { pos: [9, .5, -12], tam: 2, alt: 40 }, { pos: [-70, 1, 120], tam: 5, alt: 90, int: 1.6 },
+    { pos: [-36, 1, 12], tam: 2.6, alt: 50 }, { pos: [60, 0, 40], tam: 3, alt: 90, larg: 12, n: 50 }, { pos: [-60, 0, -40], tam: 3, alt: 90, larg: 12, n: 50 }],
+    { vento: [2.4, .6], corFumaca: '#3a3530', semente: 8 });
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // geral rural alto, de lado → desce na estrada na entrada da cidade → segue pela rua do centrinho
   const TRAJ = new THREE.CatmullRomCurve3([[62, 34, 120], [28, 20, 92], [2, 5, 64], [0, 2.4, 30], [0, 2.2, -10]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[-10, 0, -10], [0, 0, 20], [0, 2, -10], [0, 2, -40], [0, 2, -70]].map(v => new THREE.Vector3(...v)));
-  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); };
+  S.update = t => { const u = P.suave(0, 10, t); cam(TRAJ.getPoint(u).toArray(), ALVO.getPoint(u).toArray(), 46); CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); };
 };
 </script></body></html>
