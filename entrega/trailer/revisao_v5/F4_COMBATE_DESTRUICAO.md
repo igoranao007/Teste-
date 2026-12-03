@@ -87,6 +87,16 @@ O foco de fogo da v4 que já ardia nessa loja foi retirado: agora ele nasce do m
 - **Rua "lavada":** a poeira dos dois desabamentos do plano geral enchia a rua do travelling. Ela fica forte no geral e cai para 25% depois do corte.
 - **Câmera cega na poeira:** a do 3º impacto cai para 35% em 1 s, quando a câmera chega nela.
 
+### O entorno queimando (pedido do diretor: "muito fogo ao redor da cidade, clima ambiental")
+- **1ª tentativa (descartada):** linhas de fogo correndo no pasto. O diretor: "não faz sentido" — fogo em fila no capim verde, com luz de dia.
+- **Agora:** capões de mata atrás das casas (referência: incêndio florestal):
+  - a maioria das árvores arde do pé à copa e fica carbonizada (silhueta escura contra o clarão);
+  - as árvores de quintal que queimam também ficam carbonizadas;
+  - casas, celeiros e feno do entorno em chamas;
+  - brasas no ar, no plano geral e na rua.
+- **Luz:** a luz do dia some atrás da fumaça. Céu, névoa e luz ambiente em laranja-avermelhado; o pasto fica pardo, chamuscado.
+- **Plano geral:** nenhuma árvore entre a câmera e o centro (a primeira versão tapava a cidade com uma copa preta).
+
 ## 4. Aulton (128)
 
 ### Problema
@@ -100,6 +110,9 @@ A cidade já arrasada, sem nenhum ataque visível. O plano "geral" da v4 ficava 
 
 ### Continuidade
 Tirar os 3 alvos do arrasamento estático mudava os sorteios dos outros prédios: os destroços caíam no caminho do travelling e em cima do ursinho. Agora `arrasar` aceita `pular`: o prédio fica de pé, mas consome os mesmos sorteios, e o resto cai exatamente como na v4.
+
+## 4b. Fogo real (todas as cenas v5)
+O fogo procedural ("muito feio", segundo o diretor) foi trocado por fogo filmado: "Ground Fire 03 – Side", da CGHEVEN (CC0), convertido numa animação de 64 quadros que repete sem pulo. Cada chama roda numa fase diferente e metade sai espelhada. As cenas v4 continuam com o fogo antigo.
 
 ## 5. Ferramentas
 - `tools/fotos-dbg.mjs`: vários quadros de uma cena com JS de depuração injetado antes do carregamento.
