@@ -155,11 +155,51 @@ window.SETUP = async () => {
       { pos: [x + (r2 - .5) * 1.5, h * .28, z + (r - .5) * 1.5], tam: h * (.42 + r2 * .18), alt: r < .3 ? 30 + r2 * 30 : 0, larg: 6, n: 18, opac: .34 },   // a copa em chamas
       ...(r2 > .45 ? [{ pos: [x - (r - .5) * 2, h * .55, z + (r2 - .5) * 2], tam: h * .3, alt: 0 }] : [])); }
   window.__MATA = { arvores: arvM.length, ardendo: arde.length, pontos: linhas.length };
+  // V5b — MATO no pasto (diretor: "tá muito plano, uma grama evidente queimando"): touceiras de capim alto e arbustos (Retro World),
+  // coerentes com o fogo: perto da mata em chamas o capim já virou toco preto; logo depois vem a FRENTE de fogo no capim; mais longe, capim seco
+  const MOLDE = async chave => { const p = await C.poe(chave, { x: 5000, z: 5000 }); let lod = null; p.g.traverse(m => { if (m.isMesh && /LOD0/.test(m.parent?.name + m.name) && !lod) lod = m; });
+    if (!lod) p.g.traverse(m => { if (m.isMesh && !lod) lod = m; });
+    p.g.updateMatrixWorld(true); const g = lod.geometry.index ? lod.geometry.toNonIndexed() : lod.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().copy(p.g.matrixWorld).invert().multiply(lod.matrixWorld));
+    g.computeBoundingBox(); const bb = g.boundingBox; g.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    p.g.parent.remove(p.g); C.pecas.splice(C.pecas.findIndex(q => q.g === p.g), 1); return { g, mat: lod.material }; };
+  const juntar = (molde, itens, cor) => { if (!itens.length) return; const base = molde.g, n = base.attributes.position.count, at = {}, m4 = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+    for (const [nome, a] of Object.entries(base.attributes)) at[nome] = new Float32Array(n * a.itemSize * itens.length);
+    itens.forEach(([x, z, rot, e, ey], k) => { m4.compose(new THREE.Vector3(x, -.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot), new THREE.Vector3(e, e * ey, e)); nm.getNormalMatrix(m4);
+      for (const [nome, a] of Object.entries(base.attributes)) { const o = k * n * a.itemSize;
+        for (let i = 0; i < n; i++) { if (nome === 'position' || nome === 'normal') { v.set(a.getX(i), a.getY(i), a.getZ(i)); nome === 'position' ? v.applyMatrix4(m4) : v.applyMatrix3(nm).normalize(); at[nome].set([v.x, v.y, v.z], o + i * 3); }
+          else for (let c = 0; c < a.itemSize; c++) at[nome][o + i * a.itemSize + c] = a.getComponent(i, c); } } });
+    const g = new THREE.BufferGeometry(); for (const [nome, a] of Object.entries(base.attributes)) g.setAttribute(nome, new THREE.BufferAttribute(at[nome], a.itemSize));
+    const mats = [].concat(molde.mat).map(mt => { const c = mt.clone(); if (c.uniforms?.uCor) c.uniforms.uCor.value.set(cor); return c; });
+    const me = new THREE.Mesh(g, mats.length > 1 ? mats : mats[0]); me.frustumCulled = false; cena.add(me); };
+  const VEG = 'rw:Vegetation/Vegetation/', CAPIM = [], MOITA = [];
+  for (const l of 'ABCDE') CAPIM.push(await MOLDE(VEG + 'Grass_A/Grass_' + l + '.glb'));
+  for (const l of ['A', 'b', 'C', 'D', 'E', 'F']) MOITA.push(await MOLDE(VEG + 'Bush_A/Bush_' + l + '.glb'));
+  const FOCOS_M = arde.map(cx), dFogo = (x, z) => { let d = 1e9; for (const [a, b] of FOCOS_M) { const e = (a - x) ** 2 + (b - z) ** 2; if (e < d) d = e; } return Math.sqrt(d); };
+  const perto = (x, z) => seg(x, z, 62, 120, -6, -6) < 60 || (Math.abs(x) < 40 && z < -50 && z > -130);   // o que as câmeras veem de perto: mato mais denso
+  const lote = { seco: CAPIM.map(() => []), queimado: CAPIM.map(() => []), moita: MOITA.map(() => []), moitaQ: MOITA.map(() => []) };
+  const ARDE_C = [];
+  for (let gx = -180; gx <= 180; gx += 1.7) for (let gz = -175; gz <= 220; gz += 1.7) {
+    const x = gx + (hsh(gx * 1.1, gz) - .5) * 1.6, z = gz + (hsh(gz, gx * .9 + 1) - .5) * 1.6, r = hsh(x * 3.1, z * 2.3);
+    if (Math.abs(x) < 12.6 || (Math.abs(z + 48) < 7.5) || (Math.abs(x - 22) < 16 && Math.abs(z - 80) < 14.5) || r > (perto(x, z) ? .92 : .4) || dentro(x, z)) continue;
+    const d = dFogo(x, z), k = Math.floor(hsh(z * 1.7, x) * 5), rot = hsh(x, z * 5) * 6.28, e = 1.5 + hsh(z * 3, x * 2) * 1.3;
+    if (hsh(x * 7, z) < .035) { (d < 10 ? lote.moitaQ : lote.moita)[k % 6 === 5 ? 5 : k].push([x, z, rot, .9 + r * .7, 1]); continue; }
+    if (d < 10) lote.queimado[k].push([x, z, rot, e * .9, .45]);   // capim que já queimou: toco preto, baixo
+    else { lote.seco[k].push([x, z, rot, e, 1]); if (d < 13.5) ARDE_C.push([x, z]); } }
+  lote.seco.forEach((l, i) => juntar(CAPIM[i], l, '#d2a46a')); lote.queimado.forEach((l, i) => juntar(CAPIM[i], l, '#2a1c12'));
+  lote.moita.forEach((l, i) => juntar(MOITA[i], l, '#b89464')); lote.moitaQ.forEach((l, i) => juntar(MOITA[i], l, '#24180e'));
+  // a FRENTE de fogo no capim: no anel logo depois do capim queimado (uma chama a cada ~3 m, não uma fila)
+  const ocup = new Set(); let nCap = 0;
+  for (const [x, z] of ARDE_C) { const c = Math.floor(x / 3) + ',' + Math.floor(z / 3); if (ocup.has(c)) continue; ocup.add(c); nCap++;
+    const r = hsh(x * 5, z * 3); linhas.push({ pos: [x, .05, z], tam: 1.3 + r * 1.6, alt: r < .06 ? 16 : 0 }); }
+  // árvore de quintal ao lado de fogo também fica chamuscada (nada de copa verde viçosa a 10 m das chamas)
+  { const fogos = [...FOCOS_M, ...casasE.map(cx)]; C.pecas.filter(p => /Oak|Birch|Mate_|Eucalyptus/.test(p.chave) && !arvE.includes(p) && !arde.includes(p))
+      .forEach(p => { const [x, z] = cx(p); if (fogos.some(([a, b]) => Math.hypot(a - x, b - z) < 22)) RU.queimar(p.g, .45, '#3a2414'); }); }
+  window.__MATO = { seco: lote.seco.flat().length, queimado: lote.queimado.flat().length, moitas: lote.moita.flat().length + lote.moitaQ.flat().length, fogoCapim: nCap };
   const DISCO = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(8, 8, 7, 0, 7); x.fill(); return new THREE.CanvasTexture(c); })();
-  arvE.forEach(p => RU.queimar(p.g, .65, '#2a1a10'));   // árvore de quintal que arde também fica carbonizada (não copa verde com fogo no pé)
+  arvE.forEach(p => RU.queimar(p.g, .85, '#2a1a10'));   // árvore de quintal que arde também fica carbonizada (não copa verde com fogo no pé)
   const FOGO_ENTORNO = GU.focos(cena, [
     ...casasE.map(p => ({ pos: [cx(p)[0], 1, cx(p)[1]], tam: 3 + hsh(p.bb.min.x, 2) * 1.8, alt: 22 + hsh(p.bb.min.z, 5) * 36, larg: 8, n: 24, opac: .32 })),
-    ...arvE.map(p => ({ pos: [cx(p)[0], (p.bb.max.y) * .28, cx(p)[1]], tam: p.bb.max.y * .45, alt: hsh(p.bb.min.z, 9) < .25 ? 22 : 0, larg: 5, n: 16, opac: .3 })),
+    ...arvE.flatMap(p => [{ pos: [cx(p)[0], p.bb.max.y * .2, cx(p)[1]], tam: p.bb.max.y * .4, alt: 0 }, { pos: [cx(p)[0], p.bb.max.y * .5, cx(p)[1]], tam: p.bb.max.y * .34, alt: hsh(p.bb.min.z, 9) < .25 ? 22 : 0, larg: 5, n: 16, opac: .3 }]),   // pé e copa
     ...linhas], { vento: [2.4, .6], corFumaca: '#2e2018', semente: 31, nFumaca: 24 });
   window.__ENTORNO = { casas: casasE.length, arvores: arvE.length, mata: linhas.length };
   // BRASAS no ar: um campo largo (lido no plano geral) e um denso na rua do centrinho (lido de perto), subindo e derivando com o vento
