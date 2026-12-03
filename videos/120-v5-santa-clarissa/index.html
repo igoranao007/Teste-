@@ -4,10 +4,12 @@
      carros dos anos 80/90; no fim da rua, a PRAÇA com a igreja histórica (patrimônio). Ainda SEM destruição (etapa E).
      Plano (Doc §4.1): geral da cidade → aproxima da igreja → fogo refletindo nas fachadas → termina na rua comercial. ?cam=… -->
 <script>VIDEO={w:1920,h:1080,fps:30,dur:18}; window.MODO = new URLSearchParams(location.search).get('modo') ?? ''; window.ABERTURA = MODO === 'abertura';
-  window.ANTES = MODO === 'antes'; window.DIA = ABERTURA || ANTES; if (ABERTURA) VIDEO.dur = 12; if (ANTES) VIDEO.dur = 14;</script>
+  window.ANTES = MODO === 'antes'; window.DEPOIS = MODO === 'depois'; window.DIA = ABERTURA || ANTES; if (ABERTURA) VIDEO.dur = 12; if (ANTES) VIDEO.dur = 14; if (DEPOIS) VIDEO.dur = 10;</script>
 <!-- ?modo=antes (revisão V5, Diretiva §5): a rua comercial VIVA, ao nível da calçada — pedestres com rotina (lib/vida.js), carros
      circulando na mão única; depois a AMEAÇA (as pessoas param e olham em tempos diferentes, os carros freiam), o MÍSSIL com rastro,
      o IMPACTO na igreja (lib/guerra.js explosoes) e a FUGA. -->
+<!-- ?modo=depois (revisão V5, Diretiva §6.4): a MESMA câmera do ANTES (mesmo caminho, quadro a quadro), à noite: a igreja e o prédio da
+     esquina com o MESMO corte do impacto, os 2 carros que pararam na rua ABANDONADOS onde pararam (queimados), a rua vazia, fogo e fumaça. -->
 <!-- ?modo=abertura (videos/117-v4-abertura): a MESMA cidade ANTES — de dia (céu PSX Daysky, enviado pelo diretor), intacta, sem fogo;
      a câmera desce devagar sobre os telhados; no fim, o PRIMEIRO ESTRONDO no horizonte (clarão + fogo), onde entra o corte. -->
 <script src="../../lib/boot.js"></script>
@@ -28,6 +30,7 @@ const { THREE } = P;
 window.SETUP = async () => {
   const S = P.palco({ fov: 42, cam: [30, 30, 60], alvo: [0, 0, -40], fundo: '#3a3436', divisor: 3, nevoa: { cor: '#5a4c46', perto: 40, longe: 260 },
     luz: { keyDir: [-.4, .6, .5], keyCor: '#a89484', amb: '#403a3c', fillCor: '#6a4030', fillDir: [.3, .2, -1] } }), cena = S.scene;
+  if (DEPOIS) P.nevoa({ cor: '#4a3c36', perto: 70, longe: 340 });   // a igreja (a 120 m) tem que aparecer quebrada no fim da rua
   S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();   // near maior: sem z-fighting entre praça e chão de longe
   const CEU = RU.ceu(cena, ['#9a6a4a', '#6a5650', '#3a3438', '#202024'], 600);
   if (DIA) { P.luz({ keyDir: [-.5, .7, .4], keyCor: '#d8d0c0', amb: '#6a7078', fillCor: '#7a8aa0', fillDir: [.4, .3, -.8] }); P.nevoa({ cor: '#9aa8b8', perto: 80, longe: 420 });
@@ -74,7 +77,7 @@ window.SETUP = async () => {
   const LONGE = z => ZS.some(c => Math.abs(z - c) < 14);   // nada de poste/carro dentro do cruzamento
   await C.enfeita({ x: 0, z0: 130, comp: 225, lado: 1, itens: mob, passo: 9, pula: LONGE }); await C.enfeita({ x: 0, z0: 126, comp: 221, lado: -1, itens: mob, passo: 10, pula: LONGE });
   const carros = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_01.glb', 'eb:x/Models/Car_03.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb'].map(c => ({ chave: c, recuo: 2.3, rot: Math.PI / 2 }));   // carro de comprido ao longo da rua, encostado no meio-fio
-  await C.enfeita({ x: 0, z0: 128, comp: 220, lado: 1, itens: carros, passo: 11, pula: LONGE }); if (!ANTES) await C.enfeita({ x: 0, z0: 124, comp: 216, lado: -1, itens: carros, passo: 13, pula: LONGE });
+  await C.enfeita({ x: 0, z0: 128, comp: 220, lado: 1, itens: carros, passo: 11, pula: LONGE }); if (!ANTES && !DEPOIS) await C.enfeita({ x: 0, z0: 124, comp: 216, lado: -1, itens: carros, passo: 13, pula: LONGE });
   // V5: o orelhão da calçada leste em z ≈ −7 ficava colado na câmera da rua (antes/depois) e tapava o quadro: sai (em todos os modos)
   for (const q of C.pecas.filter(q => /P22_PhoneBooth/.test(q.chave) && q.bb.min.x > 3 && q.bb.min.x < 4 && q.bb.max.z > -9 && q.bb.max.z < -5)) { q.g.parent?.remove(q.g); C.pecas.splice(C.pecas.indexOf(q), 1); }
   window.__INTER = C.intersecoes(); window.__C = C;
@@ -84,28 +87,34 @@ window.SETUP = async () => {
   ig.obj.updateMatrixWorld(true); C.pecas.push({ chave: 'igreja', g: ig.obj, bb: new THREE.Box3().setFromObject(ig.obj) });
   // ANTES: o dano ACONTECE em cena — a igreja (o mesmo corte do DEPOIS: mesma semente e parâmetros) desaba no impacto do 1º míssil;
   // o 2º míssil acerta o alto do prédio da esquina leste (z −49…−64) e o topo cai pra rua
-  let DES = [];
+  const ESQ = p => p.chave === 'downtown:Building_Medium_2_001' && p.bb.min.x > 6 && p.bb.min.x < 7 && p.bb.min.z < -60 && p.bb.min.z > -66;
+  const CORTE_ESQ = { semente: 21, de: .5, ate: .62, filtro: ESQ, dir: [-.8, 0], forca: 2, celula: 1.5 };
+  let DES = [], TRAN = null;
   if (ANTES) { DES.push(GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35, t0: 11.55 }));
-    DES.push(GU.arrasar(C, cena, { semente: 21, de: .5, ate: .62, filtro: p => p.chave === 'downtown:Building_Medium_2_001' && p.bb.min.x > 6 && p.bb.min.x < 7 && p.bb.min.z < -60 && p.bb.min.z > -66, t0: 12.75, dir: [-.8, 0], forca: 2, celula: 1.5 })); }
+    DES.push(GU.arrasar(C, cena, { ...CORTE_ESQ, t0: 12.75 })); }
   const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
   if (!DIA) { GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35 });
-    GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 }); }
+    if (DEPOIS) GU.arrasar(C, cena, { ...CORTE_ESQ, queima: .55 });   // o 2º impacto do ANTES, já caído (mesmo corte)
+    GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 && !(DEPOIS && ESQ(p)) }); }
   // abertura: só o primeiro estrondo, longe, no horizonte (o fogo nasce em t = 10,2; o clarão vem junto)
-  let VIDA = null, TRAN = null, EXP = null, MIS = null;
-  if (ANTES) {
-    // OBSTÁCULOS pros pedestres: tudo que foi posto na cidade, menos o chão (ruas, cruzamentos), (a câmera fica no alto)
-    const obst = C.pecas.filter(p => !/Street|Intersection/.test(p.chave)).map(p => ({ bb: p.bb, nome: p.chave.replace(/^.*[/:]/, '') + ` [${p.bb.min.x.toFixed(1)}..${p.bb.max.x.toFixed(1)}, ${p.bb.min.z.toFixed(1)}..${p.bb.max.z.toFixed(1)}]` }))
-      ;
-    const N = ['Character_03', 'Character_05', 'Character_08', 'Character_11', 'Character_14', 'Character_Male_36', 'Character_30_Female', 'Character_33_Female', 'Character_38_Female', 'Character_44_Female', 'Character_49_Female', 'Character_52_Female'];
-    const AMEACA = [-60, -400];   // de onde vem o perigo (o céu atrás da igreja)
-    // TRÂNSITO na mão única (faixa x = −1,1, vindo da praça em direção à câmera): freiam quando a sirene toca, depois arrancam fugindo
-    const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'eb:x/Models/Car_01.glb', 'eb:x/Models/Car_03.glb'];
+  let VIDA = null, EXP = null, MIS = null;
+  // TRÂNSITO na mão única (faixa x = −1,1, vindo da praça em direção à câmera): freiam quando a sirene toca; os 2 da frente (já perto
+  // da câmera) arrancam fugindo; os 2 de trás ficam ABANDONADOS onde pararam (z ≈ −17 e −37) — e é ali que estão no DEPOIS
+  const nPecas = C.pecas.length;   // os carros do trânsito entram em C.pecas, mas andam: não são obstáculo fixo pros pedestres
+  if (ANTES || DEPOIS) { const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'eb:x/Models/Car_01.glb', 'eb:x/Models/Car_03.glb'];
     const fx = [[-1.1, -100], [-1.1, 160]];
     TRAN = await VD.transito(cena, [
       { chave: CAR[0], faixa: fx, s0: 58, vel: 8, freia: [7.4, 2.2], foge: [11.0, 12] },
       { chave: CAR[2], faixa: fx, s0: 40, vel: 8, freia: [7.2, 2.2], foge: [11.4, 12] },
-      { chave: CAR[1], faixa: fx, s0: 18, vel: 8, freia: [7.0, 2.2], foge: [11.8, 11] },
-      { chave: CAR[3], faixa: fx, s0: 0, vel: 8, freia: [6.8, 2.2], foge: [12.2, 11] }], (k, o) => C.poe(k, o));
+      { chave: CAR[1], faixa: fx, s0: 18, vel: 8, freia: [7.0, 2.2] },
+      { chave: CAR[3], faixa: fx, s0: 0, vel: 8, freia: [6.8, 2.2] }], (k, o) => C.poe(k, o));
+    if (DEPOIS) { TRAN.atualizar(30); TRAN.lista.forEach((c, i) => { if (i < 2) c.g.visible = false; else RU.queimar(c.g, .75, '#1a1612'); }); } }
+  if (ANTES) {
+    // OBSTÁCULOS pros pedestres: tudo que foi posto na cidade, menos o chão (ruas, cruzamentos), (a câmera fica no alto)
+    const obst = C.pecas.slice(0, nPecas).filter(p => !/Street|Intersection/.test(p.chave)).map(p => ({ bb: p.bb, nome: p.chave.replace(/^.*[/:]/, '') + ` [${p.bb.min.x.toFixed(1)}..${p.bb.max.x.toFixed(1)}, ${p.bb.min.z.toFixed(1)}..${p.bb.max.z.toFixed(1)}]` }))
+      ;
+    const N = ['Character_03', 'Character_05', 'Character_08', 'Character_11', 'Character_14', 'Character_Male_36', 'Character_30_Female', 'Character_33_Female', 'Character_38_Female', 'Character_44_Female', 'Character_49_Female', 'Character_52_Female'];
+    const AMEACA = [-60, -400];   // de onde vem o perigo (o céu atrás da igreja)
     // ROTINAS. Calçadas: leste (x>0, com carros estacionados no meio-fio) — faixa de andar x = 5,55, sentido praça;
     // oeste (x<0, sem estacionamento) — junto às lojas x = −5,55 (sentido câmera) e junto ao meio-fio x = −2,95 (sentido praça);
     // o mobiliário (orelhão, banca, lixeira, hidrante) fica entre elas. Travessias na faixa perto do cruzamento (z ≈ −33).
@@ -151,12 +160,14 @@ window.SETUP = async () => {
     EXP = GU.explosoes(cena, [{ pos: [-4.5, 14, -114], t0: 11.5, tam: 8 }, { pos: [7, 19, -56], t0: 12.7, tam: 6 }]);
   }
   const FOC = ANTES ? GU.focos(cena, [{ pos: [-4.5, 10, -115], tam: 5, alt: 70, opac: .6, t0: 11.6, int: 1.6, raio: 40, velFumaca: .25 }, { pos: [9, 14, -56], tam: 3.5, alt: 50, opac: .55, t0: 12.8, int: 1.6, raio: 25, velFumaca: .25 }], { vento: [1.2, .4], semente: 5 }) : ABERTURA ? GU.focos(cena, [{ pos: [-120, 0, -330], tam: 16, alt: 0, int: 0, t0: 10.2 }], {}) : GU.focos(cena, [
-    { pos: [0, 1, -126], tam: 4, alt: 60, opac: .55, int: 1.8, raio: 30 },                          // dentro da igreja (pela porta)
+    { pos: [0, 1, -126], tam: 4, alt: 60, opac: DEPOIS ? .3 : .55, int: 1.8, raio: 30, ...(DEPOIS ? { vento: [2.6, .3], larg: 3 } : {}) },   // no DEPOIS a fumaça deita pro lado: a silhueta da igreja quebrada aparece                          // dentro da igreja (pela porta)
     { pos: [9, .3, 6], tam: 2.6, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0] }, { pos: [-9, .3, -18], tam: 3, alt: 12, larg: 2.6, opac: .32, vento: [-1.2, 0] }, { pos: [8.5, 3.5, -26], tam: 2, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0] },   // lojas da rua comercial
     { pos: [-10, .3, 22], tam: 2.2, alt: 12, larg: 2.6, opac: .32, vento: [-1.2, 0] }, { pos: [30, .3, -40], tam: 2.4, alt: 40 },
     { pos: [7.2, .4, -8], tam: 4.2, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0], int: 1.8 }, { pos: [-7.4, .4, 2], tam: 3.8, alt: 12, larg: 2.6, opac: .32, vento: [-1.2, 0], int: 1.6 }, { pos: [8.4, 4.5, 12], tam: 2.6, alt: 12, larg: 2.6, opac: .32, vento: [1.2, 0] },   // vitrines e um andar de cima em chamas
     { pos: [-70, 0, -60], tam: 3, alt: 110, larg: 12, n: 50, vento: [.6, .2], opac: .55 }, { pos: [90, 0, -150], tam: 3, alt: 120, larg: 12, n: 50, vento: [.6, .2], opac: .5 },
-    { pos: [-110, 0, 40], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .5 }], { vento: [1.5, .5], semente: 2 });
+    { pos: [-110, 0, 40], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .5 },
+    ...(DEPOIS ? [{ pos: [9, 14, -56], tam: 3, alt: 50, opac: .45, int: 1.6, raio: 25, vento: [2.2, -.6] }, { pos: [2, .3, -52], tam: 2.2, alt: 5, larg: 1.5, opac: .15, int: 1.2, vento: [2, -.5] },   // o prédio da esquina e o entulho dele na rua
+      { pos: [-1.1, .6, -37], tam: 1.6, alt: 12, larg: 2, opac: .35, int: 1 }] : [])], { vento: [1.5, .5], semente: 2 });   // o carro abandonado do fundo queimando
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ""), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // travelling (blockout) por cima do EIXO da rua: geral alto sobre os telhados → desce entre as fachadas → anda até a praça da igreja
@@ -171,6 +182,8 @@ window.SETUP = async () => {
     if (ANTES) { const v = P.suave(0, 14, t); cam([.6, P.lerp(4.6, 4.1, v), P.lerp(7, 1, v)], [-.3, P.lerp(3.2, 4.2, v), -118], 46);
       VIDA.atualizar(t); TRAN.atualizar(t); DES.forEach(d => d.atualizar(t)); const luz = [...EXP.atualizar(t), ...MIS.atualizar(t)];
       CEU.position.copy(S.camera.position); FOC.atualizar(t, S.camera, luz); return; }
+    if (DEPOIS) { const v = P.suave(0, 14, t); cam([.6, P.lerp(4.6, 4.1, v), P.lerp(7, 1, v)], [-.3, P.lerp(3.2, 4.2, v), -118], 46);   // a MESMA câmera do ANTES
+      CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); return; }
     if (ABERTURA) { const ua = P.suave(0, 12, t); cam(TRAJ_A.getPoint(ua).toArray(), [P.lerp(-20, -60, ua), P.lerp(14, 10, ua), P.lerp(-160, -260, ua)], 50);
       const k = t < 10.2 ? 0 : Math.exp(-(t - 10.2) * 2.2); clarao.visible = k > .02; clarao.material.opacity = k; clarao.scale.setScalar(.6 + .8 * (1 - k)); clarao.lookAt(S.camera.position);
       CEU.position.copy(S.camera.position); FOC.atualizar(t, S.camera); return; }

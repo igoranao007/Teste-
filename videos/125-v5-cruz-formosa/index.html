@@ -1,0 +1,133 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER v5 · CRUZ FORMOSA — A BATALHA (revisão V5, Diretiva §6.2). Cópia da cena 111 (que fica intacta) com a guerra ACONTECENDO:
+     dois tanques descem a avenida em direção ao quartel; a torre gira, o canhão dispara (clarão, fumaça, recuo, poeira), o traçante voa e o
+     alvo explode. 0–7 PLANO GERAL alto, atrás dos tanques; 7–12 por cima do ombro do tanque da frente, ao nível da rua; 12–18 o ESCUDO do
+     clube (preservado da v4) e o estádio queimando. -->
+<!-- (abaixo, o cabeçalho original da 111) TRAILER v4 · CRUZ FORMOSA — BLOCKOUT (Documento Mestre §4.2, etapa C). Cidade de caráter MILITAR, mas que continua sendo uma cidade:
+     bairros de prédios de concreto e tijolo ao longo de uma AVENIDA de 4 faixas que termina no portão da instalação militar (cerca,
+     guarita, barreiras de concreto, quartéis, hangares, pátio com blindados e contêineres, torres de vigia). Ainda SEM destruição (etapa E).
+     Plano (Doc §4.2): aproximação pela via urbana → barreira destruída e veículos abandonados → instalação militar danificada. ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:18}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as RU from '../../lib/ruina.js';
+import * as CI from '../../lib/cidade.js';
+import * as ES from '../../lib/estadio.js';
+import * as GU from '../../lib/guerra.js';
+import * as RU2 from '../../lib/ruina.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  // luz mais FRIA e cinzenta que Santa Clarissa (Doc §4.5: não repetir a mesma composição): céu de chumbo, sol baixo e pálido
+  const S = P.palco({ fov: 42, cam: [0, 4, 150], alvo: [0, 3, 0], fundo: '#3c4044', divisor: 3, nevoa: { cor: '#5c6266', perto: 50, longe: 300 },
+    luz: { keyDir: [.5, .55, .4], keyCor: '#9aa0a4', amb: '#3e4448', fillCor: '#4a4038', fillDir: [-.3, .2, -1] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();
+  const CEU = RU.ceu(cena, ['#8a8a86', '#6a6e70', '#45494c', '#26282a'], 600);
+  { const ch = A.chaoA({ w: 900, d: 900, seg: 90, mapa: P.TEX.concreto({ cor: '#6a6c6a', junta: '#525452' }), rep: [225, 225] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .3, '#3a3c3a'); }
+  const C = CI.cidade(cena, { semente: 23 });
+  // A CIDADE: quarteirões ao norte (z > 20); a AVENIDA x = 0 (4 faixas) desce até a rua do perímetro (z = 20), em frente ao portão
+  const XS = [-200, -140, -80, 0, 80, 140, 200], ZS = [200, 140, 80, 20];
+  const U = n => `urb:Buildings Prebuild/${n}.glb`;
+  const civis = [U('flat_square_concrete'), U('flat_square_concrete_alt'), U('flat_square_brick'), U('flat_square_brick_alt'), 'downtown:Building_Medium_2_001', 'downtown:Building_Small_1', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'psx:Rooftop_Tenement'];
+  const avenida = ['psx:Corner_Bodega', 'psx:Corner_Laundromat', 'psx:Rusty_Corner_Diner', 'psx:Corner_Pawn_Shop', 'psx:Rusty_Backstreet_Clinic', U('flat_square_concrete'), U('flat_square_concrete_alt'), 'downtown:Building_Small_1'];
+  await C.grade({ xs: XS, zs: ZS, lista: civis, larga: (e, v) => e === 'z' && v === 0, listaDa: (e, v) => e === 'z' && v === 0 ? avenida : null });
+  // ...e a cidade CONTINUA em volta do quartel (Doc §4.2: mostrar a relação entre a instalação militar e a cidade): quarteirões a
+  // leste, oeste e atrás; a coluna do meio (x −80..80) é o terreno militar, com a rua de patrulha passando por trás
+  await C.grade({ xs: [-200, -140, -80, 80, 140, 200], zs: [20, -46, -112, -172], lista: civis, vazio: (i, j) => i === 2 && j < 2,
+    semRua: (e, v, a, b) => e === 'x' && (v === 20 || (v === -46 && a === -80)), semCruz: (x, z) => z === 20 });
+  // A INSTALAÇÃO MILITAR (sul, z < 10): quartel COMPACTO e cheio, como um quartel de verdade — alojamentos em fileira, parque de
+  // viaturas com os veículos alinhados, contêineres empilhados, hangares ao fundo, pátio de formatura pequeno; cerca de alambrado
+  { const pt = A.chaoA({ w: 132, d: 112, seg: 24, mapa: P.TEX.concreto({ cor: '#68685f', junta: '#50504a' }), rep: [62, 56] }); pt.position.set(0, .03, -45); cena.add(pt); RU.queimar(pt, .25, '#3a3a36'); }
+  const CERCA = 'urb:Fences/metal_fence/metalfence_both_sides_topbar.glb';
+  for (let x = -66; x < 66; x += 2.7) if (Math.abs(x + 1.35) > 8) await C.poe(CERCA, { x: x + 1.35, z: 10 });
+  for (const lx of [-66, 66]) for (let z = 10; z > -100; z -= 2.7) await C.poe(CERCA, { x: lx, z: z - 1.35, rot: Math.PI / 2 });
+  for (let x = -66; x < 66; x += 2.7) await C.poe(CERCA, { x: x + 1.35, z: -100 });
+  const CONC = ['#8a8a84', .8], OLIVA = ['#5a6040', .92], FERRUGEM = ['#6a4a34', .95], OLIVA_V = ['#4e5638', .75];
+  // portão: guarita, barreiras de concreto (Jersey) e dentes de dragão na boca da avenida, sacos de areia
+  // GUARITA de concreto (feita aqui): caixa com faixa de vidro, laje em balanço, e a CANCELA listrada quebrada caída na pista
+  { const conc = P.mat({ mapa: await ES.sbs('Photoreal_Concrete_03'), cor: '#9a968c' }), vid = P.mat({ cor: '#2a3438' }), G = new THREE.Group(); G.position.set(12, 0, 4); cena.add(G);
+    G.add(P.caixa(3.2, 1.1, 3.2, conc, { pos: [0, .55, 0] }), P.caixa(3.2, .5, 3.2, conc, { pos: [0, 2.55, 0] }), P.caixa(3.9, .2, 3.9, conc, { pos: [0, 2.9, 0] }));
+    for (const [x, z] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) G.add(P.caixa(.2, 1.2, .2, conc, { pos: [x, 1.7, z] }));
+    G.add(P.caixa(3.0, 1.15, 3.0, vid, { pos: [0, 1.68, 0] }));
+    const list = P.textura(16, 2, (x, w, h) => { for (let i = 0; i < 16; i++) { x.fillStyle = Math.floor(i / 2) % 2 ? '#d8d4c8' : '#a82018'; x.fillRect(i, 0, 1, h); } });
+    G.add(P.caixa(.4, 1.1, .4, P.mat({ cor: '#3a3a38' }), { pos: [-2.2, .55, 2.4] }));
+    const braco = P.caixa(4.2, .14, .14, P.mat({ mapa: list }), { pos: [-4.2, .22, 3.4] }); braco.rotation.y = .35; braco.rotation.z = .05; G.add(braco);
+    const toco = P.caixa(1.3, .14, .14, P.mat({ mapa: list }), { pos: [-2.9, 1.05, 2.4] }); toco.rotation.z = .25; G.add(toco); }
+  const JB = n => `urb:Cones & Barriers/Concrete Barriers/${n}.glb`;
+  for (const [x, z, r, n] of [[-7.5, 14, .1, 'Jersey_barrier_dirty'], [-4.6, 14.3, -.08, 'Jersey_barrier_broken_center_dirty'], [-1.5, 14, .05, 'Jersey_barrier_dirty'], [2, 14.2, .2, 'Jersey_barrier_broken_edge_dirty'], [5.2, 14, -.1, 'Jersey_barrier_dirty']]) await C.poe(JB(n), { x, z, rot: r, centro: true });
+  for (const x of [-8, -4, 0, 4, 8]) await C.poe('arm:dragon_teeth.glb', { x, z: 26, centro: true });
+  for (const [x, z, r] of [[9.5, 12, 0], [12.5, 12, 0], [-10.5, 12, 0], [-13.5, 12, .1]]) await C.poe('sor:sandbag_wall_3m.glb', { x, z, rot: r, centro: true });
+  // alojamentos e administração (oeste e leste), de frente pro pátio
+  for (const [z, n] of [[-14, 'flat_square_concrete'], [-34, 'flat_square_concrete_alt'], [-54, 'flat_square_brick']]) await C.poe(U(n), { x: -50, z, rot: Math.PI / 2, centro: true });
+  for (const z of [-74, -90]) await C.poe('mil:Quarter.fbx', { x: -48, z, alt: 7.5, tinge: OLIVA, centro: true });
+  await C.poe(U('flat_Lshape'), { x: 46, z: -20, rot: -Math.PI / 2, centro: true });
+  for (const z of [-46, -62]) await C.poe('mil:Refectory.fbx', { x: 50, z, alt: 7, tinge: CONC, rot: -Math.PI / 2, centro: true });
+  // hangares de manutenção no fundo e a antena do rádio no canto
+  for (const x of [-22, 0, 22]) await C.poe(U('Hangar1'), { x, z: -90, alt: 9, centro: true });
+  await C.poe('mil:RadioStation.fbx', { x: 48, z: -86, alt: 12, tinge: CONC, centro: true });
+  for (const [x, z] of [[-62, 6], [62, 6], [-62, -96], [62, -96]]) await C.poe('mil:SniperTower.fbx', { x, z, alt: 9, tinge: OLIVA, centro: true });
+  // PARQUE DE VIATURAS: blindados e caminhões alinhados (caminhões civis pintados de verde-oliva, como no exército)
+  const VIA = [['arm:tank_light.glb', {}], ['mbt:armor_tank_mbt/armor_tank_mbt_hero.glb', { alt: 2.6 }], ['atr:Psx_80s_Tow_Truck/psx_80s_tow_truck.glb', { tinge: OLIVA_V }],
+    ['ray:military vehicles/hummer.glb', { alt: 1.9, tinge: OLIVA }], ['atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', { tinge: OLIVA_V }], ['arm:tank_light.glb', {}]];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const [ch, o] = VIA[(i * 3 + j * 2) % VIA.length]; await C.poe(ch, { x: -6 + i * 7, z: -22 - j * 11, rot: Math.PI + (i + j) % 2 * .06, centro: true, ...o }); }
+  // contêineres empilhados (alguns em 2 andares), munição e combustível
+  for (let i = 0; i < 4; i++) for (let k = 0; k < (i % 2 ? 2 : 1); k++) await C.poe(`mil:Container_0${1 + (i + k) % 3}.fbx`, { x: -26, y: k * 2.65, z: -22 - i * 8.5, alt: 2.6, rot: Math.PI / 2, tinge: (i + k) % 2 ? FERRUGEM : OLIVA, centro: true });
+  for (const [x, z, n] of [[-22, -70, 'shell_crates'], [-18, -72, 'fuel_drums'], [-12, -74, 'fuel_drums'], [12, -76, 'shell_crates'], [16, -75, 'jerry_cans'], [30, -78, 'fuel_drums']]) await C.poe(`arm:${n}.glb`, { x, z, rot: x * .3, centro: true });
+  // o ESTÁDIO do Cruz Formosa F.C., a oeste da cidade, com a praça de entrada virada pra rua x = −200; na praça, a ESTRUTURA DO ESCUDO
+  // do clube (imagem do diretor), DESTRUÍDA: o choque de ver o símbolo de um clube conhecido no chão (pedido do diretor, 2/12)
+  const EST = await ES.estadio(cena, { x: -306, z: 110, rot: Math.PI });
+  { const pr = A.chaoA({ w: 26, d: 70, seg: 6, mapa: P.TEX.concreto({ cor: '#7e7a72', junta: '#5e5a54' }), rep: [10, 35] }); pr.position.set(-217, .02, 110); cena.add(pr); }
+  const DEST = await ES.destruir(EST, cena);
+  const ESC = await ES.escudo(cena, { x: -217, z: 110, rot: Math.PI / 2, alt: 9, destruido: true });
+  window.__ESC = ESC;
+  // a AVENIDA: carros civis largados de qualquer jeito na fuga (tortos, porta aberta, um queimado), antes da barreira
+  const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_02.glb', 'atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', 'eb:x/Models/Car_04.glb'];
+  for (const [i, [x, z, r]] of [[-6.2, 34, .3], [6.2, 42, -.3], [-6.3, 52, .15], [6.5, 92, -.05], [-6.2, 86, .35], [6.4, 98, .1], [-6.4, 140, 0]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });   // V5: largados junto ao meio-fio (os tanques passam no meio)
+  window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Cruz Formosa (Doc §4.2): INFRAESTRUTURA MILITAR devastada — um alojamento e um hangar desabados, o refeitório queimado,
+  // blindados e caminhões queimados no parque de viaturas, crateras no pátio, a cerca arrebentada; fogo controlado e fumaça
+  // (menos fogo que Santa Clarissa, mais metal retorcido). A cidade em volta quase intacta: o alvo foi o quartel.
+  GU.arrasar(C, cena, { semente: 31, de: .3, ate: .6, filtro: p => (/flat_square_concrete_alt|Hangar1/.test(p.chave) && p.bb.min.z < -20 && p.bb.min.z > -100 && Math.abs(p.bb.min.x) < 70) });
+  for (const p of C.pecas) if (/tank_light|mbt|hummer|Tow_Truck|Pickup|Refectory|Container/.test(p.chave) && p.bb.min.z < 10 && Math.abs(p.bb.min.x) < 70 && Math.sin(p.bb.min.x * 3.1 + p.bb.min.z) > -.2) RU2.queimar(p.g, .7, '#1a1816');
+  { const preto = P.mat({ cor: '#161411', opac: .88 }); for (const [x, z, r] of [[2, -8, 5], [-14, -40, 4], [20, -64, 6], [-38, -60, 4.5], [34, -30, 3.5]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 9), preto); d.rotation.x = -Math.PI / 2; d.position.set(x, .06, z); cena.add(d); RU2.entulho(cena, [x, 0, z], { raio: r * .9, n: 50, esc: 1.2, alt: .5, semente: Math.round(x * 7 + z) }); } }
+  for (const p of C.pecas) if (/metalfence/.test(p.chave) && ((p.bb.min.z > 8 && p.bb.min.x > 20 && p.bb.min.x < 34) || (p.bb.min.x < -60 && p.bb.min.z < -30 && p.bb.min.z > -46))) p.g.visible = false;   // trechos da cerca arrebentados
+  // OS TANQUES (Bifary MBT, sem nenhuma insígnia): o 2 vai na frente pela faixa leste e para em z = 60, a 56 m do portão; o 1 vem atrás pela oeste
+  const MBT = 'mbt:armor_tank_mbt/armor_tank_mbt_hero.glb';
+  const g1 = (await C.poe(MBT, { x: 0, z: 0, tinge: ['#3e4430', .9] })).g, g2 = (await C.poe(MBT, { x: 0, z: 0, tinge: ['#3e4430', .9] })).g;
+  for (const g of [g1, g2]) RU2.queimar(g, .25, '#3a3a30');
+  C.pecas.splice(C.pecas.length - 2, 2);   // andam: não entram na lista de peças fixas
+  const ALVO1 = [-6, 1.6, -22], ALVO2 = [-3, 1, 14.2];   // 1: o blindado leve no parque de viaturas · 2: a BARRICADA do portão (a guarita fica atrás das lojas, fora da linha de tiro)
+  const TQ1 = GU.tanque(cena, g1, { rota: [[-2.6, 190], [-2.6, 60]], mov: [{ t0: 0, t1: 4.2, s0: 0, s1: 28 }, { t0: 5.6, t1: 12, s0: 28, s1: 70 }],
+    mira: [{ t: 0, alvo: [-40, 6, 130] }, { t: 1.2, alvo: ALVO1 }], tiros: [{ t: 4.6, alvo: ALVO1, vel: 340 }] });
+  const TQ2 = GU.tanque(cena, g2, { rota: [[2.6, 168], [2.6, 40]], mov: [{ t0: 0, t1: 8.4, s0: 0, s1: 108 }],
+    mira: [{ t: 0, alvo: [40, 8, 30] }, { t: 8.0, alvo: ALVO2 }], tiros: [{ t: 10.4, alvo: ALVO2, vel: 240 }] });
+  const I1 = TQ1.impacto(0), I2 = TQ2.impacto(0);
+  const EXP = GU.explosoes(cena, [{ pos: ALVO1, t0: I1, tam: 12 }, { pos: [ALVO1[0] + 2, 1, ALVO1[2] - 3], t0: I1 + .5, tam: 6 }, { pos: ALVO2, t0: I2, tam: 7 }]);
+  // a BARRICADA: no impacto as duas barreiras Jersey do meio somem na explosão e ficam os pedaços de concreto
+  const BARR = C.pecas.filter(p => /Jersey_barrier/.test(p.chave) && p.bb.min.x > -7 && p.bb.max.x < 1 && p.bb.min.z > 12 && p.bb.max.z < 17);
+  const entG = RU2.entulho(cena, [-3, 0, 14.5], { raio: 3.4, n: 60, esc: 1.2, alt: .5, semente: 77, cores: ['#8a8680', '#7a7670', '#6a6660', '#5a5650'] }); entG.visible = false;
+  window.__TQ = { I1, I2 }; window.__TQo = { TQ1, TQ2 };
+  const FOC = GU.focos(cena, [
+    { pos: [-22, .5, -90], tam: 3.5, alt: 70, int: 1.6 }, { pos: [-50, 2, -34], tam: 3, alt: 60 }, { pos: [13, .5, -44], tam: 2.2, alt: 40 }, { pos: [-26, .5, -58], tam: 2, alt: 35 },
+    { pos: [48, 0, -55], tam: 2.6, alt: 50 }, { pos: [-140, 0, -120], tam: 3, alt: 110, larg: 12, n: 45, vento: [.6, .2], opac: .5 }, { pos: [150, 0, 60], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .45 }],
+    { vento: [1.8, .4], corFumaca: '#34322f', semente: 4 });
+  const FOC2 = GU.focos(cena, [{ pos: [ALVO1[0], 1, ALVO1[2]], tam: 3, alt: 45, opac: .5, t0: I1 + .1, int: 1.6, raio: 30, velFumaca: .25 }, { pos: [-3, .4, 14.5], tam: 2, alt: 22, opac: .4, t0: I2 + .1, int: 1.4, raio: 20, velFumaca: .25 }], { vento: [1.8, .4], corFumaca: '#34322f', semente: 8 });
+  window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // 0–7: PLANO GERAL — alto, atrás dos tanques (do telhado de um prédio da avenida): os dois descendo a avenida, o quartel no fim com a
+  // fumaça; o tanque 1 vira a torre e dispara no parque de viaturas (o traçante corta a avenida, o blindado explode lá no fundo).
+  // 7–12: POR CIMA DO OMBRO do tanque 2 (que para em z = 60), ao nível da rua: a torre gira da lateral pra barricada do portão, dispara
+  // (clarão, recuo, poeira levantando do asfalto), o traçante e a barricada explodindo. 12–18: o ESCUDO (como na v4) e o estádio.
+  S.update = t => {
+    if (t < 7) { const v = P.suave(0, 7, t); cam([P.lerp(1.5, .5, v), P.lerp(15, 13, v), P.lerp(222, 210, v)], [P.lerp(0, -1, v), P.lerp(1, 0, v), P.lerp(60, 20, v)], 46); }
+    else if (t < 12) { const v = P.suave(7, 12, t); cam([P.lerp(-6.4, -6.0, v), P.lerp(2.3, 2.1, v), P.lerp(74, 71.5, v)], [P.lerp(3, 0, v), P.lerp(2.6, 2.1, v), P.lerp(20, 12, v)], P.lerp(50, 46, v)); }
+    else if (t < 16) { const v = P.suave(12, 16, t); cam([P.lerp(-196.5, -199.5, v), P.lerp(1.3, 1.5, v), P.lerp(102.5, 106, v)], [-215, P.lerp(2.2, 3.2, v), 111], P.lerp(52, 46, v)); }
+    else { const v = P.suave(16, 18, t); cam([P.lerp(-200, -206, v), P.lerp(3, 22, v), P.lerp(108, 150, v)], [P.lerp(-230, -300, v), P.lerp(6, 4, v), 110], 55); }
+    const luz = [...TQ1.atualizar(t), ...TQ2.atualizar(t), ...EXP.atualizar(t)];
+    BARR.forEach(p => p.g.visible = t < I2 + .05); entG.visible = t >= I2 + .05;
+    CEU.position.copy(S.camera.position); DEST.atualizar(t + 30); FOC.atualizar(t + 20, S.camera); FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: é ele que manda as luzes (clarões do tiro primeiro)
+};
+</script></body></html>
