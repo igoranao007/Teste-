@@ -22,10 +22,10 @@ import * as VD from '../../lib/vida.js';
 const { THREE } = P;
 window.SETUP = async () => {
   // fim de tarde quente e empoeirado (diferente do frio de Cruz Formosa e do crepúsculo de Santa Clarissa)
-  const S = P.palco({ fov: 42, cam: [60, 35, 140], alvo: [0, 0, 0], fundo: '#6a5a48', divisor: 3, nevoa: { cor: '#8a7660', perto: 60, longe: 330 },
+  const S = P.palco({ fov: 42, cam: [60, 35, 140], alvo: [0, 0, 0], fundo: '#6a5040', divisor: 3, nevoa: { cor: '#8e6c52', perto: 60, longe: 330 },
     luz: { keyDir: [-.6, .45, .3], keyCor: '#c8a882', amb: '#4a4038', fillCor: '#5a4a52', fillDir: [.5, .2, -.8] } }), cena = S.scene;
   S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();
-  const CEU = RU.ceu(cena, ['#c8925a', '#a07a5e', '#6a5a5a', '#3a3438'], 600);
+  const CEU = RU.ceu(cena, ['#d8823e', '#a8684a', '#6a4a4a', '#342a30'], 600);   // V5: horizonte em brasa (o entorno queima)
   // chão: pasto e terra (não concreto); faixas de terra batida nos acostamentos
   // pasto SECO de fim de estação (verde-oliva queimado, com manchas de terra), não o verde de gramado
   const SECO = P.textura(32, 32, (x, w, h, r) => { x.fillStyle = '#6a6840'; x.fillRect(0, 0, w, h); for (let i = 0; i < 320; i++) { x.fillStyle = ['#5a5a36', '#7a7448', '#4e4e30', '#86795a', '#62603a'][Math.floor(r() * 5)]; x.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1 + Math.floor(r() * 3)); } }, { seed: 9 });
@@ -125,6 +125,38 @@ window.SETUP = async () => {
     { pos: [-9, .5, 18], tam: 2.4, alt: 45 }, /* V5: o foco [9, .5, -12] saiu — agora ele NASCE do 3º míssil (FOC2) */ { pos: [-70, 1, 120], tam: 5, alt: 90, int: 1.6 },
     { pos: [-36, 1, 12], tam: 2.6, alt: 50 }, { pos: [60, 0, 40], tam: 3, alt: 90, larg: 12, n: 50 }, { pos: [-60, 0, -40], tam: 3, alt: 90, larg: 12, n: 50 }],
     { vento: [2.4, .6], corFumaca: '#3a3530', semente: 8 });
+  // ═══ V5 (pedido do diretor: "muito fogo ao redor da cidade, clima ambiental"): o ENTORNO queima — casas, celeiro e feno, árvores e
+  // linhas de fogo correndo no pasto seco; brasas no ar. Fogo só onde há o que queimar (casa, árvore, feno, capim), nunca no asfalto.
+  const cx = p => [(p.bb.min.x + p.bb.max.x) / 2, (p.bb.min.z + p.bb.max.z) / 2];
+  const casasE = C.pecas.filter(p => /sw:|shu:houses|Siding|cozy-starter|suburban-family|sage-and-coral|farm:(barn|fup_barn|silo|hay)/.test(p.chave) && !casasQ.includes(p) && Math.hypot(...cx(p)) < 190 && hsh(p.bb.min.x * .7 + 3, p.bb.min.z * 1.3) < .5);
+  const arvE = C.pecas.filter(p => /Oak|Birch|Mate_|Eucalyptus/.test(p.chave) && Math.hypot(...cx(p)) < 150 && Math.abs(cx(p)[0]) > 14 && hsh(p.bb.min.z * 1.1, p.bb.min.x) < .28).slice(0, 26);
+  const dentro = (x, z) => C.pecas.some(p => !/Street|Intersection/.test(p.chave) && x > p.bb.min.x - 1.5 && x < p.bb.max.x + 1.5 && z > p.bb.min.z - 1.5 && z < p.bb.max.z + 1.5);
+  // frentes de fogo no pasto (de-até, ondulando), longe da estrada (|x| > 12) e fora de casas/árvores
+  const FRENTES = [[[14, 96], [52, 62]], [[18, 44], [60, 26]], [[-14, 78], [-50, 44]], [[-16, -8], [-56, -16]], [[14, -54], [54, -44]], [[-22, 112], [-64, 92]], [[28, 140], [66, 112]], [[-18, -96], [-58, -112]], [[22, -96], [60, -84]], [[70, 70], [96, 30]]];
+  const linhas = [], queimado = [];
+  FRENTES.forEach(([[x0, z0], [x1, z1]], k) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.floor(L / 1.3), nx = -(z1 - z0) / L, nz = (x1 - x0) / L;
+    for (let i = 0; i <= n; i++) { const u = i / n, w = Math.sin(u * 7 + k * 2.3) * 3 + Math.sin(u * 17 + k) * 1.2, x = P.lerp(x0, x1, u) + nx * w, z = P.lerp(z0, z1, u) + nz * w;
+      if (Math.abs(x) < 12 || dentro(x, z)) continue; const r = hsh(x, z), r2 = hsh(z, x);
+      // a frente é irregular: chamas de tamanhos bem diferentes, umas um pouco à frente/atrás da linha; atrás dela o capim já queimou (faixa preta)
+      linhas.push({ pos: [x + nx * (r2 - .5) * 2.2, .1, z + nz * (r2 - .5) * 2.2], tam: 1.4 + r * r * 3.2, alt: i % 9 === 0 ? 14 + r * 16 : 0, larg: 5, n: 14, opac: .28, int: .8 });
+      queimado.push([x - nx * 3, z - nz * 3, Math.atan2(x1 - x0, z1 - z0), 2.6 + r * 2]); } });
+  // capim queimado atrás das frentes: faixas pretas no chão (um pouco acima do pasto, sem z-fighting)
+  { const mq = new THREE.MeshBasicMaterial({ color: '#16120e', transparent: true, opacity: .8, depthWrite: false });
+    for (const [x, z, a, w] of queimado) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.2), mq); q.rotation.set(-Math.PI / 2, 0, a); q.position.set(x, -.08, z); q.renderOrder = 1; cena.add(q); } }
+  const DISCO = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(8, 8, 7, 0, 7); x.fill(); return new THREE.CanvasTexture(c); })();
+  const FOGO_ENTORNO = GU.focos(cena, [
+    ...casasE.map(p => ({ pos: [cx(p)[0], 1, cx(p)[1]], tam: 3 + hsh(p.bb.min.x, 2) * 1.8, alt: 22 + hsh(p.bb.min.z, 5) * 36, larg: 8, n: 24, opac: .32 })),
+    ...arvE.map(p => ({ pos: [cx(p)[0], (p.bb.max.y) * .45, cx(p)[1]], tam: 2.6 + hsh(p.bb.min.x, 7) * 1.4, alt: hsh(p.bb.min.z, 9) < .25 ? 22 : 0, larg: 5, n: 16, opac: .3 })),
+    ...linhas], { vento: [2.4, .6], corFumaca: '#3a3028', semente: 31, nFumaca: 24 });
+  window.__ENTORNO = { casas: casasE.length, arvores: arvE.length, linhas: linhas.length };
+  // BRASAS no ar: um campo largo (lido no plano geral) e um denso na rua do centrinho (lido de perto), subindo e derivando com o vento
+  const brasas = (n, centro, caixa, tam, sobe) => { const g = new THREE.BufferGeometry(), pb = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(pb, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: tam, map: DISCO, alphaTest: .3, color: new THREE.Color('#ffa040'), transparent: true, opacity: .95, depthWrite: false, fog: false })); pts.frustumCulled = false; cena.add(pts);
+    const h = x => { const v = Math.sin(x * 91.7 + 13.3) * 43758.5; return v - Math.floor(v); };
+    return { atualizar: t => { for (let i = 0; i < n; i++) { const r1 = h(i), r2 = h(i * 2.3), r3 = h(i * 4.1), u = (t * sobe * (.5 + r3) + r1) % 1;
+      pb[i * 3] = centro[0] + (r2 - .5) * caixa[0] + u * caixa[1] * .5 + Math.sin(t * 3 + i) * .3; pb[i * 3 + 1] = centro[1] + u * caixa[1]; pb[i * 3 + 2] = centro[2] + (r3 - .5) * caixa[2] + u * caixa[1] * .15 + Math.cos(t * 2.6 + i * 1.7) * .3; }
+      g.attributes.position.needsUpdate = true; } }; };
+  const BRASA_LONGE = brasas(1600, [0, 0, 10], [200, 40, 280], .35, .05), BRASA_RUA = brasas(700, [0, 0, 0], [16, 14, 90], .09, .09);
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // geral rural alto, de lado → desce na estrada na entrada da cidade → segue pela rua do centrinho
@@ -139,6 +171,6 @@ window.SETUP = async () => {
     else { const v = P.suave(15, 20, t); cam([P.lerp(1.5, 2.5, v), P.lerp(2.6, 4.2, v), P.lerp(-74, -88, v)], [P.lerp(-4, -8, v), P.lerp(6, 10, v), 0], 50); }   // de costas pra saída da cidade: a fumaça sobre o centro
     POVO.pessoas.forEach(p => p.g.visible = t >= 5 && t < 11); POVO2.pessoas.forEach(p => p.g.visible = t >= 11 && t < 15);
     POVO.atualizar(t); POVO2.atualizar(t); DES.forEach(d => d.atualizar(t)); if (t >= 5) [...POEIRA[0], ...POEIRA[1]].forEach(o => o.material.opacity *= .25); if (t >= 8.4) { const k = 1 - .65 * P.suave(8.4, 9.4, t); POEIRA[2].forEach(o => o.material.opacity *= k); } const luz = [...EXP.atualizar(t), ...MIS.atualizar(t)];
-    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: as luzes dos clarões
+    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); FOGO_ENTORNO.atualizar(t + 20, S.camera); BRASA_LONGE.atualizar(t + 20); BRASA_RUA.atualizar(t + 20); FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: as luzes dos clarões
 };
 </script></body></html>
