@@ -1,0 +1,93 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER V5 · AULTON (Diretiva Mestra §6.1: CAUSA VISÍVEL). Cópia da 113-v4-aulton (que fica intacta). Na v4 a cidade já
+     aparecia arrasada, sem origem. Agora o ataque CONTINUA diante da câmera: no plano geral, dois mísseis com rastro cruzam o céu e acertam
+     duas torres afastadas do bulevar (os destroços caem pra fora dele, longe da rua do travelling e do ursinho) (clarão, bola de fogo, fragmentos, o topo desaba com poeira, o fogo e a fumaça nascem ali);
+     no travelling, um terceiro acerta a torre da esquerda mais à frente. O close do ursinho recebe a cinza e a poeira desse impacto, e a
+     abertura final mostra as três colunas novas entre as antigas. Quem dispara não é mostrado nem identificado. Nenhum NPC (cidade já
+     evacuada, como na v4). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:15}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as RU from '../../lib/ruina.js';
+import * as CI from '../../lib/cidade.js';
+import * as GU from '../../lib/guerra.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ fov: 42, cam: [0, 60, 260], alvo: [0, 10, 0], fundo: '#2a2e34', divisor: 3, nevoa: { cor: '#4a4e54', perto: 60, longe: 340 },
+    luz: { keyDir: [.3, .5, -.6], keyCor: '#8a8e96', amb: '#363a42', fillCor: '#5a4436', fillDir: [-.4, .2, .8] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();
+  const CEU = RU.ceu(cena, ['#6a6460', '#4e5056', '#33363c', '#1c1e22'], 600);
+  { const ch = A.chaoA({ w: 800, d: 800, seg: 80, mapa: P.TEX.concreto({ cor: '#5e605e', junta: '#4a4c4a' }), rep: [200, 200] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .6, '#2a2a2a'); }
+  const C = CI.cidade(cena, { semente: 61 });
+  const U = n => `urb:Buildings Prebuild/${n}.glb`;
+  // prédios ALTOS no centro (escritórios e apartamentos), mais baixos na borda
+  // arranha-céus do centro: Kenney City Kit (CC0) convertidos pra PSX (paleta → cor de vértice + concreto fotográfico de 64 px)
+  const KS = (l, alt, tx) => ({ chave: `kc:building-skyscraper-${l}.glb`, alt, psx: [tx, 4] });
+  const altos = ['downtown:Building_Large_2', 'downtown:Building_Medium_2_001', U('flat_Lshape_large_alt'), U('flat_square_concrete'), 'psx:Rooftop_Tenement',
+    KS('a', 62, 'Photoreal_Concrete_07'), KS('b', 70, 'Photoreal_Concrete_04'), KS('c', 54, 'Photoreal_Concrete_07'), KS('d', 58, 'Photoreal_Concrete_02'), KS('e', 76, 'Photoreal_Concrete_04')];
+  const bordas = ['downtown:Building_Medium_2_001', 'downtown:Building_Small_1', 'psx:Rusty_Brick_Walkup', 'psx:Weathered_Walk_Up', 'psx:Industrial_Cold_Storage', U('flat_square_brick'), 'psx:Corner_Pawn_Shop', 'psx:Corner_Laundromat'];
+  const XS = [-210, -140, -70, 0, 70, 140, 210], ZS = [140, 70, 0, -70, -140, -210, -280];
+  await C.grade({ xs: XS, zs: ZS, lista: bordas, larga: (e, v) => e === 'z' && v === 0,
+    listaDa: (e, v) => (e === 'z' && Math.abs(v) <= 70) || (e === 'x' && v <= 0 && v >= -140) ? altos : null });
+  // veículos LARGADOS no bulevar e nas transversais: queimados, amassados, de porta aberta (ninguém volta pra buscar)
+  const V = ['atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'sor:veh_sedan_wreck.glb', 'loth2:Vehicles/TinCan/TinCan_Destroyed.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb',
+    'atr:Psx_Junkyard_Crushed_Car_Cube/psx_junkyard_crushed_car_cube.glb', 'loth2:Vehicles/TinCan/TinCan_Abandoned.glb', 'atr:Psx_80s_Tow_Truck/psx_80s_tow_truck.glb'];
+  for (const [i, [x, z, r]] of [[-4, 118, .4], [3, 96, -2.8], [-6.5, 80, 1.5], [5.5, 50, .2], [-1, 32, -.9], [6, 18, 3.0], [-5, -22, .3], [2, -40, 2.2], [-3, -96, -.5], [6, -112, .1], [22, -71, 1.4], [-30, -68, -1.7], [44, 2, 1.6]].entries())
+    await C.poe(V[i % V.length], { x, z, rot: r, centro: true });
+  for (const [x, z, r] of [[-7, 58, .3], [7.5, -30, -.2], [-7.6, -60, 1.1], [8, 104, .6]]) await C.poe('zen:FREE_SAMPLE_PSX_City_Pack/GLB/PSX_Prop_Dumpster.glb', { x, z, rot: r, centro: true });
+  // o OBJETO LARGADO do close (Doc §4.4): um ursinho de pelúcia sentado na calçada do bulevar, no meio do entulho e da cinza
+  // (Low Poly Teddy, Studio NIK, CC BY 4.0 — creditar)
+  await C.poe('tdy:teddy.glb', { x: 7.4, z: 33.2, alt: .42, rot: -2.3 + Math.PI, psx: ['Photoreal_Wood_06', .35, '#ffffff'], centro: true });
+  RU.entulho(cena, [8, 0, 32.5], { raio: 2.6, n: 70, semente: 12, alt: .2, esc: .5 });
+  // ETAPA E — Aulton é a MAIS DEVASTADA (Doc §4.4/4.5): metade dos prédios altos com o topo/um canto desabado (cada um de um jeito),
+  // queimados, entulho nas calçadas; fogo quase apagado (brasas) e COLUNAS DE FUMAÇA altas ao longe; cinza caindo. Nenhum NPC.
+  window.__INTER = C.intersecoes();   // (checagem feita ANTES de arrasar: os cacos são entulho, não prédio)
+  const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+  // ═══ V5: os 3 alvos ficam FORA do arrasamento estático (estão de pé até o míssil chegar)
+  const alvoDe = f => C.pecas.find(f), perto = (p, x0, x1, z0, z1) => Math.abs(p.bb.min.x - x0) < 1 && Math.abs(p.bb.max.x - x1) < 1 && Math.abs(p.bb.min.z - z0) < 1 && Math.abs(p.bb.max.z - z1) < 1;
+  const ALVOS = [
+    { q: alvoDe(p => /kc:/.test(p.chave) && perto(p, 40.7, 63.8, 92.5, 116.6)), T: 1.9, y: .62, dir: [.8, .3], de: [-196, 40, -63], fc: [0, 1] },
+    { q: alvoDe(p => /kc:/.test(p.chave) && perto(p, -63.8, -40.7, 109.7, 133.8)), T: 3.5, y: .58, dir: [-.8, .3], de: [156, 45, -133], fc: [0, 1] },
+    { q: alvoDe(p => /kc:/.test(p.chave) && perto(p, -23.9, -9.2, 11.9, 25.5)), T: 7.6, y: .3, dir: [-.6, -.5], de: [30, 60, -200], fc: [1, 0] }];
+  window.__ALVOS = ALVOS.map(a => a.q && a.q.chave); window.__S = S;
+  const EXCLUI = new Set(ALVOS.map(a => a.q));
+  const ARR = GU.arrasar(C, cena, { semente: 61, de: .3, ate: .75, pular: EXCLUI, filtro: p => /Building|Prebuild|kc:|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && (hsh(p.bb.min.x, p.bb.min.z) < .55 || /kc:/.test(p.chave)) && Math.abs(p.bb.min.x) < 160 && p.bb.min.z < 150 && p.bb.max.z > -230 });
+  const FOC = GU.focos(cena, [
+    { pos: [-30, 0, -40], tam: 3, alt: 140, larg: 14, n: 60, vento: [.5, .15], opac: .6 }, { pos: [60, 0, -120], tam: 3, alt: 160, larg: 16, n: 60, vento: [.5, .15], opac: .6 },
+    { pos: [-90, 0, -180], tam: 3, alt: 150, larg: 14, n: 60, vento: [.5, .15], opac: .55 }, { pos: [110, 0, 40], tam: 2.5, alt: 120, larg: 12, n: 50, vento: [.5, .15], opac: .55 },
+    { pos: [-140, 0, 60], tam: 2.5, alt: 130, larg: 12, n: 50, vento: [.5, .15], opac: .5 },
+    { pos: [6.5, .2, 60], tam: 1.2, alt: 18, opac: .35, int: .8 }, { pos: [-7, .2, -12], tam: 1.4, alt: 22, opac: .35, int: .8 }, { pos: [9, .2, -64], tam: 1, alt: 16, opac: .3, int: .7 }],
+    { vento: [3, 1], nFumaca: 34, semente: 5 });
+  // impacto: na FACE do prédio voltada pro bulevar (fc), na altura y·h; o topo cai a partir dali
+  const PTS = ALVOS.map(a => { const b = a.q.bb, h = b.max.y; return [a.fc[0] > 0 ? b.max.x + .3 : a.fc[0] < 0 ? b.min.x - .3 : (b.min.x + b.max.x) / 2, h * a.y, a.fc[1] > 0 ? b.max.z + .3 : a.fc[1] < 0 ? b.min.z - .3 : (b.min.z + b.max.z) / 2]; });
+  window.__PTS = PTS;
+  const POEIRA = [[], [], []];
+  const DES = ALVOS.map((a, i) => { const antes = new Set(cena.children); const d = GU.arrasar(C, cena, { semente: 70 + i, de: a.y - .06, ate: a.y + .04, celula: 2.8, forca: 2, dir: a.dir, queima: .55, corPoeira: '#77756f', t0: a.T + .05, filtro: p => p === a.q });
+    POEIRA[i].push(...cena.children.filter(o => !antes.has(o) && o.isSprite)); return d; });
+  const MIS = GU.misseis(cena, ALVOS.map((a, i) => ({ de: a.de.map((v, k) => v + PTS[i][k]), para: PTS[i], corRastro: '#8a8a8c', t0: a.T - 1.7, t1: a.T, arco: .05, tamRastro: i < 2 ? 6 : 3.5, tamCab: i < 2 ? 6 : 3.5, cabNormal: true, rastro: 90, cresce: i < 2 ? 3.5 : 2, some: .1 })));
+  const EXP = GU.explosoes(cena, ALVOS.map((a, i) => ({ pos: PTS[i], t0: a.T, tam: i < 2 ? 24 : 12, frag: 50, corFrag: '#4a4a4c' })));
+  const FOC2 = GU.focos(cena, ALVOS.map((a, i) => ({ pos: [PTS[i][0], PTS[i][1] - 2, PTS[i][2]], tam: 3.2, alt: 90, opac: .55, t0: a.T + .15, int: 1.8, raio: 40, velFumaca: .35 })), { vento: [3, 1], corFumaca: '#2a2a2c', semente: 14 });
+  const CINZA = RU.cinza(cena, { centro: [0, 0, 60], caixa: [60, 30, 120], n: 900, tam: .1, vel: .04, cor: '#8a8682' }); window.__C = C;
+  window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // geral LENTO de fora (silhueta) → entra baixo pelo bulevar vazio
+  const TRAJ = new THREE.CatmullRomCurve3([[0, 42, 250], [0, 26, 200], [0, 9, 158], [1.5, 2.4, 116], [1.5, 2.2, 50]].map(v => new THREE.Vector3(...v)));
+  const ALVO = new THREE.CatmullRomCurve3([[0, 16, 0], [0, 10, 0], [0, 5, 0], [0, 3, -20], [0, 3, -60]].map(v => new THREE.Vector3(...v)));
+  S.update = t => { const u = P.suave(0, 10, t); 
+    // 0–5: geral LENTO da silhueta arrasada; 5–10: travelling baixo pela rua vazia; 10–13: o ursinho no entulho (aproximação mínima);
+    // 13–15: sobe e abre — a cidade inteira sem ninguém (Doc §4.4)
+    // V5: o geral sobe (na v4 ficava atrás do paredão das torres da frente e não se via rua nem impacto): aéreo lento, ruas e telhados à vista
+    if (t < 5) { const v = P.suave(0, 5, t); cam([P.lerp(62, 44, v), P.lerp(88, 78, v), P.lerp(300, 272, v)], [P.lerp(4, 0, v), 16, P.lerp(50, 40, v)], 44); }
+    else if (t < 10) { const v = P.suave(5, 10, t); cam([1.5, P.lerp(2.6, 2.2, v), P.lerp(110, 52, v)], [0, 3, P.lerp(40, -20, v)], 48); }
+    else if (t < 13) { const v = P.suave(10, 13, t); cam([P.lerp(6.0, 6.3, v), P.lerp(.65, .55, v), P.lerp(31.4, 31.9, v)], [7.4, .3, 33.2], P.lerp(42, 36, v)); }
+    else { const v = P.suave(13, 15, t); cam([P.lerp(4, -6, v), P.lerp(3, 40, v), P.lerp(36, 70, v)], [0, P.lerp(3, 10, v), -60], 52); }
+    DES.forEach(d => d.atualizar(t)); const luz = [...EXP.atualizar(t), ...MIS.atualizar(t)];
+    // a poeira das torres do plano geral não invade a rua do travelling (são 60–90 m dali); a do 3º cai pra 40% quando a câmera chega perto
+    if (t >= 5) [...POEIRA[0], ...POEIRA[1]].forEach(o => o.material.opacity *= .3); if (t >= 9) { const k = 1 - .6 * P.suave(9, 10, t); POEIRA[2].forEach(o => o.material.opacity *= k); }
+    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); FOC2.atualizar(t, S.camera, luz); CINZA.atualizar(t + 20); };
+};
+</script></body></html>
