@@ -1,0 +1,36 @@
+# Cartaz do trailer — v2 (menos "cara de IA")
+
+O diretor achou que a v1 (`cartaz_trailer_amanha_2030`) ficou "muito IA". A v1 continua salva.
+
+## O que a pesquisa mostrou
+**O que denuncia arte feita por IA** (Mika Reyes, Wildsite, SmoothUI):
+- brilho e neon em tudo;
+- texto com degradê ou dourado 3D;
+- todo espaço preenchido;
+- grade de cartões iguais;
+- enfeites sem função, como linhas ao lado do texto e cantos de mira.
+
+Tudo isso estava na v1. As correções recomendadas pelas mesmas fontes:
+- cores chapadas, só 2 ou 3;
+- muito espaço vazio e um único foco;
+- tipo condensado e forte para o título, fonte simples para os detalhes;
+- sem brilho.
+
+**Teaser** (Collider, curiosity gap de Loewenstein):
+- mostrar o mínimo: uma imagem, uma silhueta ou uma revelação parcial;
+- quem faz o trabalho é o mistério, não a quantidade de informação.
+
+**Skibidi Toilet (DaFuq!?Boom!, canal do Telegram):**
+- os spoilers são imagens cruas, sem legenda, só com a marca #spoiler, que borra a imagem;
+- quando há legenda, ela tem de 1 a 12 palavras ou só um emoji ("😏");
+- a data quase nunca aparece ("New episode comes out on the 28th ✅").
+
+## O que mudou na v2
+- **Fora:** brilho, degradê nas letras, moldura neon, cantos de mira, granulação, vinheta e linhas decorativas.
+- **Imagens:** os quadros saíram crus do render, ampliados em pixel duro (sem suavizar), como o próprio PS1.
+- **Cores:** preto, off-white e as cores da própria logo.
+- **Fontes:** Big Shoulders (condensada) para a data e IBM Plex Mono para os nomes.
+- **Versão A:** só o Dom, ocupando o cartaz, com "???" pequeno e a data embaixo.
+- **Versão B:** o Dom grande com "???". Embaixo, 6 quadros pixelados como spoiler (estilo #spoiler) com os nomes. O Phantom aparece como "???".
+
+Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens ficam fora do git, em `hd/` na pasta temporária.

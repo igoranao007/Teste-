@@ -1,0 +1,6 @@
+@font-face{font-family:BS;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/BigShoulders-Bold.ttf)}
+@font-face{font-family:M;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf)}
+@font-face{font-family:MB;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;background:#0a0b0a;overflow:hidden;color:#e8e5da}
+img{display:block;image-rendering:pixelated}
