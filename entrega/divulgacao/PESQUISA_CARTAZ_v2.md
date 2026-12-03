@@ -57,3 +57,11 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
 - As 12 imagens do EP1 e os 8 quadros do trailer juntos, todos pixelados como spoiler.
 - Ficam nítidos só o Dom e o porta-retrato (Phantom).
 - Vertical, 2160×3840.
+
+## v6 (escolha do diretor)
+- As 12 imagens do EP1, pixeladas.
+- Só o Dom e o porta-retrato ficam nítidos.
+- Só 2 quadros do trailer, nítidos e escolhidos pelo diretor:
+  - Santa Clarissa (a rua com a igreja);
+  - Cruz Formosa (o escudo partido).
+- Vertical, 2160×3840.
