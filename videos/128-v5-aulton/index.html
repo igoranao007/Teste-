@@ -17,6 +17,7 @@ import * as CI from '../../lib/cidade.js';
 import * as GU from '../../lib/guerra.js';
 const { THREE } = P;
 window.SETUP = async () => {
+  await RU.fogoReal();   // V5: chamas de fogo real filmado (flipbook CGHEVEN CC0) no lugar do procedural
   const S = P.palco({ fov: 42, cam: [0, 60, 260], alvo: [0, 10, 0], fundo: '#2a2e34', divisor: 3, nevoa: { cor: '#4a4e54', perto: 60, longe: 340 },
     luz: { keyDir: [.3, .5, -.6], keyCor: '#8a8e96', amb: '#363a42', fillCor: '#5a4436', fillDir: [-.4, .2, .8] } }), cena = S.scene;
   S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();

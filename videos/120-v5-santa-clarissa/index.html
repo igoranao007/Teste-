@@ -28,6 +28,7 @@ import * as IGR from '../../lib/igreja.js';
 import * as VD from '../../lib/vida.js';
 const { THREE } = P;
 window.SETUP = async () => {
+  await RU.fogoReal();   // V5: chamas de fogo real filmado (flipbook CGHEVEN CC0) no lugar do procedural
   const S = P.palco({ fov: 42, cam: [30, 30, 60], alvo: [0, 0, -40], fundo: '#3a3436', divisor: 3, nevoa: { cor: '#5a4c46', perto: 40, longe: 260 },
     luz: { keyDir: [-.4, .6, .5], keyCor: '#a89484', amb: '#403a3c', fillCor: '#6a4030', fillDir: [.3, .2, -1] } }), cena = S.scene;
   if (DEPOIS) P.nevoa({ cor: '#4a3c36', perto: 70, longe: 340 });   // a igreja (a 120 m) tem que aparecer quebrada no fim da rua

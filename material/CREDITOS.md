@@ -15,3 +15,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
   uso em projeto maior permitido, modificação permitida, crédito ao autor obrigatório. Licença original em
   `material/producao/props/katana/LICENCA_ORIGINAL_archiso64.txt`.
 - Modificado por nós (`tools/blender/katana_amarela.py`): pose desembainhada congelada, lâmina AMARELA, empunhadura escura, origem na tsuba.
+
+## Fogo real (revisão V5)
+- **Ground Fire 03 – Side** — CGHEVEN (Ammar Khan), https://cgheven.com/assets/ground-fire-03-side — **CC0 1.0** (domínio público, sem atribuição obrigatória). Vídeo ProRes 4444 de 1k (fica fora do git); dele saiu o flipbook 8×8 `material/vfx/cgheven/fogo_chao_8x8.jpg` (64 quadros, loop emendado), usado pelas chamas das cenas v5 (`RU.fogoReal()`).

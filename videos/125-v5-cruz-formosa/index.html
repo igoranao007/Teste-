@@ -22,6 +22,7 @@ import * as RU2 from '../../lib/ruina.js';
 import * as VD from '../../lib/vida.js';
 const { THREE } = P;
 window.SETUP = async () => {
+  await RU.fogoReal();   // V5: chamas de fogo real filmado (flipbook CGHEVEN CC0) no lugar do procedural
   // luz mais FRIA e cinzenta que Santa Clarissa (Doc §4.5: não repetir a mesma composição): céu de chumbo, sol baixo e pálido
   const S = P.palco({ fov: 42, cam: [0, 4, 150], alvo: [0, 3, 0], fundo: '#3c4044', divisor: 3, nevoa: { cor: '#5c6266', perto: 50, longe: 300 },
     luz: { keyDir: [.5, .55, .4], keyCor: '#9aa0a4', amb: '#3e4448', fillCor: '#4a4038', fillDir: [-.3, .2, -1] } }), cena = S.scene;
