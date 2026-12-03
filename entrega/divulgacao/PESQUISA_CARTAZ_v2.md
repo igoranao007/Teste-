@@ -52,3 +52,8 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
 - O Dom fica grande e nítido, com "???".
 - As outras 10 ficam pixeladas como spoiler, com o nome embaixo.
 - Só o porta-retrato (Phantom, "???") fica nítido, num quadro duplo.
+
+## v5
+- As 12 imagens do EP1 e os 8 quadros do trailer juntos, todos pixelados como spoiler.
+- Ficam nítidos só o Dom e o porta-retrato (Phantom).
+- Vertical, 2160×3840.
