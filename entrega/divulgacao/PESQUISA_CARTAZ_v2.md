@@ -45,3 +45,10 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
   - Monte Calvário.
   - Aulton: os mísseis nas torres e o ursinho.
   - A bandeira de Santa Barbara queimando.
+
+## v4 (escolha do diretor)
+- Só as 12 imagens que o diretor mandou; o trailer saiu.
+- 4:5, 2160×2700.
+- O Dom fica grande e nítido, com "???".
+- As outras 10 ficam pixeladas como spoiler, com o nome embaixo.
+- Só o porta-retrato (Phantom, "???") fica nítido, num quadro duplo.
