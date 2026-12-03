@@ -1,0 +1,144 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- V5 (Diretiva Mestra, F4) · cópia da 112 (que fica intacta). Muda: a CAUSA da destruição aparece (mísseis no céu → impacto →
+     explosão → desabamento → fogo que nasce ali) e os civis são os civis_v5b (caminhada corrigida na F3), cada um reagindo num tempo.
+     TRAILER v4 · MONTE CALVÁRIO — BLOCKOUT (Documento Mestre §4.3, etapa C). Município RURAL: estrada de duas faixas atravessando a
+     cidade, um centrinho de comércio com calçada (lanchonete, mercadinho, lavanderia, pizzaria…), casas de formatos variados recuadas
+     no terreno com cerca e árvore, posto de gasolina na entrada, postes de madeira com fiação, celeiro, silo e roça atrás das casas.
+     Ainda SEM destruição e SEM NPCs (etapas E e F). Plano (Doc §4.3): geral rural → travelling pela rua (civis fugindo, etapa F) →
+     veículos largados e comércio → saída com fumaça atrás das casas. ?cam=… -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:20}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as F from '../../lib/filme.js';
+import * as RU from '../../lib/ruina.js';
+import * as CI from '../../lib/cidade.js';
+import * as GU from '../../lib/guerra.js';
+import * as CV from '../../lib/civis.js';
+import * as VD from '../../lib/vida.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  // fim de tarde quente e empoeirado (diferente do frio de Cruz Formosa e do crepúsculo de Santa Clarissa)
+  const S = P.palco({ fov: 42, cam: [60, 35, 140], alvo: [0, 0, 0], fundo: '#6a5a48', divisor: 3, nevoa: { cor: '#8a7660', perto: 60, longe: 330 },
+    luz: { keyDir: [-.6, .45, .3], keyCor: '#c8a882', amb: '#4a4038', fillCor: '#5a4a52', fillDir: [.5, .2, -.8] } }), cena = S.scene;
+  S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();
+  const CEU = RU.ceu(cena, ['#c8925a', '#a07a5e', '#6a5a5a', '#3a3438'], 600);
+  // chão: pasto e terra (não concreto); faixas de terra batida nos acostamentos
+  // pasto SECO de fim de estação (verde-oliva queimado, com manchas de terra), não o verde de gramado
+  const SECO = P.textura(32, 32, (x, w, h, r) => { x.fillStyle = '#6a6840'; x.fillRect(0, 0, w, h); for (let i = 0; i < 320; i++) { x.fillStyle = ['#5a5a36', '#7a7448', '#4e4e30', '#86795a', '#62603a'][Math.floor(r() * 5)]; x.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1, 1 + Math.floor(r() * 3)); } }, { seed: 9 });
+  { const ch = A.chaoA({ w: 800, d: 800, seg: 80, mapa: SECO, rep: [220, 220] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .45, '#4a4a30'); }
+  for (const s of [-1, 1]) { const a = A.chaoA({ w: 10, d: 560, seg: 40, mapa: F.TEX.terra(), rep: [3, 160] }); a.position.set(s * 8.5, -.12, 0); cena.add(a); }
+  const C = CI.cidade(cena, { semente: 41 });
+  // ESTRADA x = 0: sem calçada no campo, com calçada no centrinho (z 36 … −36), um cruzamento em z = −48 com a rua lateral
+  await C.trecho('z', 0, 260, 36, 'Street_2Lane_noSidewalk'); await C.trecho('z', 0, 36, -35.67, 'Street_2Lane'); await C.cruzamento({ x: 0, z: -48 });
+  await C.trecho('z', 0, -60.33, -260, 'Street_2Lane_noSidewalk');
+  await C.trecho('x', -48, 12.33, 170, 'Street_2Lane_noSidewalk'); await C.trecho('x', -48, -12.33, -170, 'Street_2Lane_noSidewalk');
+  // o CENTRINHO: comércio dos dois lados, de frente pra estrada
+  const lojas = ['psx:Rusty_Corner_Diner', 'psx:Corner_Bodega', 'psx:Corner_Laundromat', 'psx:Corner_Pawn_Shop', 'psx:Green_Corner_Dispensary', 'psx:Neon_After_Dark', 'psx:Butthole_Readjustment_Center', 'zen:FREE_SAMPLE_PSX_City_Pack/GLB/PSX_Commercial_PizzaRestaurant.glb', 'psx:Corner_Smoke_Shop'];
+  await C.ladoDaRua({ x0: 6.2, z0: 34, comp: 68, lado: 1, lista: lojas }); await C.ladoDaRua({ x0: -6.2, z0: 34, comp: 68, lado: -1, lista: lojas });
+  // CASAS de formatos variados (térreas, sobrados, geminadas), recuadas, com cerca e árvores; tintas desbotadas variadas
+  const DESB = [['#b0a490', .55], ['#8e9a8a', .55], ['#a08a78', .5], ['#9a9aa0', .5], ['#b8ae98', .45]];
+  const casas = [{ chave: 'sw:Starter_Bungalow.glb' }, { chave: 'sw:Starter_Cottage.glb' }, { chave: 'shu:houses/cozy-starter-house.glb', alt: 6, tinge: DESB },
+    { chave: 'shu:houses/suburban-family-house.glb', alt: 8.5, tinge: DESB }, { chave: 'shu:houses/sage-and-coral-duplex.glb', alt: 8, tinge: DESB },
+    { chave: 'zen:FREE_SAMPLE_PSX_City_Pack/GLB/PSX_KitPrefab_SidingHouse.glb', alt: 7 }];
+  const ARV = ['rw:Vegetation/Trees/Oak_A.glb', 'rw:Vegetation/Trees/Oak_B.glb', 'rw:Vegetation/Trees/Oak_C.glb', 'rw:Vegetation/Trees/Mate_A.glb', 'rw:Vegetation/Trees/Mate_B.glb', 'rw:Vegetation/Trees/Birch_A.glb', 'rw:Vegetation/Trees/Eucalyptus_A.glb'];
+  const PIQ = 'urb:Fences/white_picket_fence/white_picket_fence_closed_left.glb', MAD = 'urb:Fences/low_wooden_fence/wooden_fence_closed.glb';
+  const POSTO = z => z > 55 && z < 105;
+  await C.lotes({ x0: 0, z0: 250, comp: 200, lado: 1, lista: casas, cerca: PIQ, arvores: ARV, evita: POSTO });
+  await C.lotes({ x0: 0, z0: 246, comp: 196, lado: -1, lista: casas, cerca: MAD, arvores: ARV });
+  await C.lotes({ x0: 0, z0: -66, comp: 180, lado: 1, lista: casas, cerca: MAD, arvores: ARV }); await C.lotes({ x0: 0, z0: -70, comp: 180, lado: -1, lista: casas, cerca: PIQ, arvores: ARV });
+  // a RUA LATERAL (z = −48) também tem casas dos dois lados
+  for (const [lado, sx] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) await C.lotes({ x0: -48, z0: sx * 18, comp: 140, lado, lista: casas, cerca: lado > 0 ? PIQ : MAD, arvores: ARV, eixo: 'x', ...(sx < 0 ? { z0: -158 } : {}) });
+  // POSTO DE GASOLINA na entrada da cidade (3D Retro World, cedido pelo diretor; com o vermelho original do pacote, não o verde do filme)
+  { const GS = 'rw:Props/Gas_Station/', X = 22, Z = 80, ALT = 4.6;
+    const pv = A.chaoA({ w: 30, d: 26, seg: 6, mapa: P.TEX.concreto({ cor: '#7a7670', junta: '#5a5650' }), rep: [15, 13] }); pv.position.set(X, .02, Z); cena.add(pv);
+    for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) await C.poe(GS + (j ? 'GasRoof_1.glb' : 'GasRoof_4.glb'), { x: X + (j * 2 - 3), y: ALT, z: Z + i * 2, rot: Math.PI / 2 + (j === -1 ? Math.PI : 0) });
+    for (const [dx, dz] of [[-3.6, -4], [-3.6, 4], [-1.6, -4], [-1.6, 4]]) await C.poe(GS + 'Gas_Pilar.glb', { x: X + dx, z: Z + dz, alt: ALT });
+    for (const dz of [-3, 3]) await C.poe(GS + 'Gas_Pump.glb', { x: X - 2.6, z: Z + dz, alt: 1.75, rot: Math.PI / 2, centro: true });
+    await C.poe(GS + 'Light_Sign.glb', { x: X - 2, y: ALT + .4, z: Z, rot: Math.PI / 2, esc: 1.1 });
+    await C.poe('psx:Corner_Bodega', { x: X + 10, z: Z, rot: -Math.PI / 2, alinhaFrente: true, centro: true, alt: 7 }); }
+  // POSTES de madeira com fiação dos dois lados da estrada
+  await C.postes({ x: -8.2, z0: 250, z1: -250 }); await C.postes({ x: 8.2, z0: 236, z1: 40 }); await C.postes({ x: 8.2, z0: -64, z1: -250 });
+  // a ROÇA atrás das casas: celeiro, silo, fardos, cercas de madeira, mata
+  const FM = n => `farm:${n}.glb`;
+  await C.poe(FM('barn'), { x: -70, z: 120, alt: 9, rot: .4, centro: true }); await C.poe(FM('silo'), { x: -84, z: 108, alt: 14, centro: true });
+  await C.poe(FM('fup_barn_2'), { x: 75, z: -120, alt: 8, rot: -2.2, centro: true });
+  for (const [x, z] of [[-55, 150], [-62, 156], [-48, 160], [62, -150]]) await C.poe(FM('hay_bale_round'), { x, z, alt: 1.6, rot: x, centro: true });
+  for (let i = 0; i < 70; i++) { const s = i % 2 ? 1 : -1, x = s * (48 + (i * 37 % 120)), z = 240 - (i * 71 % 480);
+    if (Math.abs(x) > 44) await C.poe(ARV[i % ARV.length], { x, z, alt: 8 + (i * 13 % 7), rot: i, centro: true }); }
+  // um BECO brasileiro atrás do centrinho (Brazilian Backstreets PSX, Gataki: casas de reboco, botijões, caixas) — o lado de trás da cidade
+  await C.poe('gat:brasil.glb', { x: -36, z: 10, rot: Math.PI / 2, centro: true });
+  // carros largados na estrada (fuga): no centrinho e no campo
+  const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', 'eb:x/Models/Car_01.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_03.glb'];
+  for (const [i, [x, z, r]] of [[2.2, 24, .05], [-2.4, 12, 3.1], [1.4, -6, .6], [-2.6, -22, 2.9], [2, 66, .1], [-1, 120, -.4], [2.4, -90, .2]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });
+  await C.poe('farm:tractor_red.glb', { x: -12, z: 140, alt: 2.8, rot: 1.2, tinge: ['#7a5a40', .6], centro: true });
+  window.__INTER = C.intersecoes(); window.__C = C;
+  // ETAPA E — Monte Calvário (Doc §4.3): CAOS ATIVO — incêndios em pontos diferentes (casas atrás da estrada, uma loja do centrinho,
+  // o celeiro), FUMAÇA ATRÁS DAS CASAS (o plano de saída), duas casas com o telhado desabado; o posto ainda de pé (abandonado)
+  const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+  GU.arrasar(C, cena, { semente: 17, de: .45, ate: .7, celula: 1.6, filtro: p => /sw:|shu:houses|Siding/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .2 });
+  const casasQ = C.pecas.filter(p => /sw:|shu:houses|Siding/.test(p.chave) && hsh(p.bb.min.x * 1.7, p.bb.min.z) < .3).slice(0, 7);
+  // ETAPA F — CIVIS FUGINDO pela rua do centrinho (Doc §4.3/§9): 14 pessoas diferentes (roupa, sexo, comportamento, ritmo, rumo),
+  // correndo na direção da câmera, longe do fogo; nenhuma atravessa carro, poste, loja ou outra pessoa (o caminho é conferido antes)
+  const OBS = C.pecas.filter(p => !/Street|Intersection|Pavement|GasRoof|Light_Sign|pole_wood/.test(p.chave)).map(p => p.bb);
+  // ═══ V5: CAUSA → EFEITO. Três mísseis, cada um com rastro no céu, acertam o comércio: dois no plano geral (a pizzaria do norte e a loja
+  // de penhores), um no travelling (a loja de neon da direita, a ~18 m, que o espectador vê inteira antes). Explosão, desabamento com poeira,
+  // e o fogo/fumaça NASCEM no ponto atingido. (Quem dispara não é mostrado nem identificado.)
+  const alvoDe = f => C.pecas.find(f), centroDe = q => { const b = new THREE.Box3().setFromObject(q.g); return [(b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2]; };
+  const ALVOS = [
+    { q: alvoDe(p => /PizzaRestaurant/.test(p.chave) && p.bb.min.x > 6 && p.bb.min.z > 25), T: 2.3, dir: [.6, -.6], de: [-210, 30, -50] },
+    { q: alvoDe(p => p.chave === 'psx:Corner_Pawn_Shop' && p.bb.min.z > -1 && p.bb.max.z < 12), T: 3.9, dir: [-.6, .5], de: [125, 34, -135] },
+    { q: alvoDe(p => p.chave === 'psx:Neon_After_Dark' && p.bb.min.z > 5 && p.bb.max.z < 20), T: 7.3, dir: [-.5, -.5], de: [-20, 45, -140] }];   // de: relativo ao alvo, escolhido pra cruzar o quadro da câmera daquele momento
+  window.__ALVOS = ALVOS.map(a => a.q && a.q.chave); window.__S = S;
+  const POEIRA = [[], [], []];
+  const DES = ALVOS.map((a, i) => { const antes = new Set(cena.children); const d = GU.arrasar(C, cena, { semente: 50 + i, de: .4, ate: .6, celula: 1.3, forca: 1.6, dir: a.dir, queima: .5, corPoeira: '#6e655a', t0: a.T + .05, filtro: p => p === a.q });
+    POEIRA[i].push(...cena.children.filter(o => !antes.has(o) && o.isSprite)); return d; });
+  // a poeira dos 2 desabamentos do plano geral fica forte lá; depois do corte pro travelling (5 s), 25% — senão ela lava a rua inteira e
+  // esconde o 3º impacto e os civis (a câmera começa a 10 m da pizzaria que caiu). A do 3º: forte no impacto, cai pra 35% em 1 s quando a câmera chega nela.
+  const PTS = ALVOS.map(a => { const c = centroDe(a.q); return [c[0], c[1] * .75, c[2]]; });
+  PTS[2] = [5.6, 5.4, PTS[2][2]]; window.__PTS = PTS;   // o 3º estoura na FACHADA (do meio da rua o telhado não aparece atrás das lojas da frente)
+  const MIS = GU.misseis(cena, ALVOS.map((a, i) => ({ de: a.de.map((v, k) => v + PTS[i][k]), para: PTS[i], corRastro: '#6e6862', t0: a.T - 1.7, t1: a.T, arco: .06, tamRastro: i < 2 ? 6 : 3, tamCab: i < 2 ? 6 : 3, cabNormal: true, rastro: 90, cresce: i < 2 ? 3.5 : 1.8, some: .1 })));
+  const EXP = GU.explosoes(cena, ALVOS.map((a, i) => ({ pos: PTS[i], t0: a.T, tam: i < 2 ? 12 : 9, frag: 40, corFrag: '#6a5a4a' })));
+  const FOC2 = GU.focos(cena, ALVOS.map((a, i) => ({ pos: [PTS[i][0], .8, PTS[i][2]], tam: 2.6, alt: 50, opac: .5, t0: a.T + .15, int: 1.6, raio: 25, velFumaca: .3 })), { vento: [2.4, .6], corFumaca: '#3a3530', semente: 12 });
+  // ═══ V5: CIVIS (civis_v5b). Saíram das lojas e olham a fumaça no fim da rua; cada um começa a correr num tempo (uns antes do 3º míssil,
+  // os do fim da rua logo depois do impacto), pra longe dele (rua acima, na direção da câmera). Ninguém atravessa carro, poste, loja ou outro.
+  const N = ['Character_03', 'Character_05', 'Character_08', 'Character_11', 'Character_14', 'Character_Male_36', 'Character_30_Female', 'Character_33_Female', 'Character_38_Female', 'Character_44_Female', 'Character_49_Female', 'Character_52_Female'];
+  const OLHA = [-6, -90], olhando = (x, z) => [[x, z], [x + .01, z - 1]];
+  const G1 = [[N[0], -4.6, -4, 4.4, 'run_sprint'], [N[7], 4.8, -10, 5.6, 'run_panic'], [N[2], -2.9, -15, 6.2, 'run_sprint'], [N[9], 3.2, -19, 5.1, 'run_jog'],
+    [N[4], -5, -25, 7.55, 'run_sprint'], [N[10], 5, -28.5, 7.7, 'run_panic'], [N[5], -.5, -31, 7.45, 'run_sprint'], [N[8], 2.9, .5, 6.7, 'run_jog'], [N[1], -4.4, 6, 5.0, 'run_sprint'],
+    [N[11], 2.6, -33.5, 7.85, 'run_panic'], [N[3], -3.6, -9, 6.0, 'run_panic']]
+    .map(([nome, x, z, tF, correr], i) => ({ nome, rota: olhando(x, z), parado: i % 3 ? 'idle_looking_around' : 'idle_neutral', tOuve: 0, olhar: OLHA, tFoge: tF, fuga: [[x, 46]], correr }));
+  // 2ª leva (plano médio, 11–15): na frente da câmera, olhando o fogo da loja de neon; correm PRA LONGE dele, passando pela câmera
+  const OLHA2 = [5.6, 13];
+  const G2 = [[N[6], 4.6, -1, 11.3, 'run_sprint', [[4.8, -12], [4.8, -46]]], [N[11], 5.5, 4.5, 12.5, 'run_sprint', [[5.6, -12], [5.6, -46]]],
+    [N[0], 1.4, 4, 12.0, 'run_panic', [[-2.2, -2], [-2, -12], [0, -19], [0, -46]]], [N[3], -2.8, 1.5, 11.6, 'run_panic', [[-2.6, -10], [-.3, -19], [-.3, -46]]],
+    [N[8], -3.4, 7.5, 12.9, 'run_sprint', [[-2.4, -2], [-2.2, -12], [.6, -19], [.6, -46]]]]
+    .map(([nome, x, z, tF, correr, fuga]) => ({ nome, rota: [[x, z], [x - .01, z + 1]], parado: 'idle_looking_around', tOuve: 0, olhar: OLHA2, tFoge: tF, fuga, correr }));
+  const obstV = C.pecas.filter(p => !/Street|Intersection|Pavement|GasRoof|Light_Sign/.test(p.chave)).map(p => p.bb);
+  const POVO = await VD.vida(cena, G1, { obstaculos: obstV, dur: 11 }), POVO2 = await VD.vida(cena, G2, { obstaculos: obstV, dur: 15 });
+  window.__POVO = { n: POVO.n + POVO2.n, rej: [...POVO.rejeitadas, ...POVO2.rejeitadas], aj: [...POVO.ajustes, ...POVO2.ajustes] };
+  const FOC = GU.focos(cena, [
+    ...casasQ.map(p => ({ pos: [(p.bb.min.x + p.bb.max.x) / 2, 1, (p.bb.min.z + p.bb.max.z) / 2], tam: 3.5, alt: 70 })),
+    { pos: [-9, .5, 18], tam: 2.4, alt: 45 }, /* V5: o foco [9, .5, -12] saiu — agora ele NASCE do 3º míssil (FOC2) */ { pos: [-70, 1, 120], tam: 5, alt: 90, int: 1.6 },
+    { pos: [-36, 1, 12], tam: 2.6, alt: 50 }, { pos: [60, 0, 40], tam: 3, alt: 90, larg: 12, n: 50 }, { pos: [-60, 0, -40], tam: 3, alt: 90, larg: 12, n: 50 }],
+    { vento: [2.4, .6], corFumaca: '#3a3530', semente: 8 });
+  window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // geral rural alto, de lado → desce na estrada na entrada da cidade → segue pela rua do centrinho
+  const TRAJ = new THREE.CatmullRomCurve3([[62, 34, 120], [28, 20, 92], [2, 5, 64], [0, 2.4, 30], [0, 2.2, -10]].map(v => new THREE.Vector3(...v)));
+  const ALVO = new THREE.CatmullRomCurve3([[-10, 0, -10], [0, 0, 20], [0, 2, -10], [0, 2, -40], [0, 2, -70]].map(v => new THREE.Vector3(...v)));
+  S.update = t => { const u = P.suave(0, 10, t); 
+    // 0–5: geral rural; 5–11: travelling pela rua com os civis fugindo na direção da câmera; 11–15: plano médio dos carros largados e
+    // das lojas (outra leva atravessa); 15–20: saída — a fumaça subindo atrás das casas (Doc §4.3)
+    if (t < 5) { const v = P.suave(0, 5, t); cam([P.lerp(62, 44, v), P.lerp(34, 24, v), P.lerp(120, 100, v)], [P.lerp(-10, -4, v), 0, P.lerp(-10, 6, v)], 46); }
+    else if (t < 11) { const v = P.suave(5, 11, t); cam([.4, P.lerp(2.6, 2.2, v), P.lerp(38, 14, v)], [0, 1.8, P.lerp(0, -24, v)], 50); }
+    else if (t < 15) { const v = P.suave(11, 15, t); cam([P.lerp(-4.6, -4.2, v), 1.5, P.lerp(-15, -13.5, v)], [P.lerp(1.6, 2.6, v), 1.1, -5], 52); }
+    else { const v = P.suave(15, 20, t); cam([P.lerp(1.5, 2.5, v), P.lerp(2.6, 4.2, v), P.lerp(-74, -88, v)], [P.lerp(-4, -8, v), P.lerp(6, 10, v), 0], 50); }   // de costas pra saída da cidade: a fumaça sobre o centro
+    POVO.pessoas.forEach(p => p.g.visible = t >= 5 && t < 11); POVO2.pessoas.forEach(p => p.g.visible = t >= 11 && t < 15);
+    POVO.atualizar(t); POVO2.atualizar(t); DES.forEach(d => d.atualizar(t)); if (t >= 5) [...POEIRA[0], ...POEIRA[1]].forEach(o => o.material.opacity *= .25); if (t >= 8.4) { const k = 1 - .65 * P.suave(8.4, 9.4, t); POEIRA[2].forEach(o => o.material.opacity *= k); } const luz = [...EXP.atualizar(t), ...MIS.atualizar(t)];
+    CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: as luzes dos clarões
+};
+</script></body></html>
