@@ -19,6 +19,7 @@ import * as CI from '../../lib/cidade.js';
 import * as ES from '../../lib/estadio.js';
 import * as GU from '../../lib/guerra.js';
 import * as RU2 from '../../lib/ruina.js';
+import * as VD from '../../lib/vida.js';
 const { THREE } = P;
 window.SETUP = async () => {
   // luz mais FRIA e cinzenta que Santa Clarissa (Doc §4.5: não repetir a mesma composição): céu de chumbo, sol baixo e pálido
@@ -94,40 +95,81 @@ window.SETUP = async () => {
   for (const p of C.pecas) if (/tank_light|mbt|hummer|Tow_Truck|Pickup|Refectory|Container/.test(p.chave) && p.bb.min.z < 10 && Math.abs(p.bb.min.x) < 70 && Math.sin(p.bb.min.x * 3.1 + p.bb.min.z) > -.2) RU2.queimar(p.g, .7, '#1a1816');
   { const preto = P.mat({ cor: '#161411', opac: .88 }); for (const [x, z, r] of [[2, -8, 5], [-14, -40, 4], [20, -64, 6], [-38, -60, 4.5], [34, -30, 3.5]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 9), preto); d.rotation.x = -Math.PI / 2; d.position.set(x, .06, z); cena.add(d); RU2.entulho(cena, [x, 0, z], { raio: r * .9, n: 50, esc: 1.2, alt: .5, semente: Math.round(x * 7 + z) }); } }
   for (const p of C.pecas) if (/metalfence/.test(p.chave) && ((p.bb.min.z > 8 && p.bb.min.x > 20 && p.bb.min.x < 34) || (p.bb.min.x < -60 && p.bb.min.z < -30 && p.bb.min.z > -46))) p.g.visible = false;   // trechos da cerca arrebentados
-  // OS TANQUES (Bifary MBT, sem nenhuma insígnia): o 2 vai na frente pela faixa leste e para em z = 60, a 56 m do portão; o 1 vem atrás pela oeste
+  // ═══ A BATALHA (V5, pedido do diretor 3/12: "atirando pra quem? precisa ter contexto e motivo; sozinho é estranho"):
+  // uma TROCA DE FOGO. Atacantes (sem bandeira nem insígnia — não criar lore): 2 tanques e infantria subindo a avenida em direção ao
+  // quartel. Defensores: soldados do quartel entrincheirados atrás das barreiras Jersey do portão (z ≈ 12,6).
+  //  1,5 s  a DEFESA abre fogo (traçantes de fuzil subindo a avenida) → a infantria atacante corre de cobertura em cobertura
+  //  2,0 s  o tanque 1 vira a torre pro ninho de fuzis da esquerda e DISPARA em 4,6 s → a posição explode
+  //  5,8 s  da posição da direita sai um MÍSSIL ANTITANQUE → acerta o tanque 1, que para e pega fogo
+  //  8,0 s  o tanque 2 vira a torre pra posição de onde veio o míssil e DISPARA em 10,4 s → a posição explode
   const MBT = 'mbt:armor_tank_mbt/armor_tank_mbt_hero.glb';
   const g1 = (await C.poe(MBT, { x: 0, z: 0, tinge: ['#3e4430', .9] })).g, g2 = (await C.poe(MBT, { x: 0, z: 0, tinge: ['#3e4430', .9] })).g;
   for (const g of [g1, g2]) RU2.queimar(g, .25, '#3a3a30');
   C.pecas.splice(C.pecas.length - 2, 2);   // andam: não entram na lista de peças fixas
-  const ALVO1 = [-6, 1.6, -22], ALVO2 = [-3, 1, 14.2];   // 1: o blindado leve no parque de viaturas · 2: a BARRICADA do portão (a guarita fica atrás das lojas, fora da linha de tiro)
-  const TQ1 = GU.tanque(cena, g1, { rota: [[-2.6, 190], [-2.6, 60]], mov: [{ t0: 0, t1: 4.2, s0: 0, s1: 28 }, { t0: 5.6, t1: 12, s0: 28, s1: 70 }],
-    mira: [{ t: 0, alvo: [-40, 6, 130] }, { t: 1.2, alvo: ALVO1 }], tiros: [{ t: 4.6, alvo: ALVO1, vel: 340 }] });
-  const TQ2 = GU.tanque(cena, g2, { rota: [[2.6, 168], [2.6, 40]], mov: [{ t0: 0, t1: 8.4, s0: 0, s1: 108 }],
-    mira: [{ t: 0, alvo: [40, 8, 30] }, { t: 8.0, alvo: ALVO2 }], tiros: [{ t: 10.4, alvo: ALVO2, vel: 240 }] });
+  const POS_E = [-4.6, .9, 12.6], POS_D = [5.2, .9, 12.6];   // os dois ninhos da defesa atrás das barreiras (esquerda e direita)
+  const T_MIS = 5.8, T_HIT = 6.6;                              // o míssil antitanque: sai da direita e acerta o tanque 1
+  const TQ1 = GU.tanque(cena, g1, { rota: [[-2.6, 132], [-2.6, 60]], mov: [{ t0: 0, t1: 4.2, s0: 0, s1: 10 }, { t0: 5.4, t1: T_HIT, s0: 10, s1: 14 }],
+    mira: [{ t: 0, alvo: [-40, 6, 100] }, { t: 2.0, alvo: POS_E }], tiros: [{ t: 4.6, alvo: POS_E, vel: 340 }] });
+  const TQ2 = GU.tanque(cena, g2, { rota: [[2.6, 85], [2.6, 40]], mov: [{ t0: 0, t1: 8.4, s0: 0, s1: 25 }],
+    mira: [{ t: 0, alvo: [40, 8, 70] }, { t: 8.0, alvo: POS_D }], tiros: [{ t: 10.4, alvo: POS_D, vel: 240 }] });
   const I1 = TQ1.impacto(0), I2 = TQ2.impacto(0);
-  const EXP = GU.explosoes(cena, [{ pos: ALVO1, t0: I1, tam: 12 }, { pos: [ALVO1[0] + 2, 1, ALVO1[2] - 3], t0: I1 + .5, tam: 6 }, { pos: ALVO2, t0: I2, tam: 7 }]);
-  // a BARRICADA: no impacto as duas barreiras Jersey do meio somem na explosão e ficam os pedaços de concreto
-  const BARR = C.pecas.filter(p => /Jersey_barrier/.test(p.chave) && p.bb.min.x > -7 && p.bb.max.x < 1 && p.bb.min.z > 12 && p.bb.max.z < 17);
-  const entG = RU2.entulho(cena, [-3, 0, 14.5], { raio: 3.4, n: 60, esc: 1.2, alt: .5, semente: 77, cores: ['#8a8680', '#7a7670', '#6a6660', '#5a5650'] }); entG.visible = false;
-  window.__TQ = { I1, I2 }; window.__TQo = { TQ1, TQ2 };
+  TQ1.atualizar(T_HIT); const ALVO_TQ1 = [g1.position.x, 1.9, g1.position.z + 1.5];   // onde o tanque 1 está quando o míssil chega
+  const MIS = GU.misseis(cena, [{ de: [POS_D[0], 1.3, POS_D[2] + .6], para: ALVO_TQ1, t0: T_MIS, t1: T_HIT, arco: .015, rastro: 80, tamRastro: 1.5, cresce: 1.4, tamCab: 1.2, cabNormal: true, some: .2 }]);
+  const EXP = GU.explosoes(cena, [{ pos: POS_E, t0: I1, tam: 6 }, { pos: ALVO_TQ1, t0: T_HIT, tam: 5 }, { pos: POS_D, t0: I2, tam: 6 }]);
+  // as barreiras de cada ninho somem na explosão e fica o concreto partido
+  const barr = (x0, x1) => C.pecas.filter(p => /Jersey_barrier/.test(p.chave) && p.bb.min.x > x0 && p.bb.max.x < x1 && p.bb.min.z > 12 && p.bb.max.z < 17);
+  const BARR_E = barr(-6.2, -.1), BARR_D = barr(3.5, 7);
+  const entE = RU2.entulho(cena, [-4.4, 0, 14.4], { raio: 3, n: 50, esc: 1.2, alt: .5, semente: 77, cores: ['#8a8680', '#7a7670', '#6a6660', '#5a5650'] }); entE.visible = false;
+  const entD = RU2.entulho(cena, [5.2, 0, 14.2], { raio: 2.6, n: 45, esc: 1.2, alt: .5, semente: 78, cores: ['#8a8680', '#7a7670', '#6a6660', '#5a5650'] }); entD.visible = false;
+  // ── SOLDADOS (yugg0, retarget V5 com a frente corrigida): fuzil de caixa (low-poly) na frente do peito, apontando pra onde o corpo olha
+  const SD = 'material/modelos/itch/trailer4/soldados_v5/';
+  const tinge = (obj, cor, k) => { const alvo = new THREE.Color(cor); obj.traverse(n => { if (!n.isMesh) return; for (const mt of [].concat(n.material)) { const c = mt.uniforms?.uCor?.value; if (!c) continue; const l = c.r * .3 + c.g * .59 + c.b * .11; c.lerp(alvo.clone().multiplyScalar(.45 + l * .9), k); } }); };
+  const matArma = P.mat({ cor: '#24241f' }), tmpV = new THREE.Vector3();
+  const fuzil = () => { const g = new THREE.Group(); g.add(P.caixa(.07, .1, .95, matArma, { pos: [0, 0, .12] }), P.caixa(.05, .2, .09, matArma, { pos: [0, -.12, .2] }), P.caixa(.06, .12, .25, matArma, { pos: [0, -.03, -.42] })); cena.add(g); return g; };
+  const soldados = [];
+  const soldado = async (p, lado) => { const q = await VD.pessoa(cena, { dir: SD, ...p }); if (lado === 'def') tinge(q.g, '#4a5232', .8); q.arma = fuzil(); q.lado = lado; soldados.push(q); return q; };
+  // a arma fica NA MÃO DIREITA (o punho), apontando pra frente do corpo, com a coronha no ombro: no "alerta" as mãos sobem no peito = fuzil apontado
+  const poeArma = (q, t) => { const mh = q.g.getObjectByName('RightHand'); mh.getWorldPosition(tmpV); const a = q.g.rotation.y, f = [Math.sin(a), Math.cos(a)];
+    q.arma.position.set(tmpV.x + f[0] * .2, tmpV.y + .02, tmpV.z + f[1] * .2); q.arma.rotation.set(0, a, 0); q.arma.visible = q.g.visible; };
+  const boca = (q, t) => { q.atualizar(t); poeArma(q, t); const a = q.g.rotation.y; return [q.arma.position.x + Math.sin(a) * .62, q.arma.position.y - .05, q.arma.position.z + Math.cos(a) * .62]; };
+  // DEFESA: 5 atrás das barreiras, agachados, olhando a avenida (+z)
+  const DEF = [];
+  for (const [i, x] of [-7.4, -4.4, -1.6, 2.2, 5.4].entries()) DEF.push(await soldado({ nome: 'Soldado_1', rota: [[x, 12.5], [x + (i % 2 ? .02 : -.02), 13.5]], parado: 'idle_alert', fase: i * .37 }, 'def'));
+  // ATAQUE: 6 da infantria correndo de cobertura em cobertura junto dos tanques; chegam agachados atrás dos carros e do tanque 2
+  await VD.medir('Soldado_2', ['run_jog'], SD); const vJ = VD.velocidade('Soldado_2', 'run_jog');
+  const ATQ = [];
+  for (const [i, [ini, fim, t0]] of [[[-7, 75], [-6.2, 56.2], 0], [[-4.0, 86], [-3.4, 66], .3], [[6.6, 86], [6.4, 67.5], .1], [[1.6, 90], [1.8, 68.5], .6], [[-6.6, 100], [-5.6, 89.6], 0], [[7.2, 110], [6.8, 96.6], .4]].entries()) {
+    const L = Math.hypot(fim[0] - ini[0], fim[1] - ini[1]); ATQ.push(await soldado({ nome: 'Soldado_2', rota: [ini, fim], andar: 'run_jog', tOuve: L / vJ, olhar: [fim[0] * .3, 12], olharClip: 'idle_alert', fase: i * .29 }, 'atq')); }
+  // FUZILARIA: a defesa atira na coluna desde 1,5 s (cada um num alvo: os soldados e os tanques); a infantria responde quando chega na cobertura
+  const disparos = [];
+  DEF.forEach((q, i) => disparos.push({ de: t => (i === 1 || i === 0) && t > I1 ? null : (i >= 3 && t > I2) ? null : boca(q, t), para: [[-6.2, 1.2, 57], [2.6, 2, 62], [-3.4, 1.2, 66], [6.4, 1.2, 67], [-5.6, 1, 90]][i], t0: 1.5 + i * .23, t1: 12, cad: 5, vel: 320, disp: 4 }));
+  ATQ.forEach((q, i) => { const tC = q.p.tOuve + .6; disparos.push({ de: t => boca(q, t), para: [POS_E, POS_D, POS_D, [-1.6, 1, 12.6], POS_E, [2.2, 1, 12.6]][i].map((v, k) => k === 1 ? 1.1 : v), t0: tC, t1: 12, cad: 4, vel: 320, disp: 3 }); });
+  const FUZ = GU.fuzilaria(cena, disparos);
+  window.__TQ = { I1, I2, T_HIT, ALVO_TQ1, chegadas: ATQ.map(q => +q.p.tOuve.toFixed(2)) }; window.__TQo = { TQ1, TQ2 };
   const FOC = GU.focos(cena, [
     { pos: [-22, .5, -90], tam: 3.5, alt: 70, int: 1.6 }, { pos: [-50, 2, -34], tam: 3, alt: 60 }, { pos: [13, .5, -44], tam: 2.2, alt: 40 }, { pos: [-26, .5, -58], tam: 2, alt: 35 },
     { pos: [48, 0, -55], tam: 2.6, alt: 50 }, { pos: [-140, 0, -120], tam: 3, alt: 110, larg: 12, n: 45, vento: [.6, .2], opac: .5 }, { pos: [150, 0, 60], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .45 }],
     { vento: [1.8, .4], corFumaca: '#34322f', semente: 4 });
-  const FOC2 = GU.focos(cena, [{ pos: [ALVO1[0], 1, ALVO1[2]], tam: 3, alt: 45, opac: .5, t0: I1 + .1, int: 1.6, raio: 30, velFumaca: .25 }, { pos: [-3, .4, 14.5], tam: 2, alt: 22, opac: .4, t0: I2 + .1, int: 1.4, raio: 20, velFumaca: .25 }], { vento: [1.8, .4], corFumaca: '#34322f', semente: 8 });
+  // fogo e fumaça que NASCEM nos impactos: os dois ninhos e o tanque 1 (que queima onde parou)
+  const FOC2 = GU.focos(cena, [{ pos: [POS_E[0], .4, 14.4], tam: 1.8, alt: 20, opac: .4, t0: I1 + .1, int: 1.4, raio: 20, velFumaca: .25 }, { pos: [ALVO_TQ1[0], 2.4, ALVO_TQ1[2] - 1], tam: 2.6, alt: 40, opac: .55, t0: T_HIT + .1, int: 1.8, raio: 25, velFumaca: .25 },
+    { pos: [POS_D[0], .4, 14.2], tam: 1.8, alt: 20, opac: .4, t0: I2 + .1, int: 1.4, raio: 20, velFumaca: .25 }], { vento: [1.8, .4], corFumaca: '#34322f', semente: 8 });
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
-  // 0–7: PLANO GERAL — alto, atrás dos tanques (do telhado de um prédio da avenida): os dois descendo a avenida, o quartel no fim com a
-  // fumaça; o tanque 1 vira a torre e dispara no parque de viaturas (o traçante corta a avenida, o blindado explode lá no fundo).
-  // 7–12: POR CIMA DO OMBRO do tanque 2 (que para em z = 60), ao nível da rua: a torre gira da lateral pra barricada do portão, dispara
-  // (clarão, recuo, poeira levantando do asfalto), o traçante e a barricada explodindo. 12–18: o ESCUDO (como na v4) e o estádio.
+  // 0–7: PLANO GERAL — alto, acima da avenida, atrás da coluna: o tanque 1 perto, o tanque 2 e a infantria à frente, o portão do quartel
+  // no fim; a defesa abre fogo, o tanque 1 responde, o míssil antitanque acerta o tanque 1.
+  // 7–12: AO NÍVEL DA RUA, do lado esquerdo do tanque 2 (que para em z = 60): a infantria agachada atrás dos carros atirando; a torre gira
+  // pra posição de onde veio o míssil, dispara (clarão, recuo, poeira) e a posição explode. 12–18: o ESCUDO (como na v4) e o estádio.
   S.update = t => {
-    if (t < 7) { const v = P.suave(0, 7, t); cam([P.lerp(1.5, .5, v), P.lerp(15, 13, v), P.lerp(222, 210, v)], [P.lerp(0, -1, v), P.lerp(1, 0, v), P.lerp(60, 20, v)], 46); }
-    else if (t < 12) { const v = P.suave(7, 12, t); cam([P.lerp(-6.4, -6.0, v), P.lerp(2.3, 2.1, v), P.lerp(74, 71.5, v)], [P.lerp(3, 0, v), P.lerp(2.6, 2.1, v), P.lerp(20, 12, v)], P.lerp(50, 46, v)); }
+    if (t < 7) { const v = P.suave(0, 7, t); cam([P.lerp(1.2, .4, v), P.lerp(13, 11.5, v), P.lerp(166, 160, v)], [P.lerp(0, -.5, v), P.lerp(1, 0, v), P.lerp(60, 30, v)], 46); }
+    else if (t < 12) { const v = P.suave(7, 12, t); cam([P.lerp(-6.4, -6.0, v), P.lerp(2.3, 2.1, v), P.lerp(74, 71.5, v)], [P.lerp(3, 1, v), P.lerp(2.6, 2.1, v), P.lerp(20, 12, v)], P.lerp(50, 46, v)); }
     else if (t < 16) { const v = P.suave(12, 16, t); cam([P.lerp(-196.5, -199.5, v), P.lerp(1.3, 1.5, v), P.lerp(102.5, 106, v)], [-215, P.lerp(2.2, 3.2, v), 111], P.lerp(52, 46, v)); }
     else { const v = P.suave(16, 18, t); cam([P.lerp(-200, -206, v), P.lerp(3, 22, v), P.lerp(108, 150, v)], [P.lerp(-230, -300, v), P.lerp(6, 4, v), 110], 55); }
-    const luz = [...TQ1.atualizar(t), ...TQ2.atualizar(t), ...EXP.atualizar(t)];
-    BARR.forEach(p => p.g.visible = t < I2 + .05); entG.visible = t >= I2 + .05;
+    const luz = [...EXP.atualizar(t), ...TQ1.atualizar(t), ...TQ2.atualizar(t), ...MIS.atualizar(t)];
+    if (t >= T_HIT) RU2.queimar(g1, Math.min(.85, .25 + (t - T_HIT) * .6), '#1a1612');   // o tanque 1 escurece queimando
+    BARR_E.forEach(p => p.g.visible = t < I1 + .05); entE.visible = t >= I1 + .05; BARR_D.forEach(p => p.g.visible = t < I2 + .05); entD.visible = t >= I2 + .05;
+    // quem estava no ninho atingido some na bola de fogo
+    DEF.forEach((q, i) => { q.g.visible = !((i <= 1 && t >= I1 + .05) || (i >= 3 && t >= I2 + .05)); q.atualizar(t); poeArma(q, t); });
+    ATQ.forEach(q => { q.atualizar(t); poeArma(q, t); }); FUZ.atualizar(t);
     CEU.position.copy(S.camera.position); DEST.atualizar(t + 30); FOC.atualizar(t + 20, S.camera); FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: é ele que manda as luzes (clarões do tiro primeiro)
 };
 </script></body></html>

@@ -3,7 +3,15 @@ tools/blender/animar_bvh.py reconheça os nomes. Uso: blender -b --python prep_m
 import bpy, sys
 a = sys.argv[sys.argv.index('--') + 1:]; ENT, OUT = a[0], a[1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=ENT, automatic_bone_orientation=False)
+import os
+# ESCALA (V5, soldados yugg0): alguns FBX vêm 2–3× maiores que gente de verdade; a escala entra NA IMPORTAÇÃO (o retarget e a
+# velocidade medida já saem em metros)
+bpy.ops.import_scene.fbx(filepath=ENT, automatic_bone_orientation=False, global_scale=float(os.environ.get('ESCALA', '1')))
+# TEXDIR: o FBX aponta pra texturas num caminho do PC do autor (C:/Users/...): religa pelo nome do arquivo e embute
+if os.environ.get('TEXDIR'):
+    for im in bpy.data.images:
+        alt = os.path.join(os.environ['TEXDIR'], os.path.basename(im.filepath.replace('\\', '/')))
+        if os.path.exists(alt): im.filepath = alt; im.reload(); im.pack()
 for o in bpy.data.objects:
     if o.type == 'ARMATURE':
         for b in o.data.bones: b.name = b.name.split(':')[-1]

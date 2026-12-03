@@ -19,7 +19,7 @@ window.SETUP = async () => {
   const ch = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ map: tx })); ch.rotation.x = -Math.PI / 2; ch.position.set(5, 0, -5); cena.add(ch);
   const pes = [];
   for (let i = 0; i < clipes.length; i++) { const z = -i * 2.2, ehC = clipes[i].startsWith('run');
-    pes.push(await VD.pessoa(cena, ehC ? { nome, dir, rota: [[-2, z], [40, z]], andar: 'walk_forward', tFoge: 0, fuga: [[40, z]], correr: clipes[i] } : { nome, dir, rota: [[-2, z], [40, z]], andar: clipes[i] })); }
+    pes.push(await VD.pessoa(cena, ehC ? { nome, dir, rota: [[-2, z], [40, z]], andar: q.get('a') ?? 'walk_forward', tFoge: 0, fuga: [[40, z]], correr: clipes[i] } : { nome, dir, rota: [[-2, z], [40, z]], andar: clipes[i] })); }
   // câmera de lado acompanhando a 1ª fileira (?cam= sobrepõe)
   window.__GIRO = pes.map(p => p.giro); window.__PES = pes;
   S.update = t => { pes.forEach(p => p.atualizar(t)); if (q.get('cam')) return; const x0 = pes[0].g.position.x;
