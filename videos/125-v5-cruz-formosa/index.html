@@ -156,7 +156,7 @@ window.SETUP = async () => {
   // FUZILARIA: a defesa atira na coluna desde 1,5 s (cada um num alvo: os soldados e os tanques); a infantria responde quando chega na cobertura
   const disparos = [];
   DEF.forEach((q, i) => disparos.push({ de: t => (i === 1 || i === 0) && t > I1 ? null : (i >= 3 && t > I2) ? null : boca(q, t), para: [[-6.2, 1.2, 53], [2.6, 1.8, 59], [1.2, 1.4, 57.5], [4.6, 1.4, 58], [5.8, 1.6, 66]][i], t0: 1.5 + i * .23, t1: 12, cad: 5, vel: 320, disp: 1.8 }));
-  ATQ.forEach((q, i) => { const tC = q.p.tOuve + .6; disparos.push({ de: t => boca(q, t), para: [POS_E, POS_D, POS_D, [-1.6, 1, 12.6], POS_E, [2.2, 1, 12.6]][i].map((v, k) => k === 1 ? 1.1 : v), t0: tC, t1: 12, cad: 4, vel: 320, disp: 3 }); });
+  ATQ.forEach((q, i) => { const tC = q.p.tOuve + .6; disparos.push({ de: t => boca(q, t), para: [POS_E, POS_D, POS_D, [-1.6, 1, 12.6], POS_E, [2.2, 1, 12.6]][i].map((v, k) => k === 1 ? 1.1 : v), t0: tC, t1: 12, cad: 4, vel: 320, disp: 3, apos: i >= 4 ? 22 : 9 }); });   // os 2 de trás atiram de perto da câmera do 2º plano: o traçante só acende longe dela
   const FUZ = GU.fuzilaria(cena, disparos);
   window.__TQ = { I1, I2, T_HIT, ALVO_TQ1, chegadas: ATQ.map(q => +q.p.tOuve.toFixed(2)) }; window.__TQo = { TQ1, TQ2 };
   const FOC = GU.focos(cena, [
