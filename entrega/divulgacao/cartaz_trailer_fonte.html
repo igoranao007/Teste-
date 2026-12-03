@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Cinzel;src:url(file:///home/user/Teste-/lib/fonts/Cinzel-wght.ttf);font-weight:400 900}
+@font-face{font-family:Mono;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/JetBrainsMono-Regular.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;background:#030604;overflow:hidden}
+#P{position:relative;width:1080px;height:1350px;
+ background:radial-gradient(ellipse 70% 30% at 50% 43%,rgba(46,160,60,.20),transparent 70%),
+ radial-gradient(ellipse 60% 35% at 38% 72%,rgba(170,10,10,.16),transparent 70%),
+ linear-gradient(#040805,#020302)}
+.t{position:absolute;overflow:hidden;border-radius:3px;background:#000;
+ box-shadow:0 0 0 1px rgba(120,220,120,.22),0 10px 30px rgba(0,0,0,.8)}
+.t img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(1.16) contrast(1.06) saturate(1.1)}
+.t::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.35) 26%,transparent 48%),
+ repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px);
+ box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
+.nm{position:absolute;left:14px;bottom:11px;z-index:2;font-family:Cinzel;font-weight:700;font-size:17px;letter-spacing:.11em;
+ color:#f4f1e4;text-shadow:0 1px 2px #000,0 0 12px rgba(0,0,0,.9);display:flex;align-items:center;gap:9px;text-transform:uppercase}
+.nm::before{content:"";width:3px;height:17px;background:linear-gradient(#7dff6a,#1f9b2c);box-shadow:0 0 8px #3dff4a}
+.nm i{font-style:normal;font-weight:500;font-size:13px;color:#b9c7b0;letter-spacing:.05em;text-transform:lowercase}
+.n{position:absolute;top:9px;right:11px;z-index:2;font-family:Mono;font-size:10px;letter-spacing:.2em;color:rgba(190,255,180,.55)}
+/* ??? */
+.q{position:absolute;z-index:2;font-family:Cinzel;font-weight:900;color:#ff3b30;letter-spacing:.06em;line-height:1;
+ background:linear-gradient(#ff7a6a,#ff1e12 45%,#9a0000);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 0 10px rgba(255,30,20,.75)) drop-shadow(0 0 30px rgba(255,0,0,.45)) drop-shadow(0 3px 2px #000)}
+.red{box-shadow:0 0 0 1px rgba(255,60,50,.65),0 0 26px rgba(255,20,10,.35),0 10px 30px rgba(0,0,0,.8)}
+.dom{box-shadow:0 0 0 2px rgba(255,50,40,.9),0 0 50px rgba(255,20,10,.55),0 0 120px rgba(200,0,0,.30)}
+.br{position:absolute;width:30px;height:30px;z-index:3;border-color:#ff4136;border-style:solid;filter:drop-shadow(0 0 6px #ff1e12)}
+.dom .lbl{position:absolute;left:24px;bottom:96px;z-index:2;font-family:Mono;font-size:12px;letter-spacing:.42em;color:#ffb3a8;text-shadow:0 0 8px #ff1e12}
+/* logo */
+#L{position:absolute;left:0;right:0;top:414px;height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#L img{width:640px;filter:drop-shadow(0 0 22px rgba(60,255,80,.35)) drop-shadow(0 8px 14px rgba(0,0,0,.9))}
+.tr{margin-top:16px;display:flex;align-items:center;gap:18px;font-family:Cinzel;font-weight:600;font-size:19px;letter-spacing:.62em;color:#cfe8c6;padding-left:.62em}
+.tr::before,.tr::after{content:"";width:120px;height:1px;background:linear-gradient(90deg,transparent,#d9b44a)}
+.tr::after{background:linear-gradient(270deg,transparent,#d9b44a)}
+.dt{margin-top:6px;font-family:Cinzel;font-weight:800;font-size:54px;letter-spacing:.08em;line-height:1.05;
+ background:linear-gradient(#fff6d2 0%,#f3d27a 40%,#c98f12 75%,#8a5a08 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 0 18px rgba(255,200,60,.35)) drop-shadow(0 3px 1px #000)}
+.dt b{font-weight:900;font-size:66px;
+ background:linear-gradient(#eaffe0 0%,#7dff6a 45%,#1fa52e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 0 16px rgba(80,255,90,.55))}
+#G{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.11;mix-blend-mode:overlay}
+#V{position:absolute;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse 85% 75% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
+</style></head><body><div id="P">
+<svg id="G" width="1080" height="1350"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#f)"/></svg>
+<div id="V"></div>
+</div>
+<script>
+const P=document.getElementById('P');
+const X=[30,374,718],W=332,H=180;
+function tile(n,x,y,w,h,html='',cls=''){const d=document.createElement('div');d.className='t '+cls;Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ d.innerHTML=`<img src="hd/i${n}.png">`+html;P.appendChild(d);return d}
+const nm=s=>`<div class="nm">${s}</div>`, num=k=>'';
+let k=1;
+tile(1,X[0],30,W,H,nm('Nicolas <i>e</i> Adryan')+num(k++));
+tile(3,X[1],30,W,H,nm('Metalis')+num(k++));
+tile(7,X[2],30,W,H,nm('Igor')+num(k++));
+tile(8,X[0],222,W,H,nm('Gusta')+num(k++));
+tile(9,X[1],222,W,H,`<div class="nm" style="font-size:14px;letter-spacing:.07em">Dod, Zangão, Entrada <i>e</i> Corsa</div>`+num(k++));
+tile(10,X[2],222,W,H,nm('Oliveira <i>e</i> Luan')+num(k++));
+// logo block
+const L=document.createElement('div');L.id='L';L.innerHTML=`<img src="hd/logo_tgp.png"><div class="tr">TRAILER</div><div class="dt">AMANHÃ ÀS <b>20:30</b></div>`;P.appendChild(L);
+// DOM hero
+const D=tile(11,30,756,676,372,`<div class="q" style="left:22px;bottom:16px;font-size:92px">???</div>`
+ +`<div class="br" style="left:10px;top:10px;border-width:3px 0 0 3px"></div><div class="br" style="right:10px;top:10px;border-width:3px 3px 0 0"></div>`
+ +`<div class="br" style="left:10px;bottom:10px;border-width:0 0 3px 3px"></div><div class="br" style="right:10px;bottom:10px;border-width:0 3px 3px 0"></div>`,'dom');
+tile(12,718,756,W,H,`<div class="q" style="left:14px;bottom:8px;font-size:58px">???</div>`+num(9),'red');
+tile(2,718,948,W,H,num(10));
+tile(4,X[0],1140,W,H,num(11));
+tile(5,X[1],1140,W,H,nm('Igor')+num(12));
+tile(6,X[2],1140,W,H,num(13));
+</script></body></html>
