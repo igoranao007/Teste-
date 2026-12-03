@@ -114,6 +114,14 @@ Tirar os 3 alvos do arrasamento estático mudava os sorteios dos outros prédios
 ## 4b. Fogo real (todas as cenas v5)
 O fogo procedural ("muito feio", segundo o diretor) foi trocado por fogo filmado: "Ground Fire 03 – Side", da CGHEVEN (CC0), convertido numa animação de 64 quadros que repete sem pulo. Cada chama roda numa fase diferente e metade sai espelhada. As cenas v4 continuam com o fogo antigo.
 
+## 4c. Carros destruídos (pedido do diretor: "parece que você fez em código")
+- **O que era:** as carcaças de Santa Clarissa e Cruz Formosa eram o carro inteiro amassado e escurecido por código; em Aulton havia um sedã liso, branco e preto, do pacote de ruínas.
+- **Agora (`GU.destroco`):** quando há destruição, o carro sai e entra no lugar um **modelo de carro destruído** de pacote PSX do itch.io, no mesmo lugar e tamanho, chamuscado; metade pega fogo com as chamas reais.
+  - hatchback queimado (the_Atr0city, mesmo pacote do hatchback inteiro);
+  - sedã destruído (G@mingAssets).
+- **Descartados depois de testar:** o carro queimado sem teto do GGBotNet (de cima parecia uma caixa), o TinCan destruído perto da câmera (virava um bloco escuro) e o pacote "PSX Cars" do MrNibo (cores chapadas, com o mesmo jeito de código).
+- **Vitrine:** `videos/991-vitrine-carros` mostra todos os carros disponíveis lado a lado.
+
 ## 5. Ferramentas
 - `tools/fotos-dbg.mjs`: vários quadros de uma cena com JS de depuração injetado antes do carregamento.
 - `lib/guerra.js`:
