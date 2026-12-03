@@ -27,6 +27,9 @@ INI = []; _t = 0.0
 for k, (n, a, d, tr) in enumerate(PL): INI.append(_t); _t += d - (tr[1] if tr else 0)
 DUR = _t
 T_LOGO = INI[10] + 1.0; T_DATA = T_LOGO + 1.8; T_TOCA = T_LOGO + 4.6
+# ajuste de luz por plano (só na montagem; a cena fica como está): o Aulton depois é noite fechada e, com a vinheta e o contraste do
+# acabamento, os corpos sumiam
+AJUSTE = {'129-v5-aulton-depois': 'eq=gamma=1.18:brightness=.015,'}
 # letreiros das cidades (decisão do diretor, 2/12): no começo do 1º plano de cada cidade, ~3,4 s
 CIDADES = [(1, 'SANTA CLARISSA', 'PROVÍNCIA DE SANTA BARBARA'), (3, 'CRUZ FORMOSA', 'PROVÍNCIA DE ST. ALBANS'),
            (4, 'MONTE CALVÁRIO', 'PROVÍNCIA DE AURUM PORT'), (5, 'AULTON', 'PROVÍNCIA DE CASMIRON')]
@@ -39,7 +42,7 @@ if __name__ == '__main__':
     def ff(*a): subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *a], check=True)
     vi, vf = [], []
     for k, (n, a, d, tr) in enumerate(PL):
-        vi += ['-ss', f'{a:.3f}', '-t', f'{d:.3f}', '-i', f'out/{n}.mp4']; vf.append(f'[{k}:v]fps=30,format=yuv420p,setpts=PTS-STARTPTS,settb=AVTB[c{k}]')
+        vi += ['-ss', f'{a:.3f}', '-t', f'{d:.3f}', '-i', f'out/{n}.mp4']; vf.append(f'[{k}:v]fps=30,{AJUSTE.get(n, "")}format=yuv420p,setpts=PTS-STARTPTS,settb=AVTB[c{k}]')
     cur, acc = '[c0]', PL[0][2]
     for k in range(1, len(PL)):
         tipo, dt = PL[k - 1][3]; off = acc - dt
