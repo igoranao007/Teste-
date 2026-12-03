@@ -96,6 +96,11 @@ O foco de fogo da v4 que já ardia nessa loja foi retirado: agora ele nasce do m
   - brasas no ar, no plano geral e na rua.
 - **Luz:** a luz do dia some atrás da fumaça. Céu, névoa e luz ambiente em laranja-avermelhado; o pasto fica pardo, chamuscado.
 - **Plano geral:** nenhuma árvore entre a câmera e o centro (a primeira versão tapava a cidade com uma copa preta).
+- **Mato (pedido do diretor: "tá muito plano… uma grama evidente queimando"):** touceiras de capim e moitas (Retro World) em volta das casas e das matas:
+  - perto do fogo, capim já queimado (toco preto);
+  - na borda, um anel de chamas, uma a cada 3 m;
+  - mais longe, capim seco, cor de palha;
+  - fica fora da rua, da estrada lateral e do pátio do posto.
 
 ## 4. Aulton (128)
 
@@ -110,6 +115,31 @@ A cidade já arrasada, sem nenhum ataque visível. O plano "geral" da v4 ficava 
 
 ### Continuidade
 Tirar os 3 alvos do arrasamento estático mudava os sorteios dos outros prédios: os destroços caíam no caminho do travelling e em cima do ursinho. Agora `arrasar` aceita `pular`: o prédio fica de pé, mas consome os mesmos sorteios, e o resto cai exatamente como na v4.
+
+## 4d. Aulton DEPOIS (129)
+**Pedido do diretor:**
+- "Tem o depois do Aulton?"
+- "Aulton é uma cidade muito muito destruída… poderia ter corpos aí no chão carbonizados"
+- "Com sangue sim… e detalhes, pra dar maior choque"
+- "Tô vendo estruturas intactas… lembra, é a cidade muito muito destruída"
+
+**O que é:** a cena 128 no modo `?modo=depois` (página 129). São 10 s de câmera lenta e baixa pelo bulevar, depois do ataque.
+
+**Destruição:**
+- Nenhum prédio fica inteiro. Todos quebram, até os baixos (a partir de 3 m), e sobra de 3 a 22% da altura. Os 3 prédios-alvo também viram toco.
+- O corte é quase reto. Com o corte inclinado de antes, um canto de cada torre ficava de pé até perto da altura original, como uma lança. Da rua, aquilo parecia um prédio inteiro.
+- Crateras, montes de entulho, os carros largados queimados (sem lataria vermelha), fogo nos destroços, brasas, cinza mais densa, luz mais escura e fria.
+
+**Corpos:**
+- 10 civis (`civis_v5b`) na pose final da queda (`knockdown_fall`).
+- Metade carbonizados (pretos, com uma mancha escura embaixo).
+- A outra metade com a roupa suja de poeira, poça de sangue e respingos. Um tem o rastro de quem se arrastou.
+- Dois ficam perto do caminho da câmera: um carbonizado no começo do plano e um arrastado no fim. No fim o olhar da câmera desce para o chão.
+- Nível PS1: silhueta, poça e mancha, sem mutilação.
+
+**Bug resolvido:** a animação de queda é do soldado, cujo esqueleto está em centímetros. Aplicada direto no civil, jogava o corpo a 50 m de altura (por isso, no 1º teste, só as poças apareciam). Agora a posição do quadril é convertida para metros, e as outras posições de osso ficam as do civil.
+
+**Ferramenta:** `arrasar` ganhou `inclina`, `ruido` e `minAlt`. Os padrões ficam iguais aos de antes, então nenhuma cena já aprovada muda.
 
 ## 4b. Fogo real (todas as cenas v5)
 O fogo procedural ("muito feio", segundo o diretor) foi trocado por fogo filmado: "Ground Fire 03 – Side", da CGHEVEN (CC0), convertido numa animação de 64 quadros que repete sem pulo. Cada chama roda numa fase diferente e metade sai espelhada. As cenas v4 continuam com o fogo antigo.
