@@ -34,3 +34,14 @@ Tudo isso estava na v1. As correções recomendadas pelas mesmas fontes:
 - **Versão B:** o Dom grande com "???". Embaixo, 6 quadros pixelados como spoiler (estilo #spoiler) com os nomes. O Phantom aparece como "???".
 
 Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens ficam fora do git, em `hd/` na pasta temporária.
+
+## v3 (pedido do diretor: mais imagens, sem censura, e as do trailer)
+- **Formato:** 1080×1920 em 2× (2160×3840), vertical para status e stories. Mesmo estilo seco da v2: sem brilho, sem degradê, só preto, off-white e a logo.
+- **Topo:** o Dom grande com "???".
+- **Episódio 1:** os 11 quadros, todos nítidos. O Phantom aparece como "???" num quadro duplo.
+- **Trailer:** 8 quadros, tirados dos renders das cenas em 1080p.
+  - Santa Clarissa: antes (o impacto na igreja) e depois.
+  - Cruz Formosa: o tanque e o ninho atingido.
+  - Monte Calvário.
+  - Aulton: os mísseis nas torres e o ursinho.
+  - A bandeira de Santa Barbara queimando.
