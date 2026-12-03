@@ -86,7 +86,7 @@ window.SETUP = async () => {
   // o 2º míssil acerta o alto do prédio da esquina leste (z −49…−64) e o topo cai pra rua
   let DES = [];
   if (ANTES) { DES.push(GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35, t0: 11.55 }));
-    DES.push(GU.arrasar(C, cena, { semente: 21, de: .5, ate: .62, filtro: p => p.chave === 'downtown:Building_Medium_2_001' && p.bb.min.x > 6 && p.bb.min.x < 7 && p.bb.min.z < -60 && p.bb.min.z > -66, t0: 12.75, dir: [-.8, 0], forca: 3 })); }
+    DES.push(GU.arrasar(C, cena, { semente: 21, de: .5, ate: .62, filtro: p => p.chave === 'downtown:Building_Medium_2_001' && p.bb.min.x > 6 && p.bb.min.x < 7 && p.bb.min.z < -60 && p.bb.min.z > -66, t0: 12.75, dir: [-.8, 0], forca: 2, celula: 1.5 })); }
   const hsh = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
   if (!DIA) { GU.arrasar(C, cena, { semente: 3, de: .62, ate: .7, filtro: p => p.chave === 'igreja', celula: 1.6, queima: .35 });
     GU.arrasar(C, cena, { semente: 9, de: .55, ate: .9, filtro: p => /Building|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && hsh(p.bb.min.x, p.bb.min.z) < .16 }); }
@@ -147,7 +147,7 @@ window.SETUP = async () => {
     VIDA = await VD.vida(cena, pessoas, { obstaculos: obst, dur: VIDEO.dur, carros: TRAN.lista.map(c => c.pos) });
     window.__VIDA = { n: VIDA.n, rejeitadas: VIDA.rejeitadas, ajustes: VIDA.ajustes };
     // o MÍSSIL: rastro de fumaça no céu, vindo de trás da igreja; o IMPACTO na torre esquerda em 11,5 s
-    MIS = GU.misseis(cena, [{ de: [-140, 140, -520], para: [-4.5, 14, -114], t0: 9.4, t1: 11.5, arco: .05 }, { de: [220, 160, -480], para: [7, 19, -56], t0: 11.0, t1: 12.7, arco: .05 }]);
+    MIS = GU.misseis(cena, [{ de: [-140, 140, -520], para: [-4.5, 14, -114], t0: 9.4, t1: 11.5, arco: .05 }, { de: [60, 210, -620], para: [7, 19, -56], t0: 10.9, t1: 12.7, arco: .04 }]);
     EXP = GU.explosoes(cena, [{ pos: [-4.5, 14, -114], t0: 11.5, tam: 8 }, { pos: [7, 19, -56], t0: 12.7, tam: 6 }]);
   }
   const FOC = ANTES ? GU.focos(cena, [{ pos: [-4.5, 10, -115], tam: 5, alt: 70, opac: .6, t0: 11.6, int: 1.6, raio: 40, velFumaca: .25 }, { pos: [9, 14, -56], tam: 3.5, alt: 50, opac: .55, t0: 12.8, int: 1.6, raio: 25, velFumaca: .25 }], { vento: [1.2, .4], semente: 5 }) : ABERTURA ? GU.focos(cena, [{ pos: [-120, 0, -330], tam: 16, alt: 0, int: 0, t0: 10.2 }], {}) : GU.focos(cena, [
