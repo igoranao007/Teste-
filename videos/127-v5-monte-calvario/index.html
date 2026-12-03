@@ -193,7 +193,7 @@ window.SETUP = async () => {
     const r = hsh(x * 5, z * 3); linhas.push({ pos: [x, .05, z], tam: 1.3 + r * 1.6, alt: r < .06 ? 16 : 0 }); }
   // árvore de quintal ao lado de fogo também fica chamuscada (nada de copa verde viçosa a 10 m das chamas)
   { const fogos = [...FOCOS_M, ...casasE.map(cx)]; C.pecas.filter(p => /Oak|Birch|Mate_|Eucalyptus/.test(p.chave) && !arvE.includes(p) && !arde.includes(p))
-      .forEach(p => { const [x, z] = cx(p); if (fogos.some(([a, b]) => Math.hypot(a - x, b - z) < 22)) RU.queimar(p.g, .45, '#3a2414'); }); }
+      .forEach(p => { const [x, z] = cx(p); if (fogos.some(([a, b]) => Math.hypot(a - x, b - z) < 22)) RU.queimar(p.g, .8, '#2a1a10'); }); }
   window.__MATO = { seco: lote.seco.flat().length, queimado: lote.queimado.flat().length, moitas: lote.moita.flat().length + lote.moitaQ.flat().length, fogoCapim: nCap };
   const DISCO = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(8, 8, 7, 0, 7); x.fill(); return new THREE.CanvasTexture(c); })();
   arvE.forEach(p => RU.queimar(p.g, .85, '#2a1a10'));   // árvore de quintal que arde também fica carbonizada (não copa verde com fogo no pé)
