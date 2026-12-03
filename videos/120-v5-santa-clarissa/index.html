@@ -185,6 +185,15 @@ window.SETUP = async () => {
     ...(DEPOIS ? [{ pos: [9, 14, -56], tam: 3, alt: 50, opac: .45, int: 1.6, raio: 25, vento: [2.2, -.6] }, { pos: [2, .3, -52], tam: 2.2, alt: 5, larg: 1.5, opac: .15, int: 1.2, vento: [2, -.5] },   // o prédio da esquina e o entulho dele na rua
       { pos: [-1.1, .6, -37], tam: 1.6, alt: 12, larg: 2, opac: .35, int: 1 }, ...(window.__FOGO_CARROS ?? [])] : [])], { vento: [1.5, .5], semente: 2 });   // o carro abandonado do fundo queimando
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ""), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
+  // V5 DEPOIS (a cena não pode ficar parada): CINZA caindo devagar no ar, à deriva com o vento, e BRASAS laranja subindo das carcaças que queimam
+  let CINZA = null, BRASAS = null;
+  if (DEPOIS) { CINZA = RU.cinza(cena, { n: 2200, tam: .12, cor: '#cfc8c0', opac: .8, centro: [0, 0, -36], caixa: [22, 13, 80], vel: .045, vento: .6 });
+    const fontes = [[-1.1, .8, -37], ...(window.__FOGO_CARROS ?? []).map(f => f.pos)], nB = fontes.length * 40, gB = new THREE.BufferGeometry(), pB = new Float32Array(nB * 3);
+    gB.setAttribute('position', new THREE.BufferAttribute(pB, 3)); const ptsB = new THREE.Points(gB, new THREE.PointsMaterial({ size: .09, color: new THREE.Color('#ffa040'), transparent: true, opacity: .95, depthWrite: false, fog: false }));
+    ptsB.frustumCulled = false; cena.add(ptsB); const h = x => { const v = Math.sin(x * 91.7 + 13.3) * 43758.5; return v - Math.floor(v); };
+    BRASAS = { atualizar: t => { for (let i = 0; i < nB; i++) { const f = fontes[i % fontes.length], r1 = h(i), r2 = h(i * 2.3), r3 = h(i * 4.1), dur = 1.6 + r3 * 1.6, u = ((t + r1 * dur) % dur) / dur;
+      pB[i * 3] = f[0] + (r2 - .5) * 1.2 + u * 1.8 + Math.sin(t * 5 + i) * .15 * u; pB[i * 3 + 1] = f[1] + u * (3 + r3 * 4); pB[i * 3 + 2] = f[2] + (r1 - .5) * 1.2 + u * .5 + Math.cos(t * 4 + i * 1.7) * .15 * u; }
+      gB.attributes.position.needsUpdate = true; } }; }
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // travelling (blockout) por cima do EIXO da rua: geral alto sobre os telhados → desce entre as fachadas → anda até a praça da igreja
   const TRAJ = new THREE.CatmullRomCurve3([[0, 46, 92], [0, 30, 48], [0, 12, 14], [0, 2.5, -14], [0, 2.2, -80]].map(v => new THREE.Vector3(...v)));
@@ -199,7 +208,7 @@ window.SETUP = async () => {
       VIDA.atualizar(t); TRAN.atualizar(t); DES.forEach(d => d.atualizar(t)); const luz = [...EXP.atualizar(t), ...MIS.atualizar(t)];
       CEU.position.copy(S.camera.position); FOC.atualizar(t, S.camera, luz); return; }
     if (DEPOIS) { const v = P.suave(0, 14, t); cam([.6, P.lerp(4.6, 4.1, v), P.lerp(7, 1, v)], [-.3, P.lerp(3.2, 4.2, v), -118], 46);   // a MESMA câmera do ANTES
-      CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); return; }
+      CINZA.atualizar(t + 20); BRASAS.atualizar(t); CEU.position.copy(S.camera.position); FOC.atualizar(t + 20, S.camera); return; }
     if (ABERTURA) { const ua = P.suave(0, 12, t); cam(TRAJ_A.getPoint(ua).toArray(), [P.lerp(-20, -60, ua), P.lerp(14, 10, ua), P.lerp(-160, -260, ua)], 50);
       const k = t < 10.2 ? 0 : Math.exp(-(t - 10.2) * 2.2); clarao.visible = k > .02; clarao.material.opacity = k; clarao.scale.setScalar(.6 + .8 * (1 - k)); clarao.lookAt(S.camera.position);
       CEU.position.copy(S.camera.position); FOC.atualizar(t, S.camera); return; }

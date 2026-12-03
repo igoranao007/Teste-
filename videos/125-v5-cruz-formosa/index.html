@@ -128,7 +128,7 @@ window.SETUP = async () => {
   const I1 = TQ1.impacto(0), I2 = TQ2.impacto(0);
   TQ1.atualizar(T_HIT); const ALVO_TQ1 = [g1.position.x, 1.9, g1.position.z + 1.5];   // onde o tanque 1 está quando o míssil chega
   const MIS = GU.misseis(cena, [{ de: [POS_D[0], 1.3, POS_D[2] + .6], para: ALVO_TQ1, t0: T_MIS, t1: T_HIT, arco: .015, rastro: 80, tamRastro: 1.5, cresce: 1.4, tamCab: 1.2, cabNormal: true, some: .2 }]);
-  const EXP = GU.explosoes(cena, [{ pos: POS_E, t0: I1, tam: 6 }, { pos: ALVO_TQ1, t0: T_HIT, tam: 5 }, { pos: POS_D, t0: I2, tam: 6 }]);
+  const EXP = GU.explosoes(cena, [{ pos: POS_E, t0: I1, tam: 6, frag: 48, corFrag: '#6a665e' }, { pos: ALVO_TQ1, t0: T_HIT, tam: 5, frag: 30, corFrag: '#2e3424' }, { pos: POS_D, t0: I2, tam: 6, frag: 48, corFrag: '#6a665e' }]);   // V5: mais pedaços (concreto da barreira; chapa do tanque)
   // as barreiras de cada ninho somem na explosão e fica o concreto partido
   const barr = (x0, x1) => C.pecas.filter(p => /Jersey_barrier/.test(p.chave) && p.bb.min.x > x0 && p.bb.max.x < x1 && p.bb.min.z > 12 && p.bb.max.z < 17);
   const BARR_E = barr(-6.2, -.1), BARR_D = barr(3.5, 7);
@@ -142,23 +142,49 @@ window.SETUP = async () => {
   const soldados = [];
   const soldado = async (p, lado) => { const q = await VD.pessoa(cena, { dir: SD, ...p }); if (lado === 'def') tinge(q.g, '#4a5232', .8); q.arma = fuzil(); q.lado = lado; soldados.push(q); return q; };
   // a arma fica NA MÃO DIREITA (o punho), apontando pra frente do corpo, com a coronha no ombro: no "alerta" as mãos sobem no peito = fuzil apontado
-  const poeArma = (q, t) => { const mh = q.g.getObjectByName('RightHand'); mh.getWorldPosition(tmpV); const a = q.g.rotation.y, f = [Math.sin(a), Math.cos(a)];
-    q.arma.position.set(tmpV.x + f[0] * .2, tmpV.y + .02, tmpV.z + f[1] * .2); q.arma.rotation.set(0, a, 0); q.arma.visible = q.g.visible; };
+  const poeArma = (q, t) => { mira(q, t); const mh = q.g.getObjectByName('RightHand'); mh.getWorldPosition(tmpV); const a = q.g.rotation.y, f = [Math.sin(a), Math.cos(a)];
+    q.arma.position.set(tmpV.x + f[0] * .2, tmpV.y + .02, tmpV.z + f[1] * .2); q.arma.rotation.set(0, a, 0); q.arma.visible = q.g.visible;
+    if (q.w > 0) { const ang = Math.atan2(q.fr.x, q.fr.z), M = q.ombro.clone().add(q.fr.clone().multiplyScalar(.4));   // a coronha (−0,42 do centro) no ombro
+      q.arma.position.lerp(M, q.w); q.arma.rotation.set(0, a + (ang - a) * q.w, 0); } };
+  // V5: SOLDADO MIRANDO (não há clipe de mira): IK de 2 ossos depois da animação — a coronha no ombro direito, a mão direita no punho,
+  // a esquerda embaixo do cano, os cotovelos pra baixo e pra fora. w: 0 = a pose do clipe, 1 = mirando.
+  const _v = () => new THREE.Vector3(), _q = () => new THREE.Quaternion();
+  const aponta = (osso, filho, alvoW) => { const a = osso.getWorldPosition(_v()), b = filho.getWorldPosition(_v()), d0 = b.sub(a).normalize(), d1 = alvoW.clone().sub(a).normalize();
+    const qw = osso.getWorldQuaternion(_q()), qn = _q().setFromUnitVectors(d0, d1).multiply(qw), pq = osso.parent.getWorldQuaternion(_q()).invert();
+    osso.quaternion.copy(pq.multiply(qn)); osso.updateMatrixWorld(true); };
+  const ik = (q, lado, alvo, polo, w) => { const o = n => q.g.getObjectByName(lado + n), A = o('Arm'), F = o('ForeArm'), H = o('Hand');
+    const ant = [A.quaternion.clone(), F.quaternion.clone()], S0 = A.getWorldPosition(_v()), E0 = F.getWorldPosition(_v()), H0 = H.getWorldPosition(_v());
+    const L1 = S0.distanceTo(E0), L2 = E0.distanceTo(H0), D = alvo.clone().sub(S0), d = Math.min(L1 + L2 - .01, Math.max(.05, D.length())), n = D.normalize();
+    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), pp = polo.clone().sub(n.clone().multiplyScalar(polo.dot(n))).normalize();
+    const E = S0.clone().add(n.clone().multiplyScalar(a)).add(pp.multiplyScalar(h)), T = S0.clone().add(n.clone().multiplyScalar(d));
+    aponta(A, F, E); aponta(F, H, T);
+    if (w < 1) { A.quaternion.slerpQuaternions(ant[0], A.quaternion.clone(), w); F.quaternion.slerpQuaternions(ant[1], F.quaternion.clone(), w); A.updateMatrixWorld(true); } };
+  const pesoMira = (q, t) => { if (q.p.morre && t >= q.p.morre.t) return Math.max(0, 1 - (t - q.p.morre.t) / .15); const t0 = q.p.parado ? -1 : q.p.tOuve + .25; return P.suave(t0, t0 + .45, t); };
+  const mira = (q, t) => { const w = pesoMira(q, t); q.w = w; if (w <= 0) return; q.g.updateMatrixWorld(true);
+    const ang = q.lugar(Math.min(t, q.p.morre?.t ?? 1e9)).ang, f = new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang)), u = new THREE.Vector3(0, 1, 0), r = new THREE.Vector3(-f.z, 0, f.x);
+    const RS = q.g.getObjectByName('RightArm').getWorldPosition(_v());
+    q.ombro = RS.clone().add(u.clone().multiplyScalar(-.04)).add(r.clone().multiplyScalar(-.06));
+    ik(q, 'Right', q.ombro.clone().add(f.clone().multiplyScalar(.26)).add(u.clone().multiplyScalar(-.1)), r.clone().multiplyScalar(.7).add(u.clone().multiplyScalar(-.7)), w);
+    ik(q, 'Left', q.ombro.clone().add(f.clone().multiplyScalar(.6)).add(u.clone().multiplyScalar(-.07)), r.clone().multiplyScalar(-.3).add(u.clone().multiplyScalar(-.9)), w); q.fr = f; };
   const boca = (q, t) => { q.atualizar(t); poeArma(q, t); const a = q.g.rotation.y; return [q.arma.position.x + Math.sin(a) * .62, q.arma.position.y - .05, q.arma.position.z + Math.cos(a) * .62]; };
   // DEFESA: 5 atrás das barreiras, agachados, olhando a avenida (+z)
   const DEF = [];
-  for (const [i, x] of [-7.4, -4.4, -1.6, 2.2, 5.4].entries()) DEF.push(await soldado({ nome: 'Soldado_1', rota: [[x, 12.5], [x + (i % 2 ? .02 : -.02), 13.5]], parado: 'idle_neutral', fase: i * .37 }, 'def'));
+  for (const [i, x] of [-7.4, -4.4, -1.6, 2.2, 5.4].entries()) DEF.push(await soldado({ nome: 'Soldado_1', rota: [[x, 12.5], [x + (i % 2 ? .02 : -.02), 13.5]], parado: 'idle_neutral', fase: i * .37,
+    // V5 (no lugar de sumir na bola de fogo): quem está no ninho atingido é JOGADO pra trás e pro lado, longe do centro da explosão, e cai
+    ...(i <= 1 || i >= 3 ? { morre: (() => { const c = i <= 1 ? POS_E : POS_D, dx = x - c[0], sx = Math.abs(dx) < .5 ? (i % 2 ? 1 : -1) : Math.sign(dx);
+      return { t: (i <= 1 ? I1 : I2) + .02, empurra: [sx * (2.2 - Math.min(1.5, Math.abs(dx) * .4)), -3.2 + Math.abs(dx) * .3], arco: Math.abs(dx) < 1.5 ? .9 : .4, dur: .55, de: 1.75, vel: 1.5, gira: sx * .5 }; })() } : {}) }, 'def'));
   // ATAQUE: 6 da infantria correndo de cobertura em cobertura junto dos tanques; chegam agachados atrás dos carros e do tanque 2
   await VD.medir('Soldado_2', ['run_jog'], SD); const vJ = VD.velocidade('Soldado_2', 'run_jog');
-  const ATQ = [];
+  const ATQ = [], T_ATQ_CAI = 8.6;   // o mais perto da câmera do 2º plano, ainda correndo
   for (const [i, [ini, fim, t0]] of [[[-7, 75], [-6.2, 56.2], 0], [[-4.0, 80], [-3.6, 62], .3], [[6.6, 86], [6.4, 67.5], .1], [[1.6, 90], [1.8, 68.5], .6], [[-6.6, 100], [-5.6, 89.6], 0], [[7.2, 110], [6.8, 96.6], .4]].entries()) {
-    const L = Math.hypot(fim[0] - ini[0], fim[1] - ini[1]); ATQ.push(await soldado({ nome: 'Soldado_2', rota: [ini, fim], andar: 'run_jog', tOuve: L / vJ, olhar: [fim[0] * .3, 12], olharClip: 'idle_neutral', fase: i * .29 }, 'atq')); }
+    const L = Math.hypot(fim[0] - ini[0], fim[1] - ini[1]); ATQ.push(await soldado({ nome: 'Soldado_2', rota: [ini, fim], andar: 'run_jog', tOuve: L / vJ, olhar: [fim[0] * .3, 12], olharClip: 'idle_neutral', fase: i * .29,
+      ...(i === 3 ? { morre: { t: T_ATQ_CAI, empurra: [.1, -.9], dur: .45, de: 1.95, vel: 1.35 } } : {}) }, 'atq')); }   // V5: um atacante é atingido pela fuzilaria da defesa (em cena, no 2º plano)
   // FUZILARIA: a defesa atira na coluna desde 1,5 s (cada um num alvo: os soldados e os tanques); a infantria responde quando chega na cobertura
   const disparos = [];
   DEF.forEach((q, i) => disparos.push({ de: t => (i === 1 || i === 0) && t > I1 ? null : (i >= 3 && t > I2) ? null : boca(q, t), para: [[-6.2, 1.2, 53], [2.6, 1.8, 59], [1.2, 1.4, 57.5], [4.6, 1.4, 58], [5.8, 1.6, 66]][i], t0: 1.5 + i * .23, t1: 12, cad: 5, vel: 320, disp: 1.8 }));
-  ATQ.forEach((q, i) => { const tC = q.p.tOuve + .6; disparos.push({ de: t => boca(q, t), para: [POS_E, POS_D, POS_D, [-1.6, 1, 12.6], POS_E, [2.2, 1, 12.6]][i].map((v, k) => k === 1 ? 1.1 : v), t0: tC, t1: 12, cad: 4, vel: 320, disp: 3, apos: i >= 4 ? 22 : 9 }); });   // os 2 de trás atiram de perto da câmera do 2º plano: o traçante só acende longe dela
+  ATQ.forEach((q, i) => { const tC = q.p.tOuve + .6; disparos.push({ de: t => (q.p.morre && t > q.p.morre.t) ? null : boca(q, t), para: [POS_E, POS_D, POS_D, [-1.6, 1, 12.6], POS_E, [2.2, 1, 12.6]][i].map((v, k) => k === 1 ? 1.1 : v), t0: tC, t1: 12, cad: 4, vel: 320, disp: 3, apos: i >= 4 ? 22 : 9 }); });   // os 2 de trás atiram de perto da câmera do 2º plano: o traçante só acende longe dela
   const FUZ = GU.fuzilaria(cena, disparos);
-  window.__TQ = { I1, I2, T_HIT, ALVO_TQ1, chegadas: ATQ.map(q => +q.p.tOuve.toFixed(2)) }; window.__TQo = { TQ1, TQ2 };
+  window.__DEF = DEF; window.__ATQ = ATQ; window.__TQ = { I1, I2, T_HIT, ALVO_TQ1, chegadas: ATQ.map(q => +q.p.tOuve.toFixed(2)) }; window.__TQo = { TQ1, TQ2 };
   const FOC = GU.focos(cena, [
     { pos: [-22, .5, -90], tam: 3.5, alt: 70, int: 1.6 }, { pos: [-50, 2, -34], tam: 3, alt: 60 }, { pos: [13, .5, -44], tam: 2.2, alt: 40 }, { pos: [-26, .5, -58], tam: 2, alt: 35 },
     { pos: [48, 0, -55], tam: 2.6, alt: 50 }, { pos: [-140, 0, -120], tam: 3, alt: 110, larg: 12, n: 45, vento: [.6, .2], opac: .5 }, { pos: [150, 0, 60], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .45 }],
@@ -167,22 +193,33 @@ window.SETUP = async () => {
   const FOC2 = GU.focos(cena, [{ pos: [POS_E[0], .4, 14.4], tam: 1.8, alt: 20, opac: .4, t0: I1 + .1, int: 1.4, raio: 20, velFumaca: .25 }, { pos: [ALVO_TQ1[0], 2.4, ALVO_TQ1[2] - 1], tam: 2.6, alt: 40, opac: .55, t0: T_HIT + .1, int: 1.8, raio: 25, velFumaca: .25 },
     { pos: [POS_D[0], .4, 14.2], tam: 1.8, alt: 20, opac: .4, t0: I2 + .1, int: 1.4, raio: 20, velFumaca: .25 }], { vento: [1.8, .4], corFumaca: '#34322f', semente: 8 });
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
-  const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
+  // V5: a CÂMERA TREME com os disparos do canhão e as explosões — forte e curto, mais fraco quanto mais longe (um operador de câmera de verdade)
+  const ABALO = [{ t: 4.6, pos: [-2.6, 2, 122], f: .5 }, { t: I1, pos: POS_E, f: 1 }, { t: T_HIT, pos: ALVO_TQ1, f: .9 }, { t: 10.4, pos: [2.6, 2, 60], f: .6 }, { t: I2, pos: POS_D, f: 1 }];
+  let SH = [0, 0, 0];
+  const abalo = (t, cp) => { const v = [0, 0, 0]; for (const e of ABALO) { const u = t - e.t; if (u < 0 || u > 1.2) continue;
+      const d = Math.hypot(cp[0] - e.pos[0], cp[1] - e.pos[1], cp[2] - e.pos[2]), A = e.f * Math.min(1, 12 / Math.max(6, d)) * Math.exp(-u * 5) * Math.min(1, u * 40) * .05;   // em radianos (~0,7° no tiro do tanque 2 a 25 m)
+      v[0] += A * (Math.sin(u * 61 + e.t) * .7 + Math.sin(u * 23) * .3); v[1] += A * (Math.sin(u * 53 + 1.3) * .8 + Math.sin(u * 17 + e.t) * .2); v[2] += A * Math.sin(u * 37 + 2.1) * .4; }
+    return v; };
+  const cam = (p, a, fov) => { SH = abalo(window.__tAgora ?? 0, p); S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.rotateY(SH[0]); S.camera.rotateX(SH[1]); S.camera.rotateZ(SH[2] * .5); S.camera.updateProjectionMatrix(); };
   // 0–7: PLANO GERAL — alto, acima da avenida, atrás da coluna: o tanque 1 perto, o tanque 2 e a infantria à frente, o portão do quartel
   // no fim; a defesa abre fogo, o tanque 1 responde, o míssil antitanque acerta o tanque 1.
   // 7–12: AO NÍVEL DA RUA, do lado esquerdo do tanque 2 (que para em z = 60): a infantria agachada atrás dos carros atirando; a torre gira
   // pra posição de onde veio o míssil, dispara (clarão, recuo, poeira) e a posição explode. 12–18: o ESCUDO (como na v4) e o estádio.
-  S.update = t => {
-    if (t < 7) { const v = P.suave(0, 7, t); cam([P.lerp(1.2, .4, v), P.lerp(13, 11.5, v), P.lerp(166, 160, v)], [P.lerp(0, -.5, v), P.lerp(1, 0, v), P.lerp(60, 30, v)], 46); }
+  S.update = t => { window.__tAgora = t;
+    if (t < 7) { const v = P.suave(0, 7, t); cam([P.lerp(1.4, .6, v), P.lerp(10, 8.8, v), P.lerp(154, 147, v)], [P.lerp(-.3, -.8, v), P.lerp(1.5, .5, v), P.lerp(60, 30, v)], 46); }   // V5: mais baixo e mais perto da coluna (os tanques maiores no quadro)
     else if (t < 12) { const v = P.suave(7, 12, t); cam([P.lerp(-7.2, -6.8, v), P.lerp(2.8, 2.6, v), P.lerp(86, 83, v)], [P.lerp(3, 1, v), P.lerp(2.4, 2, v), P.lerp(20, 12, v)], P.lerp(46, 42, v)); }   // longe o bastante: nenhum soldado a menos de ~14 m (pedido do diretor)
     else if (t < 16) { const v = P.suave(12, 16, t); cam([P.lerp(-196.5, -199.5, v), P.lerp(1.3, 1.5, v), P.lerp(102.5, 106, v)], [-215, P.lerp(2.2, 3.2, v), 111], P.lerp(52, 46, v)); }
     else { const v = P.suave(16, 18, t); cam([P.lerp(-200, -206, v), P.lerp(3, 22, v), P.lerp(108, 150, v)], [P.lerp(-230, -300, v), P.lerp(6, 4, v), 110], 55); }
-    const luz = [...EXP.atualizar(t), ...TQ1.atualizar(t), ...TQ2.atualizar(t), ...MIS.atualizar(t)];
+    const luz = [...(window.SEMEXP ? [] : EXP.atualizar(t)), ...TQ1.atualizar(t), ...TQ2.atualizar(t), ...MIS.atualizar(t)];
     if (t >= T_HIT) RU2.queimar(g1, Math.min(.85, .25 + (t - T_HIT) * .6), '#1a1612');   // o tanque 1 escurece queimando
     BARR_E.forEach(p => p.g.visible = t < I1 + .05); entE.visible = t >= I1 + .05; BARR_D.forEach(p => p.g.visible = t < I2 + .05); entD.visible = t >= I2 + .05;
     // quem estava no ninho atingido some na bola de fogo
-    DEF.forEach((q, i) => { q.g.visible = !((i <= 1 && t >= I1 + .05) || (i >= 3 && t >= I2 + .05)); q.atualizar(t); poeArma(q, t); });
-    ATQ.forEach(q => { q.atualizar(t); poeArma(q, t); }); FUZ.atualizar(t);
-    CEU.position.copy(S.camera.position); DEST.atualizar(t + 30); FOC.atualizar(t + 20, S.camera); FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: é ele que manda as luzes (clarões do tiro primeiro)
+    // a FUZILARIA primeiro: ela consulta a boca da arma nos instantes dos tiros passados (reposiciona o soldado naquele instante);
+    // depois cada soldado volta pro instante t de verdade
+    FUZ.atualizar(t);
+    DEF.forEach((q, i) => { q.atualizar(t); poeArma(q, t); });   // (V5: não somem mais — caem)
+    ATQ.forEach(q => { q.atualizar(t); poeArma(q, t); });
+    if (window.CAMDBG) cam(window.CAMDBG.slice(0, 3), window.CAMDBG.slice(3, 6), 40);
+    CEU.position.copy(S.camera.position); DEST.atualizar(t + 30); FOC.atualizar(t + 20, S.camera); if (!window.SEMEXP) FOC2.atualizar(t, S.camera, luz); };   // o FOC2 por último: é ele que manda as luzes (clarões do tiro primeiro)
 };
 </script></body></html>
