@@ -88,10 +88,17 @@ window.SETUP = async () => {
   const CAR = ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'eb:x/Models/Car_02.glb', 'atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', 'eb:x/Models/Car_04.glb'];
   for (const [i, [x, z, r]] of [[-6.2, 34, .3], [6.2, 42, -.3], [-6.3, 52, .15], [6.5, 92, -.05], [-6.2, 86, .35], [6.4, 98, .1], [-6.4, 140, 0]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });   // V5: largados junto ao meio-fio (os tanques passam no meio)
   window.__INTER = C.intersecoes(); window.__C = C;
+  // V5 (pedido do diretor 3/12): os carros largados na avenida são CARCAÇAS (amassados, queimados, pneus no chão), um de capota
+  C.pecas.filter(q => /hatchback|wagon|sedan|Car_0|pickup/i.test(q.chave) && Math.abs(q.bb.min.x) < 10 && q.bb.min.z > 25 && q.bb.min.z < 150)
+    .forEach((q, i) => { GU.carcaca(q.g, { semente: 11 + i * 7, tomba: i === 4 ? 'capota' : null, empurra: .3 }); const c = new THREE.Box3().setFromObject(q.g).getCenter(new THREE.Vector3());
+      RU2.entulho(cena, [c.x, 0, c.z], { raio: 2.4, n: 22, esc: .6, alt: .15, semente: 500 + i, cores: ['#2a2622', '#3a3430', '#5a5a58', '#1a1816'] }); });
   // ETAPA E — Cruz Formosa (Doc §4.2): INFRAESTRUTURA MILITAR devastada — um alojamento e um hangar desabados, o refeitório queimado,
   // blindados e caminhões queimados no parque de viaturas, crateras no pátio, a cerca arrebentada; fogo controlado e fumaça
   // (menos fogo que Santa Clarissa, mais metal retorcido). A cidade em volta quase intacta: o alvo foi o quartel.
   GU.arrasar(C, cena, { semente: 31, de: .3, ate: .6, filtro: p => (/flat_square_concrete_alt|Hangar1/.test(p.chave) && p.bb.min.z < -20 && p.bb.min.z > -100 && Math.abs(p.bb.min.x) < 70) });
+  // V5 (pedido do diretor: "quase o local todo"): os prédios da AVENIDA também foram atingidos — ~2 em 3 com o topo caído e queimados
+  { const h = (x, z) => { const v = Math.sin(x * 12.99 + z * 78.23) * 43758.5; return v - Math.floor(v); };
+    GU.arrasar(C, cena, { semente: 41, de: .35, ate: .8, filtro: p => /urb:|downtown:|psx:/.test(p.chave) && !/Fence|Barrier|Cone|Hangar|flat_Lshape/i.test(p.chave) && p.bb.max.x > -40 && p.bb.min.x < 40 && p.bb.min.z > 18 && p.bb.max.z < 230 && h(p.bb.min.x, p.bb.min.z) < .66 }); }
   for (const p of C.pecas) if (/tank_light|mbt|hummer|Tow_Truck|Pickup|Refectory|Container/.test(p.chave) && p.bb.min.z < 10 && Math.abs(p.bb.min.x) < 70 && Math.sin(p.bb.min.x * 3.1 + p.bb.min.z) > -.2) RU2.queimar(p.g, .7, '#1a1816');
   { const preto = P.mat({ cor: '#161411', opac: .88 }); for (const [x, z, r] of [[2, -8, 5], [-14, -40, 4], [20, -64, 6], [-38, -60, 4.5], [34, -30, 3.5]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 9), preto); d.rotation.x = -Math.PI / 2; d.position.set(x, .06, z); cena.add(d); RU2.entulho(cena, [x, 0, z], { raio: r * .9, n: 50, esc: 1.2, alt: .5, semente: Math.round(x * 7 + z) }); } }
   for (const p of C.pecas) if (/metalfence/.test(p.chave) && ((p.bb.min.z > 8 && p.bb.min.x > 20 && p.bb.min.x < 34) || (p.bb.min.x < -60 && p.bb.min.z < -30 && p.bb.min.z > -46))) p.g.visible = false;   // trechos da cerca arrebentados
@@ -134,15 +141,15 @@ window.SETUP = async () => {
   const boca = (q, t) => { q.atualizar(t); poeArma(q, t); const a = q.g.rotation.y; return [q.arma.position.x + Math.sin(a) * .62, q.arma.position.y - .05, q.arma.position.z + Math.cos(a) * .62]; };
   // DEFESA: 5 atrás das barreiras, agachados, olhando a avenida (+z)
   const DEF = [];
-  for (const [i, x] of [-7.4, -4.4, -1.6, 2.2, 5.4].entries()) DEF.push(await soldado({ nome: 'Soldado_1', rota: [[x, 12.5], [x + (i % 2 ? .02 : -.02), 13.5]], parado: 'idle_alert', fase: i * .37 }, 'def'));
+  for (const [i, x] of [-7.4, -4.4, -1.6, 2.2, 5.4].entries()) DEF.push(await soldado({ nome: 'Soldado_1', rota: [[x, 12.5], [x + (i % 2 ? .02 : -.02), 13.5]], parado: 'idle_neutral', fase: i * .37 }, 'def'));
   // ATAQUE: 6 da infantria correndo de cobertura em cobertura junto dos tanques; chegam agachados atrás dos carros e do tanque 2
   await VD.medir('Soldado_2', ['run_jog'], SD); const vJ = VD.velocidade('Soldado_2', 'run_jog');
   const ATQ = [];
-  for (const [i, [ini, fim, t0]] of [[[-7, 75], [-6.2, 56.2], 0], [[-4.0, 86], [-3.4, 66], .3], [[6.6, 86], [6.4, 67.5], .1], [[1.6, 90], [1.8, 68.5], .6], [[-6.6, 100], [-5.6, 89.6], 0], [[7.2, 110], [6.8, 96.6], .4]].entries()) {
-    const L = Math.hypot(fim[0] - ini[0], fim[1] - ini[1]); ATQ.push(await soldado({ nome: 'Soldado_2', rota: [ini, fim], andar: 'run_jog', tOuve: L / vJ, olhar: [fim[0] * .3, 12], olharClip: 'idle_alert', fase: i * .29 }, 'atq')); }
+  for (const [i, [ini, fim, t0]] of [[[-7, 75], [-6.2, 56.2], 0], [[-4.0, 80], [-3.6, 62], .3], [[6.6, 86], [6.4, 67.5], .1], [[1.6, 90], [1.8, 68.5], .6], [[-6.6, 100], [-5.6, 89.6], 0], [[7.2, 110], [6.8, 96.6], .4]].entries()) {
+    const L = Math.hypot(fim[0] - ini[0], fim[1] - ini[1]); ATQ.push(await soldado({ nome: 'Soldado_2', rota: [ini, fim], andar: 'run_jog', tOuve: L / vJ, olhar: [fim[0] * .3, 12], olharClip: 'idle_neutral', fase: i * .29 }, 'atq')); }
   // FUZILARIA: a defesa atira na coluna desde 1,5 s (cada um num alvo: os soldados e os tanques); a infantria responde quando chega na cobertura
   const disparos = [];
-  DEF.forEach((q, i) => disparos.push({ de: t => (i === 1 || i === 0) && t > I1 ? null : (i >= 3 && t > I2) ? null : boca(q, t), para: [[-6.2, 1.2, 57], [2.6, 2, 62], [-3.4, 1.2, 66], [6.4, 1.2, 67], [-5.6, 1, 90]][i], t0: 1.5 + i * .23, t1: 12, cad: 5, vel: 320, disp: 4 }));
+  DEF.forEach((q, i) => disparos.push({ de: t => (i === 1 || i === 0) && t > I1 ? null : (i >= 3 && t > I2) ? null : boca(q, t), para: [[-6.2, 1.2, 53], [2.6, 1.8, 59], [1.2, 1.4, 57.5], [4.6, 1.4, 58], [-5.6, 1, 90]][i], t0: 1.5 + i * .23, t1: 12, cad: 5, vel: 320, disp: 1.8 }));
   ATQ.forEach((q, i) => { const tC = q.p.tOuve + .6; disparos.push({ de: t => boca(q, t), para: [POS_E, POS_D, POS_D, [-1.6, 1, 12.6], POS_E, [2.2, 1, 12.6]][i].map((v, k) => k === 1 ? 1.1 : v), t0: tC, t1: 12, cad: 4, vel: 320, disp: 3 }); });
   const FUZ = GU.fuzilaria(cena, disparos);
   window.__TQ = { I1, I2, T_HIT, ALVO_TQ1, chegadas: ATQ.map(q => +q.p.tOuve.toFixed(2)) }; window.__TQo = { TQ1, TQ2 };
@@ -161,7 +168,7 @@ window.SETUP = async () => {
   // pra posição de onde veio o míssil, dispara (clarão, recuo, poeira) e a posição explode. 12–18: o ESCUDO (como na v4) e o estádio.
   S.update = t => {
     if (t < 7) { const v = P.suave(0, 7, t); cam([P.lerp(1.2, .4, v), P.lerp(13, 11.5, v), P.lerp(166, 160, v)], [P.lerp(0, -.5, v), P.lerp(1, 0, v), P.lerp(60, 30, v)], 46); }
-    else if (t < 12) { const v = P.suave(7, 12, t); cam([P.lerp(-6.4, -6.0, v), P.lerp(2.3, 2.1, v), P.lerp(74, 71.5, v)], [P.lerp(3, 1, v), P.lerp(2.6, 2.1, v), P.lerp(20, 12, v)], P.lerp(50, 46, v)); }
+    else if (t < 12) { const v = P.suave(7, 12, t); cam([P.lerp(-7.2, -6.8, v), P.lerp(2.8, 2.6, v), P.lerp(86, 83, v)], [P.lerp(3, 1, v), P.lerp(2.4, 2, v), P.lerp(20, 12, v)], P.lerp(46, 42, v)); }   // longe o bastante: nenhum soldado a menos de ~14 m (pedido do diretor)
     else if (t < 16) { const v = P.suave(12, 16, t); cam([P.lerp(-196.5, -199.5, v), P.lerp(1.3, 1.5, v), P.lerp(102.5, 106, v)], [-215, P.lerp(2.2, 3.2, v), 111], P.lerp(52, 46, v)); }
     else { const v = P.suave(16, 18, t); cam([P.lerp(-200, -206, v), P.lerp(3, 22, v), P.lerp(108, 150, v)], [P.lerp(-230, -300, v), P.lerp(6, 4, v), 110], 55); }
     const luz = [...EXP.atualizar(t), ...TQ1.atualizar(t), ...TQ2.atualizar(t), ...MIS.atualizar(t)];
