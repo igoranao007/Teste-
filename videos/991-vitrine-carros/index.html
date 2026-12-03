@@ -1,0 +1,31 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- FERRAMENTA (não entra no trailer): vitrine dos carros PSX disponíveis, lado a lado, pra escolher os que não parecem "feitos em código".
+     ?t=0 inteiros · os quadros 1..4 mostram cada fileira de perto -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:6}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as A from '../../lib/arh.js';
+import * as CI from '../../lib/cidade.js';
+const { THREE } = P;
+const T4 = 'mat:material/modelos/itch/trailer4/', CA = 'mat:material/modelos/itch/carros/';
+export const FILEIRAS = [
+  ['atr:Psx_90s_Hatchback/psx_90s_hatchback.glb', 'atr:Psx_80s_Station_Wagon/psx_80s_station_wagon.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb', 'atr:Psx_90s_Rusted_Pickup_Truck/psx_90s_rusted_pickup_truck.glb', 'atr:Psx_80s_Tow_Truck/psx_80s_tow_truck.glb', 'atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'atr:Psx_Junkyard_Crushed_Car_Cube/psx_junkyard_crushed_car_cube.glb'],
+  ['eb:x/Models/Car_01.glb', 'eb:x/Models/Car_02.glb', 'eb:x/Models/Car_03.glb', 'eb:x/Models/Car_04.glb', 'eb:x/Models/Car_05.glb', 'sor:veh_sedan_wreck.glb', T4 + 'gmingassets__psx-retro-vehicles-free-sample/x/PSXRetroVehicles_FreeSample/Models/GLB/Cars/sedan.glb', T4 + 'gmingassets__psx-retro-vehicles-free-sample/x/PSXRetroVehicles_FreeSample/Models/GLB/Wrecks/sedan_wreck.glb'],
+  [...[1, 2, 3, 4, 5, 6, 7, 8].map(n => CA + 'ggbot-car' + n + '.glb'), CA + 'chucky-sedan.glb', CA + 'hey-sedan-blue.glb', CA + 'hey-pickup.glb'],
+  [...['sedan_red', 'sedan_blue', 'sedan_green', 'taxi', 'police'].map(n => T4 + 'nibstudio__psx-cars/x/PSXCars_v1.0/GLB/' + n + '.glb'), ...['Clean', 'Abandoned', 'Survivor', 'Destroyed'].map(s => 'loth2:Vehicles/TinCan/TinCan_' + s + '.glb'), T4 + 'semayt__psx-vehicles-free-sample/x/PSXVehicles_FreeSample/Vehicles/CityCar/CityCar.glb'],
+  ['atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', T4 + 'gmingassets__psx-retro-vehicles-free-sample/x/PSXRetroVehicles_FreeSample/Models/GLB/Wrecks/sedan_wreck.glb', 'loth2:Vehicles/TinCan/TinCan_Destroyed.glb', CA + 'ggbot-car6.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb']];
+window.SETUP = async () => {
+  const S = P.palco({ fov: 40, cam: [0, 6, 20], alvo: [0, 0, 0], fundo: '#8a8e96', divisor: 3, nevoa: { cor: '#8a8e96', perto: 200, longe: 400 },
+    luz: { keyDir: [-.5, .7, .5], keyCor: '#e8e0d0', amb: '#6a6a70', fillCor: '#606878', fillDir: [.5, .3, -.6] } }), cena = S.scene;
+  { const ch = A.chaoA({ w: 200, d: 200, seg: 20, mapa: P.TEX.concreto({ cor: '#7a7670', junta: '#5a5650' }), rep: [60, 60] }); cena.add(ch); }
+  const C = CI.cidade(cena, { semente: 1 }), info = [];
+  for (const [f, lista] of FILEIRAS.entries()) for (const [i, k] of lista.entries()) {
+    try { const p = await C.poe(k, { x: (i - (lista.length - 1) / 2) * 6.5, z: -f * 40, rot: Math.PI / 2 + .35, centro: true });
+      const s = new THREE.Vector3(); p.bb.getSize(s); info.push([f, i, k.replace(/^.*\//, ''), +s.x.toFixed(1), +s.y.toFixed(1), +s.z.toFixed(1)]); } catch (e) { info.push([f, i, k, 'ERRO ' + e.message]); } }
+  window.__INFO = info;
+  S.update = t => { const f = Math.min(4, Math.floor(t)), n = FILEIRAS[f].length; S.camera.fov = 62; S.camera.position.set(0, n * 1.3, -f * 40 + n * 2.4); S.camera.lookAt(0, 0, -f * 40); S.camera.updateProjectionMatrix(); };
+};
+</script></body></html>

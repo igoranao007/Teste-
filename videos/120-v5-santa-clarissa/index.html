@@ -112,11 +112,14 @@ window.SETUP = async () => {
       { chave: CAR[2], faixa: fx, s0: 40, vel: 8, freia: [7.2, 2.2], foge: [11.4, 12] },
       { chave: CAR[1], faixa: fx, s0: 18, vel: 8, freia: [7.0, 2.2] },
       { chave: CAR[3], faixa: fx, s0: 0, vel: 8, freia: [6.8, 2.2] }], (k, o) => C.poe(k, o));
-    if (DEPOIS) { TRAN.atualizar(30); TRAN.lista.forEach((c, i) => { if (i < 2) c.g.visible = false; else GU.carcaca(c.g, { semente: 40 + i, empurra: .25 }); }); } }
+    if (DEPOIS) { TRAN.atualizar(30); TRAN.lista.forEach((c, i) => { if (i < 2) c.g.visible = false; }); } }   // os 2 de trás viram destroço junto com os da rua (abaixo)
   // DEPOIS (pedido do diretor 3/12: "os carros bem destruídos; quase o local todo"): TODO carro da rua vira carcaça — amassado, queimado,
   // pneus no chão, girado pelo sopro; um de lado e um de capota; entulho e vidro em volta de cada um
-  if (DEPOIS) { const cs = C.pecas.filter(q => /hatchback|wagon|sedan|Car_0|pickup/i.test(q.chave));
-    cs.forEach((q, i) => { GU.carcaca(q.g, { semente: 7 + i * 13, tomba: i % 5 === 2 ? 'capota' : null, empurra: .6 });
+  // V5b (diretor: "os carros parecem feitos em código"): em vez de amassar por código, cada carro vira um MODELO de destroço de verdade
+  // (itch.io PSX: hatchback queimado, sedãs destruídos), no mesmo lugar e tamanho, e metade deles pega fogo (GU.destroco)
+  if (DEPOIS) { const cs0 = C.pecas.filter(q => /hatchback|wagon|sedan|Car_0|pickup/i.test(q.chave) && q.g.visible), cs = [], FC = [];
+    for (const [i, q] of cs0.entries()) { const d = await GU.destroco(C, q, { i, semente: 7 + i * 13, tomba: i % 5 === 2 ? 'capota' : null, empurra: .5 }); cs.push(d.p); if (i % 2 === 0) FC.push(d.fogo); }
+    cs.forEach((q, i) => {
       const c = new THREE.Box3().setFromObject(q.g).getCenter(new THREE.Vector3()); RU.entulho(cena, [c.x, 0, c.z], { raio: 2.6, n: 26, esc: .6, alt: .15, semente: 300 + i, cores: ['#2a2622', '#3a3430', '#5a5a58', '#1a1816', '#6a6a66'] }); });
     window.__CARCACAS = cs.length;
     // CRATERAS (pedido do diretor 3/12: "rua também, buracos e tal"): granadas que caíram no asfalto e na calçada — longe das carcaças
@@ -125,7 +128,7 @@ window.SETUP = async () => {
       .filter(([x, z, r]) => CP.every(c => Math.hypot(c.x - x, c.z - z) > r + 2.2));
     window.__CRAT = CRAT.length; GU.crateras(cena, CRAT.map(([x, z, r], i) => ({ pos: [x, z], raio: r, semente: 60 + i })));
     // 3 carcaças ainda queimando (fogo baixo saindo do capô e fumaça preta)
-    window.__FOGO_CARROS = cs.filter((q, i) => i % 4 === 1).slice(0, 4).map(q => { const c = new THREE.Box3().setFromObject(q.g).getCenter(new THREE.Vector3()); return { pos: [c.x, 1, c.z], tam: 1.3, alt: 14, larg: 1.4, opac: .4, int: 1, raio: 10, vento: [1, .2] }; }); }
+    window.__FOGO_CARROS = FC.map(f => ({ ...f, vento: [1, .2] })); }
   if (ANTES) {
     // OBSTÁCULOS pros pedestres: tudo que foi posto na cidade, menos o chão (ruas, cruzamentos), (a câmera fica no alto)
     const obst = C.pecas.slice(0, nPecas).filter(p => !/Street|Intersection/.test(p.chave)).map(p => ({ bb: p.bb, nome: p.chave.replace(/^.*[/:]/, '') + ` [${p.bb.min.x.toFixed(1)}..${p.bb.max.x.toFixed(1)}, ${p.bb.min.z.toFixed(1)}..${p.bb.max.z.toFixed(1)}]` }))

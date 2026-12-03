@@ -90,9 +90,12 @@ window.SETUP = async () => {
   for (const [i, [x, z, r]] of [[-6.2, 34, .3], [6.2, 42, -.3], [-6.3, 52, .15], [6.5, 92, -.05], [-6.2, 86, .35], [6.4, 98, .1], [-6.4, 140, 0]].entries()) await C.poe(CAR[i % CAR.length], { x, z, rot: r, centro: true });   // V5: largados junto ao meio-fio (os tanques passam no meio)
   window.__INTER = C.intersecoes(); window.__C = C;
   // V5 (pedido do diretor 3/12): os carros largados na avenida são CARCAÇAS (amassados, queimados, pneus no chão), um de capota
-  C.pecas.filter(q => /hatchback|wagon|sedan|Car_0|pickup/i.test(q.chave) && Math.abs(q.bb.min.x) < 10 && q.bb.min.z > 25 && q.bb.min.z < 150)
-    .forEach((q, i) => { GU.carcaca(q.g, { semente: 11 + i * 7, tomba: i === 4 ? 'capota' : null, empurra: .3 }); const c = new THREE.Box3().setFromObject(q.g).getCenter(new THREE.Vector3());
-      RU2.entulho(cena, [c.x, 0, c.z], { raio: 2.4, n: 22, esc: .6, alt: .15, semente: 500 + i, cores: ['#2a2622', '#3a3430', '#5a5a58', '#1a1816'] }); });
+  // V5b (diretor: "os carros parecem feitos em código"): no lugar de amassar por código, MODELO de destroço de verdade (GU.destroco); metade queima
+  const FOGO_CARROS = [];
+  for (const [i, q0] of C.pecas.filter(q => /hatchback|wagon|sedan|Car_0|pickup/i.test(q.chave) && Math.abs(q.bb.min.x) < 10 && q.bb.min.z > 25 && q.bb.min.z < 150).entries()) {
+    const d = await GU.destroco(C, q0, { i, semente: 11 + i * 7, tomba: i === 4 ? 'capota' : null, empurra: .3 }); if (i % 2 === 0) FOGO_CARROS.push(d.fogo);
+    const q = d.p; { const c = new THREE.Box3().setFromObject(q.g).getCenter(new THREE.Vector3());
+      RU2.entulho(cena, [c.x, 0, c.z], { raio: 2.4, n: 22, esc: .6, alt: .15, semente: 500 + i, cores: ['#2a2622', '#3a3430', '#5a5a58', '#1a1816'] }); } }
   // V5 (pedido do diretor 3/12: "rua também, buracos e tal"): CRATERAS de granada no asfalto e na calçada da avenida — fora do trilho
   // dos dois tanques (x ≈ ±2.6 onde eles andam) e longe das carcaças
   { const CP = C.pecas.filter(q => /hatchback|wagon|sedan|Car_0|pickup/i.test(q.chave)).map(q => new THREE.Box3().setFromObject(q.g).getCenter(new THREE.Vector3()));
@@ -187,6 +190,7 @@ window.SETUP = async () => {
   const FUZ = GU.fuzilaria(cena, disparos);
   window.__DEF = DEF; window.__ATQ = ATQ; window.__TQ = { I1, I2, T_HIT, ALVO_TQ1, chegadas: ATQ.map(q => +q.p.tOuve.toFixed(2)) }; window.__TQo = { TQ1, TQ2 };
   const FOC = GU.focos(cena, [
+    ...FOGO_CARROS,   // V5b: os destroços que queimam
     { pos: [-22, .5, -90], tam: 3.5, alt: 70, int: 1.6 }, { pos: [-50, 2, -34], tam: 3, alt: 60 }, { pos: [13, .5, -44], tam: 2.2, alt: 40 }, { pos: [-26, .5, -58], tam: 2, alt: 35 },
     { pos: [48, 0, -55], tam: 2.6, alt: 50 }, { pos: [-140, 0, -120], tam: 3, alt: 110, larg: 12, n: 45, vento: [.6, .2], opac: .5 }, { pos: [150, 0, 60], tam: 3, alt: 100, larg: 10, n: 45, vento: [.6, .2], opac: .45 }],
     { vento: [1.8, .4], corFumaca: '#34322f', semente: 4 });

@@ -35,7 +35,7 @@ window.SETUP = async () => {
   await C.grade({ xs: XS, zs: ZS, lista: bordas, larga: (e, v) => e === 'z' && v === 0,
     listaDa: (e, v) => (e === 'z' && Math.abs(v) <= 70) || (e === 'x' && v <= 0 && v >= -140) ? altos : null });
   // veículos LARGADOS no bulevar e nas transversais: queimados, amassados, de porta aberta (ninguém volta pra buscar)
-  const V = ['atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', 'sor:veh_sedan_wreck.glb', 'loth2:Vehicles/TinCan/TinCan_Destroyed.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb',
+  const V = ['atr:Psx_Junkyard_Burnt_Out_Hatchback/psx_junkyard_burnt_out_hatchback.glb', GU.DESTROCOS.sedan[0] /* V5b: o sedã do pacote de ruínas parecia feito em código (liso, branco e preto) */, 'loth2:Vehicles/TinCan/TinCan_Destroyed.glb', 'atr:Psx_80s_Abandoned_Sedan/psx_80s_abandoned_sedan.glb',
     'atr:Psx_Junkyard_Crushed_Car_Cube/psx_junkyard_crushed_car_cube.glb', 'loth2:Vehicles/TinCan/TinCan_Abandoned.glb', 'atr:Psx_80s_Tow_Truck/psx_80s_tow_truck.glb'];
   for (const [i, [x, z, r]] of [[-4, 118, .4], [3, 96, -2.8], [-6.5, 80, 1.5], [5.5, 50, .2], [-1, 32, -.9], [6, 18, 3.0], [-5, -22, .3], [2, -40, 2.2], [-3, -96, -.5], [6, -112, .1], [22, -71, 1.4], [-30, -68, -1.7], [44, 2, 1.6]].entries())
     await C.poe(V[i % V.length], { x, z, rot: r, centro: true });
