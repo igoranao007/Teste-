@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (não vai pro trailer): diagnóstico da caminhada dos civis V5. Cada fileira = um clipe, visto DE LADO, andando pela rota na
+     velocidade medida (como em lib/vida.js), sobre um piso quadriculado de 0,5 m: dá pra ver pose, ciclo e se o pé desliza. ?p=personagem -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:4}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as VD from '../../lib/vida.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const q = new URLSearchParams(location.search), nome = q.get('p') ?? 'Character_08', dir = q.get('dir') ?? undefined;
+  const clipes = (q.get('c') ?? 'walk_forward,walk_confident,walk_tired,walk_cautious,walk_carrying_heavy,run_sprint').split(',');
+  const S = P.palco({ fov: 30, cam: [3, 1.6, 22], alvo: [3, 1.0, 0], fundo: '#8a9aaa', divisor: 1, luz: { keyDir: [-.4, .7, .6], keyCor: '#e8e0d0', amb: '#707880' } }), cena = S.scene;
+  // piso xadrez de 0,5 m
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#d8d8d8' : '#707070'; x.fillRect(i * 32, j * 32, 32, 32); }
+  const tx = new THREE.CanvasTexture(c); tx.magFilter = THREE.NearestFilter; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(30, 30);
+  const ch = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ map: tx })); ch.rotation.x = -Math.PI / 2; ch.position.set(5, 0, -5); cena.add(ch);
+  const pes = [];
+  for (let i = 0; i < clipes.length; i++) { const z = -i * 2.2, ehC = clipes[i].startsWith('run');
+    pes.push(await VD.pessoa(cena, ehC ? { nome, dir, rota: [[-2, z], [40, z]], andar: 'walk_forward', tFoge: 0, fuga: [[40, z]], correr: clipes[i] } : { nome, dir, rota: [[-2, z], [40, z]], andar: clipes[i] })); }
+  // câmera de lado acompanhando a 1ª fileira (?cam= sobrepõe)
+  window.__GIRO = pes.map(p => p.giro); window.__PES = pes;
+  S.update = t => { pes.forEach(p => p.atualizar(t)); if (q.get('cam')) return; const x0 = pes[0].g.position.x;
+    S.camera.fov = 32; S.camera.position.set(x0, 1.0, 5); S.camera.lookAt(x0, .9, 0); S.camera.updateProjectionMatrix(); };
+};
+</script></body></html>

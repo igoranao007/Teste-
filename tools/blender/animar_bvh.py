@@ -55,11 +55,18 @@ def retarget(nome, S, fa, mapa, quadril):
     esc = perna(T, NB('thigh.L'), NB('foot.L')) / max(1e-4, perna(S, coxa_s, pe_s))
     # ALINHAR=1: personagem em pose T (Mixamo) × captura em outra pose de descanso (braços pra baixo): gira o descanso de cada osso
     # do destino pra mesma DIREÇÃO do osso de origem antes de aplicar o delta (senão os braços ficam abertos em T o clipe inteiro)
+    # FRENTE: a captura e o personagem podem estar de frente pra eixos diferentes no repouso (Motifect: −Y; Mixamo importado: +X).
+    # Sem compensar, as rotações de mundo põem as pernas balançando pra frente da CAPTURA e o tronco virado pra frente do PERSONAGEM
+    # (o corpo anda de lado). Mede a frente de cada um pelo quadril em repouso (esquerda − direita) e gira os deltas pra frente do personagem.
+    def esq(arm, a_, b_): v = (arm.matrix_world @ arm.data.bones[a_].head_local) - (arm.matrix_world @ arm.data.bones[b_].head_local); v.z = 0; return v.normalized()
+    ls = esq(S, *(('LeftLeg', 'RightLeg') if quadril == 'Hips' else ('thigh_l', 'thigh_r'))); lt = esq(T, NB('thigh.L'), NB('thigh.R'))
+    Y = ls.rotation_difference(lt) if os.environ.get('SEM_FRENTE') != '1' else Quaternion(); Yi = Y.inverted()
+    print('FRENTE', nome, 'captura esq', tuple(round(x, 2) for x in ls), 'personagem esq', tuple(round(x, 2) for x in lt), 'giro', round(math.degrees(Y.angle), 1))
     alin = {}
     if os.environ.get('ALINHAR') == '1':
         for tn, fn in mapa:
             if not any(k in tn for k in ('Arm', 'Hand', 'upper_arm', 'forearm', 'hand')): continue   # só os braços: quadril, coluna e pernas já batem
-            dt = trest_de[tn] @ Vector((0, 1, 0)); ds = srest[fn] @ Vector((0, 1, 0))
+            dt = trest_de[tn] @ Vector((0, 1, 0)); ds = Y @ (srest[fn] @ Vector((0, 1, 0)))
             alin[tn] = dt.rotation_difference(ds)
     if nome in bpy.data.actions: bpy.data.actions.remove(bpy.data.actions[nome])
     nova = bpy.data.actions.new(nome); nova.use_fake_user = True
@@ -67,14 +74,14 @@ def retarget(nome, S, fa, mapa, quadril):
     for pb in T.pose.bones: pb.matrix_basis = Matrix.Identity(4)
     for f in range(f0, f1 + 1):
         sc.frame_set(f)
-        D = {b.name: q_pose(S, S.pose.bones[b.name]) @ srest[b.name].inverted() for b in S.data.bones}
+        D = {b.name: Y @ q_pose(S, S.pose.bones[b.name]) @ srest[b.name].inverted() @ Yi for b in S.data.bones}
         for tn, fn in mapa:
             R = D[fn] @ alin[tn] @ trest_de[tn] if tn in alin else D[fn] @ trest_de[tn]
             pb = T.pose.bones[tn]
             bpy.context.view_layer.update()
             if tn == RAIZ:
                 hp = S.matrix_world @ S.pose.bones[quadril].head                 # altura do quadril ABSOLUTA (chão = 0), deslocamento no chão relativo ao 1º quadro
-                dx, dy = (hp.x - hip0.x) * esc, (hp.y - hip0.y) * esc
+                dd = Y @ Vector(((hp.x - hip0.x) * esc, (hp.y - hip0.y) * esc, 0)); dx, dy = dd.x, dd.y
                 if os.environ.get('SEM_DESLOC') == '1': dx = dy = 0.0
                 base = T.matrix_world @ T.data.bones[RAIZ].head_local
                 head = Ainv @ Vector((base.x + dx, base.y + dy, hp.z * esc))

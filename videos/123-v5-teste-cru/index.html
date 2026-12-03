@@ -1,0 +1,21 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE: o GLB do civil com o clipe CRU (sem lib/vida.js), 4 cópias giradas 0/90/180/270°, num quadro fixo do clipe. ?c=clipe&f=quadro -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:1}</script>
+<script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
+<div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const q = new URLSearchParams(location.search), nome = q.get('p') ?? 'Character_08', c = q.get('c') ?? 'walk_forward', f = +(q.get('f') ?? 105);
+  const S = P.palco({ fov: 30, cam: [0, 1.2, 12], alvo: [0, .9, 0], fundo: '#8a9aaa', divisor: 1, luz: { keyDir: [-.4, .7, .6], keyCor: '#e8e0d0', amb: '#707880' } }), cena = S.scene;
+  const grid = new THREE.GridHelper(20, 40, '#333', '#666'); cena.add(grid);
+  // eixos: +X vermelho, +Z azul
+  cena.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-6, .02, 2), 1, 0xff0000)); cena.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-6, .02, 2), 1, 0x0000ff));
+  for (let i = 0; i < 4; i++) { const m = await M.carregar('material/modelos/itch/trailer4/civis_v5/' + nome + '.glb', { texMax: 64 });
+    const g = new THREE.Group(); g.add(m.obj); g.position.x = -3.6 + i * 2.4; g.rotation.y = i * Math.PI / 2; cena.add(g);
+    const mx = new THREE.AnimationMixer(m.obj), a = mx.clipAction(m.clips.find(k => k.name === c)); a.play(); a.time = (f - 1) / 30; mx.update(0); }
+};
+</script></body></html>
