@@ -57,6 +57,9 @@ window.SETUP = async () => {
   window.__ALVOS = ALVOS.map(a => a.q && a.q.chave); window.__S = S;
   const EXCLUI = new Set(ALVOS.map(a => a.q));
   const ARR = GU.arrasar(C, cena, { semente: 61, de: .3, ate: .75, pular: EXCLUI, filtro: p => /Building|Prebuild|kc:|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && (hsh(p.bb.min.x, p.bb.min.z) < .55 || /kc:/.test(p.chave)) && Math.abs(p.bb.min.x) < 160 && p.bb.min.z < 150 && p.bb.max.z > -230 });
+  // V5: cacos do arrasamento ANTIGO que pararam no corredor do travelling (5–10 s) saem — eram lascas gigantes passando rente à lente.
+  // Os prédios continuam quebrados como na v4; só o que está no caminho da câmera some.
+  { const w = new THREE.Vector3(); let n = 0; ARR.cacos.forEach(q => { q.malha.getWorldPosition(w); if (Math.abs(w.x - 1.5) < 7 && w.z > 44 && w.z < 122) { q.malha.visible = false; n++; } }); window.__CORREDOR = n; }
   const FOC = GU.focos(cena, [
     { pos: [-30, 0, -40], tam: 3, alt: 140, larg: 14, n: 60, vento: [.5, .15], opac: .6 }, { pos: [60, 0, -120], tam: 3, alt: 160, larg: 16, n: 60, vento: [.5, .15], opac: .6 },
     { pos: [-90, 0, -180], tam: 3, alt: 150, larg: 14, n: 60, vento: [.5, .15], opac: .55 }, { pos: [110, 0, 40], tam: 2.5, alt: 120, larg: 12, n: 50, vento: [.5, .15], opac: .55 },
