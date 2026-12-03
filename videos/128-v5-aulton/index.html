@@ -6,6 +6,10 @@
      abertura final mostra as três colunas novas entre as antigas. Quem dispara não é mostrado nem identificado. Nenhum NPC (cidade já
      evacuada, como na v4). -->
 <script>VIDEO={w:1920,h:1080,fps:30,dur:15}</script>
+<!-- V5b ?modo=depois (autorizado pelo diretor 3/12: "tem o depois do Aulton?… pode fazer"): o DEPOIS do ataque, na MESMA rua do travelling.
+     Silêncio: ninguém, nenhum míssil; os três prédios atingidos já caídos e ainda queimando, fumaça baixa, cinza caindo, fim de tarde escuro.
+     Mesmos prédios, mesmos cortes e mesmos destroços (mesmas sementes): só o tempo passou (as cenas de queda rodam ~40 s depois). -->
+<script>window.DEPOIS = new URLSearchParams(location.search).get('modo') === 'depois'; if (DEPOIS) VIDEO.dur = 10;</script>
 <script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body>
 <div id="stage"></div>
@@ -15,13 +19,15 @@ import * as A from '../../lib/arh.js';
 import * as RU from '../../lib/ruina.js';
 import * as CI from '../../lib/cidade.js';
 import * as GU from '../../lib/guerra.js';
+import * as M from '../../lib/modelo.js';
 const { THREE } = P;
 window.SETUP = async () => {
   await RU.fogoReal();   // V5: chamas de fogo real filmado (flipbook CGHEVEN CC0) no lugar do procedural
-  const S = P.palco({ fov: 42, cam: [0, 60, 260], alvo: [0, 10, 0], fundo: '#2a2e34', divisor: 3, nevoa: { cor: '#4a4e54', perto: 60, longe: 340 },
-    luz: { keyDir: [.3, .5, -.6], keyCor: '#8a8e96', amb: '#363a42', fillCor: '#5a4436', fillDir: [-.4, .2, .8] } }), cena = S.scene;
+  const S = P.palco({ fov: 42, cam: [0, 60, 260], alvo: [0, 10, 0], fundo: DEPOIS ? '#1e1c1e' : '#2a2e34', divisor: 3, nevoa: DEPOIS ? { cor: '#3a3634', perto: 40, longe: 260 } : { cor: '#4a4e54', perto: 60, longe: 340 },
+    luz: DEPOIS ? { keyDir: [.3, .5, -.6], keyCor: '#6a6a70', amb: '#2a2a30', fillCor: '#6a3a22', fillDir: [-.4, .2, .8] }   // DEPOIS: a luz baixa do fim de tarde, o fogo esquenta por baixo
+      : { keyDir: [.3, .5, -.6], keyCor: '#8a8e96', amb: '#363a42', fillCor: '#5a4436', fillDir: [-.4, .2, .8] } }), cena = S.scene;
   S.camera.far = 1500; S.camera.near = .3; S.camera.updateProjectionMatrix();
-  const CEU = RU.ceu(cena, ['#6a6460', '#4e5056', '#33363c', '#1c1e22'], 600);
+  const CEU = RU.ceu(cena, DEPOIS ? ['#5a3a2a', '#3a2e2c', '#242226', '#121214'] : ['#6a6460', '#4e5056', '#33363c', '#1c1e22'], 600);
   { const ch = A.chaoA({ w: 800, d: 800, seg: 80, mapa: P.TEX.concreto({ cor: '#5e605e', junta: '#4a4c4a' }), rep: [200, 200] }); ch.position.y = -.16; cena.add(ch); RU.queimar(ch, .6, '#2a2a2a'); }
   const C = CI.cidade(cena, { semente: 61 });
   const U = n => `urb:Buildings Prebuild/${n}.glb`;
@@ -54,12 +60,16 @@ window.SETUP = async () => {
     { q: alvoDe(p => /kc:/.test(p.chave) && perto(p, 40.7, 63.8, 92.5, 116.6)), T: 1.9, y: .62, dir: [.8, .3], de: [-196, 40, -63], fc: [0, 1] },
     { q: alvoDe(p => /kc:/.test(p.chave) && perto(p, -63.8, -40.7, 109.7, 133.8)), T: 3.5, y: .58, dir: [-.8, .3], de: [156, 45, -133], fc: [0, 1] },
     { q: alvoDe(p => /kc:/.test(p.chave) && perto(p, -23.9, -9.2, 11.9, 25.5)), T: 7.6, y: .3, dir: [-.6, -.5], de: [30, 60, -200], fc: [1, 0] }];
+  if (DEPOIS) ALVOS.forEach(a => a.y *= .45);   // no DEPOIS os 3 alvos também já viraram toco (o fogo fica no alto do toco, não flutuando a 40 m)
   window.__ALVOS = ALVOS.map(a => a.q && a.q.chave); window.__S = S;
   const EXCLUI = new Set(ALVOS.map(a => a.q));
-  const ARR = GU.arrasar(C, cena, { semente: 61, de: .3, ate: .75, pular: EXCLUI, filtro: p => /Building|Prebuild|kc:|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && (hsh(p.bb.min.x, p.bb.min.z) < .55 || /kc:/.test(p.chave)) && Math.abs(p.bb.min.x) < 160 && p.bb.min.z < 150 && p.bb.max.z > -230 });
+  // DEPOIS (diretor 3/12: "tô vendo estruturas intactas… é a cidade MUITO MUITO destruída"): no depois NENHUM prédio fica inteiro — todos quebram,
+  // o corte desce (sobra de 3 a 22% da altura: tocos de parede com a borda quebrada DENTRO do quadro — do chão, um toco alto parece prédio inteiro; e o corte quase reto: inclinado, um canto ficava de pé inteiro, como uma lança), até os baixos (a partir de 3 m) e tudo mais queimado
+  const ARR = DEPOIS ? GU.arrasar(C, cena, { semente: 61, de: .03, ate: .22, inclina: [.04, .16], ruido: .03, minAlt: 3, queima: .8, pular: EXCLUI, filtro: p => /Building|Prebuild|kc:|psx:|sor:|House|Shop|Store/i.test(p.chave) && Math.abs(p.bb.min.x) < 160 && p.bb.min.z < 150 && p.bb.max.z > -230 })
+    : GU.arrasar(C, cena, { semente: 61, de: .3, ate: .75, pular: EXCLUI, filtro: p => /Building|Prebuild|kc:|psx:(Rooftop|Rusty_Brick|Weathered)/.test(p.chave) && (hsh(p.bb.min.x, p.bb.min.z) < .55 || /kc:/.test(p.chave)) && Math.abs(p.bb.min.x) < 160 && p.bb.min.z < 150 && p.bb.max.z > -230 });
   // V5: cacos do arrasamento ANTIGO que pararam no corredor do travelling (5–10 s) saem — eram lascas gigantes passando rente à lente.
   // Os prédios continuam quebrados como na v4; só o que está no caminho da câmera some.
-  { const w = new THREE.Vector3(); let n = 0; ARR.cacos.forEach(q => { q.malha.getWorldPosition(w); if (Math.abs(w.x - 1.5) < 7 && w.z > 44 && w.z < 122) { q.malha.visible = false; n++; } }); window.__CORREDOR = n; }
+  { const w = new THREE.Vector3(); let n = 0; ARR.cacos.forEach(q => { q.malha.getWorldPosition(w); if (Math.abs(w.x - 1.5) < 7 && w.z > (DEPOIS ? 78 : 44) && w.z < 122) {   /* no DEPOIS a câmera só anda de z 100 a 82: o resto do entulho fica na rua */ q.malha.visible = false; n++; } }); window.__CORREDOR = n; }
   const FOC = GU.focos(cena, [
     { pos: [-30, 0, -40], tam: 3, alt: 140, larg: 14, n: 60, vento: [.5, .15], opac: .6 }, { pos: [60, 0, -120], tam: 3, alt: 160, larg: 16, n: 60, vento: [.5, .15], opac: .6 },
     { pos: [-90, 0, -180], tam: 3, alt: 150, larg: 14, n: 60, vento: [.5, .15], opac: .55 }, { pos: [110, 0, 40], tam: 2.5, alt: 120, larg: 12, n: 50, vento: [.5, .15], opac: .55 },
@@ -70,18 +80,66 @@ window.SETUP = async () => {
   const PTS = ALVOS.map(a => { const b = a.q.bb, h = b.max.y; return [a.fc[0] > 0 ? b.max.x + .3 : a.fc[0] < 0 ? b.min.x - .3 : (b.min.x + b.max.x) / 2, h * a.y, a.fc[1] > 0 ? b.max.z + .3 : a.fc[1] < 0 ? b.min.z - .3 : (b.min.z + b.max.z) / 2]; });
   window.__PTS = PTS;
   const POEIRA = [[], [], []];
-  const DES = ALVOS.map((a, i) => { const antes = new Set(cena.children); const d = GU.arrasar(C, cena, { semente: 70 + i, de: a.y - .06, ate: a.y + .04, celula: 2.8, forca: 2, dir: a.dir, queima: .55, corPoeira: '#77756f', t0: a.T + .05, filtro: p => p === a.q });
+  const DES = ALVOS.map((a, i) => { const antes = new Set(cena.children); const d = GU.arrasar(C, cena, { semente: 70 + i, de: a.y - .06, ate: a.y + .04, ...(DEPOIS ? { inclina: [.04, .16], ruido: .03 } : {}), celula: 2.8, forca: 2, dir: a.dir, queima: .55, corPoeira: '#77756f', t0: a.T + .05, filtro: p => p === a.q });
     POEIRA[i].push(...cena.children.filter(o => !antes.has(o) && o.isSprite)); return d; });
   const MIS = GU.misseis(cena, ALVOS.map((a, i) => ({ de: a.de.map((v, k) => v + PTS[i][k]), para: PTS[i], corRastro: '#8a8a8c', t0: a.T - 1.7, t1: a.T, arco: .05, tamRastro: i < 2 ? 6 : 3.5, tamCab: i < 2 ? 6 : 3.5, cabNormal: true, rastro: 90, cresce: i < 2 ? 3.5 : 2, some: .1 })));
   const EXP = GU.explosoes(cena, ALVOS.map((a, i) => ({ pos: PTS[i], t0: a.T, tam: i < 2 ? 24 : 12, frag: 50, corFrag: '#4a4a4c' })));
   const FOC2 = GU.focos(cena, ALVOS.map((a, i) => ({ pos: [PTS[i][0], PTS[i][1] - 2, PTS[i][2]], tam: 3.2, alt: 90, opac: .55, t0: a.T + .15, int: 1.8, raio: 40, velFumaca: .35 })), { vento: [3, 1], corFumaca: '#2a2a2c', semente: 14 });
-  const CINZA = RU.cinza(cena, { centro: [0, 0, 60], caixa: [60, 30, 120], n: 900, tam: .1, vel: .04, cor: '#8a8682' }); window.__C = C;
+  const CINZA = RU.cinza(cena, DEPOIS ? { centro: [0, 0, 80], caixa: [40, 24, 90], n: 2400, tam: .1, vel: .03, cor: '#9a9690', vento: .4 } : { centro: [0, 0, 60], caixa: [60, 30, 120], n: 900, tam: .1, vel: .04, cor: '#8a8682' }); window.__C = C;
+  // ═══ DEPOIS (diretor 3/12: "Aulton é uma cidade muito muito destruída… corpos no chão carbonizados… com sangue e detalhes, pra dar
+  // maior choque"): o bulevar depois do ataque — crateras, entulho, destroços de carro ainda queimando e os MORTOS. Uns carbonizados
+  // (perto do fogo), outros caídos com a roupa, com poça e rastro de sangue no asfalto. Nível PS1: silhueta, poça, mancha; sem mutilação.
+  let FOC3 = null;
+  if (DEPOIS) {
+    C.pecas.filter(p => V.includes(p.chave)).forEach(p => RU.queimar(p.g, .92, '#1a120c'));   // os carros largados também arderam (nada de lataria vermelha)
+    GU.crateras(cena, [{ pos: [-1.2, 67], raio: 2.2, semente: 3 }, { pos: [3.6, 43], raio: 2.8, semente: 5 }, { pos: [-3.8, 88], raio: 1.6, semente: 7 }, { pos: [2.4, 26], raio: 2.4, semente: 9 }]);
+    for (const [x, z, r, k] of [[-5.6, 58, 2.4, 1], [6.4, 76, 2, 2], [-6.8, 92, 1.8, 3], [5.2, 34, 2.6, 4], [-2, 20, 2.2, 5]]) RU.entulho(cena, [x, 0, z], { raio: r, n: 50, esc: .9, alt: .4, semente: 600 + k });
+    FOC3 = GU.focos(cena, [{ pos: [-6.5, .5, 80], tam: 1.8, alt: 26, larg: 2.4, opac: .4, int: 1.4, raio: 14 }, { pos: [5.5, .5, 50], tam: 2, alt: 30, larg: 2.4, opac: .4, int: 1.4, raio: 14 },
+      { pos: [-1, .5, 32], tam: 1.6, alt: 22, larg: 2.4, opac: .4, int: 1.2, raio: 12 }, { pos: [-7.6, .2, 66], tam: 1.2, alt: 0 }, { pos: [7.4, .2, 60], tam: 1.4, alt: 14, opac: .3 }, { pos: [-3, .2, 40], tam: 1, alt: 0 }],
+      { vento: [2, .6], corFumaca: '#2a2624', semente: 21 });
+    // a pose de quem caiu: o fim da queda (knockdown_fall, das capturas dos soldados; o esqueleto dos civis é o mesmo)
+    const SOL = await M.carregar('material/modelos/itch/trailer4/soldados_v5/Soldado_2.glb', { texMax: 16 }), KD = SOL.clips.find(c => c.name === 'knockdown_fall').clone();
+    // o esqueleto do soldado está em centímetros (Armature ×0,004) e o do civil em metros: a POSIÇÃO do quadril vem convertida, senão o corpo cai a 50 m de altura
+    const CIV0 = await M.carregar('material/modelos/itch/trailer4/civis_v5b/' + 'Character_03.glb', { texMax: 16 }), fHip = CIV0.osso('Hips').position.length() / SOL.osso('Hips').position.length();
+    KD.tracks = KD.tracks.filter(t => !/\.position$/.test(t.name) || /^Hips\./.test(t.name));   // as outras posições de osso (cm) ficam as do civil
+    KD.tracks.forEach(t => { if (/^Hips\.position/.test(t.name)) t.values = t.values.map(v => v * fHip); });
+    const sangue = (x, z, r, sem, rot = 0, alonga = 1) => { const R = P.rng(sem), g = new THREE.Group(); g.position.set(x, .03, z); g.rotation.y = rot; cena.add(g);
+      const disco = (rr, cor, y, dx, dz, sx = 1) => { const geo = new THREE.CircleGeometry(rr, 16), p = geo.attributes.position; for (let i = 1; i < p.count; i++) { const k = 1 + (R() - .5) * .7; p.setXY(i, p.getX(i) * k * sx, p.getY(i) * k); }
+        const m = new THREE.Mesh(geo, P.mat({ cor })); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -2; m.rotation.x = -Math.PI / 2; m.position.set(dx, y, dz); m.renderOrder = 1; g.add(m); };
+      disco(r, '#3a0606', 0, 0, 0, alonga); disco(r * .6, '#520a08', .004, (R() - .5) * r * .4, (R() - .5) * r * .4, alonga);   // a poça (borda escura, miolo mais vivo)
+      for (let i = 0; i < 9; i++) { const a = R() * 6.28, d = r * (1 + R() * 1.4); disco(.06 + R() * .16, '#420808', .002, Math.cos(a) * d * alonga, Math.sin(a) * d); } };   // respingos
+    const NOMES = ['Character_03', 'Character_30_Female', 'Character_08', 'Character_44_Female', 'Character_Male_36', 'Character_14', 'Character_52_Female', 'Character_11'];
+    const MORTOS = [[-3.4, 73, 1.2, 'carv'], [4.6, 70, 2.4, 'sangue'], [-6.6, 63, .3, 'carv'], [1.0, 59, -2.0, 'arrasto'], [6.0, 55, 1.0, 'carv'], [-2.6, 49, 3.0, 'sangue'], [-7.0, 41, -1.0, 'carv'], [3.0, 37, .6, 'sangue'],
+      [-0.4, 90.5, 2.0, 'carv'], [1.4, 72.5, -1.4, 'arrasto']];   // dois PERTO do caminho da câmera (o choque: um no começo do plano, outro no fim)
+    window.__MORTOS = [];
+    for (const [i, [x, z, rot, tipo]] of MORTOS.entries()) {
+      const m = await M.carregar('material/modelos/itch/trailer4/civis_v5b/' + NOMES[i % NOMES.length] + '.glb', { texMax: 64 }), g = new THREE.Group(); g.add(m.obj); cena.add(g);
+      const mix = new THREE.AnimationMixer(m.obj); mix.clipAction(KD).play(); mix.setTime(KD.duration - .05 - (i % 3) * .12); g.rotation.y = rot; g.updateMatrixWorld(true);
+      const q = new THREE.Vector3(); (m.osso?.('Hips') ?? m.obj.getObjectByName('Hips')).getWorldPosition(q); g.position.set(x - q.x, 0, z - q.z); g.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(g); g.position.y -= bb.min.y - .02;   // deitado no chão, nem enterrado nem flutuando
+      m.obj.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+      if (tipo === 'carv') { RU.queimar(m.obj, 1, '#0a0806'); sangue(x, z, .5, 50 + i); }   // carbonizado: preto, só uma mancha escura embaixo
+      else { RU.queimar(m.obj, .35, '#3a3430'); sangue(x + Math.sin(rot) * .2, z + Math.cos(rot) * .2, .9 + (i % 2) * .3, 70 + i); }   // a roupa suja de poeira; a poça
+      if (tipo === 'arrasto') sangue(x - 1.6, z + .8, .35, 90 + i, .5, 4.5);   // o rastro de quem se arrastou até ali
+      window.__MORTOS.push([NOMES[i % NOMES.length], tipo, +g.position.x.toFixed(1), +g.position.z.toFixed(1), +(bb.max.y - bb.min.y).toFixed(2)]); }
+  }
   window.__LISTA = C.pecas.map(p => [p.chave.replace(/^.*\//, ''), +p.bb.min.x.toFixed(1), +p.bb.max.x.toFixed(1), +p.bb.min.y.toFixed(1), +p.bb.max.y.toFixed(1), +p.bb.min.z.toFixed(1), +p.bb.max.z.toFixed(1)]);
   const cam = (p, a, fov) => { S.camera.fov = fov; S.camera.position.set(...p); S.camera.lookAt(...a); S.camera.updateProjectionMatrix(); };
   // geral LENTO de fora (silhueta) → entra baixo pelo bulevar vazio
   const TRAJ = new THREE.CatmullRomCurve3([[0, 42, 250], [0, 26, 200], [0, 9, 158], [1.5, 2.4, 116], [1.5, 2.2, 50]].map(v => new THREE.Vector3(...v)));
   const ALVO = new THREE.CatmullRomCurve3([[0, 16, 0], [0, 10, 0], [0, 5, 0], [0, 3, -20], [0, 3, -60]].map(v => new THREE.Vector3(...v)));
-  S.update = t => { const u = P.suave(0, 10, t); 
+  // DEPOIS: brasas subindo dos três prédios atingidos (o fogo continua, devagar)
+  const BR = DEPOIS ? (() => { const n = 360, g = new THREE.BufferGeometry(), pb = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(pb, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: .22, color: new THREE.Color('#ffa040'), transparent: true, opacity: .9, depthWrite: false, fog: false })); pts.frustumCulled = false; cena.add(pts);
+    const h = x => { const v = Math.sin(x * 91.7 + 13.3) * 43758.5; return v - Math.floor(v); };
+    return { atualizar: t => { for (let i = 0; i < n; i++) { const P0 = PTS[i % 3], u = (t * .06 * (.5 + h(i * 4.1)) + h(i)) % 1; pb[i * 3] = P0[0] + (h(i * 2.3) - .5) * 10 + u * 14; pb[i * 3 + 1] = P0[1] - 6 + u * 40; pb[i * 3 + 2] = P0[2] + (h(i * 5.7) - .5) * 10 + u * 5; }
+      g.attributes.position.needsUpdate = true; } }; })() : null;
+  if (DEPOIS) S.update = t => { const T = t + 40, v = P.suave(0, 10, t);
+    // a MESMA rua do travelling, devagar e baixo: o bulevar vazio, a torre da esquerda caída e queimando no fim da rua; no fim o olhar desce pro chão, pro corpo arrastado na poça
+    cam([P.lerp(1.2, 1.6, v), P.lerp(2.0, 2.3, v), P.lerp(100, 82, v)], [P.lerp(-2, -1, v), P.lerp(4, 1.2, v), P.lerp(20, 30, v)], 50);
+    DES.forEach(d => d.atualizar(T)); [...POEIRA[0], ...POEIRA[1], ...POEIRA[2]].forEach(o => o.material.opacity *= .25); EXP.atualizar(-99); MIS.atualizar(-99);
+    CEU.position.copy(S.camera.position); FOC.atualizar(T + 20, S.camera); BR.atualizar(T); CINZA.atualizar(T + 20); FOC2.atualizar(T, S.camera, []); FOC3.atualizar(T, S.camera); };   // o FOC3 (fogo da rua, perto) por último: é ele que ilumina os corpos
+  else S.update = t => { const u = P.suave(0, 10, t); 
     // 0–5: geral LENTO da silhueta arrasada; 5–10: travelling baixo pela rua vazia; 10–13: o ursinho no entulho (aproximação mínima);
     // 13–15: sobe e abre — a cidade inteira sem ninguém (Doc §4.4)
     // V5: o geral sobe (na v4 ficava atrás do paredão das torres da frente e não se via rua nem impacto): aéreo lento, ruas e telhados à vista
