@@ -119,3 +119,18 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
   - o logo com a linha de corte, agora feita por máscara pra funcionar sobre qualquer fundo;
   - a faixa da cruz da bandeira dentro de REWORK;
   - o escudo oficial intacto.
+
+## FNEJ — Federação New Era Japan (proposta nova, fora da série)
+
+- **Logo do diretor intacto:** o caracal e o letreiro japonês da Toca do Anão no mesmo lugar. Só tirei o fundo cinza (`fnej_logo_recorte.png`).
+- **Fundo de página de mangá**, diferente do céu da BIFF e do preto do VDF:
+  - papel creme;
+  - linhas de concentração (集中線) saindo do logo;
+  - silhueta do Japão com retícula magenta. O contorno vem do Natural Earth 1:50m, domínio público; ficaram só as ilhas principais.
+- **FNEJ:** gigante na fonte Dela Gothic One (OFL, guardada em `lib/fonts/`), preta, com contorno de papel e sombra dura magenta.
+- **Faixa preta:** "FEDERAÇÃO NEW ERA JAPAN", com NEW ERA em magenta.
+- **Textos em japonês que são PROPOSTA minha:**
+  - 新時代 ("nova era") na vertical, à esquerda;
+  - ゴゴゴ (onomatopeia de tensão, no clima JoJo);
+  - 日本新時代連盟 (Nihon Shin-Jidai Renmei, "Federação Japonesa da Nova Era") no selo de baixo.
+- **Cores:** magenta #E4007F (o do logo), preto #111 e papel #F6F1E7.
