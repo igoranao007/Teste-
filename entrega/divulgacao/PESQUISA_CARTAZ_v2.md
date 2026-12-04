@@ -65,3 +65,28 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
   - Santa Clarissa (a rua com a igreja);
   - Cruz Formosa (o escudo partido).
 - Vertical, 2160×3840.
+
+## BIFF rework (anúncio da federação)
+
+- **Escudo:** o oficial, sem nenhuma alteração (`biff_escudo_oficial.png`).
+- **Logo:** o logo BIFF chanfrado, com a linha cortando as letras, aprovado pelo diretor (`biff_rework_logo.svg`).
+- **Destaque:** REWORK ocupa a largura inteira da imagem, esticado na vertical e cortado na borda de baixo.
+  - Referência: os pôsteres de Paula Scher para o Public Theater, com tipo gigante, cortes e faixas de tipos de madeira.
+- **Cores de tinta de risografia:**
+
+  | Cor | Código |
+  |---|---|
+  | Amarelo | #FFE800 |
+  | Azul | #0078BF |
+  | Vermelho vivo | #F15060 |
+  | Vermelho do logo | #E2231A |
+  | Papel | #F2EEE4 |
+
+  - A faixa vermelha passa por baixo do REWORK em sobreposição (multiply), como duas tintas impressas uma sobre a outra.
+  - Uma textura de grão de papel cobre a imagem toda.
+- **Sem "nova era":** é o nome de outra federação.
+- **Fontes da pesquisa:**
+  - MoMA, *The Public Theater 95-96* (https://www.moma.org/collection/works/8840)
+  - typeroom.eu (https://www.typeroom.eu/war-lust-type-paula-scher-the-public-theater-pentagram)
+  - Cores de risografia do MICA (https://shingraduate.mica.edu/lab/node/153)
+  - Ajax / Smörgåsbord (https://www.itsnicethat.com/articles/smorgasbord-studio-ajax-brand-identity-graphic-design-project-080925)
