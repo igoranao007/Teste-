@@ -106,3 +106,16 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
   - a faixa vermelha com bordas pretas é o braço horizontal da cruz da bandeira, e passa por dentro das letras;
   - a frase na faixa é "BARLOTH ISLAND F.F.", texto tirado do próprio escudo;
   - o escudo oficial, sem alteração, embaixo, como assinatura.
+
+### BIFF rework v3 (fundo próprio, pra não parecer cópia do VDF)
+
+- **Por que mudou:** o fundo preto com vinheta cinza era igual ao do VDF. Agora é um céu em faixas de cor chapada, no espírito dos céus coloridos de Morioh (JoJo parte 4).
+  - Do roxo-noite no topo, passa por violeta, magenta e rosa, até pêssego e amarelo no horizonte.
+  - As faixas são separadas, como céu pintado em animação, e não um degradê liso.
+  - Pontos de retícula de quadrinho na parte de baixo.
+- **Sombra:** REWORK, o logo e a frase ganharam sombra dura em roxo escuro (#24124F), sem desfoque, no estilo de letreiro de mangá.
+- **Mantido da v2:**
+  - o contorno da ilha;
+  - o logo com a linha de corte, agora feita por máscara pra funcionar sobre qualquer fundo;
+  - a faixa da cruz da bandeira dentro de REWORK;
+  - o escudo oficial intacto.
