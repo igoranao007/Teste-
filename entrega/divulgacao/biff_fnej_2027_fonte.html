@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/Tektur-Medium.ttf)}
+@font-face{font-family:MB;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf)}
+@font-face{font-family:DG;src:url(../../lib/fonts/DelaGothicOne-Regular.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#111;position:relative}
+.L,.R{position:absolute;inset:0;overflow:hidden}
+.L{clip-path:polygon(0 0,1060px 0,860px 1080px,0 1080px);background:url(biff_rework_v3_ceu.png) 0 0/1920px 1080px}
+.R{clip-path:polygon(1060px 0,1920px 0,1920px 1080px,860px 1080px);background:#F6F1E7}
+.abs{position:absolute}
+/* BIFF */
+.isl{left:-60px;top:-70px;width:980px;opacity:.55;filter:blur(1px)}
+.wm{left:470px;transform:translateX(-50%);top:300px;height:112px;filter:drop-shadow(5px 5px 0 #24124F)}
+.rw{left:-30px;width:1000px;top:440px;text-align:center;font-family:T;font-size:206px;line-height:1;
+ background:linear-gradient(#EDE4D0 0 40%,#050505 40% 43.2%,#C5000D 43.2% 55.8%,#050505 55.8% 59%,#EDE4D0 59%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(6px 6px 0 #24124F)}
+.tag1{left:-30px;width:1000px;top:530px;text-align:center;font-family:MB;font-size:18px;letter-spacing:.6em;padding-left:.6em;color:#fff;text-shadow:3px 3px 0 #24124F}
+.crest{left:470px;transform:translateX(-50%);top:720px;width:120px}
+/* FNEJ */
+.fl{left:880px;top:-40px;width:1080px;height:1350px}
+.jp{left:1330px;top:70px;width:640px;opacity:.8}
+.logo{left:1200px;top:95px;width:450px}
+.shin{left:1085px;top:80px;writing-mode:vertical-rl;font-family:DG;font-size:92px;line-height:1;color:#E4007F;text-shadow:6px 6px 0 #111}
+.go{writing-mode:vertical-rl;font-family:DG;line-height:1;color:#E4007F;-webkit-text-stroke:3px #111;transform:rotate(-8deg)}
+.fnej{left:1000px;width:860px;top:610px;text-align:center;font-family:DG;font-size:200px;line-height:1;color:#111;
+ text-shadow:-5px -5px 0 #F6F1E7,5px -5px 0 #F6F1E7,-5px 5px 0 #F6F1E7,5px 5px 0 #F6F1E7,0 -6px 0 #F6F1E7,0 6px 0 #F6F1E7,-6px 0 0 #F6F1E7,6px 0 0 #F6F1E7,13px 13px 0 #E4007F}
+.band{left:0;width:1920px;top:868px;height:62px;background:#111}
+.tag2{left:1000px;width:860px;top:883px;text-align:center;font-family:MB;font-size:24px;letter-spacing:.4em;padding-left:.4em;color:#F6F1E7}
+.tag2 b{color:#E4007F}
+/* seam + date */
+.seam{position:absolute;inset:0;pointer-events:none}
+.date{position:absolute;left:880px;transform:translateX(-50%);bottom:46px;background:#111;color:#F6F1E7;font-family:DG;font-size:64px;line-height:1;padding:18px 34px 20px;letter-spacing:.06em;white-space:nowrap;
+ box-shadow:-10px 10px 0 #C5000D,10px 10px 0 #E4007F}
+</style></head><body>
+<div class="L">
+ <img class="abs isl" src="biff_rework_v2_ilha.png">
+ <img class="abs wm" src="biff_rework_v3_logo.svg">
+ <div class="abs rw">REWORK</div>
+ <div class="abs tag1">BARLOTH ISLAND F.F.</div>
+ <img class="abs crest" src="biff_escudo_oficial.png">
+</div>
+<div class="R">
+ <img class="abs jp" src="fnej_japao.png">
+ <img class="abs fl" src="fnej_linhas.png">
+ <img class="abs logo" src="fnej_logo_recorte.png">
+ <div class="abs shin">新時代</div>
+ <div class="abs go" style="right:36px;top:90px;font-size:74px">ゴゴゴ</div>
+ <div class="abs go" style="right:120px;top:420px;font-size:54px">ゴゴ</div>
+ <div class="abs fnej">FNEJ</div>
+ <div class="abs band"></div>
+ <div class="abs tag2">FEDERAÇÃO <b>NEW ERA</b> JAPAN</div>
+</div>
+<svg class="seam" width="1920" height="1080"><line x1="1060" y1="-10" x2="860" y2="1090" stroke="#111" stroke-width="16"/><line x1="1060" y1="-10" x2="860" y2="1090" stroke="#F6F1E7" stroke-width="3"/></svg>
+<div class="date">EM 2027</div>
+</body></html>

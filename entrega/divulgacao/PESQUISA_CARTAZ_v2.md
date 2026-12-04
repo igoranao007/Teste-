@@ -134,3 +134,13 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
   - ゴゴゴ (onomatopeia de tensão, no clima JoJo);
   - 日本新時代連盟 (Nihon Shin-Jidai Renmei, "Federação Japonesa da Nova Era") no selo de baixo.
 - **Cores:** magenta #E4007F (o do logo), preto #111 e papel #F6F1E7.
+
+## BIFF × FNEJ — EM 2027 (imagem única)
+
+- **Formato:** 16:9, 3840×2160.
+- **Divisão:** uma diagonal com linha preta e um filete creme; BIFF rework à esquerda, FNEJ à direita.
+- **Cada lado manteve o próprio mundo:**
+  - BIFF: céu estilo Morioh, contorno da ilha, logo, REWORK com a faixa da cruz e o escudo oficial.
+  - FNEJ: papel de mangá, linhas de concentração, retícula do Japão, o logo intacto, FNEJ e a faixa.
+- **"EM 2027":** selo preto embaixo, em cima da divisão, com sombra vermelha da BIFF de um lado e magenta da FNEJ do outro.
+- **Saiu pra caber:** o selo 日本新時代連盟 (era proposta).
