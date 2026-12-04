@@ -90,3 +90,19 @@ Fonte editável: `cartaz_v2_fonte_A.html` / `cartaz_v2_fonte_B.html`. As imagens
   - typeroom.eu (https://www.typeroom.eu/war-lust-type-paula-scher-the-public-theater-pentagram)
   - Cores de risografia do MICA (https://shingraduate.mica.edu/lab/node/153)
   - Ajax / Smörgåsbord (https://www.itsnicethat.com/articles/smorgasbord-studio-ajax-brand-identity-graphic-design-project-080925)
+
+### BIFF rework v2 (seguindo o modelo do anúncio do rival, VDF Genesis)
+
+- **Mesma estrutura do anúncio do rival:**
+  - fundo preto;
+  - contorno do país esfumaçado e brilhando;
+  - sigla pequena nas cores da bandeira;
+  - palavra gigante no centro;
+  - frase espaçada atravessando o meio da palavra.
+- **Identidade própria da BIFF:**
+  - o contorno é a Ilha de Barloth, tirado do mapa político oficial (`mapa_politico_ilha_de_barloth.png`);
+  - o logo BIFF chanfrado aprovado, com uma letra em cada cor da bandeira: vermelho, branco, caracal e branco;
+  - REWORK na fonte Tektur, que tem cortes chanfrados como o logo;
+  - a faixa vermelha com bordas pretas é o braço horizontal da cruz da bandeira, e passa por dentro das letras;
+  - a frase na faixa é "BARLOTH ISLAND F.F.", texto tirado do próprio escudo;
+  - o escudo oficial, sem alteração, embaixo, como assinatura.
