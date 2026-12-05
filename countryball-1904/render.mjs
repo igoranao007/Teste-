@@ -7,11 +7,18 @@ import fs from 'node:fs'; import path from 'node:path'; import url from 'node:ur
 const DIR = path.dirname(url.fileURLToPath(import.meta.url));
 const TL = JSON.parse(fs.readFileSync(path.join(DIR, 'timeline.json'), 'utf8'));
 const arg = k => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('console', m => console.log('[page]', m.text())); page.on('pageerror', e => console.error('[erro]', e.message));
 await page.addInitScript(tl => { window.TIMELINE = tl; }, TL);
-await page.goto('file://' + path.join(DIR, 'index.html')); await page.evaluate(() => window.pronto);
+// servidor de mentira: o GLTFLoader precisa de http (fetch não funciona em file://)
+const TIPOS = { html: 'text/html', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', ttf: 'font/ttf', glb: 'model/gltf-binary' };
+await page.route('http://cb.local/**', r => {
+  const f = path.join(DIR, decodeURIComponent(new URL(r.request().url()).pathname));
+  if (!f.startsWith(DIR) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+  r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TIPOS[path.extname(f).slice(1)] || 'application/octet-stream' });
+});
+await page.goto('http://cb.local/index.html'); await page.evaluate(() => window.pronto);
 const at = arg('at');
 if (at) {
   fs.mkdirSync(path.join(DIR, 'previews'), { recursive: true });

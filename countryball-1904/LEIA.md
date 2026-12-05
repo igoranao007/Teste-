@@ -16,9 +16,17 @@ O ataque surpresa a Porto Artur (noite de 8 para 9 de fev. de 1904) e Tsushima (
 python3 tools/mapa-verde.py      # fundo (usa ../trailer-biff-japan/material/mapa)
 python3 som.py                   # out/trilha.wav
 node render.mjs                  # out/video-mudo.mp4  (--at=1.5,6.4 → previews/)
+# ~8 min (WebGL por software)
 ffmpeg -i out/video-mudo.mp4 -i out/trilha.wav -c:v libx264 -preset slow -crf 20 -maxrate 7000k -bufsize 10000k \
-  -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart out/countryball-1904.mp4
+  -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart out/countryball-1904-3d.mp4
 ```
+
+## 3D
+As bolas, a coroa e os navios são renderizados em 3D (three.js r147, `lib/`) num WebGL fora da tela (`tres.js`) e colados no canvas 2D.
+Mapa, olhos, falas, explosões e o contorno "desenhado à mão" continuam em 2D, no estilo countryball.
+- `material/3d/coroa.glb`: "Low Poly Crown", de **Tianmaru** (OpenGameArt, **CC-BY 4.0**; o crédito precisa ir na descrição do vídeo), convertida do .blend com o Blender.
+- `material/3d/encouracado.glb` e `torpedeiro.glb`: gerados por `blender -b --factory-startup -P tools/navios.py`. São um pré-dreadnought no estilo do Mikasa e um torpedeiro, porque os navios livres que achei eram modernos ou da Guerra Civil Americana. As cores seguem as pinturas de 1904–05: Japão cinza; Rússia em Porto Artur cinza-oliva; Frota do Báltico com casco preto e chaminés amarelas.
+- `render.mjs` serve os arquivos por http falso (o GLTFLoader não lê `file://`) e liga o WebGL por SwiftShader.
 
 ## Material
 - Bandeiras (Wikimedia Commons, domínio público): `Flag_of_the_Russian_Empire_(black-yellow-white).svg` e `Naval_ensign_of_the_Empire_of_Japan.svg` (a ponta de 16 raios da Marinha, que fez o ataque). Também foi baixada `Flag_of_Japan_(1870–1999).svg`.

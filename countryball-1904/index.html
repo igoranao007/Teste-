@@ -13,20 +13,27 @@
 </head>
 <body>
 <canvas id="c" width="1080" height="1920"></canvas>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="tres.js"></script>
 <script>
 // Countryball 15 s — Império Russo × Império do Japão (Porto Artur, 8–9 fev. 1904 → Tsushima, 27 mai. 1905).
 // Tudo é função de t: window.desenhar(t). Tempos em timeline.json (mesmos do som.py).
 const TL = window.TIMELINE;
 const W = 1080, H = 1920;
-const C = document.getElementById('c'), g = C.getContext('2d');
+const C = document.getElementById('c'), gTela = C.getContext('2d', { willReadFrequently: true });
+let g = gTela;
+// camada das bolas: o filtro da noite vai na camada inteira (filtro + clip direto na tela apagava o quadro no Chrome)
+const CAPA = document.createElement('canvas'); CAPA.width = 1080; CAPA.height = 1920; const gCapa = CAPA.getContext('2d', { willReadFrequently: true });
 const IMG = {};
 const carrega = (k, src) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = () => { console.log('falhou', src); r(); }; i.src = src; });
-window.pronto = Promise.all([
+window.pronto = (async () => { await Promise.all([
   carrega('mapa', 'material/mapa-verde.jpg'),
   carrega('ru', 'material/bandeiras/imperio-russo.svg'),
   carrega('jp', 'material/bandeiras/japao-naval.svg'),
   document.fonts.load('700 60px Fredoka'), document.fonts.load('60px Lilita'), document.fonts.load('60px Mincho', '日露戦争'),
-]);
+]); await R3.iniciar(IMG); })();
 
 // ---------- utilidades ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -88,21 +95,12 @@ function olho(ex, ey, ew, eh, r, tipo, lado) {
   g.restore();
 }
 
-function coroa(r, rot = 0) {   // coroa imperial russa (simplificada): duas semiesferas de prata, arco, espinélio e cruz
-  const c = r * .5, lw = r * .03;
-  g.save(); g.translate(r * .12, -r * .93); g.rotate(.12 + rot);
-  g.lineWidth = lw; g.strokeStyle = '#111';
-  for (const s of [-1, 1]) {
-    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * c * .1, -c * .9, s * c * .6, -c * .95, s * c * .5, 0); g.closePath();
-    const gr = g.createLinearGradient(0, -c, 0, 0); gr.addColorStop(0, '#fbfbff'); gr.addColorStop(1, '#a9acb8'); g.fillStyle = gr; g.fill(); g.stroke();
-    for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(s * c * (.12 + i * .1), -c * (.62 - i * .12) * (1 - i * .05), c * .035, 0, 7); g.fillStyle = '#fff'; g.fill(); }
-  }
-  g.fillStyle = '#e8b21f'; g.beginPath(); g.rect(-c * .55, -c * .02, c * 1.1, c * .2); g.fill(); g.stroke();
-  g.fillStyle = '#c4162a'; g.beginPath(); g.ellipse(0, -c * .98, c * .12, c * .1, 0, 0, 7); g.fill(); g.stroke();
-  g.strokeStyle = '#e8b21f'; g.lineWidth = c * .07; g.beginPath(); g.moveTo(0, -c * 1.08); g.lineTo(0, -c * 1.38); g.moveTo(-c * .1, -c * 1.24); g.lineTo(c * .1, -c * 1.24); g.stroke();
+function coroa(r, rot = 0, giro = 0) {   // modelo 3D pronto (coroa.glb), inclinado em 2D e girando em 3D
+  const cv = R3.coroa(giro), lado = r * R3.coroaLarg * 1.75;
+  g.save(); g.translate(r * .1, -r * .9); g.rotate(.12 + rot);
+  g.drawImage(cv, -lado * R3.coroaAncora[0], -lado * R3.coroaAncora[1], lado, lado);
   g.restore();
 }
-
 function hachimaki(r, t) {   // faixa de testa com hinomaru e pontas ao vento
   const lw = r * .035;
   g.save(); g.lineWidth = lw; g.strokeStyle = '#111';
@@ -140,22 +138,11 @@ function ball(o, t) {
   // sombra no chão
   g.save(); g.globalAlpha = .35 * (o.sombra ?? 1); g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, r * .96 + (o.alt || 0), r * .8, r * .16, 0, 0, 7); g.fill(); g.restore();
   g.translate(0, -(o.alt || 0)); g.rotate(o.rot || 0); g.scale(1 + sq, 1 - sq);
-  g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip();
-  if (o.flag === 'ru') bandeira('ru', -r, -r, 2 * r, 2 * r);
-  else { const fx = -r * 1.32; bandeira('jp', fx, -r * 1.0, 3 * r, 2 * r); }
-  let gr = g.createRadialGradient(-r * .38, -r * .42, r * .05, -r * .3, -r * .35, r * 1.05);
-  gr.addColorStop(0, 'rgba(255,255,255,.32)'); gr.addColorStop(.5, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r);
-  gr = g.createRadialGradient(0, 0, r * .55, 0, 0, r * 1.02); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.32)');
-  g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r);
-  if (o.fuligem) { g.fillStyle = `rgba(25,20,16,${.28 * o.fuligem})`; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc((hash(i) - .5) * 1.5 * r, (hash(i + 9) * .6 + .15) * r, r * (.06 + hash(i + 3) * .07), 0, 7); g.fill(); } }
-  g.restore();
-  if (o.raiva) {   // vermelho de raiva por cima da bandeira
-    g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip();
-    g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(255,${(1 - .82 * o.raiva) * 255 | 0},${(1 - .88 * o.raiva) * 255 | 0},1)`; g.fillRect(-r, -r, 2 * r, 2 * r);
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(230,30,20,${.32 * o.raiva})`; g.fillRect(-r, -r, 2 * r, 2 * r);
-    g.restore();
-  }
+  // esfera 3D (bandeira, luz e verniz) renderizada no WebGL
+  const yaw = (o.olhar ? o.olhar[0] : 0) * .32 + Math.sin(t * 1.3 + (o.flag === 'ru' ? 0 : 2)) * .05, pitch = -(o.olhar ? o.olhar[1] : 0) * .14;
+  const cv = R3.bola(o.flag, { raiva: o.raiva || 0, yaw, pitch }), F = R3.escalaBola;
+  g.drawImage(cv, -r * F, -r * F, 2 * r * F, 2 * r * F);
+  if (o.fuligem) { g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip(); g.fillStyle = `rgba(25,20,16,${.28 * o.fuligem})`; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc((hash(i) - .5) * 1.5 * r, (hash(i + 9) * .6 + .15) * r, r * (.06 + hash(i + 3) * .07), 0, 7); g.fill(); } g.restore(); }
   // contorno "desenhado à mão": treme um pouco a cada 2–3 quadros (line boil)
   const sem = o.boil || 0;
   g.lineWidth = r * .06; g.strokeStyle = '#0b0b0b'; g.lineJoin = 'round'; g.beginPath();
@@ -206,38 +193,20 @@ function ball(o, t) {
       g.closePath(); g.fill(); g.stroke(); g.restore();
     }
   }
-  if (o.coroa) { g.save(); g.translate(o.coroaDx || 0, -(o.coroaPulo || 0)); coroa(r, o.coroaRot || 0); g.restore(); }
+  if (o.coroa) { g.save(); g.translate(o.coroaDx || 0, -(o.coroaPulo || 0)); coroa(r, o.coroaRot || 0, o.coroaGiro || 0); g.restore(); }
   if (o.hachi) hachimaki(r, t);
   if (o.oculos) oculos(r, o.oculos);
   g.restore();
 }
 
 // ---------- navios (pré-dreadnought de perfil, minúsculos sobre o mapa) ----------
-function navio(x, y, s, dir, bandeiraTipo, o = {}) {
-  g.save(); g.translate(x, y); g.rotate(o.incl || 0); g.scale(dir * s, s);
-  const afunda = o.afunda || 0;
-  if (afunda) { g.beginPath(); g.rect(-80, -80, 160, 80 + 4 - afunda * 30); g.clip(); g.translate(0, afunda * 30); }
-  g.lineWidth = 2.2; g.strokeStyle = '#0b0b0b'; g.lineJoin = 'round';
-  // casco
-  g.fillStyle = o.cor || '#4a5258';
-  g.beginPath(); g.moveTo(-34, -4); g.lineTo(36, -4); g.lineTo(30, 6); g.lineTo(-30, 6); g.closePath(); g.fill(); g.stroke();
-  if (!o.torpedeiro) {
-    g.fillStyle = '#5d666d'; g.fillRect(-16, -11, 26, 7); g.strokeRect(-16, -11, 26, 7);
-    g.fillStyle = '#2b2f33';
-    for (const fx of [-8, 0]) { g.fillRect(fx, -20, 5, 10); g.strokeRect(fx, -20, 5, 10); }
-    g.beginPath(); g.moveTo(-26, -4); g.lineTo(-26, -30); g.moveTo(18, -11); g.lineTo(18, -30); g.stroke();
-    g.fillStyle = '#3b4247'; g.fillRect(20, -9, 9, 5); g.strokeRect(20, -9, 9, 5); g.fillRect(-28, -9, 9, 5); g.strokeRect(-28, -9, 9, 5);
-  } else {
-    g.fillStyle = '#2b2f33'; for (const fx of [-10, 2]) { g.fillRect(fx, -12, 4, 8); g.strokeRect(fx, -12, 4, 8); }
-    g.beginPath(); g.moveTo(14, -4); g.lineTo(14, -18); g.stroke();
-  }
-  // bandeira na popa
-  const by = o.torpedeiro ? -18 : -30, bx = -26;
-  g.save(); g.translate(bx, by); g.scale(-1, 1);
-  if (bandeiraTipo === 'jp') bandeira('jp', 0, 0, 15, 10);
-  else { g.fillStyle = '#fff'; g.fillRect(0, 0, 15, 10); g.strokeStyle = '#1f4fa8'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, 0); g.lineTo(15, 10); g.moveTo(15, 0); g.lineTo(0, 10); g.stroke(); }
-  g.lineWidth = 1; g.strokeStyle = '#111'; g.strokeRect(0, 0, 15, 10); g.restore();
-  g.restore();
+function navio(x, y, s, dir, bandeiraTipo, o = {}) {   // modelo 3D (tools/navios.py), comprimento ≈ 78·s px
+  const tipo = o.torpedeiro ? 'torpedeiro' : 'encouracado';
+  const mar = o.mar || (bandeiraTipo === 'jp' ? 'jp' : 'ru');
+  const rumo = o.rumo ?? (dir > 0 ? 0 : Math.PI);
+  const cv = R3.navio(tipo, mar, rumo, { adernar: (o.incl || 0) * 2.2, afunda: o.afunda || 0, t: window._t || 0 });
+  const pxu = 78 * s / 4, w = pxu * R3.navioUnid, h = w * R3.navioPx[1] / R3.navioPx[0];
+  g.drawImage(cv, x - w * .5, y - h * .57, w, h);
 }
 function esteira(x0, y0, x1, y1, a) {
   g.save(); g.globalAlpha = a; g.strokeStyle = 'rgba(235,245,255,.75)'; g.lineWidth = 3; g.lineCap = 'round';
@@ -368,14 +337,13 @@ function desenhar(t) {
     g.restore();
   }
 
-  g.filter = noiteK > 0 ? `brightness(${1 + .25 * noiteK})` : 'none';
   // ----- navios: frota russa no ancoradouro de Porto Artur -----
   const frotaRU = [[770, 1832], [812, 1840], [852, 1830], [792, 1858]];
   if (t < 12.5) {
     frotaRU.forEach(([mx, my], i) => {
       const [x, y] = S(mx, my);
       const atingido = i < 3 && t > TL.impacto + i * .12;
-      navio(x, y, Z * .9, i % 2 ? 1 : -1, 'ru', { incl: atingido ? .12 * (i % 2 ? 1 : -1) * eout(prog(t, TL.impacto, TL.impacto + 1)) : 0 });
+      navio(x, y, Z * .9, i % 2 ? 1 : -1, 'ru', { rumo: i % 2 ? .35 : Math.PI + .2, incl: atingido ? .12 * (i % 2 ? 1 : -1) * eout(prog(t, TL.impacto, TL.impacto + 1)) : 0 });
       if (atingido && t > TL.impacto + 1) {   // fumaça subindo dos navios atingidos
         for (let j = 0; j < 4; j++) { const k = (t * .5 + j / 4 + i * .3) % 1; g.fillStyle = `rgba(45,40,38,${.5 * (1 - k)})`; g.beginPath(); g.arc(x + k * 30 * Z, y - 20 * Z - k * 110 * Z, (8 + k * 22) * Z, 0, 7); g.fill(); }
       }
@@ -389,7 +357,7 @@ function desenhar(t) {
       const [x, y] = S(mx, my);
       const [x0, y0] = S(mx + 90, my + 95);
       esteira(x0, y0, x + 14 * Z, y + 10 * Z, .7 * (k < 1 ? 1 : .3));
-      navio(x, y, Z * .8, -1, 'jp', { torpedeiro: true, cor: '#3a3d40' });
+      navio(x, y, Z * .8, -1, 'jp', { torpedeiro: true, rumo: -2.32 });
       // torpedos
       if (t > TL.torpedo && t < TL.impacto + .05) {
         const kk = prog(t, TL.torpedo, TL.impacto);
@@ -407,7 +375,7 @@ function desenhar(t) {
       const mx = kk < .55 ? lerp(980, 1300, kk / .55) : lerp(1300, 1475, (kk - .55) / .45);
       const my = kk < .55 ? lerp(2980, 2560, kk / .55) : lerp(2560, 2335, (kk - .55) / .45);
       const [x, y] = S(mx - i * 30, my + i * 40);
-      navio(x, y, Z * 1.0, 1, 'ru', {});
+      navio(x, y, Z * 1.0, 1, 'ru', { mar: 'bal', rumo: kk < .55 ? -.92 : -.9 });
     }
     const meses = ['OUT 1904', 'NOV 1904', 'DEZ 1904', 'JAN 1905', 'FEV 1905', 'MAR 1905', 'ABR 1905', 'MAI 1905'];
     const m = meses[Math.min(7, Math.floor(k * 7.999))];
@@ -421,9 +389,9 @@ function desenhar(t) {
     const navs = [[1440, 2300], [1478, 2330], [1510, 2296], [1462, 2268], [1530, 2350]];
     navs.forEach(([mx, my], i) => {
       const [x, y] = S(mx, my); const t0 = TL.tsushima + .1 + i * .18;
-      navio(x, y, Z * .9, 1, 'ru', { afunda: eout(prog(t, t0 + .3, t0 + 1.6)), incl: .5 * eout(prog(t, t0 + .2, t0 + 1.4)) * (i % 2 ? 1 : -1) });
+      navio(x, y, Z * .9, 1, 'ru', { mar: 'bal', rumo: -.75, afunda: eout(prog(t, t0 + .3, t0 + 1.6)), incl: .5 * eout(prog(t, t0 + .2, t0 + 1.4)) * (i % 2 ? 1 : -1) });
     });
-    for (let i = 0; i < 4; i++) { const [x, y] = S(1575 + i * 36, 2450 + i * 20); navio(x, y, Z * .9, -1, 'jp', { cor: '#3d4246' }); }
+    for (let i = 0; i < 4; i++) { const [x, y] = S(1575 + i * 36, 2450 + i * 20); navio(x, y, Z * .9, -1, 'jp', { rumo: Math.PI + .3 }); }
   }
 
   g.filter = 'none';
@@ -448,7 +416,7 @@ function desenhar(t) {
     const k = prog(ta, TL.acorda, TL.acorda + .45), kc = prog(ta, TL.acorda, TL.bonk);
     ru.olhos = 'susto'; ru.olhar = [.5, .4];
     ru.alt = Math.sin(k * Math.PI) * rr * .55; ru.sq = k < 1 ? -.1 * Math.sin(k * Math.PI) : 0;
-    ru.coroaPulo = Math.sin(kc * Math.PI) * rr * 1.5; ru.coroaRot = kc * 12.566;   // a coroa voa…
+    ru.coroaPulo = Math.sin(kc * Math.PI) * rr * 1.5; ru.coroaGiro = kc * 12.566; ru.coroaRot = Math.sin(kc * Math.PI) * .5;   // a coroa voa…
     ru.fuligem = prog(ta, TL.impacto, TL.impacto + .4);
     if (ta >= TL.bonk) { const kb = prog(ta, TL.bonk, TL.bonk + .3); ru.sq = .12 * (1 - kb) * Math.cos(kb * 12); ru.olhos = 'tedio'; ru.olhar = [0, .3]; ru.tonto = 1 - prog(ta, TL.dia - .2, TL.dia + .1); }   // …e cai na cabeça
   }
@@ -470,7 +438,9 @@ function desenhar(t) {
     if (ta >= TL.choro) { ru.olhos = 'triste'; ru.lagrima = prog(ta, TL.choro, TL.choro + .3); ru.olhar = [.3, .7]; ru.sq = Math.sin(ta * 30) * .02; }
   }
   const noiteFiltro = noiteK > 0 ? `brightness(${1 - .32 * noiteK}) saturate(${1 - .2 * noiteK})` : 'none';
-  g.filter = noiteFiltro; ball(ru, ta); ball(jp, ta); g.filter = 'none';
+  if (noiteK > 0) { g = gCapa; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); }
+  ball(ru, ta); ball(jp, ta);
+  if (noiteK > 0) { g = gTela; g.filter = noiteFiltro; g.drawImage(CAPA, 0, 0); g.filter = 'none'; }
   if (t >= TL.noite + .3 && t < TL.acorda) zzz(rx + rr * .7, ry - rr * .7, ta, prog(t, TL.noite + .3, TL.noite + .7));
 
   // ----- explosões (por cima da noite) -----
@@ -508,7 +478,7 @@ function desenhar(t) {
   carimbo('27 MAIO 1905 · TSUSHIMA', L(TL.tsushima + .05, TL.fim));
   nota('(a Rússia arrendava Porto Artur desde 1898)', L(.4, TL.ahe));
   nota('(sim, o Japão atacou ANTES\nde declarar guerra)', L(TL.acorda + .2, TL.cade));
-  nota('(a frota deu meia volta ao mundo:\n7 meses de viagem)', L(TL.viagem + .1, 12.5), 300);
+  nota('(a frota deu meia volta ao mundo:\n7 meses de viagem)', L(TL.viagem + .55, 12.5), 300);
   if (t >= TL.viagem && t < 12.5) {   // "▶▶" de fita avançando
     const a = clamp((t - TL.viagem) * 6) * clamp((12.5 - t) * 6);
     g.save(); g.globalAlpha = a * (Math.floor(t * 4) % 2 ? 1 : .75); g.font = '64px Lilita'; g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 8;
