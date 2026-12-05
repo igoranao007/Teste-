@@ -5,8 +5,9 @@
 | 0 – 4,2 s | logo BIFF (Barloth Island) no vermelho |
 | 4,2 – 6,6 s | o tempo é apagado (estilo King Crimson): congela, negativo magenta, estilhaços com rastro, cosmos, colapso |
 | 6,6 – 12,2 s | 1954 → 1902 com relógio voltando (tique-taque desacelerando) |
-| 12,3 – 17,7 s | mapa com relevo: 1902 (Império Russo ocupa a Manchúria, aliança Anglo-Japonesa) → vira para 8–9 fev 1904 (Porto Artur, Chemulpo, avanço até o Yalu) |
-| 17,7 – 21 s | gravura: Guerra Russo-Japonesa — palitos com as bandeiras imperiais, encouraçados pré-dreadnought (estilo Mikasa × Retvizan) + Kimigayo (1880, domínio público) |
+| 12,3 – 14,9 s | gravura 1902: "1902 · 大日本帝國 × ロシア帝國", os dois impérios frente a frente |
+| 14,9 – 18,3 s | mapa com relevo: 1902 (Império Russo ocupa a Manchúria, aliança Anglo-Japonesa) → vira para 8–9 fev 1904 (Porto Artur, Chemulpo, avanço até o Yalu) |
+| 18,3 – 21 s | gravura 1904: Guerra Russo-Japonesa — palitos com as bandeiras imperiais, encouraçados pré-dreadnought (estilo Mikasa × Retvizan) + Kimigayo (1880, domínio público) |
 | 21 – 26,3 s | POLÍTICA · FUTEBOL · GUERRA · RESENHA (visual FNEJ: mangá, magenta, ゴゴゴ) |
 | 26,3 – 30 s | EM BREVE → logo FNEJ + 2027 |
 

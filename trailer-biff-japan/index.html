@@ -362,7 +362,7 @@ const ARMY = [
   ...Array.from({ length: 10 }, (_, i) => { const R = rng(700 + i); return { side: -1, x0: 1730 + i * 60 + R() * 22, v: 55 + R() * 25, s: .88 + R() * .22, ph: R() * 6, flag: i === 2 || i === 7, fire: R() }; }),
 ];
 function stickSoldier(g, x, y, s, t, so) {
-  const d = so.side, run = d > 0 ? 10 : 6, step = Math.sin(t * run + so.ph);
+  const d = so.side, run = d > 0 ? 10 : 6, step = Math.sin(t * run + so.ph) * (t < TL.battleStart ? .12 : 1);
   const body = d > 0 ? '#22284a' : '#efe9dc', cap = d > 0 ? '#22284a' : '#efe9dc';
   g.save(); g.translate(x, y); g.scale(s * d, s); g.lineCap = 'round'; g.lineJoin = 'round';
   const limb = (pts, w) => { g.lineWidth = w + 5; g.strokeStyle = INK; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); g.lineWidth = w; g.strokeStyle = body; g.stroke(); };
@@ -376,7 +376,7 @@ function stickSoldier(g, x, y, s, t, so) {
   g.fillStyle = cap; g.beginPath(); g.rect(-3, -146, 26, 10); g.fill(); g.stroke(); g.fillRect(16, -138, 12, 3);   // quepe
   if (d > 0) { g.fillStyle = '#c8241c'; g.fillRect(-3, -139, 26, 3); }   // faixa vermelha do quepe japonês
   // disparo
-  const f = (t * .9 + so.fire) % 1; if (f < .05) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,220,130,${1 - f / .05})`; g.beginPath(); g.arc(92, -112, 16, 0, 7); g.fill(); g.restore(); }
+  const f = t < TL.battleStart ? .99 : (t * .9 + so.fire) % 1; if (f < .05) { g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,220,130,${1 - f / .05})`; g.beginPath(); g.arc(92, -112, 16, 0, 7); g.fill(); g.restore(); }
   g.restore();
   if (so.flag) { const tx = x + 4 * s * d, ty = y - 250 * s;   // porta-bandeira: mastro + pano voando pra trás
     g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(x - 6 * s * d, y - 80 * s); g.lineTo(tx, ty); g.stroke();
@@ -424,20 +424,42 @@ function drawWarWorld(t) {
   pos.forEach(({ so, x }) => stickSoldier(g, x, groundY(x) + 10, so.s * 1.4, t, so));
 }
 function sceneWar(t) {
+  const battle = t >= TL.battleStart;
   drawWarWorld(t);
-  const k = inv(TL.battleStart, TL.words[0], t), z = lerp(1.02, 1.14, ss(0, 1, k)), cx = lerp(1180, 1420, ss(0, 1, k)), cy = lerp(700, 735, k), sc = z * (1920 / 1800);
+  let k, z, cx, cy;
+  if (battle) { k = inv(TL.battleStart, TL.words[0], t); z = lerp(1.02, 1.14, ss(0, 1, k)); cx = lerp(1180, 1420, ss(0, 1, k)); cy = lerp(700, 735, k); }
+  else { k = inv(TL.warReveal, TL.mapStart, t); z = lerp(1.0, 1.06, ss(0, 1, k)); cx = lerp(960, 1200, ss(0, 1, k)); cy = lerp(640, 680, k); }
+  const sc = z * (1920 / 1800);
   let shake = 0; TL.cannons.forEach(c => { const d = t - c; if (d > 0 && d < .4) shake += (1 - d / .4) * 9; });
   X.save(); X.translate(CX + (hash(t * 99) - .5) * shake, CY + (hash(t * 77) - .5) * shake); X.scale(sc, sc); X.translate(-cx, -cy); X.drawImage(WAR, 0, 0); X.restore();
   X.save(); X.globalCompositeOperation = 'multiply'; X.fillStyle = 'rgba(236,214,170,.55)'; X.fillRect(0, 0, W, H); X.restore();
   TL.cannons.forEach(c => { const d = t - c; if (d > 0 && d < .18) { X.fillStyle = `rgba(255,235,200,${.28 * (1 - d / .18)})`; X.fillRect(0, 0, W, H); } });
   vignette(.7, '20,10,5'); grain(t, .13); scratches(t, .35);
-  // título: 日露戦争 · Guerra Russo-Japonesa
-  const a = eOut(inv(TL.battleStart + .25, TL.battleStart + .8, t)) * (1 - inv(20.55, 20.9, t));
-  if (a > 0) { const band = X.createLinearGradient(0, 40, 0, 300); band.addColorStop(0, 'rgba(12,6,3,0)'); band.addColorStop(.4, 'rgba(12,6,3,.6)'); band.addColorStop(1, 'rgba(12,6,3,0)');
-    X.save(); X.globalAlpha = a; X.fillStyle = band; X.fillRect(0, 40, W, 260); X.textAlign = 'center'; X.textBaseline = 'middle';
-    X.font = '86px Mincho'; X.fillStyle = '#fff3dc'; X.shadowColor = 'rgba(0,0,0,.8)'; X.shadowBlur = 20; X.fillText('日露戦争', CX, 140);
-    X.font = '600 38px Oswald'; X.letterSpacing = '12px'; X.fillStyle = '#f0c987'; X.fillText('GUERRA RUSSO-JAPONESA  ·  1904–1905', CX, 220); X.restore(); }
-  const fl = 1 - inv(TL.battleStart, TL.battleStart + .25, t); if (fl > 0) { X.fillStyle = `rgba(255,245,230,${fl})`; X.fillRect(0, 0, W, H); }
+  if (battle) {   // 1904: 日露戦争
+    const a = eOut(inv(TL.battleStart + .2, TL.battleStart + .6, t)) * (1 - inv(20.55, 20.9, t));
+    if (a > 0) { const band = X.createLinearGradient(0, 40, 0, 300); band.addColorStop(0, 'rgba(12,6,3,0)'); band.addColorStop(.4, 'rgba(12,6,3,.6)'); band.addColorStop(1, 'rgba(12,6,3,0)');
+      X.save(); X.globalAlpha = a; X.fillStyle = band; X.fillRect(0, 40, W, 260); X.textAlign = 'center'; X.textBaseline = 'middle';
+      X.font = '86px Mincho'; X.fillStyle = '#fff3dc'; X.shadowColor = 'rgba(0,0,0,.8)'; X.shadowBlur = 20; X.fillText('日露戦争', CX, 140);
+      X.font = '600 38px Oswald'; X.letterSpacing = '12px'; X.fillStyle = '#f0c987'; X.fillText('GUERRA RUSSO-JAPONESA  ·  1904–1905', CX, 220); X.restore(); }
+    const fl = 1 - inv(TL.battleStart, TL.battleStart + .25, t); if (fl > 0) { X.fillStyle = `rgba(255,245,230,${fl})`; X.fillRect(0, 0, W, H); }
+    return;
+  }
+  // 1902: a gravura aparece queimando do centro e o título entra
+  const rv = inv(TL.warReveal, TL.musicStart + .2, t);
+  if (rv < 1) { const r = lerp(0, 1500, eIn(rv)); const g = X.createRadialGradient(CX, CY, r * .6, CX, CY, r + 1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(14,9,5,1)');
+    X.fillStyle = g; X.fillRect(0, 0, W, H); }
+  const ty = inv(TL.musicStart, TL.musicStart + 1.0, t);
+  { const band = X.createLinearGradient(0, 120, 0, 640); band.addColorStop(0, 'rgba(12,6,3,0)'); band.addColorStop(.35, 'rgba(12,6,3,.55)'); band.addColorStop(.75, 'rgba(12,6,3,.55)'); band.addColorStop(1, 'rgba(12,6,3,0)');
+    X.save(); X.globalAlpha = eOut(ty); X.fillStyle = band; X.fillRect(0, 120, W, 520); X.restore(); }
+  X.save(); X.textAlign = 'center'; X.textBaseline = 'middle';
+  const fs = lerp(330, 190, eOut(ty)), yy = lerp(CY + 20, 300, eOut(ty));
+  X.font = `800 ${fs}px Cinzel`; X.fillStyle = '#f3d79c'; X.shadowColor = 'rgba(0,0,0,.85)'; X.shadowBlur = 30; X.fillText('1902', CX, yy);
+  const sub = inv(TL.musicStart + .6, TL.musicStart + 1.4, t);
+  if (sub > 0) { X.globalAlpha = eOut(sub);
+    X.font = '72px Mincho'; X.fillStyle = '#fff3dc'; X.fillText('大日本帝國　×　ロシア帝國', CX, 450 + (1 - eOut(sub)) * 20);
+    X.font = '600 40px Oswald'; X.fillStyle = '#f0c987'; X.letterSpacing = '12px'; X.fillText('IMPÉRIO DO JAPÃO  ×  IMPÉRIO RUSSO', CX, 535); X.letterSpacing = '0px'; }
+  X.restore();
+  if (t < TL.warReveal + .35) { X.fillStyle = `rgba(255,236,200,${.6 * (1 - inv(TL.cdEnd, TL.warReveal + .35, t))})`; X.fillRect(0, 0, W, H); }
 }
 
 // ---------- CENA D1: mapa — 1902 (tensão) → 1904 (a guerra começa) ----------
@@ -518,8 +540,8 @@ function pin(sx, sy, retrato, cor, nome, sub, k) {   // alfinete com retrato (es
   X.restore();
 }
 function dateBox(t) {   // caixa de data (年 月 日), vira de 1902 para 1904
-  const A = ['1902', 'Abril', '8', 'Meiji 35'], B = ['1904', 'Fevereiro', '8', 'Meiji 37'];
-  const f = inv(TL.mapFlip - .15, TL.mapFlip + .15, t), v = f < .5 ? A : B, sy = Math.abs(Math.cos(f * Math.PI)), a = eOut(inv(12.95, 13.25, t));
+  const A = ['1902', 'Abril', '8', 'Meiji 35'], B = ['1904', 'Fevereiro', '8', 'Meiji 37'], m0 = TL.mapStart;
+  const f = inv(TL.mapFlip - .15, TL.mapFlip + .15, t), v = f < .5 ? A : B, sy = Math.abs(Math.cos(f * Math.PI)), a = eOut(inv(m0 + .3, m0 + .5, t));
   if (a <= 0) return; X.save(); X.globalAlpha = a; X.translate(40 + 70, 30 + 175); X.scale(1, Math.max(.02, sy)); X.translate(-70, -175);
   X.fillStyle = '#8b1a14'; X.fillRect(0, 0, 140, 350); X.strokeStyle = '#d9b46c'; X.lineWidth = 3; X.strokeRect(4, 4, 132, 342);
   X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillStyle = '#f4e8cc';
@@ -534,12 +556,12 @@ function caption(t, txt, t0, t1) {
   X.fillStyle = '#f4e8cc'; X.fillText(txt, CX, 75 - (1 - a) * 8); X.restore();
 }
 function sceneMap(t) {
-  const T = terrColors(), flip = TL.mapFlip;
+  const T = terrColors(), flip = TL.mapFlip, m0 = TL.mapStart;
   // câmera: visão geral (1902) → aproxima no Mar Amarelo e na Coreia (1904)
   const cA = [[129.3, 41.4], [128.6, 40.6]], cB = [[125.2, 37.6], [124.8, 38.1]];
   let cam, z;
-  if (t < flip) { const k = ss(TL.warReveal, flip, t); cam = [lerp(cA[0][0], cA[1][0], k), lerp(cA[0][1], cA[1][1], k)]; z = lerp(.62, .66, k); }
-  else { const k1 = ss(flip, flip + 1.0, t), k2 = inv(flip + 1.0, TL.battleStart, t);
+  if (t < flip) { const k = ss(m0, flip, t); cam = [lerp(cA[0][0], cA[1][0], k), lerp(cA[0][1], cA[1][1], k)]; z = lerp(.62, .66, k); }
+  else { const k1 = ss(flip, flip + .7, t), k2 = inv(flip + .7, TL.battleStart, t);
     cam = [lerp(cA[1][0], lerp(cB[0][0], cB[1][0], k2), k1), lerp(cA[1][1], lerp(cB[0][1], cB[1][1], k2), k1)]; z = lerp(.66, lerp(1.0, 1.1, k2), k1); }
   const [mx, my] = mapaXY(...cam);
   let shake = 0; [TL.boomPortoArtur, TL.boomChemulpo].forEach(b => { const d = t - b; if (d > 0 && d < .35) shake += (1 - d / .35) * 10; });
@@ -547,44 +569,44 @@ function sceneMap(t) {
   X.fillStyle = '#1b1916'; X.fillRect(-500, -500, 4200, 3900);
   X.drawImage(RELEVO, 0, 0);
   const lay = (k, a, op = 'multiply') => { if (a <= 0) return; const o = MP.terr[k] || [0, 0]; X.save(); X.globalCompositeOperation = op; X.globalAlpha = a; X.drawImage(T[k], o[0], o[1]); X.restore(); };
-  lay('japao', .9 * eOut(inv(13.0, 13.5, t)));
-  lay('russia', .85 * eOut(inv(13.2, 13.7, t)));
-  lay('kwantung', .9 * eOut(inv(13.6, 14.0, t)));
+  lay('japao', .9 * eOut(inv(m0, m0 + .4, t)));
+  lay('russia', .85 * eOut(inv(m0 + .1, m0 + .5, t)));
+  lay('kwantung', .9 * eOut(inv(m0 + .3, m0 + .6, t)));
   // ocupação da Manchúria: espalha a partir de Harbin
-  { const a = eOut(inv(13.5, 14.3, t)); if (a > 0) { const [hx, hy] = mapaXY(...L.harbin); X.save(); X.beginPath(); X.arc(hx, hy, 60 + 1500 * a, 0, 7); X.clip(); lay('manchuria', .85); X.restore(); } }
+  { const a = eOut(inv(m0 + .25, m0 + .9, t)); if (a > 0) { const [hx, hy] = mapaXY(...L.harbin); X.save(); X.beginPath(); X.arc(hx, hy, 60 + 1500 * a, 0, 7); X.clip(); lay('manchuria', .85); X.restore(); } }
   // 1904: o Japão ocupa a Coreia (de sul para norte, acompanhando a seta do exército)
-  { const k = inv(16.35, 17.35, t); if (k > 0) { const o = MP.terr.coreia || [0, 0], im = T.coreia, yTop = o[1] + im.height * (1 - eOut(k));
+  { const k = inv(flip + .4, TL.yalu, t); if (k > 0) { const o = MP.terr.coreia || [0, 0], im = T.coreia, yTop = o[1] + im.height * (1 - eOut(k));
     X.save(); X.beginPath(); X.rect(o[0], yTop, im.width, im.height); X.clip(); lay('coreia', .85); X.restore(); } }
   X.drawImage(FRONT, 0, 0);
   // ferrovia russa (Transmanchuriana / ramal sul até Porto Artur)
-  { const k = inv(13.7, 14.6, t); if (k > 0) ROTAS.ferro.forEach(p => { const n = Math.max(2, Math.floor(p.length * k)); X.save(); X.lineCap = 'round';
+  { const k = inv(m0 + .4, m0 + 1.1, t); if (k > 0) ROTAS.ferro.forEach(p => { const n = Math.max(2, Math.floor(p.length * k)); X.save(); X.lineCap = 'round';
       X.setLineDash([]); X.lineWidth = 9; X.strokeStyle = 'rgba(20,14,10,.8)'; X.beginPath(); p.slice(0, n).forEach((q, i) => i ? X.lineTo(...q) : X.moveTo(...q)); X.stroke();
       X.setLineDash([14, 10]); X.lineWidth = 5; X.strokeStyle = '#efe2c4'; X.stroke(); X.restore(); }); }
   // nomes
-  const la = eOut(inv(13.1, 13.7, t));
+  const la = eOut(inv(m0 + .05, m0 + .45, t));
   mapLabel(X, 'Império Russo', 134.2, 48.2, 96, -6, 'ink', la);
   mapLabel(X, 'Manchúria', 125.4, 44.6, 92, -10, 'ink', la);
-  mapLabel(X, 'ocupada pelo Império Russo desde 1900', 125.6, 43.5, 44, -10, 'ink', eOut(inv(13.9, 14.3, t)));
+  mapLabel(X, 'ocupada pelo Império Russo desde 1900', 125.6, 43.5, 44, -10, 'ink', eOut(inv(m0 + .6, m0 + .9, t)));
   mapLabel(X, 'Império Coreano', 127.7, 38.4, 62, -64, 'ink', la);
   mapLabel(X, 'Império do Japão', 137.4, 37.4, 72, -38, 'ink', la);
   mapLabel(X, 'Império Qing', 117.2, 37.4, 70, -8, 'ink', la);
   mapLabel(X, 'Mar Amarelo', 123.5, 35.6, 54, 0, 'sea', la);
   mapLabel(X, 'Mar do Japão', 134.6, 40.4, 58, 0, 'sea', la);
-  const ca = eOut(inv(13.4, 13.9, t));
+  const ca = eOut(inv(m0 + .2, m0 + .6, t));
   cityDot(X, ...L.pa, 'Porto Artur', ca, -16, -14); cityDot(X, ...L.vlad, 'Vladivostok', ca); cityDot(X, ...L.mukden, 'Mukden', ca); cityDot(X, ...L.harbin, 'Harbin', ca);
   cityDot(X, ...L.seul, 'Seul', ca, 18, -4); cityDot(X, ...L.tok, 'Tóquio', ca); cityDot(X, ...L.sasebo, 'Sasebo', ca, 18, 16); cityDot(X, ...L.pequim, 'Pequim', ca);
-  cityDot(X, ...L.ch, 'Chemulpo', eOut(inv(flip + .3, flip + .7, t)), -16, 14, 40);
+  cityDot(X, ...L.ch, 'Chemulpo', eOut(inv(flip + .2, flip + .5, t)), -16, 14, 40);
   // 1904: frota russa em Porto Artur, ataques japoneses e o avanço até o Yalu
   if (t > flip - .2) {
     const [px, py] = mapaXY(...L.pa);
     for (let i = 0; i < 4; i++) { const sx = px + 26 + i * 22, sy = py + 34 + (i % 2) * 14, hit = t > TL.boomPortoArtur && i === 1;
       X.save(); X.translate(sx, sy); X.fillStyle = hit ? '#5b2a1a' : COR.ru; X.strokeStyle = '#120c08'; X.lineWidth = 2.5;
       X.beginPath(); X.moveTo(-16, -4); X.lineTo(16, -4); X.lineTo(11, 5); X.lineTo(-13, 5); X.closePath(); X.fill(); X.stroke(); X.fillRect(-5, -10, 9, 6); X.restore(); }
-    arrow(X, ROTAS.pa, eOut(inv(flip + .15, TL.boomPortoArtur, t)), '#c4281f', 13, true);
-    arrow(X, ROTAS.ch, eOut(inv(flip + .55, TL.boomChemulpo, t)), '#c4281f', 13, true);
+    arrow(X, ROTAS.pa, eOut(inv(flip + .05, TL.boomPortoArtur, t)), '#c4281f', 13, true);
+    arrow(X, ROTAS.ch, eOut(inv(flip + .3, TL.boomChemulpo, t)), '#c4281f', 13, true);
     burst(X, px + 50, py + 40, t - TL.boomPortoArtur, 1);
     const [cx2, cy2] = mapaXY(...L.ch); burst(X, cx2 - 10, cy2 + 6, t - TL.boomChemulpo, .8);
-    arrow(X, ROTAS.exer, eOut(inv(16.5, TL.yalu, t)), '#b3261e', 24, false);
+    arrow(X, ROTAS.exer, eOut(inv(flip + .5, TL.yalu, t)), '#b3261e', 24, false);
     // Rio Yalu: espadas cruzadas
     const ya = eOutBack(inv(TL.yalu, TL.yalu + .3, t));
     if (ya > 0) { const [ux, uy] = mapaXY(...L.uiju); X.save(); X.translate(ux + 10, uy - 40); X.scale(ya, ya); X.lineCap = 'round';
@@ -601,19 +623,19 @@ function sceneMap(t) {
   const toScreen = (lon, lat) => { const [x, y] = mapaXY(lon, lat); return [CX + (x - mx) * z, CY + (y - my) * z]; };
   const pa = 1 - inv(flip - .3, flip, t);
   if (pa > 0) { X.save(); X.globalAlpha = pa;
-    pin(...toScreen(139.3, 35.9), RET.meiji, COR.jp, 'Imperador Meiji', 'Império do Japão', inv(13.45, 13.85, t));
-    pin(...toScreen(133.0, 44.0), RET.nicolau, COR.ru, 'Czar Nicolau II', 'Império Russo', inv(13.65, 14.05, t));
+    pin(...toScreen(139.3, 35.9), RET.meiji, COR.jp, 'Imperador Meiji', 'Império do Japão', inv(m0 + .35, m0 + .7, t));
+    pin(...toScreen(133.0, 44.0), RET.nicolau, COR.ru, 'Czar Nicolau II', 'Império Russo', inv(m0 + .5, m0 + .85, t));
     X.restore(); }
   dateBox(t);
-  caption(t, '1902  ·  O Império Russo ocupa a Manchúria  ·  Aliança Anglo-Japonesa', 13.6, flip - .05);
+  caption(t, '1902  ·  O Império Russo ocupa a Manchúria  ·  Aliança Anglo-Japonesa', m0 + .3, flip - .05);
   caption(t, '8–9 fev. 1904  ·  Japão ataca Porto Artur e Chemulpo: começa a guerra', flip + .3, TL.battleStart - .05);
   vignette(.55, '10,6,3'); grain(t, .07);
-  // entrada: o "1902" grande voa para a caixa de data
-  const e = inv(TL.warReveal, 13.15, t);
-  if (e < 1) { X.fillStyle = `rgba(14,9,5,${1 - ss(.15, .85, e)})`; X.fillRect(0, 0, W, H);
-    const k = eOut(inv(.25, 1, e)); X.save(); X.globalAlpha = 1 - inv(.8, 1, e); X.textAlign = 'center'; X.textBaseline = 'middle';
-    X.translate(lerp(CX, 110, k), lerp(CY + 20, 98, k)); X.scale(lerp(1, .12, k), lerp(1, .12, k)); X.font = '800 330px Cinzel'; X.fillStyle = '#f3d79c'; X.fillText('1902', 0, 0); X.restore(); }
-  if (t < TL.warReveal + .3) { X.fillStyle = `rgba(255,236,200,${.5 * (1 - inv(TL.cdEnd, TL.warReveal + .3, t))})`; X.fillRect(0, 0, W, H); }
+  // entrada: o "1902" do título voa para a caixa de data
+  const e = inv(m0, m0 + .55, t);
+  if (e < 1) { X.fillStyle = `rgba(14,9,5,${.85 * (1 - ss(0, .7, e))})`; X.fillRect(0, 0, W, H);
+    const k = eOut(e); X.save(); X.globalAlpha = 1 - inv(.85, 1, e); X.textAlign = 'center'; X.textBaseline = 'middle';
+    X.translate(lerp(CX, 110, k), lerp(300, 98, k)); X.scale(lerp(1, .2, k), lerp(1, .2, k)); X.font = '800 190px Cinzel'; X.fillStyle = '#f3d79c';
+    X.shadowColor = 'rgba(0,0,0,.85)'; X.shadowBlur = 30; X.fillText('1902', 0, 0); X.restore(); }
   const fo = inv(TL.battleStart - .12, TL.battleStart, t); if (fo > 0) { X.fillStyle = `rgba(255,245,230,${fo})`; X.fillRect(0, 0, W, H); }
 }
 
@@ -736,6 +758,7 @@ window.desenhar = function (t) {
   if (t < TL.kcStart) sceneLogo(t);
   else if (t < TL.kcEnd) sceneKC(t);
   else if (t < TL.warReveal) sceneCountdown(t);
+  else if (t < TL.mapStart) sceneWar(t);
   else if (t < TL.battleStart) sceneMap(t);
   else if (t < TL.words[0]) sceneWar(t);
   else if (t < TL.breve) sceneWords(t);

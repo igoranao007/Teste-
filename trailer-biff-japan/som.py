@@ -225,7 +225,7 @@ put('sfx', c1, estouro(3.0, 36, .1), .9)
 put('sfx', c1, taiko(3.0, 58, 36, 2.5), .7)
 
 # ============ 12.3 – 21: guerra ao fundo ============
-w0, w1 = TL['battleStart'] - .8, TL['words'][0] + .6
+w0, w1 = TL['warReveal'], TL['words'][0] + .6
 d = w1 - w0
 rumor = filt(noise(d), 'low', 140) * 1.6 + filt(noise(d), 'band', [300, 900]) * .15
 rumor *= np.minimum(1, t_(d) / 1.0) * np.minimum(1, (d - t_(d)) / .6)
@@ -242,6 +242,8 @@ for k in range(3):   # salvas (vários fuzis juntos)
     for j in range(7):
         put('amb', tk + rr.uniform(0, .07), filt(noise(.3), 'band', [600, 3500]) * expdec(.3, .02), .2, pan=rr.uniform(-.6, .6))
 
+put('sfx', TL['mapStart'] - .25, whoosh(.35, 400, 6000, .6) * np.hanning(int(.35 * SR)) * .35)   # corte pro mapa
+
 # mapa: virada da data (1902 → 1904), ataques a Porto Artur e Chemulpo, choque no Yalu
 fl = TL['mapFlip']
 put('sfx', fl - .2, whoosh(.3, 800, 5000, .6) * np.hanning(int(.3 * SR)) * .3)
@@ -251,7 +253,7 @@ for tb_, pn in ((TL['boomPortoArtur'], -.4), (TL['boomChemulpo'], .3)):
     put('sfx', tb_ - .5, reverso(whoosh(.5, 300, 3000, .7) * expdec(.5, .2)) * .3, pan=pn)
     put('sfx', tb_, estouro(2.6, 40, .1), .85, pan=pn)
 for k in range(8):   # tambor de marcha enquanto o exército sobe a Coreia
-    put('sfx', 16.5 + k * 30 / TL['bpm'], taiko(.35, 180, 140, .25), .12 + .02 * k)
+    put('sfx', TL['mapFlip'] + .55 + k * 30 / TL['bpm'], taiko(.35, 180, 140, .25), .12 + .02 * k)
 ya = TL['yalu']
 put('sfx', ya, sino(420, 1.2) * expdec(1.2, .25), .3, pan=.2)
 put('sfx', ya + .04, sino(560, 1.0) * expdec(1.0, .2), .25, pan=-.2)
