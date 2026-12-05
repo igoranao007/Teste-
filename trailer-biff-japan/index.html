@@ -1,0 +1,524 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>BIFF New Era Japan — trailer</title>
+<style>
+@font-face { font-family: Anton; src: url(fonts/Anton.ttf); }
+@font-face { font-family: Oswald; src: url(fonts/Oswald.ttf); font-weight: 600; }
+@font-face { font-family: Cinzel; src: url(fonts/Cinzel-wght.ttf); font-weight: 400 900; }
+@font-face { font-family: Mincho; src: url(fonts/ShipporiSub.ttf); }
+@font-face { font-family: Dela; src: url(fonts/DelaSub.ttf); }
+@font-face { font-family: 'Archivo Black'; src: url(fonts/ArchivoBlack.ttf); }
+@font-face { font-family: 'Space Mono'; src: url(fonts/SpaceMono.ttf); font-weight: 700; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+canvas { display: block; }
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Trailer BIFF — NEW ERA: JAPAN. Tudo é função de t (segundos). render.mjs chama window.desenhar(t).
+const W = 1920, H = 1080, CX = W / 2, CY = H / 2;
+const TL = window.TIMELINE || { dur: 30, fps: 30, logoLand: .6, kcStart: 4.2, kcCollapse: 5.75, kcEnd: 6.6, cdStart: 6.9, cdEnd: 12.2, ticks: 52, yearFrom: 1954,
+  warReveal: 12.3, musicStart: 13, bpm: 90, cannons: [13, 14.45, 15.667, 16.85, 18.333, 19.25, 20.15], words: [21, 22.3333, 23.6667, 25], breve: 26.3333, slam: 27.6667, fadeOut: 29.3 };
+const cv = document.getElementById('c'); let X = cv.getContext('2d');
+const CRIMSON = '#b0001e', CRIMSON_D = '#4a0010', PAPER = '#efe2c4', INK = '#1a1410', VERM = '#c9361f', INDIGO = '#1d3557';
+
+// ---------- utilidades ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const inv = (a, b, x) => clamp((x - a) / (b - a));
+const ss = (a, b, x) => { const k = inv(a, b, x); return k * k * (3 - 2 * k); };
+const eOut = k => 1 - Math.pow(1 - clamp(k), 3);
+const eIn = k => Math.pow(clamp(k), 3);
+const eOutBack = k => { k = clamp(k); const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// tique-taque: 52 tiques entre cdStart e cdEnd, cada vez mais espaçados (mesma fórmula do tools/som.py)
+const tickTime = k => TL.cdStart + (TL.cdEnd - TL.cdStart) * (0.2 * (k / TL.ticks) + 0.8 * Math.pow(k / TL.ticks, 4));
+const TICKS = Array.from({ length: TL.ticks }, (_, i) => tickTime(i + 1));
+const beat = 60 / TL.bpm;
+
+// ---------- grão de filme ----------
+const GRAIN = [0, 1, 2, 3].map(i => { const c = canvas(512, 512), g = c.getContext('2d'), d = g.createImageData(512, 512), R = rng(99 + i);
+  for (let p = 0; p < d.data.length; p += 4) { const v = R() * 255; d.data[p] = d.data[p + 1] = d.data[p + 2] = v; d.data[p + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+function grain(t, a = .08, mode = 'overlay') {
+  const f = Math.floor(t * 30), c = GRAIN[f % 4], ox = Math.floor(hash(f) * 512), oy = Math.floor(hash(f + 7) * 512);
+  X.save(); X.globalAlpha = a; X.globalCompositeOperation = mode;
+  for (let x = -ox; x < W; x += 512) for (let y = -oy; y < H; y += 512) X.drawImage(c, x, y);
+  X.restore();
+}
+function vignette(a = .6, col = '0,0,0') {
+  const g = X.createRadialGradient(CX, CY, H * .35, CX, CY, H * 1.05);
+  g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`);
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+}
+function scratches(t, a = .25) {   // riscos de película antiga
+  const f = Math.floor(t * 30), R = rng(f * 13 + 5); X.save(); X.globalAlpha = a; X.strokeStyle = '#fff6dd';
+  for (let i = 0; i < 3; i++) { if (R() < .45) continue; const x = R() * W; X.lineWidth = .6 + R() * 1.6; X.beginPath(); X.moveTo(x, 0); X.lineTo(x + (R() - .5) * 30, H); X.stroke(); }
+  for (let i = 0; i < 6; i++) { if (R() < .5) continue; X.fillStyle = R() < .5 ? '#000' : '#fff6dd'; X.beginPath(); X.arc(R() * W, R() * H, 1 + R() * 3, 0, 7); X.fill(); }
+  X.restore();
+}
+
+// ---------- logo BIFF (brasão Barloth Island + BIFF) ----------
+function emblem(g, cx, cy, s, fg = '#fff', bg = CRIMSON) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = fg;
+  // braço vertical (alarga um pouco na base)
+  g.beginPath(); g.moveTo(-13, -150); g.lineTo(13, -150); g.lineTo(13, 190); g.lineTo(22, 212); g.lineTo(-22, 212); g.lineTo(-13, 190); g.closePath(); g.fill();
+  // braço horizontal com pontas alargadas
+  g.beginPath(); g.moveTo(-150, -13); g.lineTo(150, -13); g.lineTo(168, -22); g.lineTo(168, 22); g.lineTo(150, 13); g.lineTo(-150, 13); g.lineTo(-168, 22); g.lineTo(-168, -22); g.closePath(); g.fill();
+  // anel celta
+  g.beginPath(); g.arc(0, 0, 120, 0, Math.PI * 2); g.arc(0, 0, 98, 0, Math.PI * 2, true); g.fill();
+  // fita BARLOTH ISLAND
+  g.beginPath(); g.moveTo(-142, -24); g.lineTo(142, -24); g.lineTo(132, 0); g.lineTo(142, 24); g.lineTo(-142, 24); g.lineTo(-132, 0); g.closePath(); g.fill();
+  g.fillStyle = bg; g.font = '700 31px Cinzel'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BARLOTH ISLAND', 0, 2);
+  // F.F.
+  g.fillStyle = fg; g.font = '700 34px Cinzel'; g.fillText('F.', -42, 60); g.fillText('F.', 42, 60);
+  // escudo com o B no topo
+  g.beginPath(); g.moveTo(-30, -186); g.lineTo(30, -186); g.lineTo(30, -150); g.quadraticCurveTo(30, -118, 0, -104); g.quadraticCurveTo(-30, -118, -30, -150); g.closePath();
+  g.fill(); g.fillStyle = bg;
+  g.beginPath(); g.moveTo(-23, -180); g.lineTo(23, -180); g.lineTo(23, -150); g.quadraticCurveTo(23, -124, 0, -112); g.quadraticCurveTo(-23, -124, -23, -150); g.closePath(); g.fill();
+  g.fillStyle = fg; g.font = '900 40px Cinzel'; g.fillText('B', 0, -146);
+  g.restore();
+}
+function biffLogo(g, cx, cy, s, fg = '#fff', bg = CRIMSON, spacing = 22) {
+  // brasão à esquerda, BIFF à direita; (cx,cy) = centro do conjunto
+  g.save(); g.font = '300px Anton'; g.textBaseline = 'middle';
+  const letters = 'BIFF'.split(''), wl = letters.map(l => g.measureText(l).width), tw = wl.reduce((a, b) => a + b, 0) + spacing * 3;
+  const ew = 336, gap = 50, total = (ew + gap + tw) * s, x0 = cx - total / 2;
+  emblem(g, x0 + ew / 2 * s, cy, s * .98, fg, bg);
+  g.fillStyle = fg; let x = x0 + (ew + gap) * s;
+  g.translate(0, cy); g.scale(s, s); x /= s;
+  letters.forEach((l, i) => { g.fillText(l, x, 14); x += wl[i] + spacing; });
+  g.restore();
+  return { x0, total };
+}
+
+// ---------- CENA A: logo ----------
+const DUST = Array.from({ length: 70 }, (_, i) => { const R = rng(i + 1); return { x: R() * W, y: R() * H, r: 1 + R() * 5, v: 8 + R() * 25, a: .05 + R() * .25, ph: R() * 6 }; });
+function crimsonBg(t, k = 1) {
+  const g = X.createRadialGradient(CX, CY * .9, 50, CX, CY, W * .7);
+  g.addColorStop(0, '#d0142e'); g.addColorStop(.55, '#9a0019'); g.addColorStop(1, '#3e000c');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // linhas diagonais finas (textura do material de referência)
+  X.save(); X.globalAlpha = .06 * k; X.strokeStyle = '#000'; X.lineWidth = 2;
+  for (let x = -H; x < W; x += 14) { X.beginPath(); X.moveTo(x, 0); X.lineTo(x + H, H); X.stroke(); }
+  X.restore();
+  // poeira/bokeh
+  X.save();
+  for (const d of DUST) { const y = (d.y - t * d.v) % H, yy = y < 0 ? y + H : y; X.globalAlpha = d.a * k * (.6 + .4 * Math.sin(t * 2 + d.ph));
+    X.fillStyle = '#ffb3a8'; X.beginPath(); X.arc(d.x + Math.sin(t * .7 + d.ph) * 20, yy, d.r, 0, 7); X.fill(); }
+  X.restore();
+}
+function sceneLogo(t) {
+  crimsonBg(t);
+  const k = eOut(inv(0, TL.logoLand + .3, t)), s = lerp(1.14, 1, k) + t * .006;
+  X.save(); X.globalAlpha = clamp(t / .5);
+  X.shadowColor = 'rgba(40,0,6,.55)'; X.shadowBlur = 40; X.shadowOffsetY = 10;
+  const L = biffLogo(X, CX, CY, s * 1.06);
+  X.restore();
+  // brilho que atravessa o logo
+  const sw = inv(1.5, 2.6, t);
+  if (sw > 0 && sw < 1) {
+    const off = canvas(W, H), o = off.getContext('2d');
+    biffLogo(o, CX, CY, s * 1.06);
+    o.globalCompositeOperation = 'source-in';
+    const xx = lerp(L.x0 - 300, L.x0 + L.total + 300, sw), gr = o.createLinearGradient(xx - 160, 0, xx + 160, 0);
+    gr.addColorStop(0, 'rgba(255,240,220,0)'); gr.addColorStop(.5, 'rgba(255,240,220,1)'); gr.addColorStop(1, 'rgba(255,240,220,0)');
+    o.fillStyle = gr; o.fillRect(0, 0, W, H);
+    X.save(); X.globalCompositeOperation = 'lighter'; X.globalAlpha = .55; X.drawImage(off, 0, 0); X.restore();
+  }
+  // flash de entrada
+  const fl = 1 - inv(TL.logoLand, TL.logoLand + .5, t);
+  if (t > TL.logoLand && fl > 0) { X.fillStyle = `rgba(255,220,210,${fl * .35})`; X.fillRect(0, 0, W, H); }
+  vignette(.55);
+  if (t < .35) { X.fillStyle = `rgba(0,0,0,${1 - t / .35})`; X.fillRect(0, 0, W, H); }
+}
+
+// ---------- CENA B: apagão do tempo (efeito "carmesim") ----------
+let FROZEN = null;
+function frozenFrame() { if (FROZEN) return FROZEN; FROZEN = canvas(W, H); drawWith(FROZEN.getContext('2d'), () => sceneLogo(TL.kcStart)); return FROZEN; }
+function drawWith(g, fn) { const save = X; X_set(g); try { fn(); } finally { X_set(save); } }
+function X_set(g) { X = g; }
+const SHARDS = (() => { const R = rng(7), cols = 14, rows = 8, pts = [];
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) { const edge = i === 0 || j === 0 || i === cols || j === rows;
+    pts.push([i * W / cols + (edge ? 0 : (R() - .5) * W / cols * .8), j * H / rows + (edge ? 0 : (R() - .5) * H / rows * .8)]); }
+  const tri = [], P = (i, j) => pts[j * (cols + 1) + i];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+    if (R() < .5) { tri.push([a, b, c], [a, c, d]); } else { tri.push([a, b, d], [b, c, d]); } }
+  return tri.map(p => { const cx = (p[0][0] + p[1][0] + p[2][0]) / 3, cy = (p[0][1] + p[1][1] + p[2][1]) / 3, dx = cx - CX, dy = cy - CY, dl = Math.hypot(dx, dy) + 1;
+    return { p, cx, cy, vx: dx / dl * (500 + R() * 900), vy: dy / dl * (500 + R() * 900) + (R() - .5) * 300, rot: (R() - .5) * 2.4, delay: R() * .35 + dl / 2400 }; });
+})();
+const STARS = Array.from({ length: 420 }, (_, i) => { const R = rng(i * 3 + 11); return { a: R() * 6.283, r: Math.pow(R(), .6) * 1200, s: .5 + R() * 2.2, w: .3 + R() * 1.2, c: R() }; });
+function cosmos(u, k) {   // vazio carmesim com estrelas girando
+  const g = X.createRadialGradient(CX, CY, 0, CX, CY, W * .65);
+  g.addColorStop(0, '#ff3b6b'); g.addColorStop(.18, '#a3002f'); g.addColorStop(.5, '#3a0020'); g.addColorStop(1, '#0a0008');
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // nebulosas
+  X.save(); X.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++) { const a = i * 0.9 + u * .8, r = 260 + i * 70, x = CX + Math.cos(a) * r, y = CY + Math.sin(a) * r * .6;
+    const ng = X.createRadialGradient(x, y, 0, x, y, 340); ng.addColorStop(0, i % 2 ? 'rgba(255,40,120,.22)' : 'rgba(150,40,255,.18)'); ng.addColorStop(1, 'rgba(0,0,0,0)');
+    X.fillStyle = ng; X.fillRect(0, 0, W, H); }
+  for (const s of STARS) { const a = s.a + u * s.w * (1 + k * 3), r = s.r * (1 - .85 * k), x = CX + Math.cos(a) * r, y = CY + Math.sin(a) * r * .62;
+    X.globalAlpha = .4 + .6 * hash(s.a + Math.floor(u * 20)); X.fillStyle = s.c < .3 ? '#ffd1e0' : s.c < .6 ? '#ff6b9b' : '#fff';
+    // rastro
+    const a0 = a - .05 * (1 + k * 6); X.strokeStyle = X.fillStyle; X.lineWidth = s.s; X.beginPath(); X.moveTo(CX + Math.cos(a0) * r, CY + Math.sin(a0) * r * .62); X.lineTo(x, y); X.stroke(); }
+  X.restore();
+}
+function sceneKC(t) {
+  const u = t - TL.kcStart, F = frozenFrame();
+  if (u < .28) {   // o tempo para: congela, pulso, aberração cromática crescendo
+    const k = u / .28, z = 1 + .035 * eOut(k);
+    X.save(); X.translate(CX, CY); X.scale(z, z); X.translate(-CX, -CY); X.drawImage(F, 0, 0);
+    X.globalCompositeOperation = 'lighter'; X.globalAlpha = .45 * k;
+    X.filter = 'sepia(1) saturate(6) hue-rotate(-50deg)'; X.drawImage(F, -14 * k, 0); X.filter = 'sepia(1) saturate(4) hue-rotate(170deg)'; X.drawImage(F, 14 * k, 0);
+    X.restore(); X.filter = 'none';
+    X.fillStyle = `rgba(255,255,255,${eIn(k) * .9})`; X.fillRect(0, 0, W, H);
+    return;
+  }
+  const v = u - .28, col = inv(TL.kcCollapse - TL.kcStart - .28, TL.kcEnd - TL.kcStart - .28, v);   // col: colapso final
+  cosmos(v, eIn(col));
+  // estilhaços da imagem congelada, em NEGATIVO avermelhado, com rastros (o tempo pulado)
+  const NEG = 'invert(1) hue-rotate(180deg) saturate(3) contrast(1.35) brightness(.6)';
+  for (const sh of SHARDS) {
+    const tt = Math.max(0, v - sh.delay * .6), m = 1 - eIn(col);
+    const dx = sh.vx * tt * tt * .55, dy = sh.vy * tt * tt * .55, rot = sh.rot * tt * tt;
+    for (let echo = 3; echo >= 0; echo--) {
+      const back = echo * .07, tb = Math.max(0, tt - back), ex = sh.vx * tb * tb * .55, ey = sh.vy * tb * tb * .55;
+      let px = ex, py = ey; if (col > 0) { px = lerp(ex, CX - sh.cx, eIn(col)); py = lerp(ey, CY - sh.cy, eIn(col)); }
+      const sc = col > 0 ? 1 - .95 * eIn(col) : 1;
+      X.save(); X.globalAlpha = (echo ? .22 / echo : 1) * (.25 + .75 * m);
+      X.translate(sh.cx + px, sh.cy + py); X.rotate(sh.rot * tb * tb * (1 + col * 4)); X.scale(sc, sc); X.translate(-sh.cx, -sh.cy);
+      X.beginPath(); X.moveTo(...sh.p[0]); X.lineTo(...sh.p[1]); X.lineTo(...sh.p[2]); X.closePath(); X.clip();
+      X.filter = echo ? NEG + ' blur(2px)' : (v < .1 ? 'none' : NEG); X.drawImage(F, 0, 0); X.filter = 'none';
+      if (!echo) { X.strokeStyle = 'rgba(255,200,220,.7)'; X.lineWidth = 2; X.stroke(); }
+      X.restore();
+    }
+  }
+  // flash da passagem para o negativo
+  if (v < .12) { X.fillStyle = `rgba(255,255,255,${1 - v / .12})`; X.fillRect(0, 0, W, H); }
+  // anel de choque no colapso e corte para o preto
+  if (col > 0) {
+    const r = lerp(1400, 0, eIn(col)); X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = `rgba(255,80,130,${col})`; X.lineWidth = 30 * (1 - col) + 4;
+    X.beginPath(); X.arc(CX, CY, r, 0, 7); X.stroke(); X.restore();
+    X.fillStyle = `rgba(0,0,0,${ss(.75, 1, col)})`; X.fillRect(0, 0, W, H);
+    if (col > .88) { const p = inv(.88, 1, col); X.fillStyle = `rgba(255,230,240,${Math.sin(p * Math.PI)})`; X.beginPath(); X.arc(CX, CY, 6 + 60 * p, 0, 7); X.fill(); }
+  }
+  vignette(.5);
+}
+
+// ---------- CENA C: contagem 1954 → 1902 ----------
+function gearPath(g, r, teeth) { g.beginPath(); for (let i = 0; i < teeth * 2; i++) { const a0 = i / (teeth * 2) * Math.PI * 2, a1 = (i + 1) / (teeth * 2) * Math.PI * 2, rr = i % 2 ? r : r * 1.13;
+  g.arc(0, 0, rr, a0, a1); } g.closePath(); g.moveTo(r * .35, 0); g.arc(0, 0, r * .35, 0, Math.PI * 2, true); }
+function ticksDone(t) { let n = 0; while (n < TICKS.length && TICKS[n] <= t) n++; return n; }
+function clockFace(t, a, warm) {
+  const n = ticksDone(t), last = n ? TICKS[n - 1] : TL.cdStart, next = n < TICKS.length ? TICKS[n] : last + 1, fr = n < TICKS.length ? inv(last, next, t) : 0;
+  const prog = n + eOut(Math.min(1, fr * 4));   // ponteiro salta a cada tique
+  X.save(); X.translate(CX, CY); X.globalAlpha = a;
+  const c = warm ? `rgb(${lerp(200, 233, warm)},${lerp(200, 196, warm)},${lerp(205, 140, warm)})` : '#ccc';
+  X.strokeStyle = c; X.fillStyle = c;
+  X.lineWidth = 6; X.beginPath(); X.arc(0, 0, 470, 0, 7); X.stroke(); X.lineWidth = 2; X.beginPath(); X.arc(0, 0, 445, 0, 7); X.stroke();
+  for (let i = 0; i < 60; i++) { const an = i / 60 * Math.PI * 2, r0 = i % 5 ? 430 : 410; X.lineWidth = i % 5 ? 2 : 6; X.beginPath(); X.moveTo(Math.cos(an) * r0, Math.sin(an) * r0); X.lineTo(Math.cos(an) * 442, Math.sin(an) * 442); X.stroke(); }
+  X.font = '600 54px Cinzel'; X.textAlign = 'center'; X.textBaseline = 'middle';
+  ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((r, i) => { const an = i / 12 * Math.PI * 2 - Math.PI / 2; X.fillText(r, Math.cos(an) * 360, Math.sin(an) * 360); });
+  // ponteiros girando para trás
+  const hand = (ang, len, w) => { X.save(); X.rotate(ang); X.lineWidth = w; X.beginPath(); X.moveTo(0, 40); X.lineTo(0, -len); X.stroke(); X.restore(); };
+  hand(-prog * Math.PI * 2 / 12 * 3, 380, 8); hand(-prog * Math.PI * 2 / 144 * 3, 250, 14);
+  X.beginPath(); X.arc(0, 0, 16, 0, 7); X.fill();
+  X.restore();
+}
+function sceneCountdown(t) {
+  const n = ticksDone(t), year = TL.yearFrom - n, warm = n / TL.ticks;
+  // fundo: preto azulado → sépia escura
+  X.fillStyle = `rgb(${lerp(10, 26, warm) | 0},${lerp(10, 17, warm) | 0},${lerp(14, 10, warm) | 0})`; X.fillRect(0, 0, W, H);
+  // engrenagens
+  X.save(); X.fillStyle = warm > .5 ? '#c9a46a' : '#9aa0a8'; X.globalAlpha = .07 + .05 * warm;
+  [[180, 160, 230, 18, 1], [1740, 900, 300, 22, -1], [1760, 140, 150, 14, 1], [140, 960, 190, 16, -1]].forEach(([x, y, r, te, dir]) => {
+    X.save(); X.translate(x, y); X.rotate(-dir * (n + inv(TL.cdStart, TL.cdEnd, t)) * .12); gearPath(X, r, te); X.fill('evenodd'); X.restore(); });
+  X.restore();
+  clockFace(t, .16 + .06 * warm, warm);
+  // número do ano
+  const last = n ? TICKS[n - 1] : TL.cdStart, gapNext = n < TICKS.length ? TICKS[n] - last : 1, since = t - last;
+  const pop = n ? 1 + .07 * (1 - eOut(clamp(since / Math.min(.12, gapNext)))) : 1;
+  const final = t >= TL.cdEnd, fk = final ? 1 - eOut(inv(TL.cdEnd, TL.cdEnd + .35, t)) : 0;
+  X.save(); X.translate(CX, CY + 20); X.scale(pop + fk * .25, pop + fk * .25);
+  X.textAlign = 'center'; X.textBaseline = 'middle'; X.font = '800 330px Cinzel';
+  const col = `rgb(${lerp(236, 240, warm) | 0},${lerp(236, 206, warm) | 0},${lerp(240, 150, warm) | 0})`;
+  // fantasmas dos anos que passaram (rastro quando o relógio corre)
+  if (gapNext < .2 && !final) for (let g = 1; g <= 3; g++) { X.globalAlpha = .18 / g; X.fillStyle = col; X.fillText(String(year + g), 0, -g * 38 * (1 - gapNext / .2)); }
+  X.globalAlpha = 1; X.fillStyle = col; X.shadowColor = `rgba(255,${180 * warm | 0},80,${.25 + .3 * warm})`; X.shadowBlur = 50;
+  X.fillText(String(year), 0, 0);
+  X.restore();
+  // flash a cada tique (piscada de projetor)
+  if (n && since < .05) { X.fillStyle = `rgba(255,240,210,${.06 * (1 - since / .05)})`; X.fillRect(0, 0, W, H); }
+  // impacto final em 1902
+  if (final) { const k = inv(TL.cdEnd, TL.cdEnd + .5, t); X.fillStyle = `rgba(255,236,200,${(1 - k) * .75})`; X.fillRect(0, 0, W, H);
+    X.save(); X.globalCompositeOperation = 'lighter'; X.strokeStyle = `rgba(255,200,120,${1 - k})`; X.lineWidth = 10; X.beginPath(); X.arc(CX, CY, 200 + 1100 * eOut(k), 0, 7); X.stroke(); X.restore(); }
+  if (t < TL.cdStart) { X.fillStyle = `rgba(0,0,0,${1 - inv(TL.kcEnd, TL.cdStart, t)})`; X.fillRect(0, 0, W, H); }
+  vignette(.75); grain(t, .1); scratches(t, .12 + .25 * warm);
+}
+
+// ---------- CENA D: 1902 — Japão × Rússia (gravura estilo xilogravura Meiji) ----------
+const WW = 2600, WH = 1250;   // mundo maior que a tela pra câmera passear
+function shipShape(g, x, y, s, dir, hull, flag, burning, t, seed) {
+  g.save(); g.translate(x, y); g.scale(s * dir, s);
+  g.fillStyle = hull; g.strokeStyle = INK; g.lineWidth = 3 / s;
+  // casco
+  g.beginPath(); g.moveTo(-210, -10); g.lineTo(200, -10); g.lineTo(235, -34); g.lineTo(225, 0); g.lineTo(200, 22); g.lineTo(-195, 22); g.lineTo(-215, 4); g.closePath(); g.fill(); g.stroke();
+  // superestrutura, torres, chaminés
+  g.fillRect(-120, -42, 230, 32); g.strokeRect(-120, -42, 230, 32);
+  g.fillRect(-70, -70, 120, 28); g.strokeRect(-70, -70, 120, 28);
+  [[-40, -128], [10, -128]].forEach(([fx, fy]) => { g.fillRect(fx - 13, fy, 26, 58); g.strokeRect(fx - 13, fy, 26, 58); g.fillStyle = '#3a2f27'; g.fillRect(fx - 13, fy, 26, 8); g.fillStyle = hull; });
+  // torres de canhão
+  [[150, -24], [-165, -24]].forEach(([tx, ty], i) => { g.beginPath(); g.ellipse(tx, ty, 26, 14, 0, Math.PI, 0); g.fill(); g.stroke(); g.lineWidth = 7 / s; g.beginPath(); g.moveTo(tx, ty - 6); g.lineTo(tx + (i ? -70 : 70), ty - 14); g.stroke(); g.lineWidth = 3 / s; });
+  // mastros
+  g.lineWidth = 4 / s; [[-95, -170], [80, -160]].forEach(([mx, my]) => { g.beginPath(); g.moveTo(mx, -42); g.lineTo(mx, my); g.stroke(); g.beginPath(); g.moveTo(mx - 22, my + 30); g.lineTo(mx + 22, my + 30); g.stroke(); });
+  // bandeira na popa
+  const wv = Math.sin(t * 6 + seed) * 4;
+  g.save(); g.translate(-195, -10); g.lineWidth = 3 / s; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -70); g.stroke();
+  g.beginPath(); g.moveTo(0, -70); g.quadraticCurveTo(-22, -70 + wv, -46, -66); g.lineTo(-46, -36); g.quadraticCurveTo(-22, -40 + wv, 0, -40); g.closePath();
+  g.fillStyle = '#f4ead4'; g.fill(); g.stroke(); g.save(); g.clip();
+  if (flag === 'jp') { g.fillStyle = VERM; g.beginPath(); g.arc(-23, -55 + wv * .3, 9, 0, 7); g.fill(); }
+  else { g.strokeStyle = '#2b4fa0'; g.lineWidth = 7 / s; g.beginPath(); g.moveTo(0, -70); g.lineTo(-46, -36); g.moveTo(-46, -70); g.lineTo(0, -40); g.stroke(); }
+  g.restore(); g.restore();
+  g.restore();
+}
+function cloudPuff(g, x, y, r, fill, stroke, n = 6, seed = 1) {   // nuvem/fumaça com contorno, à moda das gravuras
+  const R = rng(seed); g.save(); g.fillStyle = fill; g.strokeStyle = stroke; g.lineWidth = 3;
+  const pts = Array.from({ length: n }, (_, i) => [x + (R() - .5) * r * 1.8, y + (R() - .5) * r * .8, r * (.45 + R() * .45)]);
+  pts.forEach(p => { g.beginPath(); g.arc(p[0], p[1], p[2], 0, 7); g.stroke(); });
+  pts.forEach(p => { g.beginPath(); g.arc(p[0], p[1], p[2] - 1.5, 0, 7); g.fill(); });
+  g.restore();
+}
+const WAR_STATIC = (() => {   // camadas paradas: céu, sol, montanhas, mar
+  const c = canvas(WW, WH), g = c.getContext('2d');
+  // céu com faixas de bokashi (vermelho no topo, papel no meio)
+  const sky = g.createLinearGradient(0, 0, 0, 700); sky.addColorStop(0, '#8e2a1c'); sky.addColorStop(.18, '#c2573a'); sky.addColorStop(.42, '#e7b98a'); sky.addColorStop(.75, PAPER); sky.addColorStop(1, '#e9d4ab');
+  g.fillStyle = sky; g.fillRect(0, 0, WW, 720);
+  // sol vermelho baixo
+  const sx = 640, sy = 430; const halo = g.createRadialGradient(sx, sy, 100, sx, sy, 520); halo.addColorStop(0, 'rgba(255,190,120,.55)'); halo.addColorStop(1, 'rgba(255,190,120,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, WW, 720); g.fillStyle = VERM; g.beginPath(); g.arc(sx, sy, 150, 0, 7); g.fill();
+  // nuvens listradas
+  g.fillStyle = 'rgba(239,226,196,.85)'; [[300, 300, 520], [1100, 240, 700], [1900, 330, 600], [520, 470, 380]].forEach(([x, y, w]) => { for (let i = 0; i < 3; i++) g.fillRect(x + i * 40, y + i * 16, w - i * 80, 7); });
+  // montanhas distantes (Port Arthur) com fortes
+  const mtn = (pts, col, y0) => { g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(pts[0][0], y0); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(pts[pts.length - 1][0], y0); g.closePath(); g.fill(); g.stroke(); };
+  mtn([[1200, 640], [1420, 520], [1560, 560], [1760, 440], [1980, 520], [2160, 470], [2400, 560], [2600, 520]], '#7c8b8f', 660);
+  mtn([[1500, 660], [1680, 560], [1860, 600], [2050, 540], [2300, 610], [2600, 580]], '#55636a', 668);
+  g.fillStyle = '#3c3a36'; [[1770, 436], [2160, 466], [2050, 536]].forEach(([x, y]) => { g.fillRect(x - 40, y - 22, 80, 22); for (let i = 0; i < 5; i++) g.fillRect(x - 40 + i * 18, y - 32, 10, 10); });
+  // mar índigo
+  const sea = g.createLinearGradient(0, 660, 0, WH); sea.addColorStop(0, '#5d7f98'); sea.addColorStop(.25, '#2d4f6e'); sea.addColorStop(1, '#14283f');
+  g.fillStyle = sea; g.fillRect(0, 660, WW, WH - 660);
+  g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 662); g.lineTo(WW, 662); g.stroke();
+  return c;
+})();
+function waves(g, t, y0, y1) {   // linhas de onda (seigaiha estilizada) andando
+  g.save(); g.strokeStyle = 'rgba(230,240,245,.55)'; g.lineWidth = 2.5;
+  for (let y = y0, row = 0; y < y1; y += 22 + row * 3, row++) { const amp = 3 + row * .9, len = 60 + row * 10, off = (t * (14 + row * 3) + row * 37) % len;
+    for (let x = -len + off; x < WW; x += len) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + len * .25, y - amp * 2, x + len * .5, y); g.stroke(); } }
+  g.restore();
+}
+const SOLD = Array.from({ length: 13 }, (_, i) => { const R = rng(400 + i); return { x: 40 + i * 52 + R() * 24, s: .85 + R() * .3, ph: R() * 6, flag: i === 4 || i === 10 }; });
+function soldier(g, x, y, s, t, ph, flag) {   // silhueta de infantaria avançando
+  const step = Math.sin(t * 7 + ph); g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = 'round';
+  g.lineWidth = 9; g.beginPath(); g.moveTo(0, -60); g.lineTo(14 * step, -10); g.lineTo(22 * step, 0); g.moveTo(0, -60); g.lineTo(-14 * step, -10); g.lineTo(-10 * step - 6, 0); g.stroke();
+  g.beginPath(); g.moveTo(-2, -62); g.lineTo(10, -112); g.lineTo(-6, -114); g.lineTo(-14, -62); g.closePath(); g.fill();
+  g.beginPath(); g.arc(12, -124, 11, 0, 7); g.fill(); g.fillRect(2, -138, 22, 8);   // cabeça + quepe
+  if (flag) {
+    g.lineWidth = 4; g.beginPath(); g.moveTo(4, -100); g.lineTo(-8, -240); g.stroke();
+    const w = Math.sin(t * 5 + ph) * 8; g.beginPath(); g.moveTo(-8, -240); g.quadraticCurveTo(40, -250 + w, 90, -238 + w * .5); g.lineTo(84, -186 + w * .5); g.quadraticCurveTo(36, -196 + w, -4, -188); g.closePath();
+    g.fillStyle = '#f4ead4'; g.fill(); g.stroke(); g.fillStyle = VERM; g.beginPath(); g.arc(40, -214 + w * .7, 15, 0, 7); g.fill();
+  } else { g.lineWidth = 5; g.beginPath(); g.moveTo(-10, -96); g.lineTo(52, -128); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(52, -128); g.lineTo(66, -135); g.stroke(); }
+  g.restore();
+}
+const WAR = canvas(WW, WH), WG = WAR.getContext('2d');
+function drawWarWorld(t) {
+  const g = WG, tw = t - TL.warReveal;
+  g.drawImage(WAR_STATIC, 0, 0);
+  // fumaça de canhão dos fortes
+  TL.cannons.forEach((c, i) => { const d = t - c - .05; if (d < 0 || d > 4) return; const x = [1770, 2160, 2050][i % 3], y = [420, 450, 520][i % 3];
+    if (d < .12) { g.fillStyle = `rgba(255,230,150,${1 - d / .12})`; g.beginPath(); g.arc(x - 50, y - 10, 30, 0, 7); g.fill(); }
+    cloudPuff(g, x - 60 - d * 30, y - 20 - d * 20, 25 + d * 30, `rgba(210,200,185,${.9 - d * .2})`, `rgba(26,20,16,${.7 - d * .17})`, 5, 70 + i); });
+  waves(g, t, 690, WH);
+  // frota japonesa (esquerda) e russa (direita)
+  const bob = (i) => Math.sin(t * 1.3 + i * 1.7) * 3;
+  const JP = [[300, 760, .62], [700, 800, .78], [1150, 860, .95]], RU = [[1750, 740, .6], [2120, 790, .72]];
+  // fumaça das chaminés (trilha longa)
+  [...JP.map(p => [...p, 1]), ...RU.map(p => [...p, -1])].forEach(([x, y, s, dir], i) => {
+    for (let k = 6; k >= 0; k--) cloudPuff(g, x - dir * (k * 55 + (t * 30) % 55) * s, y - 150 * s - k * 22 * s, (20 + k * 9) * s, `rgba(${60 + k * 14},${54 + k * 13},${48 + k * 12},${.85 - k * .09})`, 'rgba(26,20,16,.5)', 4, i * 20 + k); });
+  RU.forEach(([x, y, s], i) => shipShape(g, x, y + bob(i + 5), s, -1, '#4a4440', 'ru', i === 1, t, i + 9));
+  JP.forEach(([x, y, s], i) => shipShape(g, x, y + bob(i), s, 1, '#2f2a26', 'jp', false, t, i));
+  // disparos japoneses e colunas d'água perto dos russos
+  TL.cannons.forEach((c, i) => { const d = t - c; if (d < -.01 || d > 3) return; const sh = JP[i % 3];
+    if (d < .14) { const fx = sh[0] + 210 * sh[2], fy = sh[1] - 40 * sh[2]; g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,210,120,${1 - d / .14})`;
+      g.beginPath(); g.arc(fx, fy, 60 * sh[2], 0, 7); g.fill(); g.restore(); }
+    cloudPuff(g, sh[0] + (220 + d * 40) * sh[2], sh[1] - 40 * sh[2] - d * 18, (20 + d * 22) * sh[2], `rgba(225,215,200,${Math.max(0, .9 - d * .3)})`, `rgba(26,20,16,${Math.max(0, .6 - d * .2)})`, 5, 200 + i);
+    const sd = d - .55; if (sd > 0 && sd < 1.6) { const tgt = RU[i % 2], sx = tgt[0] + (i % 2 ? -140 : 160) * tgt[2], sy = tgt[1] + 10, hgt = 220 * tgt[2] * Math.sin(Math.min(1, sd / 1.6) * Math.PI);
+      g.fillStyle = 'rgba(240,244,240,.92)'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx - 30, sy); g.quadraticCurveTo(sx - 18, sy - hgt * .7, sx, sy - hgt); g.quadraticCurveTo(sx + 18, sy - hgt * .7, sx + 30, sy); g.closePath(); g.fill(); g.stroke(); } });
+  // navio russo atingido: incêndio
+  { const s = RU[1], x = s[0] - 20, y = s[1] - 60 * s[2], f = .7 + .3 * Math.sin(t * 17) * Math.sin(t * 5.3);
+    g.save(); g.globalCompositeOperation = 'lighter'; const fg = g.createRadialGradient(x, y, 0, x, y, 120 * f); fg.addColorStop(0, 'rgba(255,220,120,.95)'); fg.addColorStop(.4, 'rgba(240,110,30,.7)'); fg.addColorStop(1, 'rgba(200,40,0,0)');
+    g.fillStyle = fg; g.beginPath(); g.arc(x, y, 120 * f, 0, 7); g.fill(); g.restore();
+    for (let k = 0; k < 7; k++) cloudPuff(g, x + k * 30 + Math.sin(t + k) * 10, y - 60 - k * 55 - (t * 25) % 55, 30 + k * 14, `rgba(${40 + k * 8},${34 + k * 7},${30 + k * 6},.85)`, 'rgba(0,0,0,.4)', 4, 300 + k); }
+  // primeiro plano: morro com a infantaria (esquerda) e rochas (direita)
+  g.fillStyle = '#2a211b'; g.strokeStyle = INK; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(0, 1010); g.quadraticCurveTo(420, 930, 980, 1020); g.lineTo(1080, WH); g.lineTo(0, WH); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(2050, WH); g.lineTo(2160, 1060); g.lineTo(2300, 1030); g.lineTo(2460, 1080); g.lineTo(2600, 1040); g.lineTo(2600, WH); g.closePath(); g.fill(); g.stroke();
+  SOLD.forEach(so => { const x = so.x + tw * 22, y = 1010 - Math.sin(x / 980 * Math.PI) * 70 + 18; soldier(g, x, y, so.s, t, so.ph, so.flag); });
+  // estacas e arame
+  g.lineWidth = 3; for (let i = 0; i < 4; i++) { const x = 2180 + i * 100, y = 1050 - (i % 2) * 15; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6, y - 70); g.stroke(); }
+  g.beginPath(); for (let x = 2180; x < 2480; x += 12) g.lineTo(x, 1005 + Math.sin(x * .3) * 6); g.stroke();
+}
+function sceneWar(t) {
+  drawWarWorld(t);
+  const k = inv(TL.warReveal, TL.words[0], t), z = lerp(1.0, 1.16, ss(0, 1, k)), cx = lerp(960, 1640, ss(0, 1, k)), cy = lerp(640, 700, k);
+  const vw = W / (W / WW * 1.0) / z * (W / WW), sc = (W / 1920) * z * (1920 / 1800);
+  let shake = 0; TL.cannons.forEach(c => { const d = t - c; if (d > 0 && d < .4) shake += (1 - d / .4) * 9; });
+  X.save(); X.translate(CX + (hash(t * 99) - .5) * shake, CY + (hash(t * 77) - .5) * shake); X.scale(sc, sc); X.translate(-cx, -cy); X.drawImage(WAR, 0, 0); X.restore();
+  // tratamento de gravura antiga: tom sépia, papel, grão, riscos
+  X.save(); X.globalCompositeOperation = 'multiply'; X.fillStyle = 'rgba(236,214,170,.55)'; X.fillRect(0, 0, W, H); X.restore();
+  TL.cannons.forEach(c => { const d = t - c; if (d > 0 && d < .18) { X.fillStyle = `rgba(255,235,200,${.28 * (1 - d / .18)})`; X.fillRect(0, 0, W, H); } });
+  vignette(.7, '20,10,5'); grain(t, .13); scratches(t, .35);
+  // revelação: 1902 sobre o preto, a gravura aparece queimando do centro
+  const rv = inv(TL.warReveal, TL.musicStart + .2, t);
+  if (rv < 1) { const r = lerp(0, 1500, eIn(rv)); const g = X.createRadialGradient(CX, CY, r * .6, CX, CY, r + 1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(14,9,5,1)');
+    X.fillStyle = g; X.fillRect(0, 0, W, H); }
+  // títulos
+  const ty = inv(TL.musicStart, TL.musicStart + 1.1, t), out = inv(17.6, 18.3, t);
+  { const band = X.createLinearGradient(0, 120, 0, 640); band.addColorStop(0, 'rgba(12,6,3,0)'); band.addColorStop(.35, 'rgba(12,6,3,.55)'); band.addColorStop(.75, 'rgba(12,6,3,.55)'); band.addColorStop(1, 'rgba(12,6,3,0)');
+    X.save(); X.globalAlpha = (1 - out) * eOut(ty); X.fillStyle = band; X.fillRect(0, 120, W, 520); X.restore(); }
+  X.save(); X.textAlign = 'center'; X.textBaseline = 'middle'; X.globalAlpha = 1 - out;
+  const fs = lerp(330, 190, eOut(ty)), yy = lerp(CY + 20, 300, eOut(ty));
+  X.font = `800 ${fs}px Cinzel`; X.fillStyle = '#f3d79c'; X.shadowColor = 'rgba(0,0,0,.85)'; X.shadowBlur = 30; X.fillText('1902', CX, yy);
+  const sub = inv(TL.musicStart + .8, TL.musicStart + 1.8, t);
+  if (sub > 0) { X.globalAlpha = (1 - out) * eOut(sub);
+    X.font = '72px Mincho'; X.fillStyle = '#fff3dc'; X.fillText('大日本帝國　×　ロシア帝國', CX, 450 + (1 - eOut(sub)) * 20);
+    X.font = '600 40px Oswald'; X.fillStyle = '#f0c987'; X.letterSpacing = '12px'; X.fillText('IMPÉRIO DO JAPÃO  ×  IMPÉRIO RUSSO', CX, 535); X.letterSpacing = '0px'; }
+  X.restore();
+  // a bandeira do relógio parado ainda pisca no corte
+  if (t < TL.warReveal + .35) { X.fillStyle = `rgba(255,236,200,${.6 * (1 - inv(TL.cdEnd, TL.warReveal + .35, t))})`; X.fillRect(0, 0, W, H); }
+}
+
+// ---------- CENA E: Política / Futebol / Anime / Resenha (identidade FNEJ: mangá, magenta e preto) ----------
+const MAG = '#e5007d', MAG_L = '#f7a8cf', CREAM = '#f3efe6', BLK = '#121012';
+const LOGO = new Image(); LOGO.src = 'material/fnej-logo.png';
+const WORDS = [
+  { pt: 'POLÍTICA', jp: '政治', bg: CREAM, lines: BLK, fg: BLK, sh: MAG },
+  { pt: 'FUTEBOL', jp: '蹴球', bg: BLK, lines: '#f3efe6', fg: '#fff', sh: MAG },
+  { pt: 'ANIME', jp: 'アニメ', bg: CREAM, lines: BLK, fg: BLK, sh: MAG, tone: true },
+  { pt: 'RESENHA', jp: '雑談', bg: MAG, lines: BLK, fg: '#fff', sh: BLK },
+];
+function focusLines(col, seed, inner = 430, n = 170, cx = CX, cy = CY) {   // linhas de concentração de mangá
+  const R = rng(seed); X.save(); X.fillStyle = col;
+  for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, wd = .002 + R() * .011, r0 = inner * (1 + R() * .7);
+    X.beginPath(); X.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * .62); X.lineTo(cx + Math.cos(a - wd) * 2300, cy + Math.sin(a - wd) * 2300); X.lineTo(cx + Math.cos(a + wd) * 2300, cy + Math.sin(a + wd) * 2300); X.fill(); }
+  X.restore();
+}
+function halftone(col, a, cx, cy, step = 22, reach = 1100) { X.save(); X.fillStyle = col; X.globalAlpha = a;
+  for (let y = 0; y < H; y += step) for (let x = (y / step) % 2 ? step / 2 : 0; x < W; x += step) { const d = Math.hypot(x - cx, y - cy) / reach, r = step * .5 * clamp(1 - d); if (r > .5) { X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); } }
+  X.restore(); }
+function poster(txt, x, y, size, fg, sh, off = 14, font = 'Archivo Black', spacing = 6) {   // letras do pôster: sombra magenta deslocada + contorno fino
+  X.save(); X.font = `${size}px "${font}"`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.letterSpacing = `${spacing}px`;
+  X.fillStyle = sh; X.fillText(txt, x + off, y + off);
+  X.lineWidth = 3; X.strokeStyle = fg === '#fff' ? '#fff' : BLK; X.strokeText(txt, x + off * 1.9, y + off * 1.9);
+  X.fillStyle = fg; X.fillText(txt, x, y); X.restore();
+}
+function vertical(txt, x, y, size, col, shadow, step) {
+  X.save(); X.font = `${size}px Dela`; X.textAlign = 'center'; X.textBaseline = 'middle';
+  [...txt].forEach((ch, k) => { if (shadow) { X.fillStyle = shadow; X.fillText(ch, x + size * .06, y + k * step + size * .06); } X.fillStyle = col; X.fillText(ch, x, y + k * step); });
+  X.restore();
+}
+function gogogo(t, x, y, size, col, a = 1, n = 3) {   // ゴゴゴ tremendo
+  X.save(); X.globalAlpha = a; const f = Math.floor(t * 15);
+  for (let k = 0; k < n; k++) { const jx = (hash(f + k * 3) - .5) * 10, jy = (hash(f * 2 + k) - .5) * 10, sc = 1 + .12 * Math.sin(t * 9 + k);
+    X.save(); X.translate(x + jx, y + k * size * .95 + jy); X.scale(sc, sc); X.rotate(-.12 + k * .06); X.font = `${size}px Dela`; X.textAlign = 'center'; X.textBaseline = 'middle';
+    X.fillStyle = BLK; X.fillText('ゴ', size * .05, size * .05); X.fillStyle = col; X.fillText('ゴ', 0, 0); X.restore(); }
+  X.restore();
+}
+function nameBar(y, a = 1, h = 84, size = 34) {   // faixa preta "FEDERAÇÃO NEW ERA JAPAN"
+  X.save(); X.globalAlpha = a; X.fillStyle = BLK; X.fillRect(0, y - h / 2, W, h);
+  X.font = `700 ${size}px "Space Mono"`; X.textBaseline = 'middle'; X.letterSpacing = `${size * .42}px`;
+  const parts = [['FEDERAÇÃO ', '#f3efe6'], ['NEW ERA', MAG], [' JAPAN', '#f3efe6']], ws = parts.map(([p]) => X.measureText(p).width), tot = ws.reduce((a, b) => a + b, 0);
+  let x = CX - tot / 2; parts.forEach(([p, c], i) => { X.fillStyle = c; X.fillText(p, x, y); x += ws[i]; });
+  X.restore();
+}
+function sceneWords(t) {
+  let i = WORDS.length - 1; while (i > 0 && t < TL.words[i]) i--;
+  const w = WORDS[i], t0 = TL.words[i], u = t - t0, D = (i < 3 ? TL.words[i + 1] : TL.breve) - t0;
+  X.fillStyle = w.bg; X.fillRect(0, 0, W, H);
+  if (w.tone) halftone(MAG, .35, CX, CY, 20, 900);
+  if (i === 3) halftone(BLK, .14, CX, CY, 26, 1200);
+  focusLines(w.lines, 77 + i * 31 + Math.floor(u * 10), lerp(300, 470, eOut(inv(0, .25, u))));
+  // kanji vertical (esquerda) e ゴゴゴ (direita), como no pôster
+  const ka = eOut(inv(.04, .3, u)), chars = [...w.jp];
+  X.save(); X.globalAlpha = ka; vertical(w.jp, 150, CY - (chars.length - 1) * 75 - u * 20, 140, i === 3 ? '#fff' : MAG, BLK, 150); X.restore();
+  gogogo(t, 1770, 250, 120, i === 3 ? '#fff' : MAG, eOut(inv(.1, .4, u)));
+  // palavra
+  const k = eOutBack(inv(0, .22, u)), s = lerp(1.7, 1, k) * (1 + .045 * u);
+  X.save(); X.translate(CX, CY - 10); X.scale(s, s); X.globalAlpha = clamp(u / .07);
+  if (u < .2) { X.save(); X.globalAlpha *= .6; X.font = '210px "Archivo Black"'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.letterSpacing = '6px';
+    X.fillStyle = MAG; X.fillText(w.pt, -26 * (1 - u / .2), 0); X.fillStyle = '#29d6ff'; X.fillText(w.pt, 26 * (1 - u / .2), 0); X.restore(); }
+  poster(w.pt, 0, 0, 210, w.fg, w.sh, 13);
+  X.restore();
+  nameBar(930, eOut(inv(.1, .35, u)), 76, 30);
+  X.save(); X.font = '700 28px "Space Mono"'; X.textAlign = 'center'; X.letterSpacing = '10px'; X.fillStyle = w.fg === '#fff' ? '#fff' : BLK; X.globalAlpha = eOut(inv(.2, .5, u)) * .8;
+  X.fillText(`0${i + 1} / 04`, CX, CY + 170); X.restore();
+  if (u < .09) { X.fillStyle = `rgba(255,255,255,${.95 * (1 - u / .09)})`; X.fillRect(0, 0, W, H); }
+  if (u < .18) { const R = rng(Math.floor(t * 60)); for (let k2 = 0; k2 < 6; k2++) { const y = R() * H, h = 10 + R() * 60; X.drawImage(cv, 0, y, W, h, (R() - .5) * 140, y, W, h); } }
+  if (D - u < .07) { X.fillStyle = `rgba(0,0,0,${1 - (D - u) / .07})`; X.fillRect(0, 0, W, H); }
+  vignette(.3); grain(t, .06);
+}
+
+// ---------- CENA F: EM BREVE · FNEJ 2027 ----------
+function sceneEnd(t) {
+  const u = t - TL.breve;
+  if (t < TL.slam) {
+    X.fillStyle = BLK; X.fillRect(0, 0, W, H);
+    focusLines('rgba(229,0,125,.35)', 500 + Math.floor(u * 10), 520, 120);
+    gogogo(t, 220, 230, 110, MAG, eOut(inv(.2, .6, u)) * .9); gogogo(t + .3, 1700, 230, 110, MAG, eOut(inv(.4, .8, u)) * .9);
+    const sp = lerp(70, 22, eOut(inv(0, 1.2, u)));
+    X.save(); X.globalAlpha = eOut(inv(0, .3, u)); poster('EM BREVE', CX + sp / 2, CY, 170, '#fff', MAG, 10, 'Archivo Black', sp); X.restore();
+    vignette(.5); grain(t, .07);
+    const pre = inv(TL.slam - .14, TL.slam, t); if (pre > 0) { X.fillStyle = `rgba(255,255,255,${pre})`; X.fillRect(0, 0, W, H); }
+    return;
+  }
+  const v = t - TL.slam;
+  X.fillStyle = CREAM; X.fillRect(0, 0, W, H);
+  focusLines(BLK, 900 + Math.floor(v * 8), 560, 190, CX, CY - 40);
+  halftone(MAG, .16, 640, 480, 22, 620);
+  // logo do lince
+  const lk = eOutBack(inv(0, .4, v)), ls = lerp(.25, 1, lk) * (1 + v * .015), LS = 600 / LOGO.width * ls;
+  if (LOGO.complete && LOGO.width) { X.save(); X.translate(600, 470); X.rotate((1 - lk) * -.4); X.shadowColor = 'rgba(0,0,0,.25)'; X.shadowBlur = 30; X.shadowOffsetY = 12;
+    X.drawImage(LOGO, -LOGO.width * LS / 2, -LOGO.height * LS / 2, LOGO.width * LS, LOGO.height * LS); X.restore(); }
+  // FNEJ + 2027 à direita
+  const k = eOutBack(inv(.05, .35, v)), s = lerp(2.4, 1, k);
+  X.save(); X.translate(1330 + (v < .3 ? (hash(t * 50) - .5) * 26 * (1 - v / .3) : 0), 300); X.scale(s, s); X.globalAlpha = clamp((v - .05) / .1);
+  poster('FNEJ', 0, 0, 190, BLK, MAG, 12); X.restore();
+  const k2 = eOutBack(inv(.3, .6, v)), s2 = lerp(2.2, 1, k2);
+  X.save(); X.translate(1330, 590); X.scale(s2, s2); X.globalAlpha = clamp((v - .3) / .1);
+  poster('2027', 0, 0, 250, BLK, MAG, 14); X.restore();
+  X.save(); X.globalAlpha = eOut(inv(.5, .9, v)); X.font = '700 40px "Space Mono"'; X.textAlign = 'center'; X.letterSpacing = '16px'; X.fillStyle = MAG; X.fillText('EM BREVE', 1340, 440); X.restore();
+  // faixa e selo
+  nameBar(870, eOut(inv(.6, 1.0, v)), 84, 34);
+  { const a = eOut(inv(.8, 1.2, v)); X.save(); X.globalAlpha = a; X.font = '34px Dela'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.letterSpacing = '6px';
+    const tw = X.measureText('日本新時代連盟').width + 50; X.fillStyle = CREAM; X.fillRect(CX - tw / 2, 945, tw, 66); X.lineWidth = 5; X.strokeStyle = BLK; X.strokeRect(CX - tw / 2, 945, tw, 66);
+    X.fillStyle = BLK; X.fillText('日本新時代連盟', CX + 3, 979); X.restore(); }
+  // 新時代 e ゴゴゴ nas bordas
+  X.save(); X.globalAlpha = eOut(inv(.4, .8, v)); vertical('新時代', 105, 200, 120, MAG, BLK, 130); X.restore();
+  gogogo(t, 1820, 150, 100, MAG, eOut(inv(.6, 1, v)));
+  if (v < .22) { X.fillStyle = `rgba(255,255,255,${1 - v / .22})`; X.fillRect(0, 0, W, H); }
+  vignette(.28); grain(t, .05);
+  if (t > TL.fadeOut) { X.fillStyle = `rgba(0,0,0,${ss(TL.fadeOut, TL.dur - .05, t)})`; X.fillRect(0, 0, W, H); }
+}
+
+// ---------- roteador ----------
+window.desenhar = function (t) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.filter = 'none'; X.letterSpacing = '0px';
+  X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
+  if (t < TL.kcStart) sceneLogo(t);
+  else if (t < TL.kcEnd) sceneKC(t);
+  else if (t < TL.cdEnd + .001 || t < TL.warReveal) sceneCountdown(t);
+  else if (t < TL.words[0]) sceneWar(t);
+  else if (t < TL.breve) sceneWords(t);
+  else sceneEnd(t);
+};
+window.pronto = document.fonts.load('300px Anton').then(() => Promise.all([document.fonts.load('600 40px Oswald'), document.fonts.load('800 40px Cinzel'), document.fonts.load('40px Mincho', '大日本帝國ロシア'), document.fonts.load('40px Dela', 'ゴ新時代政治蹴球アニメ雑談日本連盟'), document.fonts.load('40px "Archivo Black"'), document.fonts.load('700 40px "Space Mono"'), LOGO.decode()])).then(() => true);
+</script></body></html>
