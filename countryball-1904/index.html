@@ -88,9 +88,9 @@ function olho(ex, ey, ew, eh, r, tipo, lado) {
   g.restore();
 }
 
-function coroa(r) {   // coroa imperial russa (simplificada): duas semiesferas de prata, arco, espinélio e cruz
+function coroa(r, rot = 0) {   // coroa imperial russa (simplificada): duas semiesferas de prata, arco, espinélio e cruz
   const c = r * .5, lw = r * .03;
-  g.save(); g.translate(r * .12, -r * .93); g.rotate(.12);
+  g.save(); g.translate(r * .12, -r * .93); g.rotate(.12 + rot);
   g.lineWidth = lw; g.strokeStyle = '#111';
   for (const s of [-1, 1]) {
     g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * c * .1, -c * .9, s * c * .6, -c * .95, s * c * .5, 0); g.closePath();
@@ -150,7 +150,20 @@ function ball(o, t) {
   g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r);
   if (o.fuligem) { g.fillStyle = `rgba(25,20,16,${.28 * o.fuligem})`; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc((hash(i) - .5) * 1.5 * r, (hash(i + 9) * .6 + .15) * r, r * (.06 + hash(i + 3) * .07), 0, 7); g.fill(); } }
   g.restore();
-  g.lineWidth = r * .06; g.strokeStyle = '#0b0b0b'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke();
+  if (o.raiva) {   // vermelho de raiva por cima da bandeira
+    g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip();
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(255,${(1 - .82 * o.raiva) * 255 | 0},${(1 - .88 * o.raiva) * 255 | 0},1)`; g.fillRect(-r, -r, 2 * r, 2 * r);
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(230,30,20,${.32 * o.raiva})`; g.fillRect(-r, -r, 2 * r, 2 * r);
+    g.restore();
+  }
+  // contorno "desenhado à mão": treme um pouco a cada 2–3 quadros (line boil)
+  const sem = o.boil || 0;
+  g.lineWidth = r * .06; g.strokeStyle = '#0b0b0b'; g.lineJoin = 'round'; g.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const a = i / 48 * 6.2832, w = 1 + .011 * (Math.sin(a * 3 + sem * 1.7) * .6 + Math.sin(a * 5 - sem * 2.9) * .4 + Math.sin(a * 2 + sem * .7) * .4);
+    i ? g.lineTo(Math.cos(a) * r * w, Math.sin(a) * r * w) : g.moveTo(Math.cos(a) * r * w, Math.sin(a) * r * w);
+  }
+  g.closePath(); g.stroke();
   // olhos
   const lk = o.olhar || [0, 0];
   const ew = r * .19, eh = r * .26;
@@ -174,7 +187,26 @@ function ball(o, t) {
     g.fillRect(r * .05, -r * .95, r * .42, r * .13); g.strokeRect(r * .05, -r * .95, r * .42, r * .13);
     g.rotate(1.2); g.fillRect(-r * .15, -r * .82, r * .42, r * .13); g.strokeRect(-r * .15, -r * .82, r * .42, r * .13); g.restore();
   }
-  if (o.coroa) { g.save(); g.translate(o.coroaDx || 0, -(o.coroaPulo || 0)); g.rotate(o.coroaRot || 0); coroa(r); g.restore(); }
+  if (o.raiva > .3) {   // veia de raiva (💢) e vapor saindo da cabeça
+    const k = o.raiva, vs = r * .2 * (1 + .12 * Math.sin(t * 40));
+    g.save(); g.translate(r * .62, -r * .62); g.strokeStyle = '#d0121b'; g.lineWidth = r * .045; g.lineCap = 'round'; g.globalAlpha = clamp((k - .3) * 3);
+    for (let i = 0; i < 4; i++) { g.save(); g.rotate(i * Math.PI / 2 + .3); g.beginPath(); g.arc(vs * .95, vs * .95, vs * .7, Math.PI * 1.05, Math.PI * 1.45); g.stroke(); g.restore(); }
+    g.restore();
+    for (let i = 0; i < 6; i++) {
+      const lado = i % 2 ? 1 : -1, kk = (t * 1.8 + i / 6) % 1;
+      g.save(); g.globalAlpha = clamp((k - .3) * 2) * (1 - kk) * .9; g.fillStyle = '#f4f4f4'; g.strokeStyle = '#111'; g.lineWidth = r * .02;
+      g.beginPath(); g.arc(lado * (r * .55 + kk * r * .5), -r * .85 - kk * r * .9, r * (.1 + kk * .16), 0, 7); g.fill(); g.stroke(); g.restore();
+    }
+  }
+  if (o.tonto) {   // estrelinhas rodando depois da coroada
+    for (let i = 0; i < 3; i++) {
+      const a = t * 7 + i * 2.09, ex = Math.cos(a) * r * .55, ey = -r * 1.05 + Math.sin(a) * r * .14;
+      g.save(); g.translate(ex, ey); g.rotate(t * 5); g.globalAlpha = o.tonto; g.fillStyle = '#ffd43b'; g.strokeStyle = '#111'; g.lineWidth = r * .02; g.beginPath();
+      for (let j = 0; j < 10; j++) { const q = j % 2 ? r * .045 : r * .11; g.lineTo(Math.cos(j * .628) * q, Math.sin(j * .628) * q); }
+      g.closePath(); g.fill(); g.stroke(); g.restore();
+    }
+  }
+  if (o.coroa) { g.save(); g.translate(o.coroaDx || 0, -(o.coroaPulo || 0)); coroa(r, o.coroaRot || 0); g.restore(); }
   if (o.hachi) hachimaki(r, t);
   if (o.oculos) oculos(r, o.oculos);
   g.restore();
@@ -238,10 +270,13 @@ function boom(x, y, s, k, semente = 1) {
 }
 
 // ---------- texto ----------
-function fala(txt, x, y, k, tam = 64, cor = '#ffd43b') {
+function fala(txt, x, y, k, tam = 64, cor = '#ffd43b', grito = 0) {
   if (k <= 0) return;
   const linhas = txt.split('\n');
-  g.save(); g.translate(x, y); const p = pop(k * 3.2); g.scale(p, p); g.globalAlpha = clamp(k * 6);
+  let hs = 0; for (const ch of txt) hs = (hs * 31 + ch.charCodeAt(0)) % 9973;
+  const q = Math.floor(window._t * 24);
+  g.save(); g.translate(x + (hash(q) - .5) * grito * 14, y + (hash(q + 7) - .5) * grito * 14); g.rotate((hash(hs) - .5) * .09);
+  const p = pop(k * 3.2); g.scale(p, p); g.globalAlpha = clamp(k * 6);
   g.font = `700 ${tam}px Fredoka`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   linhas.forEach((l, i) => {
     const ly = (i - (linhas.length - 1) / 2) * tam * 1.08;
@@ -251,17 +286,21 @@ function fala(txt, x, y, k, tam = 64, cor = '#ffd43b') {
   });
   g.restore();
 }
-function legenda(l1, l2, k) {   // faixa histórica no topo
+function carimbo(txt, k) {   // etiqueta de data no canto, torta, como fita adesiva
   if (k <= 0) return;
-  g.save(); g.globalAlpha = clamp(k * 5) * .96; g.translate(0, lerp(-30, 0, eout(k * 4)));
-  g.font = '700 40px Fredoka'; const w1 = g.measureText(l1).width;
-  g.font = '500 30px Fredoka'; const w2 = l2 ? g.measureText(l2).width : 0;
-  const w = Math.max(w1, w2) + 70, h = l2 ? 128 : 84, x = (W - w) / 2, y = 118;
-  g.fillStyle = 'rgba(10,16,17,.78)'; g.beginPath(); g.roundRect(x, y, w, h, 24); g.fill();
-  g.strokeStyle = 'rgba(255,212,59,.85)'; g.lineWidth = 3; g.stroke();
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '700 40px Fredoka'; g.fillStyle = '#fff'; g.fillText(l1, W / 2, y + 42);
-  if (l2) { g.font = '500 30px Fredoka'; g.fillStyle = '#cfe9d0'; g.fillText(l2, W / 2, y + 92); }
+  g.save(); g.translate(46, 120); g.rotate(-.045); g.globalAlpha = clamp(k * 6);
+  const p = pop(k * 4); g.scale(p, p);
+  g.font = '44px Lilita'; const w = g.measureText(txt).width + 44;
+  g.fillStyle = '#f4ead2'; g.fillRect(0, 0, w, 70); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < w; i += 9) g.fillRect(i, 0, 3, 70);
+  g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(0, 0, w, 70);
+  g.fillStyle = '#1b1b1b'; g.textBaseline = 'middle'; g.fillText(txt, 22, 38);
+  g.restore();
+}
+function nota(txt, k, y0 = 1790) {   // comentário do "narrador", embaixo, em itálico
+  if (k <= 0) return;
+  g.save(); g.globalAlpha = clamp(k * 5) * .95; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = 'italic 600 40px Fredoka'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.75)';
+  txt.split('\n').forEach((l, i) => { g.strokeText(l, W / 2, y0 + i * 48); g.fillStyle = '#fff'; g.fillText(l, W / 2, y0 + i * 48); });
   g.restore();
 }
 function rotulo(txt, mx, my, a = 1, tam = 30) {
@@ -282,7 +321,14 @@ function zzz(x, y, t, a) {
 
 // ---------- quadro ----------
 function desenhar(t) {
-  [CX, CY, Z] = trilha(CAM, t);
+  [CX, CY, Z] = trilha(CAM, t); window._t = t;
+  // punch-in de meme na cara de quem reage
+  for (const [a, b, quem, m] of [[TL.ahe, TL.ahe + .75, JP, 1.4], [TL.acorda + .1, TL.bonk + .55, RU, 1.3], [TL.raiva, TL.chega - .05, RU, 1.35], [TL.chega + .3, TL.baltico - .1, JP, 1.3], [TL.damage, TL.choro - .05, JP, 1.3]]) {
+    if (t < a || t >= b) continue;
+    const k = Math.min(eout((t - a) / .08), ease((b - t) / .12));
+    const [qx, qy] = trilha(quem, t);
+    CX = lerp(CX, qx, .75 * k); CY = lerp(CY, qy - 40, .75 * k); Z *= 1 + (m - 1) * k;
+  }
   // tremida das explosões
   let tremor = 0;
   for (const [t0, a] of [[TL.impacto, 26], [TL.impacto + .22, 16], [TL.tsushima + .1, 22], [TL.tsushima + .35, 14], [TL.tsushima + .6, 10]]) tremor += a * Math.exp(-Math.max(0, t - t0) * 7) * (t >= t0);
@@ -381,69 +427,95 @@ function desenhar(t) {
   }
 
   g.filter = 'none';
-  // ----- bolas -----
-  let [rx, ry, rr] = trilha(RU, t), [jx, jy, jr] = trilha(JP, t);
+  // ----- bolas -----  (personagens em 12 quadros/s, como animação feita à mão; câmera fica lisa)
+  const ta = Math.floor(t * 12) / 12, boil = Math.floor(t * 10);
+  let [rx, ry, rr] = trilha(RU, ta), [jx, jy, jr] = trilha(JP, ta);
   [rx, ry] = S(rx, ry); rr *= Z; [jx, jy] = S(jx, jy); jr *= Z;
-  const bob = (f, a) => Math.sin(t * f) * a;
-  const ru = { x: rx, y: ry + bob(3.1, 4), r: rr, flag: 'ru', coroa: true, olhos: 'convencido', olhar: [.5, .2], sq: bob(6.2, .012) };
-  const jp = { x: jx, y: jy + bob(3.7, 4), r: jr, flag: 'jp', olhos: 'normal', olhar: [-.6, -.3], sq: bob(7.4, .012) };
-  if (t > 1.9 && t < TL.noite) { jp.olhos = 'bravo'; }
-  if (t >= TL.noite && t < TL.acorda) {
-    ru.olhos = 'dorme'; ru.sq = .03 + Math.sin(t * 2.4) * .025; ru.coroaRot = -.25; ru.coroaDx = -rr * .12;
+  const bob = (f, a) => Math.sin(ta * f) * a;
+  const surge = (t0) => pop((ta - t0) / .3);
+  const ru = { x: rx, y: ry + bob(3.1, 4), r: rr * surge(.05), flag: 'ru', coroa: true, olhos: 'convencido', olhar: [.5, .2], sq: bob(6.2, .012), boil };
+  const jp = { x: jx, y: jy + bob(3.7, 4), r: jr * surge(.3), flag: 'jp', olhos: 'normal', olhar: [-.6, -.3], sq: bob(7.4, .012), boil: boil + 5 };
+  if (ta >= TL.risada && ta < TL.ahe) { ru.olhos = 'feliz'; ru.sq = Math.abs(Math.sin(ta * 22)) * .07 - .02; ru.alt = Math.abs(Math.sin(ta * 22)) * rr * .05; }
+  if (ta >= TL.ahe && ta < TL.noite) { jp.olhos = 'bravo'; jp.olhar = [-.8, -.5]; ru.olhos = 'normal'; ru.olhar = [.7, .5]; }
+  if (ta >= TL.noite && ta < TL.acorda) {
+    ru.olhos = 'dorme'; ru.sq = .03 + Math.sin(ta * 2.4) * .025; ru.coroaRot = -.25; ru.coroaDx = -rr * .12;
     jp.olhos = 'bravo'; jp.hachi = true; jp.olhar = [-.7, -.6];
-    // andando escondido (pulinhos)
-    if (t < 5.4) { jp.alt = Math.abs(Math.sin(t * 9)) * jr * .12; jp.sq = -Math.abs(Math.sin(t * 9)) * .04 + .02; }
+    if (ta < 5.4) { jp.alt = Math.abs(Math.sin(ta * 9)) * jr * .12; jp.sq = -Math.abs(Math.sin(ta * 9)) * .04 + .02; }
+    if (ta >= TL.hehe && ta < TL.surpresa) { jp.olhos = 'feliz'; jp.sq = Math.abs(Math.sin(ta * 26)) * .05; }
   }
-  if (t >= TL.surpresa && t < TL.dia) { jp.olhos = 'feliz'; jp.hachi = true; const k = prog(t, TL.surpresa, TL.surpresa + .35); jp.alt = Math.sin(k * Math.PI) * jr * .45; jp.sq = k < 1 ? -.06 * Math.sin(k * Math.PI) : 0; }
-  if (t >= TL.acorda) {
-    const k = prog(t, TL.acorda, TL.acorda + .45);
+  if (ta >= TL.surpresa && ta < TL.dia) { jp.olhos = 'feliz'; jp.hachi = true; const k = prog(ta, TL.surpresa, TL.surpresa + .35); jp.alt = Math.sin(k * Math.PI) * jr * .45; jp.sq = k < 1 ? -.06 * Math.sin(k * Math.PI) : 0; }
+  if (ta >= TL.acorda) {
+    const k = prog(ta, TL.acorda, TL.acorda + .45), kc = prog(ta, TL.acorda, TL.bonk);
     ru.olhos = 'susto'; ru.olhar = [.5, .4];
-    ru.alt = Math.sin(k * Math.PI) * rr * .55; ru.sq = k < 1 ? -.08 * Math.sin(k * Math.PI) : 0;
-    ru.coroaPulo = Math.sin(clamp(k * 1.4) * Math.PI) * rr * .5; ru.coroaRot = k * 6.283 * 1.0 - .25 * (1 - k);
-    ru.fuligem = prog(t, TL.impacto, TL.impacto + .4);
+    ru.alt = Math.sin(k * Math.PI) * rr * .55; ru.sq = k < 1 ? -.1 * Math.sin(k * Math.PI) : 0;
+    ru.coroaPulo = Math.sin(kc * Math.PI) * rr * 1.5; ru.coroaRot = kc * 12.566;   // a coroa voa…
+    ru.fuligem = prog(ta, TL.impacto, TL.impacto + .4);
+    if (ta >= TL.bonk) { const kb = prog(ta, TL.bonk, TL.bonk + .3); ru.sq = .12 * (1 - kb) * Math.cos(kb * 12); ru.olhos = 'tedio'; ru.olhar = [0, .3]; ru.tonto = 1 - prog(ta, TL.dia - .2, TL.dia + .1); }   // …e cai na cabeça
   }
-  if (t >= TL.cade) { ru.olhos = 'bravo'; ru.olhar = [.6, .45]; ru.curativo = true; ru.coroaRot = .3; ru.coroaPulo = 0; }
-  if (t >= TL.dia) { jp.hachi = false; jp.olhos = 'convencido'; jp.olhar = [-.6, -.4]; }
-  if (t >= TL.chega) { jp.oculos = prog(t, TL.chega, TL.chega + .5); }
-  if (t >= TL.baltico) { ru.olhos = 'bravo'; ru.olhar = [.7, .5]; jp.oculos = 1 - prog(t, TL.baltico + .4, TL.baltico + .7); }
-  if (t >= TL.viagem) { jp.olhos = 'tedio'; jp.olhar = [-.8, .6]; ru.olhos = 'convencido'; ru.olhar = [.8, .7]; }
-  if (t >= 12.5) {
-    ru.olhos = 'susto'; ru.olhar = [.8, .6]; ru.curativo = true; ru.fuligem = 1; ru.coroaRot = .6; ru.coroaDx = rr * .25;
+  if (ta >= TL.cade) { ru.olhos = 'bravo'; ru.olhar = [.6, .45]; ru.curativo = true; ru.coroaRot = .3; ru.coroaPulo = 0; ru.tonto = 0; }
+  if (ta >= TL.raiva) {   // BLYAT: fica vermelho, treme e solta vapor
+    ru.raiva = prog(ta, TL.raiva, TL.raiva + .25) * (1 - prog(ta, TL.baltico + .6, TL.viagem + .3));
+    const q = Math.floor(t * 24); const tr = ru.raiva * rr * .045;
+    ru.x += (hash(q) - .5) * 2 * tr; ru.y += (hash(q + 3) - .5) * 2 * tr; ru.sq = .04 * ru.raiva * Math.sin(t * 50);
+  }
+  if (ta >= TL.dia) { jp.hachi = false; jp.olhos = 'convencido'; jp.olhar = [-.6, -.4]; }
+  if (ta >= TL.chega) { jp.oculos = prog(ta, TL.chega + .2, TL.chega + .55); }
+  if (ta >= TL.baltico) { ru.olhos = 'bravo'; ru.olhar = [.7, .5]; jp.oculos = 1 - prog(ta, TL.baltico + .4, TL.baltico + .7); }
+  if (ta >= TL.viagem) { jp.olhos = 'tedio'; jp.olhar = [-.8, .6]; ru.olhos = 'convencido'; ru.olhar = [.8, .7]; }
+  if (ta >= 12.5) {
+    ru.olhos = 'susto'; ru.olhar = [.8, .6]; ru.curativo = true; ru.fuligem = 1; ru.coroaRot = .6; ru.coroaDx = rr * .25; ru.raiva = 0;
     jp.olhos = 'feliz'; jp.hachi = true; jp.oculos = 0; jp.olhar = [-.4, -.2];
-    if (t > TL.tsushima + .9) { ru.olhos = 'triste'; ru.lagrima = prog(t, TL.tsushima + .9, TL.tsushima + 1.3); ru.olhar = [.3, .7]; }
-    const k = (t - TL.tsushima - .4) % .6 / .6; jp.alt = Math.abs(Math.sin(k * Math.PI)) * jr * .18;
+    const k = (ta - TL.tsushima - .4) % .6 / .6; jp.alt = Math.abs(Math.sin(k * Math.PI)) * jr * .18;
+    if (ta >= TL.damage && ta < TL.choro) { jp.olhos = 'bravo'; jp.olhar = [-.8, .3]; jp.sq = -.05; jp.alt = 0; }
+    if (ta >= TL.choro) { ru.olhos = 'triste'; ru.lagrima = prog(ta, TL.choro, TL.choro + .3); ru.olhar = [.3, .7]; ru.sq = Math.sin(ta * 30) * .02; }
   }
   const noiteFiltro = noiteK > 0 ? `brightness(${1 - .32 * noiteK}) saturate(${1 - .2 * noiteK})` : 'none';
-  g.filter = noiteFiltro; ball(ru, t); ball(jp, t); g.filter = 'none';
-  if (t >= TL.noite + .3 && t < TL.acorda) zzz(rx + rr * .7, ry - rr * .7, t, prog(t, TL.noite + .3, TL.noite + .7));
+  g.filter = noiteFiltro; ball(ru, ta); ball(jp, ta); g.filter = 'none';
+  if (t >= TL.noite + .3 && t < TL.acorda) zzz(rx + rr * .7, ry - rr * .7, ta, prog(t, TL.noite + .3, TL.noite + .7));
 
   // ----- explosões (por cima da noite) -----
   frotaRU.slice(0, 3).forEach(([mx, my], i) => { const [x, y] = S(mx, my - 8); boom(x, y, Z * .9, (t - TL.impacto - i * .12) / .9, i + 1); });
   if (t >= 12.5) [[1440, 2290], [1478, 2320], [1510, 2286], [1462, 2258], [1530, 2340]].forEach(([mx, my], i) => { const [x, y] = S(mx, my); boom(x, y, Z * .85, (t - TL.tsushima - .1 - i * .18) / .9, i + 4); });
   const flash = Math.exp(-Math.max(0, t - TL.impacto) * 9) * (t >= TL.impacto) * .75 + Math.exp(-Math.max(0, t - TL.tsushima - .1) * 9) * (t >= TL.tsushima + .1) * .5;
   if (flash > .01) { g.fillStyle = `rgba(255,236,190,${flash})`; g.fillRect(0, 0, W, H); }
+  for (const t0 of [TL.impacto + .02, TL.tsushima + .12]) if (t >= t0 && t < t0 + 2.5 / 30) {
+    g.save(); g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'saturation'; g.fillStyle = '#888'; g.fillRect(0, 0, W, H); g.restore();
+  }
 
   // ----- falas -----
   const k = (a, b) => (t >= a && t < b) ? Math.min((t - a), (b - t) * 3) : 0;
   const acima = (x, y, r, dy = 0) => [clamp(x, 300, W - 300), y - r - 110 - dy];
-  fala('Japão? Aquele\npequenininho?\nEle nunca ataca!', ...acima(rx + 40, ry, rr, 70), k(TL.fala1, TL.noite - .05), 62);
-  fala('Ah, é?', jx - 30, jy + jr + 95, k(1.95, TL.noite - .05), 70);
-  fala('shhh...', jx, jy - jr - 80, k(TL.shhh, TL.surpresa - .05), 62, '#ffffff');
-  fala('SURPRESAAA!', W / 2, jy + jr + 110, k(TL.surpresa, TL.acorda + .7), 92);
-  fala('O QUÊ?!', Math.min(W - 160, rx + rr + 165), ry + 20, k(TL.acorda + .1, TL.dia + .1), 84);
-  fala('Cadê a declaração\nde guerra?!', W / 2, 1075, k(TL.cade, TL.chega + .15), 66);
-  fala('Chega dia 10.', jx - 40, jy + jr + 95, k(TL.chega + .3, TL.baltico), 72);
-  fala('Tá bom! Vou chamar a\nFROTA DO BÁLTICO!', W / 2, ry - rr - 130, k(TL.baltico, TL.viagem + .5), 64);
+  fala('Japão? Aquele\ntampinha?', ...acima(rx + 40, ry, rr, 40), k(TL.fala1, TL.risada + .05), 66);
+  fala('KKKKKKKK', ...acima(rx + 40, ry, rr, 10), k(TL.risada, TL.ahe), 74, '#ffd43b', .6);
+  fala('Ah, é?', jx - 30, jy + jr + 95, k(TL.ahe, TL.noite - .05), 78);
+  fala('shhh...', jx, jy - jr - 80, k(TL.shhh, TL.hehe), 62, '#ffffff');
+  fala('hehehe', jx, jy - jr - 80, k(TL.hehe, TL.surpresa - .02), 66, '#ffffff', .4);
+  fala('SURPRESAAA!', W / 2, jy + jr + 110, k(TL.surpresa, TL.acorda + .55), 96, '#ffd43b', 1);
+  fala('O QUÊ?!', Math.min(W - 160, rx + rr + 165), ry + 20, k(TL.acorda + .1, TL.bonk), 88, '#ffd43b', 1);
+  fala('Ué?! Cadê a declaração\nde guerra?!', W / 2, 1075, k(TL.cade, TL.raiva), 64);
+  fala('BLYAAAT!!', W / 2, 1060, k(TL.raiva, TL.chega + .05), 120, '#ff4a3d', 1.6);
+  fala('Calma. Mandei pelos\nCorreios. Chega dia 10.', W / 2, jy + jr + 115, k(TL.chega + .3, TL.baltico), 62);
+  fala('AH É?! Vou chamar a\nFROTA DO BÁLTICO!', W / 2, ry - rr - 130, k(TL.baltico, TL.viagem + .5), 64, '#ffd43b', .5);
   fala('...', jx, jy - jr - 70, k(TL.viagem + .5, 12.45), 80, '#ffffff');
+  fala('EMOTIONAL\nDAMAGE!', W / 2, jy + jr + 140, k(TL.damage, TL.choro + .2), 92, '#ffd43b', 1);
 
-  // ----- legendas históricas -----
+  // ----- data no canto + comentários do narrador -----
   const L = (a, b) => (t >= a && t < b) ? Math.min(t - a, (b - t) * 2) : 0;
-  legenda('Porto Artur · fevereiro de 1904', 'Arrendado à Rússia desde 1898 · Manchúria ocupada', L(.1, 3.05));
-  legenda('Noite de 8 para 9 de fevereiro', 'Torpedeiros do almirante Tōgō avançam no escuro', L(3.2, TL.impacto));
-  legenda('Ataque surpresa!', 'A guerra ainda nem tinha sido declarada', L(TL.impacto + .1, TL.cade));
-  legenda('O Japão rompeu relações em 6/2', 'e só declarou guerra em 10/2, depois do ataque', L(TL.cade + .1, TL.baltico));
-  legenda('A frota saiu do Báltico em out. de 1904', 'e deu meia volta ao mundo: 7 meses de viagem', L(TL.baltico + .1, 12.5));
-  legenda('Tsushima · 27 de maio de 1905', 'A frota russa é destruída em menos de 2 dias', L(12.55, TL.fim + .25));
+  carimbo('FEV. 1904 · PORTO ARTUR', L(.05, TL.noite));
+  carimbo('NOITE DE 8 → 9 FEV.', L(TL.noite + .05, TL.dia));
+  carimbo('9 FEV. 1904', L(TL.dia + .05, TL.viagem));
+  carimbo('27 MAIO 1905 · TSUSHIMA', L(TL.tsushima + .05, TL.fim));
+  nota('(a Rússia arrendava Porto Artur desde 1898)', L(.4, TL.ahe));
+  nota('(sim, o Japão atacou ANTES\nde declarar guerra)', L(TL.acorda + .2, TL.cade));
+  nota('(a frota deu meia volta ao mundo:\n7 meses de viagem)', L(TL.viagem + .1, 12.5), 300);
+  if (t >= TL.viagem && t < 12.5) {   // "▶▶" de fita avançando
+    const a = clamp((t - TL.viagem) * 6) * clamp((12.5 - t) * 6);
+    g.save(); g.globalAlpha = a * (Math.floor(t * 4) % 2 ? 1 : .75); g.font = '64px Lilita'; g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 8;
+    g.strokeText('▶▶ x64', W - 300, 175); g.fillText('▶▶ x64', W - 300, 175);
+    g.globalAlpha = a * .12; g.fillStyle = '#fff'; for (let y = (t * 900) % 12; y < H; y += 12) g.fillRect(0, y, W, 2);
+    g.restore();
+  }
 
   // ----- cartela final -----
   if (t >= TL.fim) {

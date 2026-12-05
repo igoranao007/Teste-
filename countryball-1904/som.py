@@ -42,27 +42,18 @@ def poe(nome, t, ganho=1.0, ate=None, fade=.25, desde=0.0, ataque=True, pan=0.0)
 
 
 T = TL
-poe('whoosh', 0.0, .7)
-poe('trepak', 0.05, .95, ate=T['noite'] + .15, fade=.4)                 # Tchaikovsky: a Rússia toda confiante
-poe('vine-boom', 1.95, .55)                                          # Japão: "Ah, é?"
-poe('ronco', T['noite'] + .3, .9, ate=T['impacto'], fade=.1, pan=-.3)
-poe('sneaky', T['noite'] + .05, 1.5, ate=T['surpresa'] + .05, fade=.2)
-poe('surpresa', T['surpresa'], 1.0, pan=.2)
-poe('explosao', T['impacto'], .85)
-poe('boom-dramatico', T['impacto'] + .12, .8)
-poe('faaah', T['acorda'] + .1, 1.0, pan=-.2)
-poe('whoosh', T['dia'] - .1, .5)
-poe('blyat', T['cade'] + .05, .55, ate=T['chega'] + .1, fade=.25)   # Rússia furiosa
-poe('vine-boom', T['chega'] + .3, .75)                               # óculos caindo
-poe('tokyo-drum', T['chega'] + .3, .45, ate=T['baltico'] + .1, fade=.2)
-poe('whoosh', T['baltico'] + .05, .6)
-poe('dun-dun', T['baltico'] + .1, .7, ate=T['viagem'] + .5, fade=.3)
-poe('grilos', T['viagem'] + .3, 1.7, ate=12.5, fade=.3)
-poe('explosao', T['tsushima'] + .1, .8)
-poe('boom-dramatico', T['tsushima'] + .35, .7)
-poe('explosao', T['tsushima'] + .65, .55)
-poe('emotional-damage', T['tsushima'] + .95, .9)
-poe('violino-triste', T['fim'] + .15, .6, ate=T['dur'], fade=.6, ataque=False)
+# Poucos sons, só nas reações que importam; o resto é música baixinha e silêncio pra piada respirar.
+poe('trepak', 0.05, .55, ate=T['noite'] + .1, fade=.5)                  # a Rússia, toda confiante
+poe('vine-boom', T['ahe'], .7)                                         # Japão: "Ah, é?"
+poe('sneaky', T['noite'] + .1, 1.1, ate=T['surpresa'] - .05, fade=.3)  # chegando no escuro
+poe('surpresa', T['surpresa'], .9)
+poe('explosao', T['impacto'], .8)
+poe('blyat', T['raiva'], .7, ate=T['chega'] + .05, fade=.25)            # fica vermelho de raiva
+poe('tokyo-drum', T['chega'] + .25, .32, ate=T['baltico'], fade=.3)     # óculos escuros
+poe('vhs-rapido', T['viagem'], 1.6, ate=12.5, fade=.1, ataque=False)   # fita avançando: 7 meses
+poe('explosao', T['tsushima'] + .1, .7)
+poe('emotional-damage', T['damage'], .85)
+poe('violino-triste', T['choro'], .5, ate=T['dur'], fade=.6, ataque=False)
 
 # limitador suave + normalização
 pk = np.abs(mix).max()

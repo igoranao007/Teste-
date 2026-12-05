@@ -28,4 +28,4 @@ ffmpeg -i out/video-mudo.mp4 -i out/trilha.wav -c:v libx264 -preset slow -crf 20
   surpresa ← surpresaaaaaaa.mp3 · explosao ← explosion-meme_dTCfAHs.mp3 · boom-dramatico ← shortboom.mp3 · faaah ← faaah.mp3 ·
   vine-boom ← vine-boom.mp3 · blyat ← blyaaaaaaaat.mp3 · tokyo-drum ← japanesedrumroll.mp3 · dun-dun ← dun-dun-dun-sound-effect-brass_8nFBccR.mp3 ·
   grilos ← awkward-silence-crickets-chirping-meme.mp3 · emotional-damage ← emotional-damage-meme.mp3 · violino-triste ← meme-violin-sad-violin.mp3 ·
-  whoosh ← whoosh-wind.mp3
+  whoosh ← whoosh-wind.mp3 · risadinha, pop, boing, bonk, choro etc. foram baixados para testes mas não entram na mixagem final
