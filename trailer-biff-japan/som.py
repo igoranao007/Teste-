@@ -225,7 +225,7 @@ put('sfx', c1, estouro(3.0, 36, .1), .9)
 put('sfx', c1, taiko(3.0, 58, 36, 2.5), .7)
 
 # ============ 12.3 – 21: guerra ao fundo ============
-w0, w1 = TL['warReveal'], TL['words'][0] + .6
+w0, w1 = TL['battleStart'] - .8, TL['words'][0] + .6
 d = w1 - w0
 rumor = filt(noise(d), 'low', 140) * 1.6 + filt(noise(d), 'band', [300, 900]) * .15
 rumor *= np.minimum(1, t_(d) / 1.0) * np.minimum(1, (d - t_(d)) / .6)
@@ -233,10 +233,28 @@ put('amb', w0, rumor * .22)
 for i, c in enumerate(TL['cannons']):
     put('amb', c, estouro(2.8, 42, .45 if i % 2 else .2), .55 if i == 0 else .4, pan=(-.5, .6, -.2, .4, .7, -.6, .1)[i % 7])
 rr = np.random.default_rng(7)
-for k in range(28):   # fuzilaria ao longe
-    tk = rr.uniform(TL['musicStart'] + .5, TL['words'][0] - .2)
+for k in range(60):   # fuzilaria: só na batalha
+    tk = rr.uniform(TL['battleStart'] + .1, TL['words'][0] - .15)
     s = filt(noise(.25), 'band', [800, 4000]) * expdec(.25, .012)
-    put('amb', tk, s, .12 * rr.uniform(.4, 1), pan=rr.uniform(-.8, .8))
+    put('amb', tk, s, .22 * rr.uniform(.4, 1), pan=rr.uniform(-.8, .8))
+for k in range(3):   # salvas (vários fuzis juntos)
+    tk = TL['battleStart'] + .4 + k * 1.05
+    for j in range(7):
+        put('amb', tk + rr.uniform(0, .07), filt(noise(.3), 'band', [600, 3500]) * expdec(.3, .02), .2, pan=rr.uniform(-.6, .6))
+
+# mapa: virada da data (1902 → 1904), ataques a Porto Artur e Chemulpo, choque no Yalu
+fl = TL['mapFlip']
+put('sfx', fl - .2, whoosh(.3, 800, 5000, .6) * np.hanning(int(.3 * SR)) * .3)
+put('sfx', fl + .08, taiko(.9, 120, 80, .5), .35)
+put('sfx', fl + .08, filt(noise(.15), 'band', [1500, 5000]) * expdec(.15, .02), .25)
+for tb_, pn in ((TL['boomPortoArtur'], -.4), (TL['boomChemulpo'], .3)):
+    put('sfx', tb_ - .5, reverso(whoosh(.5, 300, 3000, .7) * expdec(.5, .2)) * .3, pan=pn)
+    put('sfx', tb_, estouro(2.6, 40, .1), .85, pan=pn)
+for k in range(8):   # tambor de marcha enquanto o exército sobe a Coreia
+    put('sfx', 16.5 + k * 30 / TL['bpm'], taiko(.35, 180, 140, .25), .12 + .02 * k)
+ya = TL['yalu']
+put('sfx', ya, sino(420, 1.2) * expdec(1.2, .25), .3, pan=.2)
+put('sfx', ya + .04, sino(560, 1.0) * expdec(1.0, .2), .25, pan=-.2)
 
 # ============ 13 – 30: Kimigayo (compassos 1–6) ============
 m0, b = TL['musicStart'], 60 / TL['bpm']

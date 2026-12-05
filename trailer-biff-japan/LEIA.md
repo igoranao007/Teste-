@@ -5,8 +5,9 @@
 | 0 – 4,2 s | logo BIFF (Barloth Island) no vermelho |
 | 4,2 – 6,6 s | o tempo é apagado (estilo King Crimson): congela, negativo magenta, estilhaços com rastro, cosmos, colapso |
 | 6,6 – 12,2 s | 1954 → 1902 com relógio voltando (tique-taque desacelerando) |
-| 12,2 – 21 s | 1902 — gravura de guerra Japão × Rússia + Kimigayo (melodia de 1880, domínio público) |
-| 21 – 26,3 s | POLÍTICA · FUTEBOL · ANIME · RESENHA (visual FNEJ: mangá, magenta, ゴゴゴ) |
+| 12,3 – 17,7 s | mapa com relevo: 1902 (Império Russo ocupa a Manchúria, aliança Anglo-Japonesa) → vira para 8–9 fev 1904 (Porto Artur, Chemulpo, avanço até o Yalu) |
+| 17,7 – 21 s | gravura: Guerra Russo-Japonesa — palitos com as bandeiras imperiais, encouraçados pré-dreadnought (estilo Mikasa × Retvizan) + Kimigayo (1880, domínio público) |
+| 21 – 26,3 s | POLÍTICA · FUTEBOL · GUERRA · RESENHA (visual FNEJ: mangá, magenta, ゴゴゴ) |
 | 26,3 – 30 s | EM BREVE → logo FNEJ + 2027 |
 
 ## Montar
@@ -25,3 +26,9 @@ Coloque os arquivos em `material/externo/` (fora do git) e rode `python3 som.py`
 
 Com o efeito original presente, o efeito sintetizado fica baixinho por baixo.
 Fontes: Anton, Oswald, Archivo Black, Space Mono, Cinzel, Shippori Mincho B1, Dela Gothic One (todas OFL).
+
+## Mapa
+`python3 tools/mapa.py <pasta>` gera `material/mapa/` (relevo Terrarium z7 + Natural Earth 50m via world-atlas) e o escudo BIFF branco
+(`material/biff-escudo-branco.png`, a partir do escudo oficial). Retratos: Imperador Meiji (foto de Uchida Kuichi, 1873) e Nicolau II (1898),
+ambos de Wikimedia Commons. Não houve batalha Rússia × Japão em 1902: o mapa mostra 1902 (ocupação da Manchúria, aliança Anglo-Japonesa de 30/jan)
+e vira para 8–9/fev/1904, início da guerra.

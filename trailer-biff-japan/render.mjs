@@ -10,7 +10,8 @@ const arg = k => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 page.on('console', m => console.log('[page]', m.text())); page.on('pageerror', e => console.error('[erro]', e.message));
-await page.addInitScript(tl => { window.TIMELINE = tl; }, TL);
+const MAPA = { terr: JSON.parse(fs.readFileSync(path.join(DIR, 'material/mapa/terr.json'), 'utf8')), lug: JSON.parse(fs.readFileSync(path.join(DIR, 'material/mapa/lugares.json'), 'utf8')) };
+await page.addInitScript(([tl, mapa]) => { window.TIMELINE = tl; window.MAPA = mapa; }, [TL, MAPA]);
 await page.goto('file://' + path.join(DIR, 'index.html')); await page.evaluate(() => window.pronto);
 const at = arg('at');
 if (at) {

@@ -2,9 +2,12 @@
   "dur": 30, "fps": 30,
   "logoLand": 0.6,
   "kcStart": 4.2, "kcCollapse": 5.75, "kcEnd": 6.6,
+  "kcSfxOffset": -1.25, "kcSfxGanho": 1.0,
   "cdStart": 6.9, "cdEnd": 12.2, "ticks": 52, "yearFrom": 1954,
   "warReveal": 12.3, "musicStart": 13.0, "bpm": 90,
-  "cannons": [13.0, 14.45, 15.667, 16.85, 18.333, 19.25, 20.15],
+  "mapFlip": 15.0, "boomPortoArtur": 15.95, "boomChemulpo": 16.45, "yalu": 17.3,
+  "battleStart": 17.6667,
+  "cannons": [17.75, 18.333, 18.95, 19.5, 20.1, 20.6],
   "words": [21.0, 22.3333, 23.6667, 25.0],
   "breve": 26.3333, "slam": 27.6667, "fadeOut": 29.3
 }
