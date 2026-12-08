@@ -68,18 +68,20 @@ forma(caminho([(90,402),(95,391),(110,386),(150,384),(190,386),(205,391),(212,40
 
 # escrita, emblema e textos
 if not MODO_CONTORNO:
-    solto('<path id="arco" d="M106,429 Q166,441 226,429" fill="none"/>')
+    solto('<path id="arco" d="M93,431 Q151,442 209,431" fill="none"/>')
     solto(f'<text font-family="DejaVu Sans" font-weight="bold" font-size="17" fill="{O["texto"]}" stroke="{O["linha"]}" '
           f'stroke-width=".7" paint-order="stroke"><textPath href="#arco" textLength="116" lengthAdjust="spacingAndGlyphs">CHAMPIONS</textPath></text>')
     CHAMA = 'M179,443 C168,449 158,457 157,467 C156,477 162,483 170,482 C178,481 184,475 183,468 C182,462 177,459 175,455 C173,451 175,447 179,443 Z'
+    solto('<g transform="translate(-17,0)">')
     solto(f'<path d="{CHAMA}" fill="{O["texto"]}" stroke="{O["linha"]}" stroke-width=".9"/>')
     solto(risco('M176,449 C170,455 168,462 172,467', O['claro'], 1.3, .9))
     solto(f'<circle cx="165.5" cy="473" r="6.3" fill="{O["claro"]}" stroke="{O["linha"]}" stroke-width=".9"/>'
           f'<path d="M165.5,470.3 l2.5,1.8 -1,2.9 -3,0 -1,-2.9 Z" fill="{O["linha"]}"/>')
-    solto('<path id="arco2" d="M104,487 Q158,495 212,487" fill="none"/>')
+    solto('</g>')
+    solto('<path id="arco2" d="M99,487 Q151,495 203,487" fill="none"/>')
     solto(f'<text font-family="DejaVu Sans" font-weight="bold" font-size="7" fill="{O["texto"]}" stroke="{O["linha"]}" '
           f'stroke-width=".35" paint-order="stroke"><textPath href="#arco2" textLength="104" lengthAdjust="spacingAndGlyphs">SURUGA bank Championship</textPath></text>')
-    for y, x0, x1 in ((496, 118, 206), (502, 128, 200), (508, 140, 192)):
+    for y, x0, x1 in ((496, 107, 195), (502, 117, 185), (508, 129, 173)):
         solto(risco(f'M{x0},{y} Q{(x0+x1)/2},{y+4} {x1},{y}', '#9a9a9a', 1.3, .9))
 
 # ================= FITA PRATA TORCIDA =================
@@ -114,48 +116,54 @@ forma(LAM, O['base'],
       risco('M164,300 C164,325 159,345 150,362', O['claro'], 1.6, .9))
 solto('<ellipse cx="142" cy="399" rx="24" ry="3.2" fill="#000" opacity=".18"/>')
 
-# ================= HASTE =================
-def gomo(x0, x1, y0, y1, bojo=0):
-    d = (f'M{x0},{y0} C{x0-bojo},{y0+(y1-y0)*.3:.1f} {x0-bojo},{y0+(y1-y0)*.7:.1f} {x0},{y1} L{x1},{y1} '
-         f'C{x1+bojo},{y0+(y1-y0)*.7:.1f} {x1+bojo},{y0+(y1-y0)*.3:.1f} {x1},{y0} Z')
+# ===== conversão: foto nova (615x1181, mais nítida) -> coordenadas do desenho =====
+def T(pts): return [(round(x * .475 + 5.1, 1), round(y * .475 + 15.4, 1)) for x, y in pts]
+
+# ================= HASTE (decalcada da foto nova) =================
+def gomo(x0, x1, y0, y1, bojo=0, x0b=None, x1b=None, frisos=()):
+    x0b = x0 if x0b is None else x0b; x1b = x1 if x1b is None else x1b
+    d = (f'M{x0},{y0} C{x0-bojo},{y0+(y1-y0)*.3:.1f} {x0b-bojo},{y0+(y1-y0)*.7:.1f} {x0b},{y1} L{x1b},{y1} '
+         f'C{x1b+bojo},{y0+(y1-y0)*.7:.1f} {x1+bojo},{y0+(y1-y0)*.3:.1f} {x1},{y0} Z')
     w = x1 - x0
-    forma(d, P['base'], area(f'M{x0+w*.62:.1f},{y0-3} L{x1+bojo+3},{y0-3} L{x1+bojo+3},{y1+3} L{x0+w*.62:.1f},{y1+3} Z', P['sombra']) +
-          risco(f'M{x0+w*.22:.1f},{y0+1.5} L{x0+w*.22:.1f},{y1-1.5}', '#fff', 1.6, .85), w=1.5)
-gomo(134, 161, 133, 140)
-gomo(137, 158, 127, 133)
-gomo(134, 161, 121, 127)
-gomo(136, 160, 113, 121)
-gomo(131, 161, 99, 114, bojo=4)
+    det = (area(f'M{x0+w*.62:.1f},{y0-3} L{x1+bojo+3},{y0-3} L{x1+bojo+3},{y1+3} L{x0+w*.62:.1f},{y1+3} Z', P['sombra']) +
+           risco(f'M{x0+w*.22:.1f},{y0+1.2} L{x0b+(x1b-x0b)*.22:.1f},{y1-1.2}', '#fff', 1.6, .85) +
+           ''.join(risco(f'M{x0-5},{fy} L{x1+5},{fy}', '#9a9a9a', .9, 1) for fy in frisos))
+    forma(d, P['base'], det, w=1.5)
+gomo(138, 166.6, 131.8, 137.5)                                     # anel do pé
+gomo(141.9, 162.8, 115.2, 131.8, frisos=(120.5, 125, 128.6))       # coluna com frisos
+gomo(137, 165.6, 110.4, 115.2, x0b=141.9, x1b=160.9)               # afunilamento
+gomo(130.5, 171.8, 100.9, 110.4, bojo=2.5)                         # colar largo
+gomo(140.5, 159.5, 94.5, 100.9, x0b=143, x1b=157)                  # pescoço embaixo da tigela
 
-# ================= TIGELA =================
-FORA = caminho([(23,43),(30,34),(45,26),(65,19),(90,14),(120,12),(150,11),(180,12),(210,14),(235,19),(255,26),(270,34),(276,42)],
-               [(276,42),(272,50),(260,62),(245,72),(228,80),(210,87),(190,93),(172,98),(160,100),(136,100),(122,98),
-                (100,93),(80,87),(60,77),(42,63),(28,52),(23,43)])
-forma(FORA, P['base'],
-      area('M190,60 L285,30 L285,105 L160,105 Z', '#e8edf2') +
-      area('M150,104 C190,100 235,85 262,62 L285,60 L285,105 Z', P['sombra']) +
-      risco('M34,58 C50,72 70,83 92,90', '#fff', 2.8, .85) +
-      risco('M232,74 C248,66 260,56 268,46', '#fff', 1.6, .7))
-DENTRO = caminho([(32,43),(45,32),(65,24),(90,19),(120,16),(150,15),(180,16),(210,19),(235,24),(255,31),(266,40)],
-                 [(266,40),(262,46),(250,56),(232,67),(212,77),(190,84),(165,88),(150,89),(130,88),(108,84),(85,77),
-                  (62,66),(45,56),(35,48),(32,43)])
-forma(DENTRO, P['escuro'],
-      area('M30,45 C70,34 110,32 150,32 C200,32 240,36 270,44 L270,10 L30,10 Z', P['fundo']) +
-      area('M50,40 C60,31 80,26 96,26 L94,52 C78,52 62,48 50,40 Z', '#c9c9c9') +
-      area('M200,34 C228,36 250,40 264,45 C254,56 236,64 212,70 Z', '#c4c4c4') +
-      risco('M66,62 C90,76 120,84 150,86', '#c4c4c4', 2.2, .9), w=1.4)
-# placa e medalhão
-forma(caminho([(107,36),(130,33),(160,33),(186,38)], [(186,38),(183,81)], [(183,81),(150,83),(113,82)], [(113,82),(107,36)]),
-      '#f4f4f4', area('M168,30 L190,30 L190,86 L166,86 Z', '#e2e2e2'), w=1.4)
-solto(f'<ellipse cx="150" cy="65" rx="14" ry="10" fill="{O["texto"]}" stroke="{O["linha"]}" stroke-width="1.1"/>'
-      f'<ellipse cx="150" cy="65" rx="10.5" ry="7.3" fill="{O["sombra"]}" stroke="{O["claro"]}" stroke-width=".9"/>'
-      f'<path d="M154,58.5 C149,60.5 146.5,63.5 147,66.5 C147.5,69.5 151,70.5 153.5,69.5 C150.5,68.5 149.5,65.5 151,63.5 C152,61.5 153.5,60.5 154,58.5 Z" fill="{O["claro"]}"/>'
-      f'<circle cx="150" cy="67.5" r="2" fill="#fff"/>')
-# lábio da borda (por cima)
-solto(f'<path d="{FORA.split(" C", 1)[0]} {curva([(23,43),(30,34),(45,26),(65,19),(90,14),(120,12),(150,11),(180,12),(210,14),(235,19),(255,26),(270,34),(276,42)])}" '
-      f'fill="none" stroke="#fff" stroke-width="1.2" opacity="0" />')
-solto(risco('M60,22 C90,15 120,13 150,13', '#fff', 1.4, .9))
+# ================= TIGELA (decalcada da foto nova) =================
+TOPO = T([(42,66),(60,52),(100,44),(160,40),(230,38),(304,37),(380,38),(450,40),(510,44),(550,50),(570,60)])
+FUNDO = T([(570,60),(565,72),(540,100),(505,125),(460,145),(410,160),(360,170),(335,174),(304,175),(280,174),
+           (250,170),(200,158),(150,142),(105,122),(70,98),(50,80),(42,66)])
+forma(caminho(TOPO, FUNDO), P['base'],
+      area(caminho(T([(330,150),(420,140),(500,110),(560,65),(600,60),(600,190),(320,190)]), fechar=True), P['sombra']) +
+      risco(caminho(T([(70,100),(110,126),(160,146),(215,160)]), fechar=False), '#fff', 2.6, .85) +
+      risco(caminho(T([(470,148),(520,120),(552,90)]), fechar=False), '#fff', 1.4, .7))
+BOCA_FUNDO = T([(553,58),(530,86),(490,108),(440,126),(380,138),(304,142),(230,138),(170,126),(120,108),(80,86),(57,62)])
+BOCA_TOPO = T([(57,62),(100,52),(160,47),(230,45),(304,44),(380,45),(450,47),(510,52),(553,58)])
+forma(caminho(BOCA_TOPO, BOCA_FUNDO), '#cfcfcf',
+      area(caminho(T([(62,64),(120,60),(200,62),(285,80),(280,120),(220,124),(150,112),(100,92)]), fechar=True), P['escuro']) +
+      area(caminho(T([(548,60),(500,60),(420,64),(360,82),(372,118),(430,118),(490,100),(530,80)]), fechar=True), P['escuro']) +
+      area(caminho(T([(90,70),(150,66),(215,70),(150,90)]), fechar=True), P['fundo']) +
+      area(caminho(T([(520,64),(470,66),(420,72),(470,86)]), fechar=True), P['fundo']) +
+      risco(caminho(T([(120,58),(200,52),(260,50)]), fechar=False), '#fff', 1.4, .8), w=1.4)
+# medalhão levantado no centro da tigela
+MX, MY = T([(304, 118)])[0]
+solto(f'<ellipse cx="{MX}" cy="{MY + 2.2}" rx="24.5" ry="7" fill="#000" opacity=".15"/>')
+solto(f'<ellipse cx="{MX}" cy="{MY}" rx="23" ry="11.5" fill="{P["base"]}" stroke="{CONT}" stroke-width="1.4"/>')
+solto(f'<path d="M{MX-23},{MY} A23,11.5 0 0 0 {MX+23},{MY} L{MX+23},{MY+2} A23,11.5 0 0 1 {MX-23},{MY+2} Z" fill="{P["sombra"]}" stroke="{CONT}" stroke-width="1.1"/>')
+solto(f'<ellipse cx="{MX}" cy="{MY - .6}" rx="17" ry="8" fill="{O["texto"]}" stroke="{O["linha"]}" stroke-width="1"/>')
+solto(f'<g transform="translate({MX-6},{MY-7.4}) scale(.36)">'
+      f'<path d="M22,0 C11,6 3,14 3,24 C3,33 9,39 17,40 C25,40 30,34 29,27 C28,22 24,20 22,17 C20,12 21,6 22,0 Z" fill="{O["claro"]}" stroke="{O["linha"]}" stroke-width="1.6"/>'
+      f'<circle cx="15" cy="30" r="7" fill="#fff" stroke="{O["linha"]}" stroke-width="1.6"/></g>')
+solto(risco(f'M{MX-15},{MY-5} C{MX-9},{MY-8} {MX-2},{MY-9} {MX+4},{MY-9}', '#fff', 1.2, .8))
+# brilho da borda fina
+solto(risco(caminho(T([(110,44),(200,40),(300,39)]), fechar=False), '#fff', 1.4, .9))
 
-svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 4 266 558" width="1064" height="2232">'
+svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 22 266 540" width="1064" height="2160">'
        '<defs>' + ''.join(defs) + '</defs><g stroke-linejoin="round" stroke-linecap="round">' + '\n'.join(corpo) + '</g></svg>')
 open(sys.argv[1], 'w').write(svg)
