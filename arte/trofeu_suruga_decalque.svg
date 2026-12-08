@@ -11,18 +11,11 @@
 <use href="#f4" fill="#dcdcdc"/>
 <g clip-path="url(#cf4)"><path d="M175,380 L215,380 L215,410 L182,410 Z" fill="#c4c4c4" opacity="1"/><path d="M100,397 L106,389" fill="none" stroke="#fff" stroke-width="1.8" opacity="0.85"/><path d="M114,387 C130,385 145,385 160,385" fill="none" stroke="#fff" stroke-width="1.4" opacity="0.7"/></g>
 <use href="#f4" fill="none" stroke="#151515" stroke-width="1.8"/>
-<path id="arco" d="M93,431 Q151,442 209,431" fill="none"/>
-<text font-family="DejaVu Sans" font-weight="bold" font-size="17" fill="#e9c24a" stroke="#7a5a00" stroke-width=".7" paint-order="stroke"><textPath href="#arco" textLength="116" lengthAdjust="spacingAndGlyphs">CHAMPIONS</textPath></text>
 <g transform="translate(-17,0)">
 <path d="M179,443 C168,449 158,457 157,467 C156,477 162,483 170,482 C178,481 184,475 183,468 C182,462 177,459 175,455 C173,451 175,447 179,443 Z" fill="#e9c24a" stroke="#7a5a00" stroke-width=".9"/>
 <path d="M176,449 C170,455 168,462 172,467" fill="none" stroke="#fffbe8" stroke-width="1.3" opacity="0.9"/>
 <circle cx="165.5" cy="473" r="6.3" fill="#fffbe8" stroke="#7a5a00" stroke-width=".9"/><path d="M165.5,470.3 l2.5,1.8 -1,2.9 -3,0 -1,-2.9 Z" fill="#7a5a00"/>
 </g>
-<path id="arco2" d="M99,487 Q151,495 203,487" fill="none"/>
-<text font-family="DejaVu Sans" font-weight="bold" font-size="7" fill="#e9c24a" stroke="#7a5a00" stroke-width=".35" paint-order="stroke"><textPath href="#arco2" textLength="104" lengthAdjust="spacingAndGlyphs">SURUGA bank Championship</textPath></text>
-<path d="M107,496 Q151.0,500 195,496" fill="none" stroke="#9a9a9a" stroke-width="1.3" opacity="0.9"/>
-<path d="M117,502 Q151.0,506 185,502" fill="none" stroke="#9a9a9a" stroke-width="1.3" opacity="0.9"/>
-<path d="M129,508 Q151.0,512 173,508" fill="none" stroke="#9a9a9a" stroke-width="1.3" opacity="0.9"/>
 <use href="#f5" fill="#dcdcdc"/>
 <g clip-path="url(#cf5)"><path d="M112,147 C115.0,146.7 123.7,145.8 130,145 C136.3,144.2 143.0,142.8 150,142 C157.0,141.2 164.8,140.7 172,140 C179.2,139.3 189.5,138.3 193,138 C190.5,140.0 182.7,146.0 178,150 C173.3,154.0 169.3,157.3 165,162 C160.7,166.7 155.8,172.8 152,178 C148.2,183.2 144.8,188.0 142,193 C139.2,198.0 137.2,202.7 135,208 C132.8,213.3 130.5,218.8 129,225 C127.5,231.2 126.7,238.3 126,245 C125.3,251.7 125.2,259.5 125,265 C124.8,270.5 125.0,275.8 125,278 C122.5,278.5 115.5,281.2 110,281 C104.5,280.8 95.0,277.7 92,277 C91.8,273.8 90.5,264.8 91,258 C91.5,251.2 93.5,243.7 95,236 C96.5,228.3 98.3,220.0 100,212 C101.7,204.0 103.5,195.7 105,188 C106.5,180.3 107.8,172.8 109,166 C110.2,159.2 111.5,150.2 112,147 Z" fill="#adadad"/><path d="M186,142 C168,154 152,170 140,190" fill="none" stroke="#bdbdbd" stroke-width="1.6" opacity="0.9"/><path d="M131,232 C128,250 127,262 127,274" fill="none" stroke="#8a8a8a" stroke-width="1.8" opacity="0.9"/><path d="M120,282 C124,320 136,360 160,400 L175,400 L175,280 Z" fill="#c4c4c4" opacity="1"/><path d="M89,175 C87,195 86,215 87,232" fill="none" stroke="#fff" stroke-width="2.4" opacity="0.85"/><path d="M92,292 C94,325 102,352 116,380" fill="none" stroke="#fff" stroke-width="3" opacity="0.8"/><path d="M104,300 C106,325 112,345 122,364" fill="none" stroke="#fff" stroke-width="1.4" opacity="0.6"/></g>
 <use href="#f5" fill="none" stroke="#151515" stroke-width="2.2"/>

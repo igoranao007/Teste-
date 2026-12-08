@@ -66,11 +66,8 @@ forma(caminho([(90,402),(95,391),(110,386),(150,384),(190,386),(205,391),(212,40
       area('M175,380 L215,380 L215,410 L182,410 Z', P['sombra']) + risco('M100,397 L106,389', '#fff', 1.8, .85) +
       risco('M114,387 C130,385 145,385 160,385', '#fff', 1.4, .7), w=1.8)
 
-# escrita, emblema e textos
+# emblema da base
 if not MODO_CONTORNO:
-    solto('<path id="arco" d="M93,431 Q151,442 209,431" fill="none"/>')
-    solto(f'<text font-family="DejaVu Sans" font-weight="bold" font-size="17" fill="{O["texto"]}" stroke="{O["linha"]}" '
-          f'stroke-width=".7" paint-order="stroke"><textPath href="#arco" textLength="116" lengthAdjust="spacingAndGlyphs">CHAMPIONS</textPath></text>')
     CHAMA = 'M179,443 C168,449 158,457 157,467 C156,477 162,483 170,482 C178,481 184,475 183,468 C182,462 177,459 175,455 C173,451 175,447 179,443 Z'
     solto('<g transform="translate(-17,0)">')
     solto(f'<path d="{CHAMA}" fill="{O["texto"]}" stroke="{O["linha"]}" stroke-width=".9"/>')
@@ -78,11 +75,6 @@ if not MODO_CONTORNO:
     solto(f'<circle cx="165.5" cy="473" r="6.3" fill="{O["claro"]}" stroke="{O["linha"]}" stroke-width=".9"/>'
           f'<path d="M165.5,470.3 l2.5,1.8 -1,2.9 -3,0 -1,-2.9 Z" fill="{O["linha"]}"/>')
     solto('</g>')
-    solto('<path id="arco2" d="M99,487 Q151,495 203,487" fill="none"/>')
-    solto(f'<text font-family="DejaVu Sans" font-weight="bold" font-size="7" fill="{O["texto"]}" stroke="{O["linha"]}" '
-          f'stroke-width=".35" paint-order="stroke"><textPath href="#arco2" textLength="104" lengthAdjust="spacingAndGlyphs">SURUGA bank Championship</textPath></text>')
-    for y, x0, x1 in ((496, 107, 195), (502, 117, 185), (508, 129, 173)):
-        solto(risco(f'M{x0},{y} Q{(x0+x1)/2},{y+4} {x1},{y}', '#9a9a9a', 1.3, .9))
 
 # ================= FITA PRATA TORCIDA =================
 FITA = caminho([(86,153),(110,148),(130,145),(150,142),(172,140),(193,138)],
