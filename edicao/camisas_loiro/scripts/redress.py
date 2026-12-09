@@ -110,6 +110,9 @@ def process(i):
     if (G > 0.5).sum() < 30:
         cv2.imwrite(f'{OUT}/f{i:04d}.png', f); return
     geo = geometry(POSE[i]); L, sw = geo['L'], geo['sw']
+    if scene_of(i)[0] in (354,):          # pose não confiável: camisa encaixada na própria roupa, sem braços
+        ys, xs = np.where(G > 0.5); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        geo['quad'] = np.float32([[x0, y0], [x1, y0], [x0, y1], [x1, y1]]); geo['arms'] = []
     shp = (Hd, Wd)
 
     # ---------- braços: manga curta, pele, e o que sobrar da manga larga vira fundo
