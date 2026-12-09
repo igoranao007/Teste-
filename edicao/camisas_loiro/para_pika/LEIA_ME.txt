@@ -1,0 +1,31 @@
+COMO FAZER NO PIKA
+1) Para cada vídeo abaixo, suba o vídeo + a imagem da camisa indicada.
+2) Texto (prompt) sugerido:
+   "Replace the blond man's clothes with the football jersey from the reference image. Short sleeves, same face, same movement, same background."
+3) Baixe o resultado e me mande com o MESMO nome (ex.: cena_05_camisa_5.mp4).
+   No giro, mande como cena_14_GIRO_camisa_1.mp4 ... cena_14_GIRO_camisa_8.mp4
+
+Os vídeos curtos foram esticados (vai-e-volta) para ~2,5 s; eu corto de volta no tamanho certo na montagem.
+A cena da moça de vermelho fica sem mudança.
+
+cena_01_camisa_1.mp4  ->  camisa_1_listrada_azul_preta_CRCC.png
+cena_02_camisa_2.mp4  ->  camisa_2_azul_marinho.png
+cena_03_camisa_3.mp4  ->  camisa_3_listras_horizontais_azul_preta.png
+cena_04_camisa_4.mp4  ->  camisa_4_branca_Arlon_ZEUS.png
+cena_05_camisa_5.mp4  ->  camisa_5_grena_listrada_zoon.png
+cena_06_camisa_6.mp4  ->  camisa_6_azul_Aulty_Town.png
+cena_07_camisa_7.mp4  ->  camisa_7_grena_verde_listrada.png
+cena_08_camisa_8.mp4  ->  camisa_8_xadrez_azul_branca.png
+cena_09_camisa_1.mp4  ->  camisa_1_listrada_azul_preta_CRCC.png
+cena_10_camisa_2.mp4  ->  camisa_2_azul_marinho.png
+cena_11_camisa_3.mp4  ->  camisa_3_listras_horizontais_azul_preta.png
+cena_12_camisa_4.mp4  ->  camisa_4_branca_Arlon_ZEUS.png
+cena_13_camisa_5.mp4  ->  camisa_5_grena_listrada_zoon.png
+cena_14_GIRO.mp4  ->  gerar 8 vezes, uma com CADA camisa (1 a 8) — é o giro com troca rápida
+cena_15_camisa_6.mp4  ->  camisa_6_azul_Aulty_Town.png
+cena_16_camisa_7.mp4  ->  camisa_7_grena_verde_listrada.png
+cena_17_camisa_8.mp4  ->  camisa_8_xadrez_azul_branca.png
+cena_18_camisa_1.mp4  ->  camisa_1_listrada_azul_preta_CRCC.png
+cena_19_camisa_2.mp4  ->  camisa_2_azul_marinho.png
+cena_20_camisa_3.mp4  ->  camisa_3_listras_horizontais_azul_preta.png
+cena_21_camisa_4.mp4  ->  camisa_4_branca_Arlon_ZEUS.png
