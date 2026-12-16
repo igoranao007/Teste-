@@ -29,6 +29,8 @@ INI = []; _t = 0.0
 for k, (n, a, d, tr) in enumerate(PL): INI.append(_t); _t += d - (tr[1] if tr else 0)
 DUR = _t
 T_LOGO = INI[10] + 1.0; T_DATA = T_LOGO + 1.8; T_TOCA = T_LOGO + 4.6
+# a ESTREIA (16/12: o diretor mudou de 11/12 20:30 para 21/12 20:00). tools/trocar_data_v51.py troca só o final de um MP4 já montado
+DATA = [('ESTREIA NO YOUTUBE', 34, '0xE8E2D6', 742), ('21 DE DEZEMBRO DE 2026', 52, '0xF4EEE2', 790), ('20\\:00', 38, '0xC8C0B4', 860)]
 # ajuste de luz por plano (só na montagem; a cena fica como está): o Aulton depois é noite fechada e, com a vinheta e o contraste do
 # acabamento, os corpos sumiam
 AJUSTE = {'129-v5-aulton-depois': 'eq=gamma=1.18:brightness=.015,'}
@@ -77,7 +79,6 @@ if __name__ == '__main__':
     FIM = DUR; j = len(PL); vi += ['-loop', '1', '-t', f'{DUR:.2f}', '-i', LOGO_TGP, '-loop', '1', '-t', f'{DUR:.2f}', '-i', LOGO_TOCA]
     vf.append(f"[{j}:v]format=rgba,scale=1000:-1,fade=t=in:st={T_LOGO:.2f}:d=1.4:alpha=1,fade=t=out:st={T_TOCA - .6:.2f}:d=0.6:alpha=1[tgp]")
     vf.append(f"[{j + 1}:v]format=rgba,scale=440:440,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(hypot(X-220,Y-220),218),255,0)',fade=t=in:st={T_TOCA:.2f}:d=1.0:alpha=1,fade=t=out:st={FIM - .7:.2f}:d=0.6:alpha=1[toca]")
-    DATA = [('ESTREIA NO YOUTUBE', 34, '0xE8E2D6', 742), ('11 DE DEZEMBRO DE 2026', 52, '0xF4EEE2', 790), ('20\\:30', 38, '0xC8C0B4', 860)]
     dd = ','.join(f"drawtext=fontfile={CINZEL}:text='{tx}':fontsize={sz}:fontcolor={co}:x=(w-tw)/2:y={y}:alpha='if(lt(t,{T_DATA}),0,if(lt(t,{T_DATA + .6}),(t-{T_DATA})/.6,if(lt(t,{T_TOCA - .6}),1,max(0,({T_TOCA}-t)/.6))))':shadowcolor=black@0.7:shadowx=2:shadowy=2:enable='between(t,{T_DATA},{T_TOCA})'" for tx, sz, co, y in DATA)
     vf.append(f"[tx][tgp]overlay=x=(W-w)/2:y=150:enable='between(t,{T_LOGO - .05:.2f},{T_TOCA:.2f})',{dd}[t1]")
     vf.append(f"[t1][toca]overlay=x=(W-w)/2:y=(H-h)/2:enable='between(t,{T_TOCA - .05:.2f},{FIM:.2f})',format=yuv420p[v]")
