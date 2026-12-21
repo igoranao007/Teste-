@@ -1,0 +1,225 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comício</title>
+<!-- COMÍCIO: meme do discurso com o elenco do Green Path. Personagens = modelos originais; animação feita no Blender (tools/blender/comicio_anim.py) -->
+<script>VIDEO={w:1440,h:1080,fps:30,dur:18}</script><script src="../../lib/boot.js"></script>
+<style>
+  #filme{position:absolute;inset:0;transform-origin:50% 50%} #filme .layer{filter:grayscale(1) contrast(1.02) brightness(1.18) blur(1.3px)}
+  #veu{position:absolute;inset:0;background:#fff;opacity:.075} #sujeira,#grao,#lente{position:absolute;inset:0;width:100%;height:100%} #grao{mix-blend-mode:soft-light;opacity:.85;image-rendering:auto}
+  #lente{filter:grayscale(1) blur(5px)}
+  #vinheta{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 52%,rgba(0,0,0,.5) 100%)}
+  #marca{position:absolute;right:44px;top:34px;width:128px;height:128px;opacity:.72;filter:grayscale(1) blur(.8px)}
+  .leg{position:absolute;left:112px;font-family:Inter,'Inter Display',Geist,sans-serif;font-weight:800;color:#f1f1f1;line-height:1;letter-spacing:-.012em;white-space:nowrap;filter:blur(.7px);text-shadow:0 0 14px rgba(0,0,0,.22)} .leg span{display:inline-block;opacity:0;margin-right:.24em}
+  #preto{position:absolute;inset:0;background:#000;opacity:0}
+</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as E4 from '../../lib/elenco4.js';
+import * as CO from '../../lib/comicio.js';
+const { THREE } = P, { clamp, lerp, suave, rng } = P, PI = Math.PI;
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ───────── TEMPOS (s). Até 6,5 = os mesmos cortes do vídeo original ─────────
+const T_B1 = 1.9, T_B2 = 2.83, T_C = 3.93, T_D = 5.43, T_E1 = 6.5, T_E1b = 7.2, T_E2 = 8.35, T_E2b = 9.0, T_E3 = 9.7;
+const M0 = T_E3 + 1.60, M1 = M0 + 1.25, KM = .36;                      // câmera lenta (Matrix): M0–M1 em tempo de vídeo, a KM da velocidade
+const relogio = t => t < M0 ? t : t < M1 ? M0 + (t - M0) * KM : M0 + (M1 - M0) * KM + (t - M1);   // relógio do MUNDO (tudo do final obedece a ele)
+const W4 = T_E3 + 3.2, T_E4 = W4 + (M1 - M0) * (1 - KM);
+const R_SALTO = 1.22, R_POUSO = R_SALTO + 1.12, R_LENTE = 3.35, T_LENTE = T_E4 + R_LENTE;
+window.VIDEO.dur = T_LENTE + 1.15;
+const PX = -3.3, DX = -1.7, YP = 1.5, ZF = -3;                          // Igor no púlpito · ponto onde ele desvia · altura do palco · parede do fundo
+const FIM1 = 5.4, INI2 = 8.3;                                            // beirada do palco 1 e começo do palco 2 (o vão)
+
+// ───────── LEGENDA (posições/tamanhos/entradas do original) ─────────
+const LEG = [
+  { y: 80, f: 116, w: [['QUEM', 0], ['GOSTA', .30]] }, { y: 200, f: 73, w: [['DE', .62], ['DAR', .85], ['O', 1.1], ['CU', 1.2]] },
+  { y: 320, f: 116, w: [['QUEM', 3.0], ['GOSTA', 3.88]] }, { y: 484, f: 178, w: [['DE', 4.05]] }, { y: 650, f: 112, w: [['COMER', 4.35]] }, { y: 770, f: 76, w: [['BOCETA?', 4.5]] } ];
+const LEG2 = [{ y: 80, f: 116, w: [['BUUUUU!', T_E2 + .02]], fim: T_E3 + .5 }];
+
+// ───────── BOCA (sílabas do áudio original) ─────────
+const SIL = [[.5, .74, .9], [.78, .9, .8], [.9, .98, .6], [.98, 1.18, .7], [1.22, 1.43, 1], [1.45, 1.58, .7], [1.6, 1.98, 1], [3.66, 3.95, .8], [4.16, 4.4, .9], [4.42, 4.64, .9], [4.66, 4.79, .6], [4.8, 4.9, .8], [4.9, 5.01, .9], [5.02, 5.14, .8], [5.14, 5.27, .9], [5.27, 5.42, 1]];
+const bocaFala = t => { let b = 0; for (const [a, c, k] of SIL) if (t > a - .03 && t < c + .03) b = Math.max(b, k * Math.sin(PI * clamp((t - a + .03) / (c - a + .06)))); return b; };
+
+window.SETUP = async () => {
+  const S = P.palco({ divisor: 3, tremor: .5, fov: 34, cam: [0, 3, 8], alvo: [0, 2, 0], fundo: '#8d8d8d', luz: { keyDir: [-.4, .8, .6], keyCor: '#e6e0d4', fillDir: [.8, .15, -.4], fillCor: '#4c4e55', amb: '#6a6a6e' }, nevoa: { cor: '#8f8f8f', perto: 30, longe: 95 } });
+  const { scene, camera } = S, CL = await CO.clipes();
+  const tex = await new Promise(r => new THREE.TextureLoader().load('../../material/producao/comicio/bandeira.png', t => { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace; r(t); }));
+
+  // ───────── CENÁRIO ─────────
+  const palco = new THREE.Group(); scene.add(palco);
+  const tMad = P.textura(64, 64, (x, w, h, r) => { for (let i = 0; i < 8; i++) { const c = 128 + r() * 34; x.fillStyle = `rgb(${c},${c * .86},${c * .7})`; x.fillRect(0, i * 8, w, 8); x.fillStyle = '#4d4236'; x.fillRect(0, i * 8, w, 1); for (let k = 0; k < 14; k++) { x.fillStyle = 'rgba(60,45,30,.35)'; x.fillRect(r() * w, i * 8 + 1 + r() * 6, 4 + r() * 12, 1); } } });
+  const tPano = P.textura(64, 64, (x, w, h, r) => { for (let i = 0; i < w; i++) { const c = 62 + 26 * Math.sin(i / w * PI * 8) + r() * 6; x.fillStyle = `rgb(${c * 1.1},${c * .8},${c * .8})`; x.fillRect(i, 0, 1, h); } x.fillStyle = '#c9c2b2'; x.fillRect(0, 3, w, 3); x.fillRect(0, 9, w, 1); });
+  const tFundo = P.textura(64, 128, (x, w, h, r) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6e6e6e'); g.addColorStop(.55, '#a4a4a4'); g.addColorStop(1, '#7c7c7c'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(${r() > .5 ? 255 : 0},0,0,0)`; x.fillRect(r() * w, r() * h, 1, 1); } });
+  const tTerra = P.textura(64, 64, (x, w, h, r) => { x.fillStyle = '#4a4843'; x.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const c = 55 + r() * 40; x.fillStyle = `rgb(${c},${c},${c * .92})`; x.fillRect(r() * w, r() * h, 1 + r() * 2, 1); } });
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), P.mat({ mapa: tTerra, rep: [60, 60] })); chao.rotation.x = -PI / 2; chao.position.set(0, 0, 40); scene.add(chao);
+  const bloco = (x0, x1) => { const w = x1 - x0, cx = (x0 + x1) / 2;
+    const piso = new THREE.Mesh(new THREE.PlaneGeometry(w, 4.2, Math.round(w), 4), P.mat({ mapa: tMad, rep: [w / 3, 1.6] })); piso.rotation.x = -PI / 2; piso.position.set(cx, YP, -.9); palco.add(piso);
+    palco.add(P.caixa(w, 1.5, .05, P.mat({ mapa: tPano, rep: [w / 2, 1] }), { pos: [cx, .75, 1.2], sx: Math.round(w) }));
+    for (const x of [x0, x1]) palco.add(P.caixa(.06, 1.5, 4.2, P.mat({ mapa: tPano, rep: [2, 1] }), { pos: [x, .75, -.9] }));
+    palco.add(P.caixa(w + .1, .1, .1, P.mat({ cor: '#d8cfbb' }), { pos: [cx, YP - .03, 1.22] }));
+    palco.add(P.caixa(w, 6.4, .1, P.mat({ mapa: tFundo, rep: [1, 1] }), { pos: [cx, YP + 3.1, ZF - .05], sx: Math.round(w), sy: 6 })); };
+  bloco(-9.5, FIM1); bloco(INI2, 24);
+  // bandeirões na parede (com a mesma bandeira) e refletores
+  for (const x of [-7.6, .3, 3.6, 11.2, 15.4, 19.6]) { palco.add(P.caixa(1.8, 1.8, .04, P.mat({ mapa: tex, emiss: '#161616' }), { pos: [x, YP + 2.95, ZF + .06], sx: 3, sy: 3 })); palco.add(P.caixa(2.2, .07, .07, P.mat({ cor: '#3a332a' }), { pos: [x, YP + 3.87, ZF + .08] })); }
+  // púlpito: tampo inclinado, frente com o emblema, 3 microfones (fica à esquerda dele na tela, como no original)
+  const PU = new THREE.Group(); PU.position.set(-3.95, YP, .72); palco.add(PU); const mE = P.mat({ cor: '#3b3530' }), mE2 = P.mat({ cor: '#241f1c' }), mMet = P.mat({ cor: '#8b8b90' });
+  PU.add(P.caixa(1.9, .92, .5, mE, { pos: [0, .46, 0], sx: 3 }), P.caixa(2.06, .07, .66, mE2, { pos: [0, .95, 0], rot: [.13, 0, 0] }), P.caixa(1.5, .56, .03, mE2, { pos: [0, .47, .26] }), P.caixa(.6, .6, .02, P.mat({ mapa: tex }), { pos: [0, .47, .285] }));
+  for (const [x, a] of [[-.42, .22], [-.2, 0], [.02, -.22]]) { const m = new THREE.Group(); m.position.set(x, .97, .1); m.rotation.z = a; m.scale.setScalar(.62); m.add(P.cilindro(.012, .012, .3, mMet, { pos: [0, .15, 0], seg: 5 }), P.cilindro(.045, .035, .12, mE2, { pos: [0, .33, -.02], seg: 8, })); PU.add(m); }
+  // horizonte: mata escura + o painel claro grande do último plano
+  const tMata = P.textura(128, 32, (x, w, h, r) => { x.clearRect(0, 0, w, h); for (let i = 0; i < w; i++) { const a = h * (.35 + .2 * Math.sin(i * .21) + .14 * Math.sin(i * .57 + 1) + r() * .12); const c = 34 + r() * 16; x.fillStyle = `rgb(${c},${c + 4},${c})`; x.fillRect(i, h - a - 8, 1, a + 8); } }, { niveis: 0 });
+  const mata = new THREE.Mesh(new THREE.PlaneGeometry(170, 14), P.mat({ mapa: tMata, rep: [4, 1], lados: THREE.DoubleSide })); mata.position.set(0, 6.9, 84); scene.add(mata); const mata2 = mata.clone(); mata2.scale.set(.45, .55, 1); mata2.position.set(7, 3.8, -30); scene.add(mata2);
+  const painel = P.caixa(24, 9, 1, P.mat({ cor: '#f4f4f4', semLuz: true }), { pos: [-22, 7.5, 74] }); scene.add(painel);
+
+  // SET do plano A (discurso de perfil): mata escura, painel claro à direita com arvorezinhas
+  const setA = new THREE.Group(); setA.position.set(200, 0, 0); scene.add(setA);
+  { const e = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), P.mat({ cor: '#2b2b2b', semLuz: true })); e.position.set(12, 4, 0); e.rotation.y = -PI / 2; setA.add(e);
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(14, 5.6), P.mat({ cor: '#dcdcdc', semLuz: true })); p.position.set(10, 1.0, 3.4); p.rotation.y = -PI / 2; setA.add(p);
+    const r = rng(4); for (let i = 0; i < 9; i++) { const h = 1.2 + r() * 1.3; setA.add(P.cilindro(0, .55 + r() * .3, h, P.mat({ cor: '#3a3d38' }), { pos: [8.6 - r(), -1.1 + h / 2, -2.9 + i * .74 + r() * .3], seg: 7 })); } }
+
+  // ───────── ELENCO ORIGINAL na frente do palco ─────────
+  // x, z, atraso do silêncio, começo do arremesso, o que faz enquanto o povo grita
+  const DEF = [['dom', -5.25, 4.35, .12, 8.90, 'serio'], ['phantom', -4.1, 4.2, .02, 8.68, 'c_eu_eu'], ['gusta', -6.45, 4.7, .2, 9.02, 'serio'], ['phantom_amarelo', -2.95, 4.35, .06, 8.82, 'c_soco'], ['frentista', -1.8, 4.6, .1, 0, 'c_bandeira'], ['dod', -.65, 4.2, .04, 8.74, 'c_bracos'], ['oliveira', .5, 4.45, .16, 8.95, 'c_palma'], ['corsa', 1.95, 4.75, .08, 0, 'c_bandeira']];
+  const tomGeo = new THREE.SphereGeometry(.082, 12, 9); { const p = tomGeo.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) * .84); tomGeo.computeVertexNormals(); }
+  const tTom = P.textura(48, 32, (x, w, h) => { x.fillStyle = '#b8281a'; x.fillRect(0, 0, w, h); x.fillStyle = '#cf4a38'; x.fillRect(0, 7, w, 7); x.fillStyle = '#b7d38a'; x.fillRect(0, 0, w, 3); for (let i = 0; i < 5; i++) { const c = (i + .5) * w / 5; x.beginPath(); x.moveTo(c - 3.4, 2); x.lineTo(c + 3.4, 2); x.lineTo(c, 12); x.fill(); } }), mTom = P.mat({ mapa: tTom });
+  const E = [];
+  for (const [n, x, z, at, tj, c] of DEF) { const A = await CO.ator(n, CL), g = new THREE.Group(); g.add(A.obj); g.position.set(x, 0, z); g.rotation.y = PI + (DX - x) * -.05; scene.add(g);
+    const tm = new THREE.Mesh(tomGeo, mTom); tm.visible = false; scene.add(tm); E.push({ n, A, g, at, tj, c, x, z, tm }); }
+  // ───────── POVO com bandeira (bonecos inteiros) ─────────
+  const rp = rng(77);
+  for (const [i, [x, z]] of [[-7.6, 6.3], [-3.5, 6.4], [.1, 6.9], [3.4, 6.2], [-9.4, 8.6], [-5.6, 9.4], [-1.6, 9.2], [2.2, 9.8], [5.6, 8.8], [-3.6, 13.4], [1.2, 14.2], [-8.2, 14.6]].entries()) { const n = 'povo' + String(i % 10 + 1).padStart(2, '0'), A = await CO.boneco(n, CL), g = new THREE.Group(); g.add(A.obj); g.position.set(x, 0, z); g.rotation.y = PI; scene.add(g); E.push({ n, A, g, at: rp() * .2, tj: 0, c: 'c_bandeira', x, z, fase: rp() }); }
+  const NU = 11, NV = 5, mBan = P.mat({ mapa: tex, emiss: '#1c1c1c', cor: '#ffffff', lados: THREE.DoubleSide }), mPau = P.mat({ cor: '#7a6a52' }), FL = [];
+  for (const e of E.filter(e => e.c === 'c_bandeira')) { const geo = new THREE.PlaneGeometry(1.3, 1.3, NU - 1, NV - 1), b = new THREE.Mesh(geo, mBan), p = P.cilindro(.022, .026, 2.6, mPau, { seg: 6 }); b.frustumCulled = false; scene.add(b, p); FL.push({ e, geo, b, p }); }
+  const hL = V3(), hR = V3(), up = V3(), fora = V3(), nn = V3(), v = V3(), q0 = new THREE.Quaternion(), Y = V3(0, 1, 0);
+  const balanca = (F, t, forca) => { const { e, geo, p } = F; e.g.updateMatrixWorld(true); e.A.osso('hand.L').getWorldPosition(hL); e.A.osso('hand.R').getWorldPosition(hR); up.subVectors(hL, hR); if (up.y < 0) up.negate(); up.normalize(); const base = hL.y < hR.y ? hL : hR;
+    p.position.copy(base).addScaledVector(up, 1.12); p.quaternion.setFromUnitVectors(Y, up);
+    fora.set(-1, 0, 0).addScaledVector(up, up.x).normalize(); nn.crossVectors(up, fora).normalize(); const ps = geo.attributes.position, f = (e.fase ?? .3) * 9;
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const u = i / (NU - 1), w = j / (NV - 1), a = u * (.10 + .10 * forca), o = Math.sin(u * 6.2 - t * (3 + 6 * forca) + f + w * .8) * a + Math.sin(u * 11 - t * 9 + f) * a * .3, cai = u * u * (.42 * (1 - forca));
+      v.copy(base).addScaledVector(up, 2.40 - w * 1.3 - cai).addScaledVector(fora, u * 1.3 * (1 - .10 * (1 - forca) * u)).addScaledVector(nn, o); ps.setXYZ(j * NU + i, v.x, v.y, v.z); }
+    ps.needsUpdate = true; geo.computeVertexNormals(); };
+
+  // ───────── MULTIDÃO (povo aleatório): blocos com corredores ─────────
+  const r = rng(131), lug = [], ocup = E.map(e => [e.x, e.z]);
+  for (let f = 0; f < 46; f++) { const z = 4.5 + f * .98 + Math.floor(f / 7) * 1.7, L = 11 + f * .62; for (let x = -L - 2.4; x < L - 2.4; x += .92) { const px = x + (r() - .5) * .34 + (f % 2) * .4, pz = z + (r() - .5) * .3; if (ocup.some(([a, b]) => Math.hypot(a - px, (b - pz) * .9) < .78)) continue; if (f < 2 && px > 5.2 && px < 8.6) continue;
+    lug.push({ nome: 'povo' + String(1 + Math.floor(r() * 10)).padStart(2, '0'), x: px, z: pz, rot: PI + (r() - .5) * .3 - (px + 2.6) * -.012, esc: .93 + r() * .13, tom: .78 + r() * .34, s: r(), q: Math.floor(r() * 5) / 5 }); } }
+  const esc = (l, cs) => cs[Math.floor(l.s * cs.length)];
+  const mTorc = await CO.massa(scene, CL, lug.map(l => ({ ...l, clip: esc(l, ['c_bracos', 'c_soco', 'c_eu_eu', 'c_palma', 'c_bracos', 'c_eu_eu']), fase: l.q })));
+  const mUe = await CO.massa(scene, CL, lug.map(l => ({ ...l, clip: 'c_ue', fase: l.q * .35 })), { umaVez: true });
+  const mVaia = await CO.massa(scene, CL, lug.map(l => ({ ...l, clip: esc(l, ['c_joga', 'c_vaia', 'c_joga', 'c_punho_bravo', 'c_joga']), fase: l.q })));
+  console.log('multidão', lug.length);
+
+  // ───────── BARRACA DE TOMATE no vão (Metalis) ─────────
+  const BAR = new THREE.Group(); BAR.position.set(6.85, 0, .55); scene.add(BAR); const mCx = P.mat({ mapa: tMad, rep: [1, .5] });
+  BAR.add(P.caixa(1.9, .8, .6, mCx, { pos: [0, .4, .5] })); for (const x of [-.58, 0, .58]) { BAR.add(P.caixa(.54, .16, .5, mCx, { pos: [x, .88, .5], rot: [.16, 0, 0] })); for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(tomGeo, mTom); m.position.set(x - .18 + (i % 4) * .12, 1.0 + (i % 3) * .015, .34 + Math.floor(i / 4) * .15); m.rotation.y = i; BAR.add(m); } }
+  const tPl = P.textura(128, 40, (x, w, h) => { x.fillStyle = '#efe7d2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#4a3324'; x.lineWidth = 3; x.strokeRect(2, 2, w - 4, h - 4); x.fillStyle = '#2a1a14'; x.font = '800 25px Inter'; x.textAlign = 'center'; x.fillText('TOMATE', w / 2, 29); }); BAR.add(P.caixa(1.5, .47, .03, P.mat({ mapa: tPl }), { pos: [0, .42, .82] }));
+  const MT = await E4.ator('metalis'), mt = new THREE.Group(); mt.add(MT.obj); mt.position.set(6.85, 0, .1); scene.add(mt);
+
+  // ───────── IGOR ─────────
+  const IG = await CO.ator('igor', CL), ig = new THREE.Group(); ig.add(IG.obj); scene.add(ig);
+
+  // corrida do final: x(τ) contínuo; o salto cobre o vão
+  const VX = 4.55, xCorre = u => { const a = .28, d = u < a ? VX * (u * u / (2 * a) * .8 + u * .2) : VX * (a * .6 + (u - a)); const s0 = R_SALTO + .30, s1 = R_SALTO + .95; return DX + .35 + d + (u > s0 ? (Math.min(u, s1) - s0) * 1.25 : 0); };
+  const yPulo = u => { const k = (u - R_SALTO - .30) / .65; return k > 0 && k < 1 ? 4 * .78 * k * (1 - k) : 0; };
+
+  // ───────── TOMATES: trajetória balística por (saída, ponto por onde passa) no relógio do mundo; estouram na parede/piso/púlpito ─────────
+  const G = -9.8, TM = [], rt = rng(9);
+  const solta = (p0, w0, p1, w1, o = {}) => { const d = w1 - w0, vel = V3((p1.x - p0.x) / d, (p1.y - p0.y - .5 * G * d * d) / d, (p1.z - p0.z) / d), pos = u => V3(p0.x + vel.x * u, p0.y + vel.y * u + .5 * G * u * u, p0.z + vel.z * u);
+    let uf = 6, n = 'z', alvo; for (let u = d * .5; u < 4; u += .004) { const p = pos(u); if (p.z < ZF + .06) { uf = u; n = 'z'; break; } if (p.y < YP + .03 && p.z < 1.2 && (p.x < FIM1 || p.x > INI2)) { uf = u; n = 'y'; break; } if (p.y < .05) { uf = u; n = 'y'; break; } if (!o.livre && p.z < 1.0 && p.z > .72 && p.x > -4.95 && p.x < -2.95 && p.y < YP + .95 && p.y > YP) { uf = u; n = 'p'; break; } }
+    if (o.fim) uf = d; alvo = pos(uf); TM.push({ p0, w0, uf, pos, n, alvo, g: rt() * 9, ...o }); return TM[TM.length - 1]; };
+  // 1ª saraivada: sai da mão de cada um do elenco
+  for (const e of E.filter(e => e.tj)) { e.A.pose('c_joga', .5); e.g.updateMatrixWorld(true); e.p0 = e.A.osso('hand.R').getWorldPosition(V3()); }
+  const eN = n => E.find(e => e.n === n);
+  const chega = (n, p1, w1) => solta(eN(n).p0, eN(n).tj + .5, p1, w1, { livre: true });
+  chega('phantom', V3(DX - .75, YP + 1.65, 0), T_E3 + .20); chega('dod', V3(DX + .85, YP + 1.25, 0), T_E3 + .30); chega('phantom_amarelo', V3(DX - .02, YP + 1.62, 0), T_E3 + .60);
+  chega('dom', V3(DX + .55, YP + .45, 0), T_E3 + .42); chega('oliveira', V3(DX + .05, YP + 1.52, 0), T_E3 + .97); chega('gusta', V3(-4.0, YP + .55, .97), T_E3 + .75);
+  // os que ele desvia (vêm do povo): agachado, Matrix (3), pulo
+  const D = (dx, y, u, x0, z0 = 7.5, T = .62) => solta(V3(x0, 2.15, z0), T_E3 + u - T, V3(DX + dx, YP + y, 0), T_E3 + u, { livre: true });
+  D(-.05, 1.60, 1.30, -4.4); D(.18, 1.50, 1.40, .3); D(-.34, 1.62, 1.22, -1.2);
+  D(-.10, 1.34, 1.80, -3.3, 7.5, .7); D(.22, 1.42, 1.88, -1.0, 7.5, .74); D(.02, 1.58, 1.97, -2.4, 7.5, .78); D(-.46, 1.20, 1.93, -5.2, 7.5, .7);
+  D(-.06, .10, 2.44, -3.1); D(.2, .16, 2.52, -1.4); D(-.7, 1.2, 2.72, -4.8); D(-.5, .9, 2.95, -2.2);
+  // chuva solta em volta (não acerta ele) e a perseguição: estouram logo atrás dele
+  for (let i = 0; i < 26; i++) { const w1 = T_E3 + .1 + i * .118, lado = i % 2 ? 1 : -1; solta(V3(DX + (rt() - .5) * 9, 2.1, 6 + rt() * 8), w1 - .8 - rt() * .2, V3(DX + lado * (1.15 + rt() * 2.6), YP + .5 + rt() * 2.1, -.4), w1); }
+  for (let i = 0; i < 30; i++) { const u = .04 + i * .105, w1 = W4 + u, x = xCorre(u) - .75 - rt() * .8; solta(V3(x - 1 + (rt() - .5) * 5, 2.1, 6.5 + rt() * 5), w1 - .62 - rt() * .16, V3(x, YP + .25 + rt() * 1.9, -.2 - rt() * .8), w1); }
+  for (let i = 0; i < 8; i++) { const u = .5 + i * .3, w1 = W4 + u; solta(V3(xCorre(u) + (rt() - .5) * 6, 2.1, 8 + rt() * 5), w1 - .8, V3(xCorre(u) + .3 + rt() * .8, YP + 2.35 + rt() * .8, -.6), w1); }
+  // estouro: mancha que cresce e escorre + gotas
+  const mancha = (x, cx, cy, R, seed, cores, esc = 0) => { const q = rng(seed), H = Array.from({ length: 7 }, () => [q() * 6.28, q()]), pt = Array.from({ length: 11 }, () => [q() * 6.28, .35 + q() * .9, .05 + q() * .09]);   // contorno irregular: ruído + poucos jatos de tamanhos diferentes
+    const raio = a => { let v = .52; H.forEach(([f, k], n) => { v += Math.sin(a * (n + 2) + f) * .075 * k; }); for (const [c, l, g] of pt) { const d = Math.atan2(Math.sin(a - c), Math.cos(a - c)); v += l * .5 * Math.exp(-d * d / (g * g)); } return v; };
+    cores.forEach((cor, n) => { const e = [1, .80, .55][n]; x.fillStyle = cor; x.beginPath(); for (let i = 0; i <= 220; i++) { const a = i / 220 * 6.2832, rr = raio(a) * R * e, X = cx + Math.cos(a) * rr - n * R * .03, Y = cy + Math.sin(a) * rr - n * R * .04; i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.fill();
+      if (n < 2) for (const [c, l, g] of pt) { if (l < .7) continue; const rr = raio(c) * R * (1.08 + l * .12), X = cx + Math.cos(c) * rr, Y = cy + Math.sin(c) * rr; x.beginPath(); x.ellipse(X, Y, R * g * 1.1 * e, R * g * .6 * e, c, 0, 7); x.fill(); }
+      if (n < 2) { const z = rng(seed + 5); for (let i = 0; i < 6; i++) { const X = cx + (z() - .5) * R * .62, L = R * (.45 + z() * .5) * (1 + esc * (.5 + z())), W = R * (.035 + z() * .045) * e; x.fillRect(X - W, cy, W * 2, L); x.beginPath(); x.arc(X, cy + L, W * 1.35, 0, 7); x.fill(); } } });
+    const z = rng(seed + 9); for (let i = 0; i < 12; i++) { const a = z() * 6.28, rr = Math.sqrt(z()) * R * .38; x.fillStyle = cores[3]; x.beginPath(); x.ellipse(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, R * .026, R * .014, z() * 3, 0, 7); x.fill(); } };
+  const tMan = [1, 2, 3, 4].map(k => P.textura(96, 96, (x, w, h) => { x.clearRect(0, 0, w, h); mancha(x, 48, 42, 40, k * 17, ['#6f150d', '#a32415', '#c94a36', '#ecd9a8']); }, { niveis: 0 }));
+  const mMan = tMan.map(m => P.mat({ mapa: m, lados: THREE.DoubleSide })), gMan = new THREE.PlaneGeometry(1, 1); gMan.translate(0, -.06, 0); const gGo = new THREE.SphereGeometry(.028, 5, 4), mGo = P.mat({ cor: '#c8301f' });
+  for (const [i, T] of TM.entries()) { T.m = new THREE.Mesh(tomGeo, mTom); T.m.scale.setScalar(T.esc ?? 1.25); T.s = new THREE.Mesh(gMan, mMan[i % 4]); T.s.visible = T.m.visible = false; scene.add(T.m, T.s); const e = .004 * (i % 9); if (T.n === 'z') T.s.position.set(T.alvo.x, T.alvo.y, ZF + .10 + e); else if (T.n === 'p') T.s.position.set(T.alvo.x, T.alvo.y, 1.01 + e); else { T.s.position.set(T.alvo.x, T.alvo.y + .01 + e, T.alvo.z); T.s.rotation.x = -PI / 2; }
+    if (T.n !== 'y') T.s.rotation.z = (rt() - .5) * .3; else T.s.rotation.z = rt() * 6; T.k = .62 + rt() * .3; T.go = Array.from({ length: 9 }, () => { const m = new THREE.Mesh(gGo, mGo); m.visible = false; scene.add(m); const a = rt() * 6.28, f = 1 + rt() * 2.4; return { m, v: T.n === 'y' ? V3(Math.cos(a) * f * .7, 1.2 + rt() * 2, Math.sin(a) * f * .7) : V3(Math.cos(a) * f, Math.sin(a) * f + .8, .6 + rt() * 1.6) }; }); }
+  const tomates = w => { for (const T of TM) { const u = w - T.w0, voa = u >= 0 && u < T.uf; T.m.visible = voa; if (voa) { T.m.position.copy(T.pos(u)); T.m.rotation.set(u * 9 + T.g, T.g, u * 5); } const d = u - T.uf; T.s.visible = d >= 0; if (d >= 0) { const k = T.k * (d < .1 ? .35 + 6.5 * d * (1.3 - 3 * d) + .1 : 1), e = Math.min(1, .75 + d * .22); T.s.scale.set(k, k * (T.n === 'y' ? 1 : lerp(.9, 1.18, suave(0, 2.2, d))), 1); }
+      for (const g of T.go) { g.m.visible = d >= 0 && d < .6; if (g.m.visible) g.m.position.set(T.alvo.x + g.v.x * d, T.alvo.y + g.v.y * d - 4.9 * d * d, T.alvo.z + g.v.z * d); } } };
+  const semTomate = () => { for (const T of TM) { T.m.visible = T.s.visible = false; for (const g of T.go) g.m.visible = false; } };
+
+  // ───────── CAMADAS 2D: filme, sujeira, legenda ─────────
+  const st = document.getElementById('stage'), cv = st.querySelector('canvas'), el = (id, tag = 'div', pai = st) => { const e = document.createElement(tag); e.id = id; pai.appendChild(e); return e; };
+  const filme = el('filme'); filme.appendChild(cv); const lente = el('lente', 'canvas', filme); lente.width = 1440; lente.height = 1080; const cx = lente.getContext('2d'); el('veu', 'div', filme);
+  const suj = el('sujeira', 'canvas'); suj.width = 720; suj.height = 540; const cs = suj.getContext('2d'); el('vinheta');
+  const mk = L => { const d = document.createElement('div'); d.className = 'leg'; d.style.cssText = `font-size:${L.f}px;top:${L.y - L.f / 2}px`; L.s = L.w.map(([p, t]) => { const s = document.createElement('span'); s.textContent = p; d.appendChild(s); return [s, t]; }); st.appendChild(d); L.d = d; }; LEG.forEach(mk); LEG2.forEach(mk);
+  const marca = el('marca', 'img'); marca.src = '../../material/logo-toca-do-anao.png'; await marca.decode();
+  const gr = el('grao', 'canvas'); gr.width = 480; gr.height = 360; const cg = gr.getContext('2d'), idg = cg.createImageData(480, 360), preto = el('preto');
+  const filtro = (t) => { const f = Math.round(t * 30), q = rng(f * 7919 + 3), d = idg.data; for (let i = 0; i < d.length; i += 4) { const c = 128 + (q() - .5) * 84; d[i] = d[i + 1] = d[i + 2] = c; d[i + 3] = 255; } cg.putImageData(idg, 0, 0);
+    const k = rng(Math.floor(f / 2) * 31 + 5); filme.style.transform = `translate(${((k() - .5) * 3).toFixed(2)}px,${((k() - .5) * 5).toFixed(2)}px) scale(1.012)`; filme.style.filter = `brightness(${(1 + (k() - .5) * .07).toFixed(3)})`;
+    cs.clearRect(0, 0, 720, 540); const a = rng(f * 13 + 1), l = rng(Math.floor(f / 9) * 97 + 2); cs.lineWidth = 1; if (l() < .55) { const x = l() * 720 + Math.sin(f) * 1.5; cs.strokeStyle = `rgba(255,255,255,${.10 + l() * .16})`; cs.beginPath(); cs.moveTo(x, 0); cs.lineTo(x + (l() - .5) * 8, 540); cs.stroke(); }
+    for (let i = 0; i < 5; i++) if (a() < .5) { cs.fillStyle = a() < .5 ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.5)'; const x = a() * 720, y = a() * 540, R = .5 + a() * 1.8; cs.beginPath(); cs.ellipse(x, y, R, R * (1 + a() * 2), a() * 3, 0, 7); cs.fill(); } };
+  // estouro na lente
+  const naLente = t => { cx.clearRect(0, 0, 1440, 1080); const ap = T_LENTE - t; if (ap > 0 && ap < .30) { const k = 1 - ap / .30, R = 24 + 430 * k * k * k, x = lerp(560, 720, k), y = lerp(760, 520, k); cx.save(); cx.translate(x, y); cx.rotate(k * 4); const g = cx.createRadialGradient(-R * .3, -R * .35, R * .1, 0, 0, R); g.addColorStop(0, '#e9e9e9'); g.addColorStop(.25, '#9a9a9a'); g.addColorStop(1, '#4a4a4a'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, R, 0, 7); cx.fill(); cx.fillStyle = '#b9b9b9'; for (let i = 0; i < 5; i++) { cx.save(); cx.rotate(i * 1.256); cx.beginPath(); cx.moveTo(-R * .1, 0); cx.lineTo(0, -R * .5); cx.lineTo(R * .1, 0); cx.fill(); cx.restore(); } cx.restore(); }
+    const d = t - T_LENTE; if (d < 0) return; const k = 1 - Math.pow(1 - clamp(d / .11), 3); cx.globalAlpha = .97; mancha(cx, 720, 470, 1120 * k, 63, ['#2c2c2c', '#393939', '#4a4a4a', '#b9b9b9'], d * .55); cx.globalAlpha = 1; };
+
+  // ───────── CÂMERA ─────────
+  const olha = (p, a, fov, rol = 0) => { camera.position.set(...p); camera.up.set(0, 1, 0); camera.lookAt(...a); if (rol) camera.rotateZ(rol); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
+  const mao = (t, k) => [Math.sin(t * 2.3) * .5 + Math.sin(t * 5.1 + 1) * .25, Math.sin(t * 1.9 + 2) * .5 + Math.sin(t * 6.3) * .22].map(x => x * k);
+
+  const elenco = (t, w, fase) => { for (const e of E) { const f = e.fase ?? 0;
+      if (fase === 'festa') { if (e.c === 'serio') e.A.pose('c_ue', .33 + .03 * Math.sin(t * 2 + e.x)); else e.A.pose(e.c, t + f * CL[e.c].duration, true); }
+      else if (fase === 'ue') { const u = t - T_E1 - e.at; if (e.c === 'c_bandeira') e.A.pose('c_bandeira', T_E1 + f * CL[e.c].duration + .12 * (1 - Math.exp(-Math.max(0, t - T_E1) * 5)), true, 'c_ue', 0, 0); else { const c0 = e.c === 'serio' ? 'c_ue' : e.c; e.A.pose(c0, e.c === 'serio' ? .33 : T_E1 + f, true, 'c_ue', clamp(u * 1.0, 0, 1.95), suave(0, .32, u)); } }
+      else if (e.c === 'c_bandeira') e.A.pose('c_bandeira', w * 1.25 + f, true);
+      else { const u = w - e.tj, per = 1.55; if (u < 0) e.A.pose('c_punho_bravo', w + e.x, true, 'c_joga', 0, suave(-.18, 0, u)); else { const n = Math.floor(u / per), l = u - n * per; if (l < 1.2) e.A.pose('c_joga', l); else e.A.pose('c_punho_bravo', w, true, 'c_joga', 1.199, 1 - suave(1.2, 1.35, l) + suave(1.42, 1.55, l)); } }
+      e.A.animar?.(t, { pisca: (t + e.x) % 2.7 < .1 ? 1 : 0, boca: fase === 'vaia' && Math.sin(w * 11 + e.x) > 0 ? .8 : fase === 'festa' && e.c !== 'serio' ? .5 : 0 });
+      if (e.tm) { const u = fase === 'vaia' ? (w - e.tj) : -1, l = u < 0 ? u : u % 1.55; e.tm.visible = fase === 'vaia' && !!e.tj && l < .5 && l > -.4; if (e.tm.visible) { e.g.updateMatrixWorld(true); e.A.osso('hand.R').getWorldPosition(e.tm.position); e.tm.position.y -= .03; } } }
+    for (const F of FL) balanca(F, w, fase === 'ue' ? 1 - .92 * suave(0, .6, t - T_E1) : 1); };
+
+  S.update = t => {
+    const w = relogio(t), A = t < T_B1, C = t >= T_C && t < T_D, fase = t < T_E1 ? 'festa' : t < T_E2 ? 'ue' : 'vaia';
+    setA.visible = A; palco.visible = chao.visible = mata.visible = mata2.visible = !A; painel.visible = !A; const soIgor = A || C || (t >= T_E1 && t < T_E1b);
+    mTorc.raiz.visible = fase === 'festa' && !soIgor; mUe.raiz.visible = fase === 'ue' && !soIgor; mVaia.raiz.visible = fase === 'vaia';
+    for (const e of E) { e.g.visible = !soIgor; if (e.tm) e.tm.visible = false; } for (const F of FL) F.b.visible = F.p.visible = !soIgor;
+    if (!soIgor) { elenco(t, w, fase); if (mTorc.raiz.visible) mTorc.atualizar(t); if (mUe.raiz.visible) mUe.atualizar(t - T_E1); if (mVaia.raiz.visible) mVaia.atualizar(w); }
+    if (t >= T_E3) { const e3 = t < T_E4; for (const e of E) if (e3 || (e.c === 'c_bandeira' && e.z < 9.5)) { e.g.visible = false; if (e.tm) e.tm.visible = false; } for (const F of FL) if (e3 || F.e.z < 9.5) F.b.visible = F.p.visible = false; }
+    BAR.visible = mt.visible = !A && t >= T_E3; if (mt.visible) MT.pose('m_idle_looking_around', w);
+    if (fase === 'vaia') tomates(w); else semTomate();
+    P.nevoa(A ? { perto: 1e4, longe: 2e4 } : { cor: '#8f8f8f', perto: 34, longe: 150 }); scene.background.set(A ? '#2b2b2b' : '#a9a9a9');
+
+    // IGOR
+    ig.visible = A || t >= T_C; ig.rotation.set(0, 0, 0); let boca = 0, pisca = 0;
+    if (A) { ig.position.set(200, 0, 0); IG.pose('c_fala1', t); boca = bocaFala(t); pisca = t > .3 && t < .38 ? 1 : 0; }
+    else if (t < T_D) { ig.position.set(PX, YP, 0); ig.rotation.y = -.12; IG.pose('c_fala2', t - T_C); boca = bocaFala(t); pisca = t > 4.62 && t < 4.7 ? 1 : 0; }
+    else if (t < T_E2) { ig.position.set(PX, YP, 0); ig.rotation.y = -.12; IG.pose('c_fala2', T_D - T_C + .04 * Math.sin((t - T_E1) * 3)); pisca = (t > 6.86 && t < 6.93) || (t > 7.0 && t < 7.07) ? 1 : 0; }
+    else if (t < T_E3) { const k = suave(T_E2 - .1, T_E3 - .05, t); ig.position.set(lerp(PX, DX, k), YP + .015 * Math.abs(Math.sin(k * 9)), 0); IG.pose('c_fala2', T_D - T_C, false, 'c_desvia', 0, suave(T_E2, T_E3 - .3, t)); }
+    else if (t < T_E4) { const u = w - T_E3; ig.position.set(DX, YP, 0); IG.pose('c_desvia', u); boca = u < .36 ? .2 : u < .5 ? .9 : u < 1.6 ? .35 + .3 * Math.sin(u * 14) : u < 2.1 ? .95 : .7; pisca = 0; }
+    else { const u = w - W4, x = xCorre(u); ig.position.set(x, YP + yPulo(u), .1 * suave(0, .5, u)); ig.rotation.y = PI / 2;
+      const cc = .46, uf = u; if (u < R_SALTO) IG.pose('c_corre', uf, true, 'c_salto', 0, suave(R_SALTO - .12, R_SALTO, u)); else if (u < R_POUSO) IG.pose('c_salto', u - R_SALTO, false, 'c_corre_panico', u, suave(R_POUSO - .14, R_POUSO, u), true); else IG.pose('c_corre_panico', u, true); boca = .75 + .25 * Math.sin(u * 20); }
+    IG.animar(t, { boca, pisca });
+
+    // CÂMERAS
+    if (A) { const k = t / T_B1, m = mao(t, .03); olha([200 - 2.05, 1.0 + m[1], 1.45 + k * .10], [200, 1.40 + m[1] * .5 + k * .04, .26 + k * .24 + m[0]], 33); }
+    else if (t < T_B2) { const k = (t - T_B1) / (T_B2 - T_B1); olha([-2.2 + k * .5, 11.5, -1.5], [-2.8 + k * .5, 0, 21], 27, .02); }
+    else if (t < T_C) { const k = (t - T_B2) / (T_C - T_B2); olha([-.2 - k * .7, 3.35 - k * .1, .4], [-3.15 - k * .55, 1.25, 6.2], 44, -.13 + k * .03); }
+    else if (C) { const m = mao(t, .02); olha([-3.62, YP + 1.30 + m[1], 4.2], [-3.60 + m[0], YP + 1.31, 0], 25); }
+    else if (t < T_E1) { const k = suave(T_D, T_E1, t); olha([-4, 15, -8], [-4 - .4 * k, lerp(9.5, 2.2, k), 30], 34); }
+    else if (t < T_E1b) { const k = (t - T_E1) / (T_E1b - T_E1); olha([-3.62 + k * .12, YP + 1.30, 4.2 - k * .4], [-3.60 + k * .14, YP + 1.33, 0], 25); }
+    else if (t < T_E2) { const k = (t - T_E1b) / (T_E2 - T_E1b); olha([lerp(-5.3, -1.4, suave(.05, .95, k)), 1.55, 1.35], [lerp(-5.2, -1.3, suave(.05, .95, k)), 1.45, 4.8], 46); }
+    else if (t < T_E2b) { const k = (t - T_E2) / (T_E2b - T_E2), m = mao(t * 3, .05); olha([-4.3, 2.0 + m[1], 1.3 + k * .35], [-4.55 + m[0], 1.45, 4.8], 50, m[0] * .5); }
+    else if (t < T_E3) { const k = (t - T_E2b) / (T_E3 - T_E2b), m = mao(t * 3, .04); olha([-1.75 + k * .5, YP + 1.95 + m[1], -2.1], [-2.7 + k * .5 + m[0], YP + .85 - k * .1, 4], 46); }
+    else if (t < T_E4) { const u = w - T_E3, m = mao(t * 1.7, .05), k = suave(M0 - .15, M1, t), a = lerp(-.10, 1.05, k) , R = lerp(4.05, 3.3, suave(M0 - .15, M0 + .4, t)) + .5 * suave(M1, M1 + .4, t); olha([DX + .1 + Math.sin(a) * R + m[0], YP + lerp(1.25, .75, k) + m[1], Math.cos(a) * R], [DX + .05 + m[0] * .6, YP + lerp(.98, .92, k), 0], 38, .05 * Math.sin(u * 5) * (1 - k)); }
+    else { const u = w - W4, x = xCorre(u), m = mao(t * 2.6, .07), xc = Math.min(x, 10.2 + (x - 10.2) * .35), a = u < .1 ? 0 : 1, zo = suave(R_SALTO - .2, R_SALTO + .4, u) - suave(R_POUSO, R_POUSO + .6, u); olha([xc + 1.0 + m[0], 2.75 + m[1] + .3 + .2 * zo, 7.5 + .4 * zo], [xc + .55 + m[0] * .6, YP + .84 + .14 * zo, 0], 36, .012 * Math.sin(u * 13)); }
+
+    // 2D
+    for (const L of LEG) { for (const [s, t0] of L.s) s.style.opacity = suave(t0, t0 + .16, t) * .94; L.d.style.opacity = 1 - suave(5.0, 5.12, t); }
+    for (const L of LEG2) for (const [s, t0] of L.s) { s.style.opacity = suave(t0, t0 + .12, t) * (1 - suave(L.fim, L.fim + .15, t)) * .94; s.style.transform = `translate(${Math.sin(t * 60) * 3}px,${Math.cos(t * 47) * 3}px)`; }
+    naLente(t); filtro(t); preto.style.opacity = t >= T_LENTE + .92 ? 1 : 0;
+  };
+  window.__T = { T_E1, T_E2, T_E2b, T_E3, M0, M1, KM, W4, T_E4, R_SALTO, R_POUSO, T_LENTE }; window.__TM = TM.map(T => ({ w: T.w0 + T.uf, n: T.n, x: T.alvo.x, livre: !!T.livre }));
+};
+</script></body></html>

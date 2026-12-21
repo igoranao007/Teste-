@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Folha de poses (revisão da animação do Blender): ?c=clip:modelo:n[:rot] separados por vírgula, um por linha -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:6}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as T from '../../lib/tgp.js';
+import * as CO from '../../lib/comicio.js';
+const { THREE } = P;
+const FOLHAS = [['c_fala1:igor:12:35', 'c_fala2:igor:12:0', 'c_desvia:igor:14:0'], ['c_salto:igor:12:80', 'c_corre_panico:igor:10:80', 'c_corre:igor:10:60'], ['c_joga:dom:12:40', 'c_joga:phantom:12:0', 'c_eu_eu:phantom_amarelo:10:0'], ['c_eu_eu:povo01:8:0', 'c_bracos:povo02:8:0', 'c_soco:povo04:8:20'], ['c_bandeira:frentista:8:0', 'c_vaia:povo07:8:30', 'c_punho_bravo:oliveira:8:0'], ['c_palma:gusta:8:0', 'c_joga:dod:10:0', 'c_eu_eu:corsa:8:0']];
+window.SETUP = async () => {
+  const S = P.palco({ divisor: 1.5, tremor: 0, fov: 20, cam: [0, 3.35, 21], alvo: [0, 3.3, 0], fundo: '#5a5e63', luz: { keyDir: [-.35, .8, .55], keyCor: '#d8d4cc', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#5c5c62' } });
+  const CL = await CO.clipes(), F = [];
+  for (const L of FOLHAS) { const g = new THREE.Group(); S.scene.add(g); F.push(g);
+    for (const [j, e] of L.entries()) { const [c, m, n, r] = e.split(':'); for (let i = 0; i < +n; i++) { const t = i / (+n - (/^c_(eu|br|so|ba|va|pu|pa|co)/.test(c) ? 0 : 1)) * CL[c].duration; let o;
+        const B = /^povo/.test(m) ? await CO.boneco(m, CL) : await CO.ator(m, CL); B.pose(c, t); B.animar?.(t, {}); o = B.obj;
+        const h = new THREE.Group(); h.add(o); h.position.set((i - (+n - 1) / 2) * 12.4 / +n, (2 - j) * 2.3, 0); h.rotation.y = +r * Math.PI / 180; g.add(h); } } }
+  S.update = t => F.forEach((g, i) => { g.visible = i === Math.floor(t + .01); });
+};
+</script></body></html>

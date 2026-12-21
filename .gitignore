@@ -55,3 +55,9 @@ material/modelos/usuario/
 entrega/trailer/revisao_v5/*.mp4
 material/vfx/cgheven/*.mov
 material/modelos/incompetech/
+
+# comício: bonecos derivados do Simple Character PSX (pago) e a imagem da bandeira ficam só locais; tools/blender/comicio_modelos.py refaz os bonecos
+material/producao/comicio/*.blend
+material/producao/comicio/povo*.glb
+material/producao/comicio/tex_*.png
+material/producao/comicio/bandeira.png
