@@ -61,3 +61,8 @@ material/producao/comicio/*.blend
 material/producao/comicio/povo*.glb
 material/producao/comicio/tex_*.png
 material/producao/comicio/bandeira.png
+# vídeo, áudio (som do meme original) e quadros do comício: só locais, o repositório é público
+entrega/comicio/
+audio/130-comicio.wav
+previews/130-comicio/
+previews/130-comicio.jpg
