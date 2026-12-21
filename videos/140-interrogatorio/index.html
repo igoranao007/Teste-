@@ -1,0 +1,122 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Interrogatório</title>
+<!-- INTERROGATÓRIO: o Igor (modelo original) depõe numa sala escura e o cara do outro lado anota. Animação: tools/blender/interrogatorio_anim.py -->
+<script>VIDEO={w:1440,h:1310,fps:30,dur:28.5}</script><script src="../../lib/boot.js"></script>
+<style>
+  #barra{position:absolute;left:0;top:0;width:1440px;height:230px;background:#fff;color:#0b0b0b;display:flex;align-items:center;justify-content:center;text-align:center;font:800 63px/1.18 Inter,sans-serif;letter-spacing:-.02em;padding:0 40px;text-wrap:balance}
+  #cena{position:absolute;left:0;top:230px;width:1440px;height:1080px;overflow:hidden;background:#000}
+  #cena>canvas.layer{filter:contrast(1.06) saturate(.86) blur(.7px)} #grao{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:soft-light;opacity:.7}
+  #vin{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%)} #preto{position:absolute;inset:0;background:#000;opacity:0}
+</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as M from '../../lib/modelo.js';
+import * as CO from '../../lib/comicio.js';
+const { THREE } = P, { clamp, lerp, suave, rng } = P, PI = Math.PI, V3 = (x, y, z) => new THREE.Vector3(x, y, z), DIR = '../../material/producao/interrogatorio/';
+const POU = 24.84, FIM = 28.5, YM = .70, MX = .45, MZ = .80;                // soco na mesa · fim · altura e meia-largura da mesa
+// planos: [início, nome]
+const PL = [[0, 'geral'], [5.45, 'igor1'], [10.3, 'cara1'], [12.85, 'papel'], [14.95, 'igor2'], [17.62, 'celular'], [18.78, 'cara2'], [21.05, 'igor3'], [24.45, 'geral2'], [26.98, 'papel2']];
+window.SETUP = async () => {
+  VIDEO.h = 1080; const S = P.palco({ divisor: 3, tremor: .45, fov: 34, cam: [0, 1.3, 4], alvo: [0, 1, 0], fundo: '#050608', luz: { keyDir: [-.5, .5, .9], keyCor: '#141b26', fillDir: [.9, .3, -.6], fillCor: '#10151d', amb: '#15181d' }, nevoa: { cor: '#050608', perto: 6, longe: 14 } }); VIDEO.h = 1310;
+  const { scene, camera } = S, boca = await (await fetch(DIR + 'boca.json')).json(), LIN = await (await fetch(DIR + 'linhas.json')).json();
+  const an = await M.carregar('material/producao/interrogatorio/interrogatorio_anim.glb'), CL = Object.fromEntries(an.clips.map(c => [c.name, c]));
+  const add = (...o) => { scene.add(...o); return o[0]; };
+
+  // ───── SALA ─────
+  const suja = (c, seed, junta) => P.textura(64, 64, (x, w, h, r) => { x.fillStyle = c; x.fillRect(0, 0, w, h); for (let i = 0; i < 420; i++) { x.fillStyle = r() < .5 ? 'rgba(0,0,0,.10)' : 'rgba(255,255,255,.06)'; x.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); } for (let i = 0; i < 7; i++) { x.fillStyle = 'rgba(0,0,0,.10)'; x.fillRect(r() * w, r() * h * .5, 1, 10 + r() * 30); } if (junta) { x.fillStyle = 'rgba(0,0,0,.45)'; for (let k = 0; k < 64; k += junta) { x.fillRect(k, 0, 1, 64); x.fillRect(0, k, 64, 1); } } }, { seed });
+  const mPar = P.mat({ mapa: suja('#75806f', 3), rep: [4, 2] }), mRod = P.mat({ mapa: suja('#3c4a48', 5, 32), rep: [8, 1] }), mPiso = P.mat({ mapa: suja('#5b5a55', 7, 32), rep: [5, 4] });
+  const par = (w, x, z, ry) => { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.8, 20, 8), mPar), b = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.0, 20, 5), mRod); a.position.y = 1.9; b.position.y = .5; g.add(a, b, P.caixa(w, .05, .03, P.mat({ cor: '#232a2a' }), { pos: [0, 1.0, .01], sx: 16 })); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); return g; };
+  const F = par(6, 0, -1.9, 0), E = par(5, -2.7, .4, PI / 2), D = par(5, 2.7, .4, -PI / 2), T = par(6, 0, 2.9, PI);
+  const piso = new THREE.Mesh(new THREE.PlaneGeometry(6, 5, 24, 20), mPiso); piso.rotation.x = -PI / 2; piso.position.z = .5; add(piso);
+  // espelho falso (vidro de observação) com moldura
+  F.add(P.caixa(2.3, 1.02, .05, P.mat({ cor: '#1c1f22' }), { pos: [-.1, 1.68, .02] })); const vid = P.textura(64, 32, (x, w, h, r) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0d141a'); g.addColorStop(.5, '#1b2830'); g.addColorStop(1, '#0a0f13'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(190,215,225,.10)'; x.beginPath(); x.moveTo(14, 0); x.lineTo(24, 0); x.lineTo(8, 32); x.lineTo(-2, 32); x.fill(); x.beginPath(); x.moveTo(29, 0); x.lineTo(32, 0); x.lineTo(16, 32); x.lineTo(13, 32); x.fill(); x.fillStyle = 'rgba(0,0,0,.45)'; x.beginPath(); x.arc(47, 17, 5, 0, 7); x.fill(); x.fillRect(39, 22, 16, 10); });
+  F.add(P.caixa(2.14, .86, .02, P.mat({ mapa: vid, semLuz: true }), { pos: [-.1, 1.68, .05] }));
+  // régua de altura (de foto de fichamento) atrás do Igor
+  const reg = P.textura(128, 128, (x, w, h) => { x.fillStyle = '#b9b7a8'; x.fillRect(0, 0, w, h); x.fillStyle = '#20211f'; x.font = '700 13px Inter'; for (let i = 0; i < 6; i++) { const y = 8 + i * 22; x.fillRect(0, y, w, 2); x.fillText((2.1 - i * .2).toFixed(2).replace('.', ','), 4, y + 14); x.fillText((2.1 - i * .2).toFixed(2).replace('.', ','), 96, y + 14); x.fillRect(0, y + 11, 3, 1); } }); const rg = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.3, 8, 6), P.mat({ mapa: reg })); rg.position.set(-.4, 1.68, .02); E.add(rg);
+  // porta e arquivo atrás do cara
+  const mPorta = P.mat({ cor: '#4c5650' }); D.add(P.caixa(.92, 2.1, .06, mPorta, { pos: [-.55, 1.05, .02], sy: 6, sx: 3 }), P.caixa(.5, .5, .03, P.mat({ cor: '#3d5260', semLuz: true }), { pos: [-.55, 1.62, .06] })); for (let i = 0; i < 6; i++) D.add(P.caixa(.5, .035, .02, P.mat({ cor: '#20262a' }), { pos: [-.55, 1.42 + i * .08, .085] })); D.add(P.esfera(.035, P.mat({ cor: '#8d8a80' }), { pos: [-.18, 1.0, .1] }));
+  const mArq = P.mat({ cor: '#5a625c' }), arq = new THREE.Group(); for (let i = 0; i < 4; i++) arq.add(P.caixa(.5, .33, .55, mArq, { pos: [0, .18 + i * .35, 0], sx: 2, sy: 2 }), P.caixa(.16, .03, .03, P.mat({ cor: '#a5a294' }), { pos: [0, .22 + i * .35, .29] })); arq.position.set(1.95, 0, -1.55); scene.add(arq);
+  arq.add(P.caixa(.34, .22, .26, P.mat({ cor: '#8b6b45' }), { pos: [0, 1.53, 0] }));
+  // relógio
+  const tR = P.textura(32, 32, (x) => { x.fillStyle = '#d8d4c6'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#222'; for (let i = 0; i < 12; i++) x.fillRect(15 + Math.sin(i * PI / 6) * 13, 15 - Math.cos(i * PI / 6) * 13, 2, 2); x.strokeStyle = '#111'; x.lineWidth = 2; x.beginPath(); x.moveTo(23, 11); x.lineTo(16, 16); x.lineTo(16, 5); x.stroke(); }); const rel = P.disco(.15, P.mat({ mapa: tR }), { seg: 16 }); rel.position.set(1.45, 2.05, .03); F.add(rel);
+
+  // ───── MESA, CADEIRAS, OBJETOS ─────
+  const mTam = P.mat({ mapa: suja('#8a8f8e', 11), rep: [2, 3] }), mFer = P.mat({ cor: '#3b4042' }), mesa = add(new THREE.Group());
+  mesa.add(P.caixa(MX * 2, .035, MZ * 2, mTam, { pos: [0, YM - .0175, 0], sx: 10, sz: 16 }), P.caixa(MX * 2 - .04, .06, MZ * 2 - .04, mFer, { pos: [0, YM - .065, 0], sx: 4, sz: 6 })); for (const x of [-1, 1]) for (const z of [-1, 1]) mesa.add(P.caixa(.045, YM - .06, .045, mFer, { pos: [x * (MX - .05), (YM - .06) / 2, z * (MZ - .05)], sy: 4 }));
+  const cadeira = (x, ry, alt) => { const c = new THREE.Group(), a = P.mat({ cor: '#4a4f50' }), b = P.mat({ cor: '#31302e' }); c.add(P.caixa(.44, .04, .42, b, { pos: [0, alt - .02, 0], sx: 3, sz: 3 }), P.caixa(.42, .26, .03, b, { pos: [0, alt + .36, -.24], rot: [-.12, 0, 0], sx: 3 })); for (const s of [-1, 1]) c.add(P.cilindro(.014, .014, alt + .5, a, { pos: [s * .2, (alt + .5) / 2, -.215], seg: 6, sy: 4 }), P.cilindro(.014, .014, alt, a, { pos: [s * .2, alt / 2, .19], seg: 6, sy: 3 })); c.position.set(x, 0, 0); c.rotation.y = ry; scene.add(c); };
+  cadeira(-.84, PI / 2, .415); cadeira(.84, -PI / 2, .455);
+  const solto = [];                                                          // o que pula com o soco
+  const poe = (o, x, z, y = 0) => { o.position.set(x, YM + y, z); scene.add(o); solto.push([o, YM + y, solto.length]); return o; };
+  const cane = new THREE.Group(); cane.add(P.tornear([[0, .004], [.036, .004], [.04, .02], [.04, .088], [.034, .088], [.034, .07], [0, .07]], P.mat({ cor: '#cfcabc', lados: THREE.DoubleSide }), { seg: 12 }), P.tubo([[.036, .07, 0], [.066, .066, 0], [.068, .035, 0], [.038, .024, 0]], .006, P.mat({ cor: '#cfcabc' }), { seg: 8, lados: 5 }), P.disco(.034, P.mat({ cor: '#2a1710' }), { pos: [0, .071, 0], rot: [-PI / 2, 0, 0] })); poe(cane, .20, .42);
+  const grav = new THREE.Group(); grav.add(P.caixa(.13, .045, .24, P.mat({ cor: '#26282b' }), { pos: [0, .0225, 0], sx: 2, sz: 3 }), P.caixa(.085, .004, .11, P.mat({ cor: '#b9b4a2' }), { pos: [-.01, .047, -.04] }), P.caixa(.10, .012, .05, P.mat({ cor: '#55595c' }), { pos: [0, .048, .085] })); const luzR = P.esfera(.008, P.mat({ cor: '#ff2a1a', semLuz: true }), { pos: [.05, .05, .035] }); grav.add(luzR); const carr = [-.075, -.005].map(z => { const d = P.cilindro(.017, .017, .003, P.mat({ cor: '#1a1a1a' }), { seg: 6, pos: [-.01, .051, z] }); grav.add(d); return d; }); grav.rotation.y = .25; poe(grav, .02, -.42);
+  // placa de prova + celular com o chat
+  const tP = P.textura(32, 32, (x) => { x.fillStyle = '#e8c229'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#14120a'; x.font = '800 24px Inter'; x.textAlign = 'center'; x.fillText('1', 16, 25); }); const pr = new THREE.Group(); for (const s of [-1, 1]) pr.add(P.caixa(.075, .085, .003, P.mat({ mapa: tP }), { pos: [0, .038, s * .02], rot: [-s * .45, 0, 0] })); pr.rotation.y = -PI / 2 + .3; poe(pr, -.20, .47);
+  const logo = await M.imagem('material/logo-toca-do-anao.png');
+  const tCel = P.textura(200, 400, (x, w, h, r) => { x.fillStyle = '#2b2d33'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e1f24'; x.fillRect(0, 0, w, 46); x.drawImage(logo, 6, 10, 28, 28); x.fillStyle = '#f2f3f5'; x.font = '800 15px Inter'; x.fillText('Toca do Anão', 41, 23); x.fillStyle = '#9aa0aa'; x.font = '600 12px Inter'; x.fillText('# chat-geral', 41, 38);
+    const msg = (y, c, n, t) => { x.fillStyle = c; x.beginPath(); x.arc(20, y + 11, 11, 0, 7); x.fill(); x.font = '800 12px Inter'; x.fillText(n, 38, y + 9); x.fillStyle = '#e3e5e8'; x.font = '600 13px Inter'; x.fillText(t, 38, y + 25); };
+    msg(56, '#5bc27a', 'anão 01', 'olha isso kkkkk'); x.fillStyle = '#5a5046'; x.fillRect(38, 90, 142, 104); for (let j = 0; j < 8; j++) for (let i = 0; i < 11; i++) { const q = [150, 118, 92].map(v => v * (.55 + r() * .75)); x.fillStyle = `rgb(${q})`; x.fillRect(38 + i * 13, 90 + j * 13, 13, 13); } x.fillStyle = 'rgba(16,17,20,.78)'; x.fillRect(66, 129, 86, 26); x.fillStyle = '#fff'; x.font = '800 14px Inter'; x.textAlign = 'center'; x.fillText('SPOILER', 109, 147); x.textAlign = 'left';
+    msg(204, '#e0a23c', 'anão 02', 'MEU DEUS'); msg(242, '#6f8cf0', 'anão 03', 'KKKKKKKKKKKK'); msg(280, '#d8607a', 'anão 04', 'manda mais'); msg(318, '#5bc27a', 'anão 01', 'pera'); x.fillStyle = '#383a42'; x.fillRect(8, 364, w - 16, 28); x.fillStyle = '#80858f'; x.font = '600 12px Inter'; x.fillText('Conversar em #chat-geral', 18, 382); }, { niveis: 0 });
+  const deita = (w, h, m, dir) => { const g = new THREE.PlaneGeometry(w, h, 4, 6); g.rotateX(-PI / 2); g.rotateY(dir); return new THREE.Mesh(g, m); };           // dir: pra que lado aponta o topo do papel
+  const cel = new THREE.Group(); { const c = P.caixa(.26, .014, .135, P.mat({ cor: '#0c0d0f' }), { pos: [0, .007, 0] }), t = deita(.122, .244, P.mat({ mapa: tCel, semLuz: true }), -PI / 2); t.position.y = .0152; cel.add(c, t); } cel.rotation.y = .10; poe(cel, -.20, .255);
+  // caderno: as linhas aparecem conforme ele escreve
+  const PX = .82 - .9 * .50, PZ = -.9 * .105, PW = .225, PH = .33, RW = 256, RH = 376, cvP = document.createElement('canvas'); cvP.width = RW; cvP.height = RH; const xp = cvP.getContext('2d'), tPap = new THREE.CanvasTexture(cvP); tPap.magFilter = tPap.minFilter = THREE.LinearFilter; tPap.generateMipmaps = false; tPap.colorSpace = THREE.NoColorSpace;
+  const pag = new THREE.Group(); { const f = P.caixa(PH + .03, .012, PW + .025, P.mat({ cor: '#22252c' }), { pos: [0, .006, 0] }), t = deita(PW, PH, P.mat({ mapa: tPap }), PI / 2); t.position.y = .0135; pag.add(f, t); } poe(pag, PX, PZ);
+  // no espaço do boneco: linha n em f = .640 - .0235 n, texto começando em x = -.005 (mesmos números do Blender)
+  const fDe = n => .640 - .0235 * n, ponto = (n, u) => V3(.82 - .9 * fDe(n), YM + .016, .9 * (-.005 - .2 * u)), pxDe = v => [((PZ + PW / 2) - v.z) / PW * RW, (v.x - (PX - PH / 2)) / PH * RH];
+  const FONTE = "'Patrick Hand'"; await document.fonts.load(`20px ${FONTE}`); let ultimo = -1;
+  const larg = LIN.map(l => { xp.font = `23px ${FONTE}`; return Math.min(xp.measureText(l[2]).width, 214); });
+  const papel = t => { const k = Math.round(t * 30); if (k === ultimo) return; ultimo = k; xp.fillStyle = '#e4dfca'; xp.fillRect(0, 0, RW, RH); xp.fillStyle = '#9db0c4'; LIN.forEach((_, n) => { const y = pxDe(ponto(n, 0))[1]; xp.fillRect(0, y + 4, RW, 1); }); xp.fillStyle = '#c9726a'; xp.fillRect(17, 0, 1.4, RH); xp.fillStyle = '#1b2550'; xp.font = `22px ${FONTE}`; xp.fillText('DEPOIMENTO: IGOR', 26, 20); xp.fillRect(26, 24, 148, 1.4);
+    LIN.forEach(([a, b, tx], n) => { const u = clamp((t - a) / (b - a)); if (!u) return; const [x0, y] = pxDe(ponto(n, 0)); xp.save(); xp.beginPath(); xp.rect(x0 - 6, y - 26, larg[n] * u + 6, 36); xp.clip(); xp.font = `23px ${FONTE}`; xp.fillText(tx, x0, y, 214); xp.restore(); });
+    tPap.needsUpdate = true; };
+
+  // ───── LUMINÁRIA (balança com o soco), feixe e poeira ─────
+  const lum = add(new THREE.Group()); lum.position.set(0, 2.75, 0); const HL = 1.0; lum.add(P.cilindro(.006, .006, HL, P.mat({ cor: '#0c0c0c' }), { pos: [0, -HL / 2, 0], seg: 4 }), P.tornear([[.03, .10], [.05, .09], [.20, -.05], [.205, -.06]], P.mat({ cor: '#2f4a3c', interior: '#fff2cf', semLuz: false, lados: THREE.DoubleSide }), { seg: 18, pos: [0, -HL - .05, 0] }), P.esfera(.045, P.mat({ cor: '#fff6da', semLuz: true }), { pos: [0, -HL - .06, 0] }));
+  const feixe = P.cilindro(.19, .86, .93, P.mat({ cor: '#1c170d', semLuz: true, aditivo: true, lados: THREE.DoubleSide }), { seg: 28, aberto: true, pos: [0, -HL - .11 - .465, 0] }); lum.add(feixe); const feixe2 = P.cilindro(.13, .55, .93, P.mat({ cor: '#16120a', semLuz: true, aditivo: true, lados: THREE.DoubleSide }), { seg: 24, aberto: true, pos: [0, -HL - .11 - .465, 0] }); lum.add(feixe2);
+  const rp = rng(5), mPo = P.mat({ cor: '#2c271c', semLuz: true, aditivo: true }), po = Array.from({ length: 46 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.006, .006), mPo); scene.add(m); return { m, x: (rp() - .5) * 1.1, y: rp(), z: (rp() - .5) * 1.1, f: rp() * 9, v: .012 + rp() * .02 }; });
+  const mVap = P.textura(16, 16, (x) => { x.clearRect(0, 0, 16, 16); x.fillStyle = '#fff'; x.beginPath(); x.arc(8, 8, 6, 0, 7); x.fill(); }), vap = Array.from({ length: 7 }, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.05, .05), P.mat({ mapa: mVap, cor: '#0b0b0b', semLuz: true, aditivo: true })); scene.add(m); return m; });
+
+  // ───── ATORES ─────
+  const IG = await CO.ator('igor', CL, { boca: 1.8 }), ig = add(new THREE.Group()); ig.add(IG.obj); ig.position.set(-.82, 0, 0); ig.rotation.y = PI / 2;
+  const CA = await CO.boneco('povo09', CL), ca = add(new THREE.Group()); ca.add(CA.obj); ca.position.set(.82, 0, 0); ca.rotation.y = -PI / 2;
+  const caneta = add(new THREE.Group()); caneta.add(P.cilindro(.0045, .0045, .13, P.mat({ cor: '#1c2f7a' }), { seg: 6, pos: [0, .075, 0] }), P.cilindro(.0045, .001, .012, P.mat({ cor: '#c9c9c9' }), { seg: 6, pos: [0, .006, 0] })); const Y = V3(0, 1, 0), pm = V3(), pd = V3(), pI = V3();
+  const segura = t => { ca.updateMatrixWorld(true); CA.osso('hand.R').getWorldPosition(pm); CA.osso('f_index.02.R').getWorldPosition(pI); const n = LIN.findIndex(([a, b]) => t >= a - .1 && t <= b + .08); pI.lerp(pm, .25);
+    if (n >= 0) { const [a, b, tx] = LIN[n], u = clamp((t - a) / (b - a)), q = ponto(n, 0); q.z -= larg[n] * u / RW * PW; q.x += Math.sin(t * 47) * .003; q.y += t < a || t > b ? .012 : 0; caneta.position.copy(q); pd.copy(pI).sub(q); if (pd.y < .03) pd.y = .03; pd.y += .10; } else { CA.osso('forearm.R').getWorldPosition(pd); pd.sub(pm).normalize().multiplyScalar(.6); pd.y += .55; pd.normalize(); caneta.position.copy(pI).addScaledVector(pd, -.055); caneta.position.y = Math.max(YM + .016, caneta.position.y); }
+    caneta.quaternion.setFromUnitVectors(Y, pd.normalize()); };
+
+  // ───── CAMADAS ─────
+  const st = document.getElementById('stage'), cv = st.querySelector('canvas'), el = (id, tag, pai) => { const e = document.createElement(tag); e.id = id; pai.appendChild(e); return e; };
+  const cena = el('cena', 'div', st); cena.appendChild(cv); el('vin', 'div', cena); const gr = el('grao', 'canvas', cena); gr.width = 480; gr.height = 360; const cg = gr.getContext('2d'), ig2 = cg.createImageData(480, 360), preto = el('preto', 'div', cena);
+  el('barra', 'div', st).textContent = 'O Igor falando do servidor da toca do anão após ele ver o chat:';
+  const olha = (p, a, fov, rol = 0) => { camera.position.set(...p); camera.up.set(0, 1, 0); camera.lookAt(...a); if (rol) camera.rotateZ(rol); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
+
+  S.update = t => {
+    const i = PL.findLastIndex(p => t >= p[0] - 1e-4), [t0, n] = PL[i], t1 = PL[i + 1]?.[0] ?? FIM, k = clamp((t - t0) / (t1 - t0)), kk = k * k * (3 - 2 * k);
+    IG.pose('i_fala', t); CA.pose('i_escreve', t); const b = boca[Math.min(boca.length - 1, Math.floor(t * 30))] ?? 0, pis = [1.5, 4.05, 7.7, 9.9, 13.1, 15.05, 19.2, 19.9, 23.8, 25.6, 27.9].some(p => t > p && t < p + .1);
+    IG.animar(t, { boca: t < 27 ? Math.min(1, b * 1.35) : 0, pisca: pis || (t > 18.95 && t < 20.9) || (t > 8.9 && t < 9.4) ? 1 : 0 });
+    papel(t); segura(t);
+    // soco: tudo pula; a luminária balança
+    const d = t - POU, bal = d > 0 ? .17 * Math.exp(-d / 2.2) * Math.sin(d * 3.1) * suave(0, .25, d) : 0; lum.rotation.z = bal + .012 * Math.sin(t * .9); lum.rotation.x = .010 * Math.sin(t * .7 + 1);
+    for (const [o, y, j] of solto) { const v = .55 + (j % 3) * .12, T2 = 2 * v / 9.8, u = d; o.position.y = y + (u > 0 && u < T2 ? v * u - 4.9 * u * u : u >= T2 && u < T2 * 1.5 ? .25 * (v * (u - T2) - 9.8 * (u - T2) ** 2) : 0); if (o.position.y < y) o.position.y = y; }
+    carr.forEach(c => { c.rotation.y = t * 2; }); luzR.visible = t % 1 < .6;
+    const lx = Math.sin(lum.rotation.z) * 1.08, lz = -Math.sin(lum.rotation.x) * 1.08, fl = 1 + (Math.sin(t * 37) > .97 ? -.18 : 0) + .02 * Math.sin(t * 11), bz = (d > 0 && d < .5 && Math.sin(d * 70) > .3) ? .55 : 1;
+    P.fogoLuz([{ pos: [lx, 1.66, lz], cor: '#ffdca6', raio: 2.5, int: 2.3 * fl * bz }, { pos: [lx * 1.4, 1.60, lz], cor: '#c79a62', raio: 4.6, int: .55 * fl * bz }, { pos: [-.20, .86, .255], cor: '#6f8cff', raio: .75, int: .75 }, { pos: [2.45, 1.7, .95], cor: '#4a6f92', raio: 2.6, int: .75 }, { pos: [-1.7, 2.1, 1.7], cor: '#33506b', raio: 2.2, int: .8 }]);
+    for (const q of po) { q.m.position.set(q.x + .05 * Math.sin(t * .4 + q.f), .75 + ((q.y + t * q.v) % 1) * .95, q.z + .05 * Math.cos(t * .33 + q.f)); P.encarar(q.m, camera); }
+    vap.forEach((m, j) => { const u = ((t * .32 + j / 7) % 1); m.position.set(.20 + .02 * Math.sin(t * 1.3 + j * 2) * u * 2, YM + .09 + u * .24, .42 + .015 * Math.sin(t + j)); m.scale.setScalar(.5 + u * 1.5); m.material.uniforms.uCor.value.setScalar(.055 * Math.sin(PI * u)); });
+
+    // câmeras (respiro de mão bem leve)
+    const mx = Math.sin(t * 1.1) * .008 + Math.sin(t * 2.7) * .004, my = Math.sin(t * 1.4 + 1) * .007, tr = d > 0 && d < .35 ? .02 * Math.sin(d * 90) * (1 - d / .35) : 0;
+    if (n === 'geral') olha([.10 + mx, 1.38 + my, lerp(3.0, 2.55, kk)], [0, 1.0, 0], 40);
+    else if (n === 'igor1') olha([lerp(1.22, 1.02, kk) + mx, 1.40 + my, lerp(.62, .52, kk)], [-.80, 1.10, .0], 33);
+    else if (n === 'cara1') olha([-1.22 + mx, 1.36 + my, lerp(.62, .70, kk)], [.80, 1.06, .02], 34);
+    else if (n === 'papel') olha([PX + .30, YM + .42, PZ + .03 + mx], [PX - .01 + .035 * kk, YM, PZ - .005], 34, .06);
+    else if (n === 'igor2') olha([.42 + mx, 1.16 + my, lerp(.36, .30, kk)], [-.80, 1.13, .02], 38, -.02);
+    else if (n === 'celular') olha([-.44 + mx, YM + .40 - .04 * kk, .285], [-.165, YM, .275], 31, -.03);
+    else if (n === 'cara2') olha([lerp(-.28, -.10, kk) + mx, 1.16 + my, lerp(.30, .26, kk)], [.80, 1.16, .0], 36);
+    else if (n === 'igor3') olha([.55 + mx, .98 + my, -.62 + .10 * kk], [-.80, 1.17, .02], lerp(42, 38, kk), .02);
+    else if (n === 'geral2') olha([.35 + mx + tr, 1.30 + my + tr, lerp(2.35, 2.2, kk)], [-.02, 1.0, 0], 42);
+    else olha([PX + .27 + .02 * kk, YM + .36, PZ + .02 + mx], [PX + .055, YM, PZ - .01], 34, .05);
+    T.visible = false; feixe.visible = feixe2.visible = /geral/.test(n);
+
+    const q = rng(Math.round(t * 30) * 7919 + 3), dt = ig2.data; for (let j = 0; j < dt.length; j += 4) { dt[j] = dt[j + 1] = dt[j + 2] = 128 + (q() - .5) * 90; dt[j + 3] = 255; } cg.putImageData(ig2, 0, 0); preto.style.opacity = t < .2 ? 1 - t / .2 : suave(28.2, 28.42, t);
+  };
+};
+</script></body></html>

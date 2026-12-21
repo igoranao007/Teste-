@@ -66,3 +66,10 @@ entrega/comicio/
 audio/130-comicio.wav
 previews/130-comicio/
 previews/130-comicio.jpg
+# interrogatório: vídeo, áudio (som do meme original) e quadros só locais
+entrega/interrogatorio/
+audio/140-interrogatorio.wav
+previews/140-interrogatorio/
+previews/140-interrogatorio.jpg
+material/producao/interrogatorio/*.blend
+material/producao/interrogatorio/*.blend1

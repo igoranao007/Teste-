@@ -177,8 +177,8 @@ def saia(cor, z0=1.12, z1=.62):
     return f
 def oculos(cor): 
     def f(A):
-        for sx in (-1, 1): A.caixa((sx * .042, -.138, 1.868), (.058, .012, .036), cor, C); A.caixa((sx * .1, -.06, 1.872), (.008, .15, .01), cor, C)
-        A.caixa((0, -.14, 1.872), (.03, .01, .008), cor, C)
+        for sx in (-1, 1): A.caixa((sx * .042, -.140, 1.908), (.062, .012, .034), cor, C); A.caixa((sx * .1, -.06, 1.914), (.008, .15, .01), cor, C)
+        A.caixa((0, -.142, 1.914), (.03, .01, .008), cor, C)
     return f
 def crespo(cor, r=.19):
     def f(A):
@@ -198,7 +198,7 @@ ELENCO = {
   'povo06': dict(pele=PELES[5], cabelo='#8a8780', camisa='#8a7a5c', calca='#4a4238', sapato='#1c1816', manga='longa', barba='#a8a49c', pecas=oculos('#141414'), forma=gordo(.3)),
   'povo07': dict(pele=PELES[1], cabelo='#241812', camisa='#efe9dc', calca='#a03838', sapato='#241812', pecas=soma(cabelo_liso('#241812', .24, .132), saia('#a03838', 1.1, .5))),
   'povo08': dict(pele=PELES[0], cabelo='#a8763a', camisa='#3a3a40', calca='#6a6a66', sapato='#101012', manga='longa', pecas=gorro('#38424f', '#c8c4b8')),
-  'povo09': dict(pele=PELES[2], cabelo='#15100e', camisa='#d0d4da', calca='#1f2733', sapato='#121212', manga='longa', extra=terno('#8a2a2a'), pecas=oculos('#1a1a1a')),
+  'povo09': dict(pele=PELES[2], cabelo='#15100e', camisa='#d0d4da', calca='#1f2733', sapato='#121212', manga='longa', extra=terno('#8a2a2a')),
   'povo10': dict(pele=PELES[3], cabelo='#b8963e', camisa='#4a86a8', calca='#d6cfbe', sapato='#5a3a24', bermuda=1, extra=listras(['#4a86a8', '#4a86a8', '#f0ece0'], .06), pecas=bone('#e8e4d8', '#4a86a8', True)),
 }
 if __name__ == '__main__':
