@@ -317,3 +317,12 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 ## PERSONAGEM NOVO: GAUL (24/12)
 - Técnico (polo do Bahia, calça bege), base do Gusta, rosto pintado. Detalhes: `material/producao/personagens/gaul/LEIA.md`. Falta: papel na história e voz.
 - O diretor confirmou: a série é do servidor de Discord dele, sem monetização.
+
+## TRAILER DO EP2 (23/12, v1 — AGUARDA APROVAÇÃO)
+- Páginas `videos/161` a `169` (`160` = conferência do elenco), cenários em `lib/ep2.js` (laboratório, cidade, mísseis, sala de TVs, terraço), tudo feito por código.
+- Linha do tempo única: `tools/ep2_tempos.py` (som e imagem leem dela). Falas: `tools/falas_ep2_trailer.py` (VoxCPM2, referência = áudio original). Trilha + efeitos + mixagem:
+  `tools/trilha_ep2.py`. Montagem e compressão (limite do diretor: 13 MB): `tools/trailer_ep2.py`.
+- Trilha ORIGINAL em ré menor no modelo dos trailers de super-herói; não cita melodia de ninguém. Tema: ré–fá–mi–si♭ | lá–dó♯–ré.
+- Dom = silhueta PRETA do EP1 (olhos vermelhos, contorno laranja), pedido do diretor. Quem ele matou aparece só como um corpo escuro, sem identidade.
+- Texto ajustado: "O Dom se rebelou", "genocidas" (no lugar de "genocídios"). Voz do Quazin é PROVISÓRIA (inventada) até ele mandar áudio.
+- Para refazer são precisos os modelos fora do git (JashiPSX, Gaul, Pedro, Quazin) nos geradores de `tools/blender/`.

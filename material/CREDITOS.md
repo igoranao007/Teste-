@@ -18,3 +18,51 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 
 ## Fogo real (revisão V5)
 - **Ground Fire 03 – Side** — CGHEVEN (Ammar Khan), https://cgheven.com/assets/ground-fire-03-side — **CC0 1.0** (domínio público, sem atribuição obrigatória). Vídeo ProRes 4444 de 1k (fica fora do git); dele saiu o flipbook 8×8 `material/vfx/cgheven/fogo_chao_8x8.jpg` (64 quadros, loop emendado), usado pelas chamas das cenas v5 (`RU.fogoReal()`).
+
+## Trailer do EP2 (som)
+- **MuseScore_General.sf2** — orquestra da trilha original (S. Christian Collins e outros, licença MIT). Fica fora do git (215 MB): https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/
+- Efeitos: freesound.org, todos **CC0 1.0** (baixar de novo com `tools/freesound_cc0.py`):
+  - `bastao_2` · Swinging staff whoosh (strong) 04.wav · 0.3 s · https://freesound.org/s/422513/ · CC0
+  - `bastao_3` · Whoosh - Long Bamboo stick - OS ST 13 · 0.6 s · https://freesound.org/s/855844/ · CC0
+  - `coracao_1` · 249716__daandraait__slow-heartbeat(mezcelized).mp3 · 14.8 s · https://freesound.org/s/390425/ · CC0
+  - `corpo_2` · Fall Impacts · 3.3 s · https://freesound.org/s/519262/ · CC0
+  - `corpo_3` · Bodyfall · 1.3 s · https://freesound.org/s/614064/ · CC0
+  - `estatica_1` · Glitch Noise 1 · 8.8 s · https://freesound.org/s/747921/ · CC0
+  - `estatica_2` · Glitch Noise 2 · 8.8 s · https://freesound.org/s/747923/ · CC0
+  - `expl_g_2` · R09-53-Huge Explosion.wav · 7.5 s · https://freesound.org/s/483281/ · CC0
+  - `expl_l_2` · Distant Explosion · 11.2 s · https://freesound.org/s/879283/ · CC0
+  - `expl_l_3` · Huge Distant Explosion · 14.5 s · https://freesound.org/s/476225/ · CC0
+  - `expl_m_1` · Sound Design Elements Impact SFX PS 001 · 5.1 s · https://freesound.org/s/749465/ · CC0
+  - `expl_m_3` · Sound Design Elements Impact SFX PS 103 · 4.1 s · https://freesound.org/s/827562/ · CC0
+  - `faisca_1` · Oven Spark · 3.4 s · https://freesound.org/s/672753/ · CC0
+  - `faisca_2` · Taser/High Voltage discharge · 3.1 s · https://freesound.org/s/403252/ · CC0
+  - `faisca_3` · Welding_Electric Sparks.wav · 4.5 s · https://freesound.org/s/396240/ · CC0
+  - `fogo_1` · Fireplace Burning · 42.6 s · https://freesound.org/s/508844/ · CC0
+  - `fogo_2` · R27-25-Large Fire Burning.wav · 59.6 s · https://freesound.org/s/483318/ · CC0
+  - `foguete_1` · Powerful Starship Rocket Flyby · 8.5 s · https://freesound.org/s/638499/ · CC0
+  - `mascara_2` · Mascara_De_Gas_1.wav · 4.2 s · https://freesound.org/s/393065/ · CC0
+  - `metal_1` · A heavy battle rifle being dropped on the floor; 4 takes · 7.9 s · https://freesound.org/s/755987/ · CC0
+  - `metal_3` · Big robot footstep 002 · 1.6 s · https://freesound.org/s/813053/ · CC0
+  - `missil_3` · Missile or bomb, incoming whoosh and explosion · 7.7 s · https://freesound.org/s/719426/ · CC0
+  - `multidao_1` · Crowd in panic · 39.0 s · https://freesound.org/s/491405/ · CC0
+  - `pano_1` · Scratch on clothes · 4.4 s · https://freesound.org/s/448211/ · CC0
+  - `pano_2` · Jacket/Cloth Rustle 5 · 1.1 s · https://freesound.org/s/494795/ · CC0
+  - `passos_1` · Work boots on wood floor · 19.0 s · https://freesound.org/s/798870/ · CC0
+  - `passos_2` · Boots; Heavy.wav · 3.4 s · https://freesound.org/s/661725/ · CC0
+  - `porta_2` · Metal_Hatch_Small_Open_03 · 4.5 s · https://freesound.org/s/718445/ · CC0
+  - `respira_1` · Masked_Breathing_Loop · 15.1 s · https://freesound.org/s/788056/ · CC0
+  - `respira_2` · Heavy Breathing - TBDL.wav · 13.6 s · https://freesound.org/s/620932/ · CC0
+  - `respira_3` · breath_heavy.wav · 8.9 s · https://freesound.org/s/530910/ · CC0
+  - `servidor_1` · Server Room Ambience · 60.3 s · https://freesound.org/s/646682/ · CC0
+  - `servidor_3` · 21. Basement Machinery (roomtone) · 79.4 s · https://freesound.org/s/614479/ · CC0
+  - `sirene_3` · Alarm horn attention bombardier aircraft nuclear ww2 raid siren · 40.0 s · https://freesound.org/s/578987/ · CC0
+  - `teclado_1` · Cherry MX Brown Mechanical Keyboard Sound.mp3 · 28.0 s · https://freesound.org/s/432432/ · CC0
+  - `vcr_2` · VCR rotor head · 25.4 s · https://freesound.org/s/639351/ · CC0
+  - `vento_2` · Wind - Low Frequency, Warm and Strong · 75.4 s · https://freesound.org/s/861757/ · CC0
+  - `vhs_in_1` · Sony SLV-N50 VCR Insert.wav · 8.9 s · https://freesound.org/s/702700/ · CC0
+  - `vhs_in_3` · Panasonic PV-V4020 Insert · 6.8 s · https://freesound.org/s/698643/ · CC0
+  - `vidro_1` · Glass Smash · 2.7 s · https://freesound.org/s/848312/ · CC0
+  - `vidro_2` · Windowcrash.wav · 2.1 s · https://freesound.org/s/613311/ · CC0
+  - `whoosh_1` · Sound Design Elements Whoosh SFX 048 · 2.4 s · https://freesound.org/s/812685/ · CC0
+  - `zap_1` · Ion Cannon Blast · 2.7 s · https://freesound.org/s/881260/ · CC0
+  - `zumbido_2` · tinnitus.wav · 20.0 s · https://freesound.org/s/377205/ · CC0

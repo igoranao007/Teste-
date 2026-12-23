@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER EP2 · 2 · LABORATÓRIO: o Gaul no computador com a fita aberta; o Igor chega pelas costas: "Gaul… precisamos conversar." -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:14}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as T from '../../lib/tgp.js'; import * as V from '../../lib/v4.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js'; import * as E2 from '../../lib/ep2.js'; import * as RU from '../../lib/ruina.js'; import * as GU from '../../lib/guerra.js'; import * as VFX from '../../lib/vfx.js'; import * as M from '../../lib/modelo.js';
+const { THREE } = P, { v3, cam, fala, hsh, W } = E2, s = P.suave;
+window.SETUP = async () => { await E2.vozes();
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 5], alvo: [0, 1, 0], fundo: '#04080c', nevoa: { cor: '#06121c', perto: 6, longe: 20 }, luz: { keyDir: [.2, .9, .3], keyCor: '#2c3c4a', fillDir: [0, .3, -1], fillCor: '#1c4a66', amb: '#141c26' } }), cena = S.scene;
+  const racks = []; for (let i = 0; i < 6; i++) racks.push([-4.5, -5.6 + i * .9, Math.PI / 2]); for (let i = 0; i < 4; i++) racks.push([-2.8 + i * .9 - 1.2, -6.5, 0]);
+  const L = E2.laboratorio(cena, { w: 10, d: 14, racks, tanques: [[3.9, -5.4], [3.9, -3.6, '#3ab0ff'], [3.9, -1.8]] });
+  const Z0 = -3.2, est = await E2.estacao({ larg: 2.7 }); est.g.position.set(0, 0, Z0); cena.add(est.g); const cad = E2.cadeira(); cad.position.set(0, 0, Z0 + .92); cena.add(cad);
+  // telão atrás da mesa: a mesma fita, enorme
+  const TELAO = E2.tela(4.2, 2.1, 320, 160); TELAO.position.set(.9, 2.35, -6.9); cena.add(TELAO); cena.add(P.caixa(4.4, 2.3, .08, P.mat({ cor: '#0c1014' }), { pos: [.9, 2.35, -6.96] }));
+  // porta do fundo (atrás do Gaul): abre e a luz do corredor entra; o Igor aparece contra a luz
+  const PZ = 6.96, vao = P.caixa(1.7, 2.5, .04, P.mat({ cor: '#bfe6ff', semLuz: true }), { pos: [0, 1.25, PZ] }); cena.add(vao); const aco = P.mat({ mapa: E2.TX.painel('#4a5663'), rep: [1, 1.5] }), fE = P.caixa(.86, 2.5, .08, aco), fD = P.caixa(.86, 2.5, .08, aco); cena.add(fE, fD, P.caixa(.16, 2.7, .16, P.mat({ cor: '#ffb040', semLuz: true }), { pos: [-.95, 1.35, PZ - .06] }), P.caixa(.16, 2.7, .16, P.mat({ cor: '#ffb040', semLuz: true }), { pos: [.95, 1.35, PZ - .06] }));
+  const G = await E4.ator('gaul'); cena.add(G.obj); const I = await T.igor({ anim: true, boca: 1.4 }); cena.add(I.obj);
+  const feixe = P.malha(new THREE.PlaneGeometry(1.7, 7), P.mat({ cor: '#24465c', semLuz: true, aditivo: true, mapa: P.textura(16, 32, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }) })); feixe.rotation.x = -Math.PI / 2; feixe.rotation.z = Math.PI; feixe.position.set(0, .02, 3.4); cena.add(feixe);
+  const T_FALA = 9.0, up = v3(0, 1, 0);
+  S.update = t => { L.em(t); est.telas[0].des((x, w, h) => E2.fitaARG(x, w, h, t)); est.telas[1].des((x, w, h) => E2.dados(x, w, h, t, 0)); est.telas[2].des((x, w, h) => E2.dados(x, w, h, t, 2)); TELAO.des((x, w, h) => E2.fitaARG(x, w, h, t));
+    const abre = s(6.4, 7.1, t); fE.position.set(-.43 - .84 * abre, 1.25, PZ - .05); fD.position.set(.43 + .84 * abre, 1.25, PZ - .05); feixe.visible = abre > .02; feixe.scale.x = Math.max(.02, abre); feixe.scale.y = 1;
+    // GAUL sentado, digitando; para quando ouve a voz
+    V.sentar(G, v3(0, .5, Z0 + .92), { rot: Math.PI, t: 2.2, dy: .1 }); const para = s(T_FALA + .3, T_FALA + .8, t), tk = n => (1 - para) * Math.max(0, Math.sin(t * 17 + n * 2.4)) * .022;
+    V.girar(G, 'spine.002', [1, 0, 0], .1); G.obj.updateMatrixWorld(true);
+    for (const [q, sx, n] of [['L', -1, 0], ['R', 1, 1]]) { const kx = sx * .11 + (1 - para) * .05 * Math.sin(Math.floor(t * 5 + n * .5) * 2.7 + n); V.pegar(G, q, v3(kx, est.Y + .085 + tk(n), Z0 + .33), [0, -.32, -1], [-sx, 0, 0], [sx * .7, -.6, .4], 1, .18); }
+    const ouve = s(T_FALA + 1.0, T_FALA + 1.6, t); V.girar(G, 'spine.005', [0, 1, 0], .5 * s(12.2, 13.2, t)); V.girar(G, 'spine.005', [1, 0, 0], .1 * (1 - ouve) + .03 * Math.sin(t * .9)); R.rosto(G, t, { boca: 0, semente: 4, olhar: t > T_FALA + .5 ? [s(T_FALA + .5, T_FALA + .6, t) * (t < 12 ? .9 : .5), 0] : undefined });
+    // IGOR entra pela porta e para atrás dele
+    const zi = P.lerp(6.6, .9, P.clamp((t - 6.9) / 3.6) ** .8), and = t < 10.2; I.obj.visible = t > 6.3; I.obj.position.set(.42, 0, zi); I.obj.rotation.y = Math.PI; const fa = fala('i1', t - T_FALA);
+    { const dist = 6.6 - zi, d = I.corpo.dur('u_Walk_Loop'); I.corpo.clip('u_Walk_Loop', dist / 1.3 * d, 'm_idle_neutral', 1 - Math.min(s(6.9, 7.2, t), 1 - s(9.9, 10.4, t)), t); } I.assentar(); I.animar(t, { boca: fa, pisca: t % 2.9 > 2.8 ? 1 : 0 }); I.cabeca.rotation.x += .06 * fa * Math.sin(t * 6);
+    const tel = .85 + .15 * Math.sin(t * 13) * Math.sin(t * 5.1), azul = { pos: [0, 1.3, Z0 + .1], cor: '#5a8cff', raio: 3.4, int: 1.5 * tel }, base = [azul, { pos: [.9, 2.3, -6], cor: '#4a5ae0', raio: 6, int: .8 * tel }, { pos: [3.2, 1.5, -4], cor: '#30e0a0', raio: 4, int: .7 }, { pos: [0, 3.6, -1], cor: '#9ad0ff', raio: 6, int: .55 }, { pos: [0, 1.6, 6], cor: '#cfeaff', raio: 7, int: 1.4 * abre }];
+    if (t < 3.6) { cam(S, [2.9 - t * .16, 2.9 - t * .12, 3.6 - t * .42], [.1, 1.35, -4.4], 46); }                                                    // o laboratório inteiro, chegando devagar
+    else if (t < 5.7) { const u = t - 3.6; cam(S, [.62 - u * .04, 1.62, Z0 + 1.0 - u * .03], [.04, 1.1, Z0 - .2], 34, .0012, t); G.obj.visible = true; }   // por cima do ombro: a fita na tela
+    else if (t < 8.4) { const u = t - 5.7; cam(S, [-.62 + u * .02, 1.36, Z0 - .5], [.1, 1.22 , Z0 + 1.2], 40); base[0] = { pos: [0, 1.25, Z0 + .3], cor: '#7aa8ff', raio: 2.2, int: 1.2 * tel }; }   // o rosto dele aceso pela tela; atrás, a porta abre
+    else if (t < 11.9) { const u = t - 8.4; cam(S, [1.42 - u * .03, 1.78, Math.max(zi + 1.3, 2.15) - u * .08], [.12, 1.2, Z0 + .6], 38, .0015, t); base[4].int = 1.1; base[3] = { pos: [1.3, 2.2, zi + 1.2], cor: '#b8dcff', raio: 3, int: .9 }; }  // pelas costas do Igor
+    else { const u = t - 11.9; cam(S, [-.5 , 1.33, Z0 + .02 - u * .02], [.06, 1.24, Z0 + 1.1], 30); base[0] = { pos: [0, 1.25, Z0 + .3], cor: '#7aa8ff', raio: 2.2, int: 1.1 * tel }; }   // o Gaul parou de digitar
+    est.g.visible = !(t >= 5.7 && t < 8.4 || t >= 11.9); P.fogoLuz(base); }; };
+</script></body></html>

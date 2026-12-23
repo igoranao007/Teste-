@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER EP2 · 1 · A FITA (diretor 23/12): "ARG - Barloth Research Center aos poucos, como se fosse iniciando, com a logo da empresa, um VHS remetendo a nostalgia…
+     após isso apaga". Tela azul do videocassete → PLAY → a vinheta institucional dos anos 80 se monta → brilho → a fita apaga. Imagem 4:3 num tubo. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:14}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}canvas{position:absolute;left:240px;top:0;width:1440px;height:1080px}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js';
+window.SETUP = async () => { await document.fonts.ready; try { await document.fonts.load("900 40px Geist"); } catch {}
+  const W = 640, H = 480, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; }, [a, x] = mk(), [b, y] = mk(); document.getElementById('stage').appendChild(b);
+  const h = E2.hsh, s = P.suave, D = y.createImageData(W, H);
+  onTick(t => { const q = Math.round(t * 30); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const osd = (tx, X, Y) => { x.font = '700 30px "JetBrains Mono", monospace'; x.fillStyle = '#000'; x.fillText(tx, X + 3, Y + 3); x.fillStyle = '#fff'; x.fillText(tx, X, Y); };
+    x.textAlign = 'left';
+    if (t > 1.0 && t < 3.3) { x.globalAlpha = 1 - s(2.9, 3.3, t); x.fillStyle = '#1828c8'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+    if (t >= 2.9) { const k = s(2.9, 4.4, t) * (1 - s(12.0, 13.0, t)); x.globalAlpha = k; const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070b30'); g.addColorStop(.62, '#1c1a62'); g.addColorStop(1, '#5a2a78'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      // chão em grade que anda devagar + estrelas
+      x.strokeStyle = '#7a5ad0'; x.lineWidth = 1.5; const hz = 372; for (let i = 0; i < 9; i++) { const z = ((i + t * .35) % 9) / 9, Y = hz + (H - hz) * z * z; x.globalAlpha = k * .55 * z; x.beginPath(); x.moveTo(0, Y); x.lineTo(W, Y); x.stroke(); } x.globalAlpha = k * .35; for (let i = -14; i <= 14; i++) { x.beginPath(); x.moveTo(W / 2 + i * 22, hz); x.lineTo(W / 2 + i * 110, H); x.stroke(); }
+      for (let i = 0; i < 60; i++) { x.globalAlpha = k * (.3 + .5 * Math.abs(Math.sin(t * 1.3 + i))); x.fillStyle = '#fff'; x.fillRect(h(i) * W, h(i + 80) * 340, 2, 2); }
+      const [c, z] = window.__lg ??= mk(); z.clearRect(0, 0, W, H); E2.logoARG(z, W / 2, 150, 92, s(0, 1, 0) + P.clamp((t - 3.9) / 5.2), (t - 9.4) / 1.1); const zoom = .96 + .05 * P.clamp((t - 3.9) / 9); x.globalAlpha = k; x.save(); x.translate(W / 2, H / 2); x.scale(zoom, zoom); x.translate(-W / 2, -H / 2);
+      x.filter = 'blur(9px)'; x.globalAlpha = k * .55; x.drawImage(c, 0, 0); x.filter = 'none'; x.globalAlpha = k; x.drawImage(c, 0, 0); x.restore(); x.globalAlpha = 1; }
+    if (t > 1.2 && t < 5.4 && !(t < 2 && q % 16 < 6)) osd('PLAY ►', 44, 62); if (t > 1.6 && t < 12.6) { x.textAlign = 'right'; osd('SP  0:00:' + String(Math.max(0, t - 1.6) | 0).padStart(2, '0'), W - 44, 62); x.textAlign = 'left'; osd('FITA 14', 44, H - 34); }
+    // ── a FITA: linhas que tremem, cor atrasada, chuvisco, faixa de rastreio, varredura e tubo
+    const S = x.getImageData(0, 0, W, H).data, O = D.data, sujo = t < 1.0 ? .5 + .5 * h(q) : t < 1.7 ? .6 * (1.7 - t) / .7 + .1 : t > 12.4 && t < 13.3 ? .55 : .05 + .05 * (h(Math.floor(t * 1.7)) > .8), fb = ((t * 61) % 760) - 120, puxa = t > 12.8 ? s(12.8, 13.25, t) : 0;
+    for (let j = 0; j < H; j++) { const faixa = Math.abs(j - fb) < 14 ? 1 - Math.abs(j - fb) / 14 : 0, cab = j > H - 16 ? (j - (H - 16)) * 1.6 : 0, dx = Math.round(1.2 * Math.sin(j * .11 + t * 9) * (1 + sujo * 5) + (h(j * 3 + q) - .5) * (1 + faixa * 22 * h(j + q) + sujo * 9) + cab * (1 + h(q))), brilho = (j % 2 ? .84 : 1) * (1 + .03 * Math.sin(t * 50));
+      const jj = puxa ? Math.round(H / 2 + (j - H / 2) / Math.max(.004, 1 - puxa)) : j;
+      for (let i = 0; i < W; i++) { const p = (j * W + i) * 4, k = u => { const r = i + dx + u; return r < 0 || r >= W || jj < 0 || jj >= H ? -1 : (jj * W + r) * 4; }, r0 = k(-3), g0 = k(0), b0 = k(3), n = (h(i * 1.31 + j * 7.77 + q * 3.1) - .5) * (22 + sujo * 230 + faixa * 90), cx = (i / W - .5) * 2, cy = (j / H - .5) * 2, vg = 1 - .32 * (cx * cx * cx * cx + cy * cy * cy * cy) - .1 * (cx * cx + cy * cy);
+        const l = t < .25 ? 0 : 1, rst = faixa > .5 && h(i * .07 + j + q) > .86 ? 120 : 0; O[p] = ((r0 < 0 ? 0 : S[r0]) * .92 + 9 + n + rst) * brilho * vg * l; O[p + 1] = ((g0 < 0 ? 0 : S[g0 + 1]) * .92 + 8 + n + rst) * brilho * vg * l; O[p + 2] = ((b0 < 0 ? 0 : S[b0 + 2]) * .92 + 14 + n + rst) * brilho * vg * l; O[p + 3] = 255; } }
+    if (puxa > .98 || t >= 13.3) for (let i = 0; i < O.length; i += 4) O[i] = O[i + 1] = O[i + 2] = 0;
+    y.putImageData(D, 0, 0); if (puxa > 0 && t < 13.5) { y.fillStyle = `rgba(230,240,255,${.9 * (1 - s(13.25, 13.5, t))})`; const L = W * (t < 13.25 ? 1 : 1 - s(13.25, 13.5, t)); y.fillRect((W - L) / 2, H / 2 - 1, L, 3); }
+    // cantos do tubo
+    y.save(); y.fillStyle = '#000'; y.beginPath(); y.rect(0, 0, W, H); y.roundRect(6, 6, W - 12, H - 12, 34); y.fill('evenodd'); y.restore(); }); };
+</script></body></html>

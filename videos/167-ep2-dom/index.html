@@ -1,0 +1,67 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER EP2 · 6 · O DOM (preto, como no EP1: silhueta, olhos vermelhos, aura laranja): chega, mata alguém que não dá pra reconhecer, se afasta; confronta o Igor no laboratório aberto, o poder explode o computador e derruba o Igor: "VOCÊ SABIA DISSO, IGOR! A CULPA É TUA!" -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:20}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as T from '../../lib/tgp.js'; import * as V from '../../lib/v4.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js'; import * as E2 from '../../lib/ep2.js'; import * as RU from '../../lib/ruina.js'; import * as GU from '../../lib/guerra.js'; import * as BD from '../../lib/basedom2.js'; import * as M from '../../lib/modelo.js';
+const { THREE } = P, { v3, cam, fala, hsh, W } = E2, s = P.suave;
+window.SETUP = async () => { await E2.vozes(); await RU.fogoReal();
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 5], alvo: [0, 1, 0], fundo: '#04070a', nevoa: { cor: '#0a0d14', perto: 14, longe: 60 }, luz: { keyDir: [.2, .9, .3], keyCor: '#2c3642', fillDir: [0, .3, -1], fillCor: '#182c3c', amb: '#12161e' } }), cena = S.scene;
+  const racks = []; for (let i = 0; i < 9; i++) racks.push([-8.3, -8 + i * .95, Math.PI / 2], [8.3, -8 + i * .95, -Math.PI / 2]);
+  const L = E2.laboratorio(cena, { w: 18, d: 22, h: 5.4, racks, tanques: [[-5.6, -8.6], [-3.4, -9.4, '#3ab0ff'], [3.4, -9.4, '#3ab0ff'], [5.6, -8.6]] });
+  const est = await E2.estacao({ larg: 2.4 }); est.g.position.set(1.55, 0, 2.2); est.g.rotation.y = -2.2; cena.add(est.g); const est2 = await E2.estacao({ larg: 2.4 }); est2.g.position.set(-4.6, 0, 1.5); est2.g.rotation.y = 1.3; cena.add(est2.g);
+  // portão do fundo, com luz atrás (o Dom sai dali)
+  const porta = P.caixa(3, 3.4, .05, P.mat({ cor: '#ffb060', semLuz: true }), { pos: [0, 1.7, -10.95] }); cena.add(porta);
+  const Dm = await E4.ator('dom'); cena.add(Dm.obj); T.poses(Dm.modelo); Dm.pose('idle', 0); const DD = await T.acessoriosDom(Dm); BD.silhuetaTotal(Dm, DD); const AU = BD.auraDom(Dm, cena, { ry: 0, espessura: .005 });
+  const I = await T.igor({ anim: true, boca: 1.4 }); cena.add(I.obj); const IA = { osso: I.corpo.osso, modelo: I.corpo, obj: I.obj };
+  // o morto: silhueta preta, caída, sem dar pra reconhecer
+  const Mo = await E4.ator('nicolas'); cena.add(Mo.obj); { const pr = P.mat({ cor: '#050406' }); Mo.obj.traverse(m => { if (m.isMesh) m.material = pr; }); } const poca = E2.sangue(2.6, 1.9, 'poca', 4, ['#3a0404', '#5c0806']); poca.rotation.x = -Math.PI / 2; cena.add(poca);
+  // clarão laranja atrás do portão (a luz do EP1): miolo quente + raios no chão
+  const br_ = P.textura(64, 64, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffc070'); g.addColorStop(.35, '#b04c14'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), clM = P.mat({ mapa: br_, semLuz: true, aditivo: true }), cl1 = P.malha(new THREE.PlaneGeometry(11, 9), clM, { pos: [0, 1.9, -10.6] }), cl2 = P.malha(new THREE.PlaneGeometry(6, 11), clM, { pos: [0, .015, -8.4] }); cl2.rotation.x = -Math.PI / 2; cena.add(cl1, cl2);
+  // a explosão do computador perto do Igor (T_EX) e o fogo que fica
+  const T_EX = 11.4, pe = v3(1.45, 1.05, 2.1), EX = GU.explosoes(cena, [{ pos: pe.toArray(), t0: T_EX, tam: 1.5, frag: 0, corFrag: '#2a3038', corPoeira: '#4a4440' }]), fg = RU.chamas(cena, [{ pos: [1.5, .78, 2.1], tam: .9, t0: T_EX + .1 }, { pos: [1.9, .05, 2.7], tam: .5, t0: T_EX + .3 }], { porPonto: 3 });
+  const fais = Array.from({ length: 110 }, (_, i) => { const m = P.caixa(.03, .03, .09, i % 3 === 0 ? P.mat({ cor: '#2a3038' }) : P.mat({ cor: i % 4 ? '#ffb040' : '#bfe8ff', semLuz: true })); cena.add(m); return m; });
+  // o PODER: arco laranja que sai da mão e estoura no computador + onda no chão
+  const arcoM = P.mat({ cor: '#ffb050', semLuz: true, aditivo: true, lados: THREE.DoubleSide }), arcos = Array.from({ length: 4 }, () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(26 * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(26 * 2), 2)); const ix = []; for (let i = 0; i < 12; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(ix); const m = new THREE.Mesh(g, arcoM); m.frustumCulled = false; cena.add(m); return m; });
+  const raio = (m, a, b, q, l, am) => { const p = m.geometry.attributes.position; for (let i = 0; i <= 12; i++) { const u = i / 12, e = Math.sin(u * Math.PI) * am, c = a.clone().lerp(b, u).add(v3((hsh(i + q * 7) - .5) * e, (hsh(i * 3 + q * 5) - .5) * e, (hsh(i * 5 + q * 3) - .5) * e)); p.setXYZ(i * 2, c.x, c.y - l, c.z); p.setXYZ(i * 2 + 1, c.x, c.y + l, c.z); } p.needsUpdate = true; };
+  const onda = P.malha(new THREE.RingGeometry(.86, 1, 32), P.mat({ cor: '#ff9030', semLuz: true, aditivo: true, lados: THREE.DoubleSide })); onda.rotation.x = -Math.PI / 2; cena.add(onda);
+  const veu = document.createElement('div'); veu.className = 'layer'; veu.style.opacity = 0; document.getElementById('stage').appendChild(veu);
+  const T_D = 14.0, X2 = v3(0, 0, -1.4), IG = v3(.25, 0, 2.5);
+  S.update = t => { L.em(t, t > T_EX ? (hsh(Math.floor(t * 12)) > .45 ? .75 : .12) * .8 : 1); const vd = fala('d1', t - T_D); let kAura = 1, br = 1, lz = [];
+    for (const e of [est, est2]) e.telas.forEach((q, k) => q.des((x, w, h) => { if (e === est && t > T_EX) { x.fillStyle = '#050608'; x.fillRect(0, 0, w, h); if (hsh(Math.floor(t * 18) + k) > .6) { x.fillStyle = '#9ad8ff'; x.fillRect(0, hsh(t * 30 | 0) * h, w, 3); } } else if (t > 9.6 && t < T_EX && e === est) { E2.dados(x, w, h, t * 4, k, '#ff6a30'); } else E2.dados(x, w, h, t, k); }));
+    est.g.children.forEach((c, i) => { if (t > T_EX && c.isGroup && c !== est.vcr) c.rotation.z = (i % 2 ? .3 : -.25); });
+    Mo.obj.visible = poca.visible = t >= 5.3 && t < 9; I.obj.visible = (t >= 2.7 && t < 5.3) || t >= 9; clM.uniforms.uCor.value.setScalar((t < 9 ? 1 : .8) * (.92 + .08 * Math.sin(t * 9) * Math.sin(t * 3.1)));
+    // ── DOM
+    if (t < 9) { let z = P.lerp(-9.2, -6.0, t / 3.2), ry = 0, clip = 'm_walk_confident', tt = t * 1.05; if (t >= 5.3 && t < 7.2) { z = -7.2; clip = 'idle'; tt = t; } if (t >= 7.2) { z = -7.6 - (t - 7.2) * 1.15; ry = Math.PI; } Dm.obj.position.set(0, 0, z); Dm.obj.rotation.y = ry; if (clip === 'idle') Dm.pose('idle', tt); else { const u = Math.abs(z + (t < 7.2 ? 9.2 : 7.6)); Dm.pose('u_Walk_Formal_Loop', u / 1.34 * Dm.dur('u_Walk_Formal_Loop')); } }
+    else { const av = s(12.9, 13.9, t); Dm.obj.position.copy(X2).add(v3(0, 0, 2.05 * av)); Dm.obj.rotation.y = 0; const an = t > 12.9 && t < 13.9; if (an) Dm.pose('u_Walk_Formal_Loop', 2.05 * av / 1.34 * Dm.dur('u_Walk_Formal_Loop')); else Dm.pose('idle', t);
+      const er = s(9.9, 10.9, t) * (1 - s(12.1, 12.9, t)), ap = s(T_D + .7, T_D + 1.1, t) * (1 - s(18, 18.8, t)), o = W(Dm, 'upper_arm.L');
+      if (er > 0) V.ik2(Dm, 'upper_arm.L', 'forearm.L', 'hand.L', o.clone().add(v3(.25 + .1 * s(11.2, 11.4, t), .22, .52)), [1, -.6, -.2], er); if (ap > 0) V.ik2(Dm, 'upper_arm.L', 'forearm.L', 'hand.L', o.clone().add(v3(-.05, -.12 + .05 * vd * Math.sin(t * 9), .55)), [1, -.6, 0], ap);
+      V.girar(Dm, 'spine.002', [1, 0, 0], .1 * s(T_D, T_D + .4, t) + .05 * vd); V.girar(Dm, 'spine.005', [1, 0, 0], .16 * av + .06 * vd * Math.sin(t * 11)); kAura = 1 + 1.1 * er + .7 * vd; br = 1 + er + vd; }
+    DD.atualizar?.(t, { pisca: 0 }); AU.atualizar(t, Math.min(1.05, kAura * .8), Math.min(1.3, br)); AU.halo.visible = t >= 9; const mao = W(Dm, 'hand.L');
+    // ── IGOR
+    if (t < 5.3) { I.obj.position.set(0, 0, 4.2); const g = s(3.4, 3.9, t); I.obj.rotation.y = P.lerp(0, Math.PI, 0) + .0; I.corpo.clip('m_idle_neutral', t); I.assentar(); I.animar(t, { boca: .25 * g, pisca: 0 }); I.cabeca.rotation.y += -.7 * (1 - g) ; }
+    else if (t >= 9) { const q = t - T_EX; I.obj.rotation.y = Math.PI; I.obj.position.copy(IG); if (q < 0) { I.corpo.clip('m_idle_neutral', t); const rec = s(10.2, 11.2, t); I.obj.position.z += .3 * rec; I.obj.updateMatrixWorld(true); const h = I.corpo.osso('spine.005').getWorldPosition(v3()); if (rec > 0) { V.pegar(IA, 'R', h.clone().add(v3(.2, -.12, -.5)), [-.2, 1, -.1], [-1, 0, 0], [.7, -.7, 0], rec, 0); V.pegar(IA, 'L', h.clone().add(v3(-.22, -.18, -.46)), [.2, 1, -.1], [1, 0, 0], [-.7, -.7, 0], rec, 0); } }
+      else { const k = Math.min(3.9, .1 * 0 + 1.35 + q * 3.3); I.corpo.clip('m_knockdown_fall', k); I.obj.position.set(IG.x - .35 * s(0, .9, q), 0, IG.z + .3 + .75 * s(0, .8, q)); if (t > 12.6) { I.obj.updateMatrixWorld(true); const h = I.corpo.osso('spine.003').getWorldPosition(v3()); const sb = s(14.6, 15.2, t); V.pegar(IA, 'R', h.clone().add(v3(.1, .42, -.3)), [-.3, .8, -.5], [-1, 0, 0], [.8, -.3, 0], sb, 0); } }
+      I.assentar(); I.animar(t, { boca: q > 0 && q < 1 ? 1 : .3 * s(10, 10.4, t), pisca: q > .1 && q < 1.4 ? 1 : 0 }); if (q > 1) I.cabeca.rotation.x += .35 * s(1.2, 2, q); }
+    // ── o morto
+    if (Mo.obj.visible) { Mo.pose('death', 1.98); Mo.obj.position.set(.25, 0, -4.9); Mo.obj.rotation.y = 1.7; Mo.obj.updateMatrixWorld(true); const h = W(Mo, 'spine.003'); poca.position.set(h.x + .1, .012, h.z + .25); }
+    // ── poder, explosão, faíscas
+    const pd = t > 10.9 && t < T_EX + .12, al = est.g.localToWorld(v3(0, 1.05, 0)); arcos.forEach((m, i) => { m.visible = pd; if (pd) raio(m, mao, mao.clone().lerp(al, s(10.95, 11.35, t)), Math.floor(t * 30) + i * 11, .006 + .012 * hsh(i + (t * 30 | 0)), .32); });
+    { const u = t - 10.95; onda.visible = u > 0 && u < .7; if (onda.visible) { onda.position.set(Dm.obj.position.x, .03, Dm.obj.position.z); onda.scale.setScalar(.4 + u * 9); onda.material.uniforms.uCor.value.set('#ff9030').multiplyScalar(1 - u / .7); } }
+    const le = EX.atualizar(t); fg.atualizar(t); fais.forEach((m, i) => { let u = t - T_EX - hsh(i + 60) * .15; m.visible = u > 0 && (u < 1.5 || i % 3 === 0); if (!m.visible) return; const a = hsh(i) * 6.28, v = 1.5 + hsh(i + 9) * 4.5, vy = 1 + hsh(i + 20) * 3.4; u = Math.min(u, (vy + Math.sqrt(vy * vy + 19.6 * pe.y)) / 9.8); m.position.set(pe.x + Math.cos(a) * v * u, Math.max(.03, pe.y + vy * u - 4.9 * u * u), pe.z + Math.sin(a) * v * u); m.rotation.set(u * 9, a, u * 5); });
+    const cl = Math.max(0, t - T_EX), estouro = t > T_EX ? Math.exp(-cl * 6) : 0; veu.style.background = '#ffd9a0'; veu.style.opacity = t < 9 ? 0 : .85 * (t >= T_EX && t < T_EX + .07 ? 1 : estouro * .5);
+    lz = [{ pos: [Dm.obj.position.x, 1.5, Dm.obj.position.z + (t < 7.2 || t >= 9 ? .9 : -.6)], cor: '#ff8a30', raio: 4.6 + 1.5 * kAura, int: .95 * kAura }, ...le.slice(0, 1).map(l => ({ ...l, raio: 9, int: Math.min(3, l.int) })), t > T_EX ? { pos: [1.5, 1.2, 2.2], cor: '#ff7a24', raio: 4, int: .8 + .2 * Math.sin(t * 23) } : { pos: est.g.localToWorld(v3(0, 1.2, .5)).toArray(), cor: '#5ac0ff', raio: 3, int: .8 }, { pos: [0, 5, 2], cor: '#a8d0ff', raio: 9, int: t > T_EX ? .25 : .6 }, { pos: [0, 2, -9.8], cor: '#ffa050', raio: 8, int: t < 9 ? 1.6 : .5 }];
+    if (pd) lz.unshift({ pos: mao.toArray(), cor: '#ffb050', raio: 5, int: 1.6 });
+    // ── câmeras
+    if (t < 2.7) cam(S, [.5 - t * .08, .55 + t * .05, -3.2], [0, 1.35, -9], 34, .002, t);                                 // ele sai da luz e vem
+    else if (t < 5.3) { const u = t - 2.7; cam(S, [.42, 1.5, 5.65 - u * .1], [.04, 1.5, 4.2], 36 - u, .0015, t); lz.push({ pos: [.6, 1.7, 5.4], cor: '#bcd4ec', raio: 2.8, int: 1.0 }); }         // o Igor percebe
+    else if (t < 7.2) { const u = t - 5.3; cam(S, [1.0 - u * .06, .34, -2.9 + u * .05], [.05, 1.12, -7.0], 42, .0015, t); }           // "ele o matou"
+    else if (t < 9) { const u = t - 7.2; cam(S, [-.7, .5 + u * .05, -4.1], [.05, 1.25, -8.4], 36, .0015, t); }                          // "e se separou": vai embora
+    else if (t < 10.75) { const u = t - 9; cam(S, [-2.7 + u * .12, 1.35, 4.5 - u * .12], [.35, 1.2, .3], 46, .0015, t); }               // o confronto, os dois
+    else if (t < 11.2) { cam(S, [-.12, 1.5, X2.z + 1.9 - (t - 10.75) * .5], [.02, 1.56, X2.z], 28, .006, t); }                              // os olhos
+    else if (t < 13.0) { cam(S, [-2.9, .95 + .1 * (t - 11.2), 3.4], [.7, 1.0, 2.0], 50, .1 * estouro + .008, t); }                        // o computador explode
+    else if (t < 14.0) { const h = I.cabeca.getWorldPosition(v3()); cam(S, [h.x - 1.15, .32, h.z - .55], [h.x, .3, h.z], 40, .004, t); }                       // o Igor no chão
+    else if (t < 17.35) { const u = t - 14; cam(S, [.42, .34, 2.75 - u * .05], [.02, 1.42, .65], 47 - u * 2.2, .002 + .012 * vd, t, .05); }                   // de baixo: ELE gritando
+    else { const h = I.cabeca.getWorldPosition(v3()), u = t - 17.35; cam(S, [h.x - .62, .34, h.z + .95 - u * .04], [h.x - .02, .5, h.z - .5], 44, .002, t); lz.unshift({ pos: [h.x - .5, .9, h.z + .5], cor: '#ff9a48', raio: 2.6, int: .9 }); }     // o Igor olhando pra ele
+    P.fogoLuz(lz.slice(0, 6)); }; };
+</script></body></html>

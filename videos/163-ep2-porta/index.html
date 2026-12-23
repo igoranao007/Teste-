@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER EP2 · 3 · A PORTA: corredor em emergência, sangue escorrendo na porta fechada; o Igor toca e vê o sangue nas mãos. (Voz: "Sei que você está sumido há um bom tempo… há quatro anos.") -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as T from '../../lib/tgp.js'; import * as V from '../../lib/v4.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js'; import * as E2 from '../../lib/ep2.js'; import * as RU from '../../lib/ruina.js'; import * as GU from '../../lib/guerra.js'; import * as VFX from '../../lib/vfx.js'; import * as M from '../../lib/modelo.js';
+const { THREE } = P, { v3, cam, fala, hsh, W } = E2, s = P.suave;
+window.SETUP = async () => {
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 1.5, 4], alvo: [0, 1.2, 0], fundo: '#020304', nevoa: { cor: '#050303', perto: 4, longe: 13 }, luz: { keyDir: [.2, .8, .6], keyCor: '#26262c', fillDir: [0, .2, 1], fillCor: '#1a1416', amb: '#17161b' } }), cena = S.scene;
+  const pa = P.mat({ mapa: E2.TX.painel('#4b4f55', '#1d1f22', '#666c73'), rep: [6, 1.4] }), pi = P.mat({ mapa: E2.TX.piso('#34373b', '#2a2c30'), rep: [2, 8] }), pl = (a, b, m, pos, rot) => { const q = P.malha(new THREE.PlaneGeometry(a, b, a * 3 | 0, b * 3 | 0), m); q.position.set(...pos); q.rotation.set(...rot); cena.add(q); };
+  pl(3, 12, pi, [0, 0, 5], [-Math.PI / 2, 0, 0]); pl(3, 12, P.mat({ cor: '#1c1e22' }), [0, 2.8, 5], [Math.PI / 2, 0, 0]); pl(12, 2.8, pa, [-1.5, 1.4, 5], [0, Math.PI / 2, 0]); pl(12, 2.8, pa, [1.5, 1.4, 5], [0, -Math.PI / 2, 0]);
+  // a porta: duas folhas de aço, batente, faixa de perigo, placa
+  const f = P.mat({ mapa: E2.TX.painel('#6a7078', '#24272b', '#8b929b'), rep: [1, 2] }); cena.add(P.caixa(.98, 2.5, .1, f, { pos: [-.5, 1.25, 0], sx: 3, sy: 6 }), P.caixa(.98, 2.5, .1, f, { pos: [.5, 1.25, 0], sx: 3, sy: 6 }), P.caixa(3, .32, .3, P.mat({ cor: '#33373d' }), { pos: [0, 2.65, 0] }));
+  for (const q of [-1, 1]) cena.add(P.caixa(.5, 2.8, .34, P.mat({ cor: '#3a3f46' }), { pos: [q * 1.25, 1.4, 0], sy: 5 })); const zeb = P.textura(64, 8, (x, w, h) => { x.fillStyle = '#d8a020'; x.fillRect(0, 0, w, h); x.fillStyle = '#15120c'; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(i * 8, h); x.lineTo(i * 8 + 4, h); x.lineTo(i * 8 + 8, 0); x.lineTo(i * 8 + 4, 0); x.fill(); } }); cena.add(P.caixa(1.96, .12, .02, P.mat({ mapa: zeb }), { pos: [0, .32, .056] }));
+  const pc = E2.tela(.62, .2, 124, 40); pc.position.set(0, 2.18, .056); pc.des((x, w, h) => { x.fillStyle = '#b8beb8'; x.fillRect(0, 0, w, h); x.fillStyle = '#20262c'; x.fillRect(2, 2, w - 4, h - 4); x.fillStyle = '#e8ece8'; x.font = '900 20px Geist, Arial'; x.textAlign = 'center'; x.fillText('SETOR 04', w / 2, 19); x.font = '700 9px Geist, Arial'; x.fillStyle = '#ffb040'; x.fillText('ACESSO RESTRITO', w / 2, 32); }); pc.material.uniforms.uSemLuz.value = 0; cena.add(pc);
+  const giro = P.cilindro(.09, .09, .12, P.mat({ cor: '#ff2a18', semLuz: true }), { pos: [0, 2.72, .24], seg: 8 }); cena.add(giro);
+  // sangue: marca de mão que escorre, arrasto, respingos e a poça que saiu por baixo
+  const S1 = (w, h, tp, se, x, y, z = .058, rz = 0) => { const m = E2.sangue(w, h, tp, se); m.position.set(x, y, z); m.rotation.z = rz; cena.add(m); return m; };
+  S1(.42, .5, 'mao', 5, .3, 1.32); S1(.36, .46, 'mao', 9, -.22, 1.05, .058, .5); S1(.9, 1.25, 'escorrido', 3, .24, .82, .057); S1(1.1, 1.1, 'respingo', 12, -.05, 1.35, .0565); S1(.7, .8, 'escorrido', 21, -.42, .62, .0572);
+  const po = E2.sangue(1.9, 1.3, 'poca', 8); po.rotation.x = -Math.PI / 2; po.position.set(.1, .012, .5); cena.add(po); for (const [x, z, k] of [[-.5, 1.3, 3], [.45, 1.7, 4], [-.1, 2.3, 6]]) { const p = E2.sangue(.42, .34, 'respingo', k); p.rotation.x = -Math.PI / 2; p.position.set(x, .012, z); cena.add(p); }
+  const I = await T.igor({ anim: true, boca: 1.2 }); cena.add(I.obj); let sujo = false; const cor0 = I.corpo.malhas.filter(m => m.geometry.attributes.color).map(m => [m, m.geometry.attributes.color.array.slice()]);
+  const suja = k => { if (k === sujo) return; sujo = k; cor0.forEach(([m, a]) => { m.geometry.attributes.color.array.set(a); m.geometry.attributes.color.needsUpdate = true; }); if (k) E2.sujarMaos(I, .72); };
+  S.update = t => { const zi = P.lerp(5.4, .78, s(-.8, 2.5, t)); const anda = 1 - s(2.0, 2.5, t); suja(t > 3.6); I.obj.rotation.y = Math.PI; I.obj.position.set(t < 5.1 ? .12 : 0, 0, t < 5.1 ? zi : 1.15);
+    { const d = I.corpo.dur('m_walk_cautious'); I.corpo.clip('u_Walk_Loop', (5.4 - zi) / 1.3 * I.corpo.dur('u_Walk_Loop'), 'm_idle_neutral', 1 - anda, t); } I.obj.updateMatrixWorld(true);
+    const toca = s(2.3, 3.0, t) * (1 - s(3.75, 4.3, t)), des = s(3.0, 3.6, t) * .13;
+    if (toca > 0 && t < 5.1) V.pegar({ osso: I.corpo.osso, modelo: I.corpo, obj: I.obj }, 'R', v3(.32, 1.4 - des, .085), [0, 1, -.12], [-1, 0, 0], [.5, -.8, .2], toca, 0);
+    if (t >= 5.1) { const tr = .006 * Math.sin(t * 27), sob = s(5.0, 5.7, t), IA = { osso: I.corpo.osso, modelo: I.corpo, obj: I.obj }; for (const [q, sx] of [['L', -1], ['R', 1]]) V.pegar(IA, q, v3(sx * .13 + tr, 1.02 + .2 * sob, .74 + tr), [sx * -.1, .55, -.8], [sx, .1, 0], [sx * .8, -.6, .3], 1, .16); }
+    I.assentar(); I.animar(t, { boca: t > 6.2 ? .35 * s(6.2, 6.6, t) : 0, pisca: 0 }); I.cabeca.visible = I.pescoco.visible = !(t >= 5.1 && t < 6.5); I.cabeca.rotation.x += t > 5.1 ? .34 : t > 2.6 ? .08 : 0;
+    const g = t * 5.2, k = .55 + .45 * Math.max(0, Math.sin(g)), pis = hsh(Math.floor(t * 14)) > .24 ? 1 : .35; giro.material.uniforms.uCor.value.setRGB(.5 + .5 * k, .12, .07);
+    const lz = [{ pos: [Math.sin(g) * .9, 2.3, 1.2 + Math.cos(g) * .8], cor: '#ff2412', raio: 5.5, int: 1.25 * k + .25 }, { pos: [0, 2.5, 2.4], cor: '#c8dcff', raio: 4.6, int: .8 * pis }, { pos: [0, 2.4, 6.5], cor: '#5a7898', raio: 5, int: .6 }];
+    if (t < 2.55) cam(S, [-.62, 1.5, zi + 2.0], [.12, 1.22, 0], 38, .003, t);                                            // chegando, pelas costas
+    else if (t < 4.35) cam(S, [.92 - (t - 2.55) * .03, 1.42, .72], [.24, 1.3, .03], 34, .0015, t);                            // a mão no sangue
+    else if (t < 5.1) cam(S, [-.72, 1.46, .16], [.1, 1.5, .95], 40);                                                       // ele recua
+    else if (t < 6.5) { cam(S, [0, 1.62, 1.14], [0, 1.16, .6], 58, .004, t); lz[1] = { pos: [0, 1.9, .9], cor: '#d8e4ff', raio: 2.6, int: .9 * pis }; }                         // as próprias mãos
+    else { cam(S, [-.18, 1.28, .26 + (t - 6.5) * .03], [0, 1.5, 1.15], 50, .002, t); lz[1] = { pos: [.4, 1.6, .2], cor: '#d8e4ff', raio: 2.6, int: .8 * pis }; }                             // o rosto
+    P.fogoLuz(lz); }; };
+</script></body></html>

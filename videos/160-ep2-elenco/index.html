@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Conferência do elenco do trailer do EP2, lado a lado (não entra no filme). ?q=nome:clipe,nome:clipe · ?r=rotação · ?fov -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:4}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as T from '../../lib/tgp.js'; import * as E4 from '../../lib/elenco4.js'; const { THREE } = P;
+window.SETUP = async () => { const q = new URLSearchParams(location.search), L = q.get('q').split(',').map(s => s.split(':'));
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 30, cam: [0, 1.1, 2 + L.length * 1.1], alvo: [0, .95, 0], fundo: '#3a4448', luz: { keyDir: [-.4, .7, .8], keyCor: '#f2efe6', fillDir: [.8, .2, .3], fillCor: '#6a7078', amb: '#626a66' } });
+  const up = [];
+  for (const [i, [n, c, tt]] of L.entries()) { const x = (i - (L.length - 1) / 2) * 1.1; if (n === 'igor') { const I = await T.igor({ anim: true }); I.obj.position.x = x; I.obj.rotation.y = +(q.get('r') || 0); S.scene.add(I.obj); up.push(t => { I.corpo.clip(c, +(tt ?? t)); I.assentar(); I.animar(t, {}); }); }
+    else { const A = await E4.ator(n); A.obj.position.x = x; A.obj.rotation.y = +(q.get('r') || 0); S.scene.add(A.obj); let D; if (n.startsWith('dom')) { A.pose('m_idle_neutral', 0); D = await T.acessoriosDom(A, { bastao: false }); } up.push(t => { A.pose(c, +(tt ?? t)); D?.atualizar?.(t, {}); }); } }
+  S.update = t => up.forEach(f => f(t)); };
+</script></body></html>
