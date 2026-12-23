@@ -16,5 +16,5 @@ Fantasia do Galo do Treze (arte em `referencia/galo_do_treze.png`). A cabeça do
 - **Fora do git** (licença do pacote proíbe redistribuir): `exports_v2/` e `texturas/base_v2.png`. Refazer: `python tools/blender/quazin_jashi.py` (Python com `bpy numpy pillow scipy scikit-image`).
 - Folha: `folha_quazin_v2.jpg` · vídeo e testes no motor: `videos/150-quazin-folha` (`?teste=1` grade de clipes, `?grupo=1` ao lado do elenco).
 - A pose `q_bracos_cruzados` foi ajustada pra v2; refazer a v1 com `quazin.py` usa essa pose nova.
-- **TESTE não oficial de fala** (`tools/blender/quazin_fala_teste.py`, `videos/151-quazin-fala-teste`): mandíbula, íris e pálpebras com osso. Notas do diretor: sem dentes
+- **Fala** (era teste; o diretor aprovou em 23/12, ator `quazin_rosto`) (`tools/blender/quazin_fala_teste.py`, `videos/151-quazin-fala-teste`): mandíbula, íris e pálpebras com osso. Notas do diretor: sem dentes
   (assustam), boca discreta, e a cabeça do galo NÃO anima (é máscara). Nenhum humano do repositório tem mandíbula pronta. Voz do teste: Piper cadu, provisória.

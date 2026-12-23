@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Folha de ROSTOS do elenco no motor (atores *_rosto + lib/rosto.js). ?l=gusta,adryan,…&lado=graus&boca=0…1&pisca=0…1&ox=−1…1&clip=nome · sem parâmetro: vídeo de teste (um por um + grupo) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:19.4667}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as E4 from '../../lib/elenco4.js';
+import * as R from '../../lib/rosto.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  if (!new URLSearchParams(location.search).get('l')) return filme();
+  const q = new URLSearchParams(location.search), L = q.get('l').split(','), n = L.length;
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 14, cam: [0, 0, 5], alvo: [0, 0, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
+  const c = Math.ceil(n / Math.ceil(n / 4)), A = []; const v = new THREE.Vector3();
+  for (const [i, nm] of L.entries()) { const a = await E4.ator(nm), g = new THREE.Group(); g.add(a.obj); g.rotation.y = (+(q.get('lado') ?? 0)) * Math.PI / 180; S.scene.add(g); A.push([a, g, (i % c - (c - 1) / 2) * .46, n > 4 ? (i < c ? .27 : -.30) : 0]); }
+  S.camera.position.set(0, 0, n > 4 ? 4.9 : 3.2); S.camera.lookAt(0, 0, 0);
+  S.update = t => A.forEach(([a, g, x, y]) => { a.pose(q.get('clip') || 'm_idle_neutral', t); if (q.has('boca')) R.rosto(a, t, { boca: +q.get('boca'), pisca: +(q.get('pisca') ?? 0), olhar: [+(q.get('ox') ?? 0), 0] }); g.position.set(0, 0, 0); g.updateMatrixWorld(true); a.osso('spine.005').getWorldPosition(v); g.position.set(x - v.x, y - v.y - .08, -v.z); });
+};
+async function filme() {
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 26, cam: [0, 1.6, 1.3], alvo: [0, 1.56, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
+  S.scene.add(P.caixa(12, .02, 6, P.mat({ cor: '#3a3d42' }), { pos: [0, -.012, 0] }));
+  const D = await (await fetch('teste.json')).json(), N = ['luan', 'nicolas', 'gusta', 'quazin', 'adryan', 'entrada', 'frentista'], A = {}, v = new THREE.Vector3();
+  for (const [i, n] of N.entries()) { const a = A[n] = await E4.ator(n + '_rosto'); a.x = (i - 3) * .74; a.i = i; S.scene.add(a.obj); }
+  S.update = t => {
+    const [quem, t0, d] = [...D.cenas].reverse().find(c => t >= c[1] - 1e-4), g = quem === 'grupo', b = D.boca[Math.min(D.boca.length - 1, Math.round(t * 30))], k = (t - t0) / d;
+    for (const n of N) { const a = A[n]; a.obj.visible = g || n === quem; if (!a.obj.visible) continue; a.obj.position.x = g ? a.x : 0; a.pose('m_idle_neutral', t + a.i * .7); R.rosto(a, t + a.i * 1.1, { boca: n === quem ? b : 0, semente: a.i + 1, forca: 1 }); }
+    if (g) { S.camera.position.set(-.5 + 1.0 * k, 1.55, 6.5 - .4 * k); S.camera.lookAt(0, .98, 0); return; }
+    const a = A[quem], lado = a.i % 2 ? 1 : -1; a.obj.updateMatrixWorld(true); a.osso('spine.005').getWorldPosition(v); S.camera.position.set(v.x + lado * (.24 - .14 * k), v.y + .12, v.z + .84 - .08 * k); S.camera.lookAt(v.x, v.y + .075, v.z);
+  };
+}
+</script></body></html>

@@ -297,3 +297,8 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - **QUAZIN — personagem novo (23/12, pedido do diretor antes do trailer do EP2)**: fantasia do GALO DO TREZE igual à arte, com o escudo; a cabeça do galo é a máscara.
   Dois modelos: `quazin` (rosto dele) e `quazin_galo` (com a cabeça), mais a máscara solta. v1 = malha própria; o diretor pediu a MESMA BASE do Gusta → v2
   (JashiPSX, `tools/blender/quazin_jashi.py`). Detalhes: `material/producao/personagens/quazin/LEIA.md`. AGUARDA APROVAÇÃO. Depois: trailer do EP2 (falta o diretor dizer o conteúdo).
+- **ROSTO VIVO DO ELENCO (23/12, diretor: "ficou tão bom que dá pra colocar com quase todos")**: mandíbula, olhos e pálpebras com osso em Gusta, Adryan, Nicolas,
+  Frentista, Entrada, Quazin (rosto) e Luan (só olhos: máscara de gás). FORA por decisão do diretor: Dom, Phantom, Quazin de galo (máscara não anima); o Igor já tem.
+  Sem dentes, boca discreta. Atores novos `*_rosto` em `lib/elenco4.js` (os antigos e o EP1 não mudam); mexer com `lib/rosto.js` (boca pela voz, piscada e olhar
+  automáticos). Gerador: `tools/blender/rostos_elenco.py`. Parado = igual ao aprovado (≤0,14% dos pixels no close; 6 clipes de corpo conferidos).
+  Os `_rosto_v1.glb` da pasta `modelos-pagos/` ficam fora do git: refazer com o gerador. Teste: `videos/152-rostos-elenco`. Corsa, Zangão e Metalis não foram feitos.
