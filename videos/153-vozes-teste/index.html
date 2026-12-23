@@ -1,20 +1,23 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<!-- TESTE DE VOZES (não oficial): original × antes × agora. Dados em cenas.json (tools/vozes_teste.py). Metalis só em cartela. -->
+<!-- TESTE DE VOZES (não oficial): original × antes × agora. Dados em cenas.json (tools/vozes_teste.py). Metalis: modelo aprovado do filme, sem mandíbula (gesto de fala). -->
 <script>VIDEO={w:1920,h:1080,fps:30,dur:40}</script><script src="dur.js"></script><script src="../../lib/boot.js"></script>
-<style>#tx{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:monospace;color:#f2efe6;text-shadow:0 4px 0 #000}#tx b{display:block;font-size:92px;letter-spacing:4px}#tx i{font-style:normal;font-size:44px}#nm{position:absolute;left:0;right:0;top:400px;text-align:center;font:bold 150px monospace;color:#f2efe6;letter-spacing:10px}</style>
-</head><body><div id="stage"></div><div id="nm"></div><div id="tx"><b></b><i></i></div>
+<style>#tx{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:monospace;color:#f2efe6;text-shadow:0 4px 0 #000}#tx b{display:block;font-size:92px;letter-spacing:4px}#tx i{font-style:normal;font-size:44px}</style>
+</head><body><div id="stage"></div><div id="cr" style="position:absolute;right:24px;top:20px;font:20px monospace;color:#c9c6bd"></div><div id="tx"><b></b><i></i></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js';
 const { THREE } = P;
 window.SETUP = async () => {
   const S = P.palco({ divisor: 2, tremor: 0, fov: 26, cam: [0, 1.6, 1.3], alvo: [0, 1.56, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
-  const D = await (await fetch('cenas.json')).json(), A = {}, v = new THREE.Vector3(), b = document.querySelector('#tx b'), i = document.querySelector('#tx i'), nm = document.querySelector('#nm');
+  const D = await (await fetch('cenas.json')).json(), A = {}, v = new THREE.Vector3(), b = document.querySelector('#tx b'), i = document.querySelector('#tx i'), cr = document.querySelector('#cr');
   for (const n of ['gusta', 'adryan']) { A[n] = await E4.ator(n + '_rosto'); S.scene.add(A[n].obj); }
+  A.metalis = await E4.ator('metalis'); S.scene.add(A.metalis.obj);
   const COR = { ORIGINAL: '#ffffff', ANTES: '#e8a33d', AGORA: '#7fe07a' };
+  const peso = t => { let s = 0; for (let k = -9; k <= 9; k++) s += D.boca[Math.max(0, Math.min(D.boca.length - 1, Math.round(t * 30) + k))]; return Math.min(1, s / 19 * 2); };   // suave: volume quadro a quadro tremia
   S.update = t => {
     const c = [...D.cenas].reverse().find(c => t >= c.t - 1e-4), bo = D.boca[Math.min(D.boca.length - 1, Math.round(t * 30))];
-    b.textContent = c.rotulo; b.style.color = COR[c.rotulo.split(' ')[0]]; i.textContent = c.sub; nm.textContent = A[c.quem] ? '' : c.quem.toUpperCase();
-    for (const n in A) { const a = A[n]; a.obj.visible = n === c.quem; if (!a.obj.visible) continue; a.pose('m_idle_neutral', t); R.rosto(a, t, { boca: bo, semente: 2, forca: 1 }); a.obj.updateMatrixWorld(true); a.osso('spine.005').getWorldPosition(v); S.camera.position.set(v.x + .16, v.y + .1, v.z + .9); S.camera.lookAt(v.x, v.y + .03, v.z); }
+    b.textContent = c.rotulo; b.style.color = COR[c.rotulo.split(' ')[0]]; i.textContent = c.sub; cr.textContent = c.quem === 'metalis' ? '"SONIC MEDIUM POLY" by solowotanks (Sketchfab), CC BY 4.0' : '';
+    for (const n in A) { const a = A[n]; a.obj.visible = n === c.quem; if (!a.obj.visible) continue; if (n === 'metalis') { a.pose('idle', t, 'talk', .6 * peso(t), t); a.obj.updateMatrixWorld(true); a.osso('Head').getWorldPosition(v); S.camera.position.set(v.x + .3, v.y + .22, v.z + 2.5); S.camera.lookAt(v.x, v.y + .02, v.z); continue; }
+      a.pose('m_idle_neutral', t); R.rosto(a, t, { boca: bo, semente: 2, forca: 1 }); a.obj.updateMatrixWorld(true); a.osso('spine.005').getWorldPosition(v); S.camera.position.set(v.x + .16, v.y + .1, v.z + .9); S.camera.lookAt(v.x, v.y + .03, v.z); }
   };
 };
 </script></body></html>
