@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TRAILER EP2 v2 · 8 · TERRAÇO I: o QUAZIN de joelhos, o olho direito furado, a cidade caindo. A mão no chão (já dá pra ver a braçadeira), a máscara do lado. "POR QUÊ?! POR QUE ESTÃO FAZENDO ISSO?!" (5,9 s) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:11.4}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as R from '../../lib/rosto.js'; import * as E2 from '../../lib/ep2.js'; import * as RU from '../../lib/ruina.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js';
+const { THREE } = P, { v3, cam, fala, hsh } = E2, s = P.suave, ch = VV.chaves;
+window.SETUP = async () => { await E2.vozes('voz-ep2-trailer2.json'); await RU.fogoReal(); const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TE.LUZ }), cena = S.scene, TQ = 5.9;
+  const X = await TE.terraco(S, { baixos: false, altos: false, semChama: true, misseis: [[-54, -60, 1.0, 18], [30, -82, 2.4, 20], [27, -27, 1.7, 15, .8], [-20, -110, 4.1, 20], [0, -81, 3.0, 18], [58, -40, 7.6, 17], [-27, -30, 9.25, 19], [27, -54, 9.85, 20], [0, -81, 10.3, 22], [-54, -81, 10.6, 20], [54, -81, 11.0, 20]] });
+  const K = await TE.quazin(cena), A = K.Q, C = VV.corpo(A); K.G.obj.visible = false; K.lamina(0, 0); K.olhos(0);
+  K.mask.position.set(.47, -K.MB.min.y + .005, .5); K.mask.rotation.set(-.1, -.75, .06); K.mask.position.y += .02;
+  const got = Array.from({ length: 8 }, () => { const m = P.caixa(.011, .024, .011, P.mat({ cor: '#a01008', semLuz: true })); cena.add(m); return m; }); const pingo = Array.from({ length: 8 }, (_, i) => { const m = E2.sangue(.11, .11, 'respingo', 50 + i); m.rotation.x = -Math.PI / 2; m.visible = false; cena.add(m); return m; });
+  S.update = t => { const q = fala('q1', t - TQ), g = ch(t, [[4.6, 0], [5.45, .45], [TQ + .05, 1.04], [8.0, 1], [8.35, .85], [9.1, .12]]), abre = ch(t, [[TQ - .45, 0], [TQ, .95], [TQ + .5, .8], [TQ + 1.0, 1.05], [8.1, 1], [9.0, .1]]), arfa = .5 + .5 * Math.sin(t * 5.4), golpe = VV.tranco(t, TQ + .02, 2.2, 4) + VV.tranco(t, TQ + .95, 2.2, 4);
+    C.em(0, 0, 0); C.base('m_idle_neutral', t * .6); const pes = TE.ajoelhar(C, 1); C.quadril([.02 * VV.vento(t, 1), -.006 * arfa, .03 - .05 * g], [.38 * (1 - g) - .06 * golpe, .06 * VV.vento(t * .7, 3), 0]);
+    C.tronco([.42 * (1 - g) - .3 * g - .06 * golpe, -.14 * (1 - g) + .06 * VV.vento(t * .9, 4), .05 * (1 - g) + .04 * VV.vento(t * .8, 6)]); C.cabeca([.42 * (1 - g) - .52 * g + .07 * q * Math.sin(t * 17), .12 * VV.vento(t * .8, 8) + .1 * g * Math.sin(t * 2.3), .1 * (1 - g) + .06 * g * VV.vento(t * 1.6, 2)]); C.respira(t, { forca: 5 - 2 * g, f: .62 }); pes();
+    const chao = C.W('thigh.R').lerp(C.W('shin.R'), .72).add(v3(-.01, .1, .06)), fe = ch(t, [[0, .1], [3.6, .1], [4.35, .95], [5, .9]]), o = C.W('upper_arm.R'), oL = C.W('upper_arm.L'); const pR = chao.clone().lerp(o.clone().add(v3(-.33, -.12 + .05 * q, .2)), abre), jo = C.W('shin.L').add(v3(.01, .07, .02)), pL = jo.lerp(oL.clone().add(v3(.33, -.1 + .05 * q, .22)), abre);
+    C.mao('R', pR, { dedos: v3(-.15, -.15, 1).lerp(v3(-.35, .5, .8), abre).toArray(), indice: v3(1, 0, .1).lerp(v3(-.1, .8, -.5), abre).toArray(), polo: [-1, .1, -.6], fecha: P.lerp(fe, .3 + .3 * q, abre) }); C.mao('L', pL, { dedos: v3(-.2, -.5, 1).lerp(v3(.35, .5, .8), abre).toArray(), indice: v3(-1, .1, 0).lerp(v3(.1, .8, -.5), abre).toArray(), polo: [1, .1, -.4], fecha: P.lerp(.35, .3 + .3 * q, abre) });
+    R.rosto(A, t, { boca: Math.min(1, q * 1.4) + .12 * arfa * (1 - g), semente: 6, olhar: g > .4 ? [.15 * Math.sin(t * 3), .75] : [0, -.6], pisca: t > 8.7 && t < 8.95 ? 1 : undefined }); K.cego();
+    const h = C.W('spine.005'); got.forEach((m, i) => { const t0 = 2.9 + i * .44 + hsh(i) * .2, u = t - t0, y0 = h.y + .0, q2 = Math.sqrt(2 * y0 / 9.8); m.visible = u > 0 && u < q2 && t < 5.6; const X0 = -.09 + .05 * hsh(i + 4), Z0 = .47 + .07 * hsh(i + 8); if (m.visible) m.position.set(X0, y0 - 4.9 * u * u, Z0); pingo[i].visible = u > q2; pingo[i].position.set(X0, .016 + i * .0004, Z0); pingo[i].scale.setScalar(Math.min(1, .4 + (u - q2) * 9)); });
+    const pis = .9 + .1 * Math.sin(t * 13) * Math.sin(t * 5.3); X.casa.visible = false; const tr = X.em(t, [{ pos: [.6, 2.0, 2.2], cor: '#ffb48a', raio: 5, int: .55 }, { pos: [-1.7, 1.3, -1.4], cor: '#ff6a2a', raio: 5, int: 1.05 * pis }]);
+    if (t < 3.05) cam(S, [2.3 - t * .26, 2.0 - t * .2, 5.8 - t * .5], [0, 1.45, -2.2], 50, .004 + tr, t);                                      // pequeno, diante da cidade em chamas
+    else if (t < 5.35) { const u = t - 3.05; cam(S, [-.78 + u * .06, .3, 1.42 - u * .04], [.02, .2, .42], 38, .002 + tr * .4, t); }         // a mão no chão fecha; a braçadeira; a máscara ao lado
+    else if (t < 5.9) { const u = t - 5.35; cam(S, [h.x - .3 + u * .05, h.y + .04, h.z + .78], [h.x - .015, h.y + .07, h.z], 27, .0015, t); }                                            // o olho furado, de perto
+    else if (t < 9.05) { const u = t - 5.35, k = 1 - Math.exp(-Math.max(0, t - TQ) * 3); cam(S, [-.2 + u * .03, h.y - .07 + .02 * u, h.z + 1.12 - .16 * k - u * .02], [h.x - .01, h.y + .05, h.z], 34, .002 + .008 * q + tr * .3, t); }   // o rosto
+    else { const u = t - 9.05; cam(S, [-1.1 + u * .3, 3.2 + u * .95, 4.8 + u * .75], [0, .55, -3 - u], 48, .006 + tr, t, .04); } };                                                // de cima
+};
+</script></body></html>

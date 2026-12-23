@@ -326,3 +326,11 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Dom = silhueta PRETA do EP1 (olhos vermelhos, contorno laranja), pedido do diretor. Quem ele matou aparece só como um corpo escuro, sem identidade.
 - Texto ajustado: "O Dom se rebelou", "genocidas" (no lugar de "genocídios"). Voz do Quazin é PROVISÓRIA (inventada) até ele mandar áudio.
 - Para refazer são precisos os modelos fora do git (JashiPSX, Gaul, Pedro, Quazin) nos geradores de `tools/blender/`.
+
+## TRAILER DO EP2, versão 2 (23/12 — AGUARDA APROVAÇÃO; a v1 foi guardada inteira)
+- Refeito depois da crítica do diretor. Páginas novas: `videos/172` (laboratório com armas), `173` (sangue por baixo da porta), `175`, `176` (Pedro), `177` (Igor × Dom), `178`, `179`, `180` (terraço). Da v1 ficaram `161` (fita), `164` (cidade) e `169` (final).
+- Movimento: `lib/vivo.js` (peso, respiração, atraso entre as partes, pés presos no chão). Terraço, Quazin e lâminas: `lib/terraco.js`. Conferir em movimento: `tools/tira.mjs`.
+- Linha do tempo e legendas: `tools/ep2_tempos2.py`. Falas: `tools/falas_ep2_trailer_v2.py` (Igor = voz do EP1, `audio/voz/igor-ref.wav`, sem filtro). Trilha, efeitos e mixagem: `tools/trilha_ep2_v2.py` + `tools/orquestra.py`. Montagem: `tools/trailer_ep2_v2.py`.
+- Regras do diretor que valem daqui pra frente: legenda sempre; Igor com a voz do EP1; Dom nunca de costas antes da revelação; faísca do Igor quase imperceptível (não entregar que é robô); Oliveira é OUVIDO antes de aparecer; Quazin tem um olho furado e lâminas de pena nos braços.
+- O Igor não diz mais que o Dom matou alguém. "Os olhos das máscaras ficar velho" foi entendido como VERMELHO (confirmar). Voz do Quazin segue PROVISÓRIA.
+- A mandíbula do Oliveira na v1 não mexia (o código pegava a malha dos braços); corrigido em `lib/ep2.js`.

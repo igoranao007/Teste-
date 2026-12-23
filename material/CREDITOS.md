@@ -66,3 +66,33 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
   - `whoosh_1` · Sound Design Elements Whoosh SFX 048 · 2.4 s · https://freesound.org/s/812685/ · CC0
   - `zap_1` · Ion Cannon Blast · 2.7 s · https://freesound.org/s/881260/ · CC0
   - `zumbido_2` · tinnitus.wav · 20.0 s · https://freesound.org/s/377205/ · CC0
+
+## Trailer do EP2, versão 2 (som)
+- **VSCO 2 Community Edition** (Versilian Studios) — orquestra gravada nota por nota, usada na trilha original: https://github.com/sgossner/VSCO-2-CE — **CC0 1.0**. Fica fora do git; lida por `tools/orquestra.py`.
+- Efeitos novos, freesound.org, todos **CC0 1.0** (os outros são os da v1, acima):
+  - `bastao_1` · Power Up · 2.0 s · https://freesound.org/s/683185/ · CC0
+  - `clunk_2` · Kill Switch (Large Breaker Switch) .WAV · 2.3 s · https://freesound.org/s/131599/ · CC0
+  - `curto_3` · Electric Zap · 0.7 s · https://freesound.org/s/881272/ · CC0
+  - `desabe_1` · building collapse / demolition · 3.0 s · https://freesound.org/s/712918/ · CC0
+  - `engasga_1` · Mercy choking · 7.8 s · https://freesound.org/s/843334/ · CC0
+  - `engasga_2` · Male Choking_1 · 6.5 s · https://freesound.org/s/318080/ · CC0
+  - `engasga_3` · Guy choking · 4.7 s · https://freesound.org/s/194720/ · CC0
+  - `gosma_1` · SFX_SQUELCH_slayer_impulse_164.wav · 0.2 s · https://freesound.org/s/590032/ · CC0
+  - `gosma_2` · bloody_jab_squelch · 1.6 s · https://freesound.org/s/840618/ · CC0
+  - `gosma_3` · Eating a Wet Food · 1.6 s · https://freesound.org/s/842099/ · CC0
+  - `lamina_1` · sheath_sword.wav · 0.6 s · https://freesound.org/s/107590/ · CC0
+  - `lamina_3` · Unsheathed blade · 3.0 s · https://freesound.org/s/320521/ · CC0
+  - `lona_1` · OBJPBag-Int_TwoHitPunchingBag_Zus_OwSFX_Hard · 0.6 s · https://freesound.org/s/766865/ · CC0
+  - `peito_1` · RWHeart.wav · 5.7 s · https://freesound.org/s/232481/ · CC0
+  - `pena_2` · 11A_Sacando_cuchillo.wav · 1.1 s · https://freesound.org/s/472486/ · CC0
+  - `pena_3` · swoosh.wav · 1.8 s · https://freesound.org/s/263595/ · CC0
+  - `rosnado_2` · Monster Growl · 5.7 s · https://freesound.org/s/722984/ · CC0
+  - `servo_1` · cdtray2.wav · 0.4 s · https://freesound.org/s/625861/ · CC0
+  - `sonico_2` · Cinema "Sonic Boom" · 3.7 s · https://freesound.org/s/785927/ · CC0
+  - `tambor_1` · taiko.wav · 1.8 s · https://freesound.org/s/486140/ · CC0
+  - `teleporte_1` · Fast Warp In · 1.2 s · https://freesound.org/s/735062/ · CC0
+  - `teleporte_2` · Time Travel -  Present · 7.8 s · https://freesound.org/s/585800/ · CC0
+  - `tosse_2` · Male Gasp 3.wav · 0.9 s · https://freesound.org/s/344416/ · CC0
+  - `tosse_3` · Male Gasp 1.wav · 0.7 s · https://freesound.org/s/344407/ · CC0
+  - `vibra_1` · Transformer buzz · 33.3 s · https://freesound.org/s/677736/ · CC0
+  - `vidro_luz_2` · fluorescent light flickering 1.wav · 5.8 s · https://freesound.org/s/484157/ · CC0
