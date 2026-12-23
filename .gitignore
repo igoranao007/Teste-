@@ -83,5 +83,5 @@ material/producao/personagens/pedro/*.glb
 material/producao/personagens/pedro/texturas/
 
 # Gaul: a base (JashiPSX) não pode ser redistribuída — refazer com tools/blender/gaul.py
-material/producao/personagens/gaul/exports/
+material/producao/personagens/gaul/exports*/
 material/producao/personagens/gaul/texturas/
