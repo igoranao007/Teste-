@@ -302,3 +302,10 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   Sem dentes, boca discreta. Atores novos `*_rosto` em `lib/elenco4.js` (os antigos e o EP1 não mudam); mexer com `lib/rosto.js` (boca pela voz, piscada e olhar
   automáticos). Gerador: `tools/blender/rostos_elenco.py`. Parado = igual ao aprovado (≤0,14% dos pixels no close; 6 clipes de corpo conferidos).
   Os `_rosto_v1.glb` da pasta `modelos-pagos/` ficam fora do git: refazer com o gerador. Teste: `videos/152-rostos-elenco`. Corsa, Zangão e Metalis não foram feitos.
+
+## TESTE DE VOZES NOVAS (23/12, NÃO OFICIAL — esperando o ouvido do diretor)
+- Crítica: vozes clonadas (menos a do Igor) soam "de IA". Causas medidas: no EP1, Gusta e Adryan usaram como referência as PRÓPRIAS falas clonadas do v4 (cópia da cópia);
+  as amostras têm só 4–7 s; o Chatterbox cortou o brilho (4–12 kHz). **Regra nova: referência é SEMPRE o áudio original** (`audio/voz/v4/ref/*_amostra.mp3`), nunca fala gerada.
+- Teste: A = Qwen3-TTS 1.7B Base · B = VoxCPM2 (ambos Apache-2.0, rodam aqui na CPU, 14–104 s por frase). Semelhança medida com o original (antes → A / B, na frase do vídeo):
+  Gusta 0,82 → 0,92 / 0,92 · Adryan 0,87 → 0,89 / 0,89 · Metalis 0,87 → 0,91 / 0,89. O "Nicolas" do Adryan ainda sai errado em várias tomadas.
+- Vídeo: `videos/153-vozes-teste` + `tools/vozes_teste.py`; tomadas em `audio/voz/teste_clone_novo/`. O filme e as vozes atuais não mudaram.

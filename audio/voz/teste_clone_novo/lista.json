@@ -1,0 +1,74 @@
+[
+ [
+  "gusta",
+  "ORIGINAL",
+  "áudio de verdade · Gusta",
+  "audio/voz/v4/ref/gusta_amostra.mp3"
+ ],
+ [
+  "gusta",
+  "ANTES",
+  "a voz que está no filme",
+  "audio/voz/ep1/gusta/g71-3.wav"
+ ],
+ [
+  "gusta",
+  "AGORA A",
+  "teste novo",
+  "audio/voz/teste_clone_novo/gusta_g71_qwen_1.wav"
+ ],
+ [
+  "gusta",
+  "AGORA B",
+  "teste novo",
+  "audio/voz/teste_clone_novo/gusta_g71_vox_1.wav"
+ ],
+ [
+  "adryan",
+  "ORIGINAL",
+  "áudio de verdade · Adryan",
+  "audio/voz/v4/ref/adryan_amostra.mp3"
+ ],
+ [
+  "adryan",
+  "ANTES",
+  "a voz que está no filme",
+  "audio/voz/v4/adryan/p4b-1.wav"
+ ],
+ [
+  "adryan",
+  "AGORA A",
+  "teste novo",
+  "audio/voz/teste_clone_novo/adryan_p4b_qwen_4.wav"
+ ],
+ [
+  "adryan",
+  "AGORA B",
+  "teste novo",
+  "audio/voz/teste_clone_novo/adryan_p4b_vox_2.wav"
+ ],
+ [
+  "metalis",
+  "ORIGINAL",
+  "áudio de verdade · Metalis",
+  "audio/voz/v4/ref/metalis_amostra.mp3"
+ ],
+ [
+  "metalis",
+  "ANTES",
+  "a voz que está no filme",
+  "audio/voz/v4/metalis/p4c-1.wav"
+ ],
+ [
+  "metalis",
+  "AGORA A",
+  "teste novo",
+  "audio/voz/teste_clone_novo/metalis_p4c_qwen_1.wav"
+ ],
+ [
+  "metalis",
+  "AGORA B",
+  "teste novo",
+  "audio/voz/teste_clone_novo/metalis_p4c_vox_1.wav"
+ ]
+]
