@@ -1,0 +1,94 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE DE LUTA · QUAZIN × OLIVEIRA no terraço (24/12). Teste: não muda a história do EP2. Coreografia em cenas.js · motor em lib/luta.js -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:42.8}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
+const { THREE } = P, { v3, cam, hsh } = E2, s = P.suave, L = P.lerp, ch = VV.chaves;
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TE.LUZ });
+  // efeitos de todas as cenas no relógio geral da ação
+  const F = { faiscas: [], ondas: [], poeira: [], cacos: [], rachas: [], explosoes: [] }; const TR = [];
+  for (const c of CENAS) { const f = c.fx ?? {}, a = c.a0; for (const [t, p, n, v, d, cor] of f.faiscas ?? []) F.faiscas.push({ t: a + t, p, n, v, d, cor }); for (const [t, p, tam, cor] of f.ondas ?? []) { F.ondas.push({ t: a + t, p, tam, cor }); TR.push([real(c, t), tam]); } for (const [t, p, tam, vx] of f.poeira ?? []) F.poeira.push({ t: a + t, p, tam, vx }); for (const [t, p, n, v, d] of f.cacos ?? []) F.cacos.push({ t: a + t, p, n, v, d }); for (const [t, p, tam] of f.rachas ?? []) F.rachas.push({ t: a + t, p, tam }); for (const [t, p, tam] of f.explosoes ?? []) { F.explosoes.push({ t: a + t, p, tam }); TR.push([real(c, t), 2]); } }
+  const A = await LU.arena(S, { ...F, luzExp: .3, misseis: [[-54, -60, 3, 16], [60, -70, 14, 16], [-20, -90, 24, 16], [40, -60, 36, 16]] }), { K, CQ, CO } = A;
+  const D = CENAS.map(c => ({ c, q: LU.coreo(CQ, c.Q, { semente: 2 }), o: LU.coreo(CO, c.O, { semente: 7 }) }));
+  const brilhoO = A.luzO.filter(([, m]) => m.uniforms?.uSemLuz?.value || m.uniforms?.uEmiss?.value?.getHex()).map(([n, m]) => [n, m, m.uniforms.uCor.value.clone()]); if (window.QA_NOMES) console.log('QA', A.luzO.map(([n, m]) => n + '/' + m.name + '/' + m.uniforms?.uSemLuz?.value).join(' | '));
+  // brasas no vento
+  const BM = P.mat({ cor: '#ff8a30', semLuz: true, aditivo: true }), BS = Array.from({ length: 60 }, (_, i) => { const m = P.caixa(.022, .022, .022, BM); S.scene.add(m); return m; });
+  const boca = () => CO.W('spine.005').add(CO.dir(0, .02, .3)), meio = (a, b, k = .5) => a.clone().lerp(b, k), IMP = [['salto', 1.05], ['sumico', 2.885], ['final', 1.25]].map(([n, t]) => { const c = CENAS.find(q => q.nome === n); return real(c, t); });
+  S.update = t => { t = Math.min(t, DUR - 1e-3); const i = cenaEm(t), { c, q, o } = D[i], u = t - c.t0, a = acao(c, u), N = c.nome, cenaA = c.a0 + a, f30 = Math.floor(t * 30); let lz = [], C0, lin = 0, linP = null, claro = 0, tr = .0022, rol = 0;
+    A.comeca(cenaA); A.rastro(q, a, .011, N === 'levanta' || N === 'encarada' ? 0 : 1); q(a); o(a); const hQ = CQ.W('spine.005'), pQ = CQ.W('spine.003'), hO = CO.W('spine.005'), pO = CO.W('spine.003'), xQ = K.G.obj.position, xO = A.Ol.obj.position;
+    BS.forEach((m, k) => { const w = t * (.5 + .5 * hsh(k)) + hsh(k + 60) * 14; m.position.set(-9 + (hsh(k) * 18 + w * .9) % 18, .2 + (hsh(k + 9) * 4 + w * .35) % 4, -5 + (hsh(k + 30) * 10 + .3 * Math.sin(w * 2 + k)) % 10); m.visible = hsh(Math.floor(t * 9) + k) > .15; });
+    // estado contínuo: olhos, anel, amassado da caixa, boca
+    let olhos = 1.1 + .15 * Math.sin(t * 9), quebra = -1, giro = t * 1.2, forca = .75, vivo = true, jaw = 0; const cQ = CENAS.findIndex(q => q.nome === 'sumico'); A.amassar(i < cQ ? 0 : i > cQ ? 1 : s(3.54, 3.6, a));
+    const cortar = (k, x) => { if (k <= 0) return; const A0 = pO.clone().add(CO.dir(-.17, .2, .17)), B0 = pO.clone().add(CO.dir(.17, -.24, .19)), A1 = pO.clone().add(CO.dir(.17, .2, .17)), B1 = pO.clone().add(CO.dir(-.17, -.24, .19)); A.raio(A0, B0, 3, .014 * k, .05, 'vm'); if (x) A.raio(A1, B1, 5, .014 * k, .05, 'vm'); A.luzinha(meio(A0, B0), .5 * k, .5 * k, 'vm'); };
+    const aura = (p, r, k, n = 3) => { for (let j = 0; j < n; j++) if (hsh(j * 7 + f30) < k) { const g = hsh(j + f30 * 3) * 6.283, g2 = g + 1 + hsh(j * 5 + f30) * 1.5; A.raio(p.clone().add(v3(Math.cos(g) * r, Math.sin(g) * r, .1)), p.clone().add(v3(Math.cos(g2) * r * 1.1, Math.sin(g2) * r * 1.1, -.1)), j + f30 * 11, .009, .25); } };
+    const depois = [];   // brilhos virados pra câmera: só depois de posicionar a câmera
+    const V = (p, al, fv, t2 = tr, r2 = 0) => { C0 = [p, al, fv]; tr = t2; rol = r2; };
+
+    if (N === 'encarada') { jaw = Math.max(0, s(4.05, 4.2, u) * (.85 + .15 * Math.sin(u * 40)) * (1 - s(5.0, 5.4, u))); const cg = s(3.9, 4.6, u); depois.push(() => { for (const m of ['hand.L', 'hand.R']) { const p = CO.W(m).add(CO.dir(0, -.06, .1)); A.luzinha(p, .25 + .75 * cg * (.85 + .3 * hsh(f30)), cg); } });
+      if (cg > 0) { for (const m of ['hand.L', 'hand.R']) aura(CO.W(m), .22, cg, 2); lz.push({ pos: [xO.x - .5, 1.7, .6], cor: '#ffd050', raio: 3.2, int: 1.5 * cg }); } olhos *= ch(u, [[0, .25], [2.5, .25], [2.62, 1.9], [2.9, 1.05]]); forca += .5 * cg;
+      if (u < 2.35) { V([-.2 + u * .05, .62, 5.2 - u * .12], [-.05, 1.2, 0], 45); }
+      else if (u < 3.6) { const w = u - 2.35; V([hQ.x + .98 - w * .06, hQ.y - .1, hQ.z + .42], [hQ.x, hQ.y + .07, hQ.z], 34); lz.push({ pos: [hQ.x + .8, hQ.y + .4, 1], cor: '#ff9a60', raio: 2.4, int: .8 }); }
+      else { const w = u - 3.6; V([hO.x - 1.5 + w * .1, hO.y - .42, .62 - w * .04], [hO.x + .02, hO.y - .06, hO.z], 43, .002 + .012 * jaw); lz.push({ pos: [hO.x - 1.1, hO.y + .2, .9], cor: '#ffb870', raio: 2.4, int: .8 }); } }
+
+    if (N === 'corrida') { const M = [v3(5.75, 1.82, .1), v3(5.75, 1.82, -.1), v3(5.75, 1.8, .1)]; let lb = null; c.bolas.forEach(([t0, t1, al], j) => { const k = (a - t0) / (t1 - t0); if (k < -.55 || k > 1) return; const mao = CO.W(j === 1 ? 'hand.L' : 'hand.R'), AL = v3(...al); if (j === 2) AL.add(AL.clone().sub(M[j]).multiplyScalar(0)); const p = k < 0 ? mao : M[j].clone().lerp(AL, k), z = k < 0 ? 1 + k / .55 : 1; depois.push(() => { A.luzinha(p, 1.05 * z, z); A.luzinha(p, .42 * z, z, 'br'); if (k > 0) for (let n = 1; n < 6; n++) { const kk = k - n * .035; if (kk > 0) A.luzinha(M[j].clone().lerp(AL, kk), .8 - n * .11, .5 - n * .08); } }); aura(p, .24, .9 * z, 2); lb = { pos: p.toArray(), cor: '#ffd050', raio: 3, int: 1.8 * z }; }); if (lb) lz.push(lb);
+      if (u < .5) { V([-6.0, .32, 1.75], [-6.35, .95, .4], 48, .003); }                                                         // agacha e arranca
+      else if (u < 2.02) { V([xQ.x + .95 + .25 * (u - .5), .82, 4.25], [xQ.x + .55, .98, .4], 46, .006); lin = .55; linP = v3(xQ.x + 7, 1, -2); }        // de lado, correndo junto
+      else if (u < 3.05) { const w = u - 2.02; V([xQ.x + 2.2 - w * .2, .95, -.55], [xQ.x, 1.12, .0], 46, .003, .08); lin = .3; linP = pQ; lz.push({ pos: [xQ.x + 1, 1.8, -.8], cor: '#ffc060', raio: 2.6, int: .9 }); }   // câmera lenta: a bola raspa a cabeça
+      else { V([xO.x + 1.35, 1.75, 2.2], [xQ.x + 1.1, 1.15, 0], 48, .006); lin = .6; linP = pQ; } }
+
+    if (N === 'salto') { jaw = .5 * s(.95, 1.05, a);
+      if (u < .42) V([xQ.x + 1.4, .4, 2.7], [xQ.x + .5, 1.0, 0], 50, .006);
+      else if (u < 1.44) { const w = u - .42; V([xQ.x + .95 - .1 * w, 1.15, 2.1], [xQ.x + .62, xQ.y + 1.02, 0], 53, .003, -.07); lz.push({ pos: [xQ.x + .9, xQ.y + 1.7, 1.2], cor: '#ff9a50', raio: 3, int: 1.1 }); lin = .5; linP = pQ; }
+      else V([3.25, 1.05, 3.5 - .25 * (u - 1.38)], [3.4, 1.12 + .55 * (1 - s(.86, 1.02, a)), 0], 47, .004); if (a > .95) aura(v3(3.55, 1.65, 0), .35, Math.exp(-(a - 1.05) * 2.5), 4); lz.push({ pos: [3.4, 1.7, .9], cor: '#ffd070', raio: 3.4, int: .5 + 2.4 * Math.exp(-Math.max(0, a - 1.05) * 5) * (a > 1.04) }); }
+
+    if (N === 'troca') { for (const [x, y] of [[.36, 1.5], [.715, 1.5], [1.17, 1.4]]) if (a > x && a < x + .16) aura(v3(3.6 + x * .8, y, 0), .28, .9, 3); jaw = a > 1.95 ? Math.max(.75 * s(1.95, 2.05, a) * (1 - s(2.3, 2.5, a)), s(2.58, 2.66, a) * (1 - s(3.4, 3.8, a))) : .15; cortar(a > 1.95 ? Math.max(.5, 1.5 * Math.exp(-(a - 1.95) * 2)) : 0); forca += 1.2 * s(2.4, 2.66, a) * Math.exp(-Math.max(0, a - 2.7) * 1.2); lz.push({ pos: [4.3, 1.8, 1.4], cor: '#ffb060', raio: 3.4, int: .75 });
+      if (u < 1.36) { V([3.0 + u * .35, 1.12, 2.9], [3.65 + u * .3, 1.12, 0], 44, .004); }                           // direita, esquerda: de lado
+      else if (u < 2.1) { const w = u - 1.36; V([3.4 + w * .8, 1.75, -2.5], [4.25, 1.02, 0], 46, .004, .05); lin = .35; linP = v3(4.4, 1.3, 0); }     // o giro: do outro lado, de cima
+      else if (u < 3.35) { const w = u - 2.1; V([3.6 + w * .1, .55, 2.0], [4.6, 1.28, 0], 48, .003, -.08); }                                    // o corte de baixo pra cima
+      else { V([-.55, .55, 2.5], [L(3.3, 1.9, s(3.5, 4.4, u)), .98, 0], 50, .004); lin = .4 * Math.exp(-(a - 2.64) * 3); linP = pO; }
+      const [r0, r1] = c.raspa; if (a > r0 && a < r1) { const k = 1 - s(r1 - .4, r1, a); for (const m of ['L', 'R']) { const p = K.ponta(m, .97); p.y = .03; depois.push(() => A.luzinha(p, .3 + .3 * hsh(f30), k)); for (let j = 0; j < 3; j++) A.raio(p, p.clone().add(v3(.35 + .7 * hsh(f30 + j * 3), .15 + .5 * hsh(f30 * 3 + j), (hsh(f30 * 7 + j) - .5) * .5)), f30 + j, .006 * k, .05); } } }
+
+    if (N === 'sumico') { const [s0, s1] = c.some; vivo = a < s0 || a > s1; const cg = s(.3, .8, a) * (a < s0); if (cg > 0) { aura(pO, .55, cg, 5); depois.push(() => A.luzinha(pO, 1.6 * cg, cg)); lz.push({ pos: [xO.x - .6, 1.8, .5], cor: '#ffd050', raio: 4, int: 2 * cg }); } if (a > s0 && a < s0 + .3) aura(v3(4.4, 1.5, 0), .7, 1 - (a - s0) / .3, 5);
+      if (a > 1.68 && a < 1.95) { const p = v3(-2.3, 1.3, -.4); aura(p, .5, .9, 4); depois.push(() => A.luzinha(p, 1.3, 1 - (a - 1.68) / .27)); lz.push({ pos: p.toArray(), cor: '#ffd050', raio: 4, int: 2 }); }
+      if (a > s1 && a < s1 + .3) aura(pO, .6, 1 - (a - s1) / .3, 4); if (a > s1) lz.push({ pos: [.9, 1.9, .9], cor: '#ffd070', raio: 3, int: .9 + 2 * Math.exp(-Math.max(0, a - 2.885) * 6) * (a > 2.88) }); jaw = a > 2.7 ? s(2.7, 2.88, a) * (1 - s(3.2, 3.8, a)) : 0; const ps = CO.W('hand.R'); if (a > 2.4 && a < 3.2) depois.push(() => A.luzinha(ps, .55, .9 * (1 - s(2.95, 3.2, a)))); cortar(.45 * vivo);
+      olhos *= a > 3.55 ? Math.max(0, (hsh(f30) > .45 ? 1 : .25) * (1 - s(3.8, 4.4, a))) : 1;
+      if (u < 1.0) V([-1.1, 1.25, 1.5], [2.6, 1.35, 0], 46, .003);
+      else if (u < 1.68) { V([hQ.x + 1.3, hQ.y - .02, hQ.z + .75], [hQ.x, hQ.y - .02, hQ.z], 37, .003); }
+      else if (u < 2.3) { V([1.75, 1.5, 1.35], [-.6, 1.12, -.15], 44, .003); }                                     // olha pra trás: só o clarão
+      else if (u < 3.4) { V([.75, 1.08, 2.35], [.8, 1.12, 0], 44, .004); lin = a > 2.88 ? .9 : 0; linP = v3(.7, 1.15, 0); }          // de frente: ele está AQUI
+      else if (a < 3.55) { V([L(-1.6, -4.4, s(3.05, 3.5, a)), .9, 3.4], [xQ.x + .5, 1.0, 0], 50, .008); lin = .7; linP = v3(-8, 1.1, 0); }
+      else V([-4.35, .62, 1.75], [-6.6, .9, 0], 48, .003); }
+
+    if (N === 'levanta') { olhos *= u < 1.62 ? 0 : u < 1.95 ? (hsh(f30) > .4 ? 1.5 : .1) : ch(u, [[1.95, 1.9], [2.3, 1.1]]); const cg = s(4.0, 5.4, u); jaw = s(3.85, 4.1, u) * .95; cortar(.4); forca += 1.1 * cg;
+      if (cg > 0) { const b = boca(); depois.push(() => { A.luzinha(b, .15 + .95 * cg * (.85 + .3 * hsh(f30)), cg); A.luzinha(b, .06 + .26 * cg, cg, 'br'); for (let j = 0; j < 7; j++) { const w = (t * 1.6 + hsh(j)) % 1, g = hsh(j * 3 + Math.floor(t * 1.6 + hsh(j))) * 6.283; A.luzinha(b.clone().add(v3(Math.cos(g), Math.sin(g), .4 * Math.sin(g * 3)).multiplyScalar((1 - w) * 1.3)), .14, cg * w); } }); aura(b, .3, cg, 4); lz.push({ pos: b.clone().add(v3(-.5, 0, .3)).toArray(), cor: '#ffd050', raio: 5, int: 2.4 * cg }); }
+      if (u < 2.7) { V([hQ.x + 1.12 - u * .07, .36, .55], [hQ.x + .02, hQ.y - .02, hQ.z], 40, .002); lz.push({ pos: [hQ.x + .9, 1.3, .8], cor: '#ff9a60', raio: 2.3, int: .7 }); }
+      else if (u < 4.0) { const w = u - 2.7; V([-7.3 + w * .1, 1.15 + w * .2, 2.0], [-3.9 - .4 * w, 1.05 + .3 * w, 0], 50, .003); lz.push({ pos: [-5.4, 1.8, 1.2], cor: '#ff9a60', raio: 2.8, int: .6 }); }     // ele levanta; o Oliveira sobe lá no fundo
+      else { V([hO.x - 1.55, hO.y - .5 - .06 * (u - 4), 1.25], [hO.x + .06, hO.y - .1, hO.z], 42, .003 + .012 * cg); } }
+
+    if (N === 'raio') { const [r0, r1] = c.raio, k = s(r0, r0 + .08, a) * (1 - s(r1, r1 + .06, a)); jaw = 1 - s(r1 + .1, r1 + .5, a); cortar(.4); forca = 1.2; const b = boca(), x = meio(K.ponta('L', .3), K.ponta('R', .3)).add(v3(.06, 0, 0));
+      if (k > 0) { A.feixe(0, b, x, t, k); A.feixe(1, x, x.clone().add(v3(-1.7, 2.3 + .4 * Math.sin(t * 7), 1.5 + .4 * Math.sin(t * 9))), t, .5 * k); A.feixe(2, x, x.clone().add(v3(-1.7, 2.0 + .4 * Math.sin(t * 8 + 2), -1.9)), t, .5 * k); depois.push(() => { A.luzinha(x, 1.5 * k * (.8 + .4 * hsh(f30)), k); A.luzinha(x, .6 * k, k, 'br'); A.luzinha(b, 1.2 * k, k); }); aura(x, .5, k, 6); lz.push({ pos: x.clone().add(v3(.45, .15, .25)).toArray(), cor: '#ffd860', raio: 4.5, int: 2.6 * k * (.8 + .3 * hsh(f30)) }, { pos: b.toArray(), cor: '#ffd050', raio: 3.5, int: 1.5 * k }); } else lz.push({ pos: [-4, 2, 1], cor: '#ffb060', raio: 3, int: .8 }); olhos = 1.6;
+      const trm = .016 * k; if (u < 1.0) V([-1.7, .75, 5.7], [-1.75, 1.5, 0], 52, .003 + trm);
+      else if (u < 2.25) V([xQ.x - 1.35, 1.6, .95], [x.x + 1.2, 1.55, 0], 48, .003 + trm);                                 // por trás do ombro dele: o raio se abrindo
+      else if (u < 3.6) V([xQ.x + .5, .5, 2.7], [xQ.x + .35, .92, 0], 45, .003 + trm);                                     // os pés: um passo. outro. outro
+      else if (u < 4.95) V([hQ.x + 1.35, hQ.y - .3, 1.15], [hQ.x + .1, hQ.y - .06, 0], 47, .003 + trm, -.05);
+      else V([-7.2, .8, 1.9], [-2.4, 1.35, 0], 50, .004); lin = a > r1 ? Math.exp(-(a - r1) * 5) : .25 * k; linP = x; }
+
+    if (N === 'final') { const pu = s(.3, .9, a) * (1 - s(1.5, 1.9, a)), ps = CO.W('hand.R').add(CO.dir(0, 0, .06)); if (pu > 0) { depois.push(() => { A.luzinha(ps, 1.3 * pu, pu); A.luzinha(ps, .5 * pu, pu, 'br'); }); aura(ps, .3, pu, 3); lz.push({ pos: ps.toArray(), cor: '#ffd050', raio: 4, int: 2 * pu }); } jaw = a < 1.3 ? s(.3, .6, a) : a < 3.42 ? 0 : a < 6.4 ? .5 * s(3.42, 3.5, a) * (1 - s(4.2, 4.6, a)) : .9 * s(6.55, 6.8, a) * (.85 + .15 * Math.sin(t * 40)); cortar(a > 3.42 ? Math.max(.55, 1.8 * Math.exp(-(a - 3.42) * 1.6)) : .35 * (a < 1.2), a > 3.42); if (a > c.quebra) quebra = a - c.quebra; if (a > 1.7) forca = .35 + .2 * hsh(f30); olhos = a > 5.7 ? 1 - .45 * hsh(f30) : 1.4;
+      lz.push({ pos: [-1.8, 1.9, 1.3], cor: '#ffa860', raio: 3, int: .7 }, { pos: [2.6, 1.9, 1.5], cor: '#ff9a60', raio: 3, int: .7 });
+      if (u < .55) V([-6.75, 1.05, 1.75], [-2.6, 1.5, 0], 52, .005);
+      else if (u < .98) { V([xQ.x + 2.0, .7, 2.2], [xQ.x + .4, 1.05, .1], 50, .007); lin = .7; linP = v3(xQ.x + 6, 1, 0); }
+      else if (u < 2.12) { const w = u - .98; V([-.35 + .12 * w, .72, 3.25 - .2 * w], [-.3, 1.2, 0], 47, .003); lin = .5; linP = v3(0, 1.3, 0); }        // câmera lenta: os dois no ar, um na direção do outro
+      else if (a < 3.1) V([.2, .42, 4.9 - .12 * (a - 1.3)], [.2, 1.05, 0], 47, .0015);                                              // de costas um pro outro. silêncio
+      else if (a < 4.75) { V([-3.9 + .08 * (a - 3), 1.1, 1.45], [-2.05, 1.14 - .25 * s(3.6, 4.2, a), -.3], 46, .002); lz.push({ pos: [-3.2, 1.7, .8], cor: '#ff7050', raio: 2.6, int: .8 }); }    // o anel dele se parte
+      else if (a < 6.3) { V([hQ.x + 1.5 - .07 * (a - 4.75), .72, 1.0], [hQ.x - .35, .95, .1], 45, .0018); lz.push({ pos: [hQ.x + .9, 1.6, 1.1], cor: '#ff9a60', raio: 2.4, int: .7 }); }     // o Quazin, ofegante, com ele lá atrás
+      else { V([hO.x + .75, hO.y - .1, hO.z + .95], [hO.x, hO.y - .02, hO.z], 40, .002 + .006 * jaw); lz.push({ pos: [hO.x + .8, hO.y + .5, hO.z + .8], cor: '#ffb060', raio: 2.2, int: 1 }); } }
+
+    // aplica
+    for (const [x, tam] of TR) { const d = t - x; if (d >= 0 && d < 1.2) tr += .013 * tam * Math.exp(-d * 6.5); } K.olhos(olhos); A.queixo(-1.18 + 1.45 * P.clamp(jaw), 27); A.em_anel(t, giro, forca, quebra); A.Ol.obj.visible = vivo; A.anel.visible = vivo && quebra < 2.2; cam(S, C0[0], C0[1], C0[2], tr, t, rol); S.camera.updateMatrixWorld(true); A.facear(1); A.ondas(cenaA); depois.forEach(g => g());
+    let im = 0; for (const x of IMP) { const d = t - x; if (d >= -.001 && d < .06) im = 1; else if (d >= .06 && d < .13) im = 2; if (d >= .13 && d < .6) claro = Math.max(claro, .55 * Math.exp(-(d - .13) * 9)); } A.impacto(im); A.linhas(t, linP ?? pQ, lin); const fim = CENAS.at(-1).t0; A.clarao(claro); if (t > fim + 8.75) { A.clarao(1, '#000'); }
+    // luz de rosto: um rebote quente do lado da câmera em cada um (senão o contraluz do incêndio apaga os dois)
+    for (const [h, k, on] of [[hO, 1.0, vivo], [hQ, .75, true]]) if (on) { const d = S.camera.position.clone().sub(h).setY(0).normalize(); lz.push({ pos: h.clone().addScaledVector(d, 1.0).add(v3(0, .35, 0)).toArray(), cor: '#ffb878', raio: 2.2, int: k }); }
+    const qb = quebra > 0 ? Math.max(.05, (hsh(f30) > .5 ? .7 : .2) - quebra * .45) : 1; for (const [n, mt, cor] of brilhoO) mt.uniforms.uCor.value.copy(cor).multiplyScalar(/halo/.test(n) ? qb : Math.max(.45 + .55 * qb, N === 'final' ? 1.3 * s(6.45, 6.7, a) : 0));
+    A.luzes(t, lz.slice(-5)); }; };
+</script></body></html>

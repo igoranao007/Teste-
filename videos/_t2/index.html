@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><script>VIDEO={w:1920,h:1080,fps:30,dur:4}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js';
+const { v3, cam } = E2, VISTA = new URLSearchParams(location.search).get('v') ?? 'lado';
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 1.5, 4], alvo: [0, 1, 0], fundo: '#667', nevoa: { cor: '#667', perto: 40, longe: 90 }, luz: { keyDir: [.3, .5, .8], keyCor: '#cccccc', fillDir: [-.5, .2, .4], fillCor: '#888', amb: '#888' } }), cena = S.scene;
+  const K = await TE.quazin(cena); K.Q.obj.visible = false; K.mask.visible = false; K.lamina(1, 1); K.olhos(1); const C = VV.corpo(K.G);
+  for (let i = -10; i < 20; i++) cena.add(P.caixa(.5, .02, 6, P.mat({ cor: i % 2 ? '#555' : '#777' }), { pos: [i * .5, -.012, 0] }));
+  const q = LU.coreo(C, LU.CORRIDA_TESTE);
+  // QA: pé apoiado não pode andar
+  { let ant = null, pior = 0, sola = 9; for (let i = 0; i <= 200; i++) { q(1 + i / 100 * .7); const n = ['L', 'R'].map(f => C.W('foot.' + f)); if (ant) for (const k of [0, 1]) { sola = Math.min(sola, n[k].y); if (n[k].y < C.tornozelo + .035 && ant[k].y < C.tornozelo + .035) pior = Math.max(pior, Math.abs(n[k].x - ant[k].x) / .007); } ant = n; } console.log('QA pe apoiado: velocidade max', pior.toFixed(2), 'm/s · sola min', (sola - C.tornozelo).toFixed(3)); }
+  S.update = t => { const c = q(t), x = c[0]; const V = { lado: [[x, 1.0, 3.6], [x, .85, 0]], frente: [[x + 3.2, 1.0, 1.2], [x, .9, 0]], tras: [[x - 2.6, 1.6, 1.6], [x, .9, 0]] }[VISTA]; cam(S, V[0], V[1], 40); }; };
+</script></body></html>

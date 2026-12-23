@@ -334,3 +334,9 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Regras do diretor que valem daqui pra frente: legenda sempre; Igor com a voz do EP1; Dom nunca de costas antes da revelação; faísca do Igor quase imperceptível (não entregar que é robô); Oliveira é OUVIDO antes de aparecer; Quazin tem um olho furado e lâminas de pena nos braços.
 - O Igor não diz mais que o Dom matou alguém. "Os olhos das máscaras ficar velho" foi entendido como VERMELHO (confirmar). Voz do Quazin segue PROVISÓRIA.
 - A mandíbula do Oliveira na v1 não mexia (o código pegava a malha dos braços); corrigido em `lib/ep2.js`.
+
+## TESTE DE LUTA Quazin × Oliveira (24/12 — AGUARDA APROVAÇÃO; é teste, não entra na história)
+- Página `videos/190-teste-luta` (43 s). A coreografia inteira são DADOS em `cenas.js` (poses-chave, câmera lenta, congelada no impacto, efeitos, deixas de som); o motor é `lib/luta.js` (dá pra reusar em qualquer luta do EP2).
+- CORRIDA do Quazin consertada (crítica do diretor no trailer): passada medida no clipe (3,77 m por ciclo; antes 2,6, o pé patinava), braços pra trás com as lâminas arrastando (antes o clipe jogava a lâmina na frente do corpo). Use `LU.CORRE`. A página 180 do trailer continua com a corrida antiga.
+- Som: `node` exporta `material/luta-teste.json` (tempos reais); `tools/trilha_luta.py` faz música e efeitos; `tools/montar_luta.sh` monta com as faixas pretas e até 13 MB.
+- Final em aberto de propósito: ninguém morre, o anel do Oliveira se parte.

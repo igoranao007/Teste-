@@ -96,3 +96,64 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
   - `tosse_3` · Male Gasp 1.wav · 0.7 s · https://freesound.org/s/344407/ · CC0
   - `vibra_1` · Transformer buzz · 33.3 s · https://freesound.org/s/677736/ · CC0
   - `vidro_luz_2` · fluorescent light flickering 1.wav · 5.8 s · https://freesound.org/s/484157/ · CC0
+
+## Teste de luta Quazin × Oliveira (24/12)
+- Música: composição nossa, tocada com a orquestra gravada VSCO 2 CE (CC0).
+- Efeitos (freesound.org, todos CC0):
+  - `clunk_1` · machine clicks or breaker box switches button.flac · 1.4 s · https://freesound.org/s/453302/ · CC0
+  - `coracao_1` · 249716__daandraait__slow-heartbeat(mezcelized).mp3 · 14.8 s · https://freesound.org/s/390425/ · CC0
+  - `corpo_1` · BF_slide the wall · 1.9 s · https://freesound.org/s/735421/ · CC0
+  - `corre_2` · Abrupt stopping on gravel road 2.wav · 3.0 s · https://freesound.org/s/584323/ · CC0
+  - `corte_1` · Whoosh 03 · 1.0 s · https://freesound.org/s/733890/ · CC0
+  - `corte_2` · fweeng · 1.6 s · https://freesound.org/s/607209/ · CC0
+  - `corte_3` · Swish Swipe Short · 0.9 s · https://freesound.org/s/877976/ · CC0
+  - `curto_1` · Static Voice · 1.3 s · https://freesound.org/s/585798/ · CC0
+  - `desabe_1` · building collapse / demolition · 3.0 s · https://freesound.org/s/712918/ · CC0
+  - `disparo_1` · Fireball · 1.6 s · https://freesound.org/s/683179/ · CC0
+  - `disparo_2` · Sliding Trailer Woosh · 1.6 s · https://freesound.org/s/171255/ · CC0
+  - `espada_1` · Sword_Clash (7).wav · 1.2 s · https://freesound.org/s/326868/ · CC0
+  - `espadac_3` · sword · 0.5 s · https://freesound.org/s/640881/ · CC0
+  - `expl_g_1` · ELECTRIC LONG BOOMY PUNCH · 6.7 s · https://freesound.org/s/826215/ · CC0
+  - `expl_g_2` · R09-53-Huge Explosion.wav · 7.5 s · https://freesound.org/s/483281/ · CC0
+  - `expl_l_1` · Distant Thunder 3 · 8.2 s · https://freesound.org/s/581124/ · CC0
+  - `expl_l_2` · Distant Explosion · 11.2 s · https://freesound.org/s/879283/ · CC0
+  - `expl_m_1` · Sound Design Elements Impact SFX PS 001 · 5.1 s · https://freesound.org/s/749465/ · CC0
+  - `expl_m_2` · Sound Design Elements Impact SFX PS 100 · 4.3 s · https://freesound.org/s/822677/ · CC0
+  - `faisca_2` · Taser/High Voltage discharge · 3.1 s · https://freesound.org/s/403252/ · CC0
+  - `fogo_1` · Fireplace Burning · 42.6 s · https://freesound.org/s/508844/ · CC0
+  - `gosma_1` · SFX_SQUELCH_slayer_impulse_164.wav · 0.2 s · https://freesound.org/s/590032/ · CC0
+  - `impacto_1` · Sound Design Elements Impact SFX PS 017 · 1.7 s · https://freesound.org/s/755054/ · CC0
+  - `impacto_2` · Sound Design Elements Impact SFX PS 001 · 5.1 s · https://freesound.org/s/749465/ · CC0
+  - `lamina_1` · sheath_sword.wav · 0.6 s · https://freesound.org/s/107590/ · CC0
+  - `lamina_2` · Sword draw · 3.2 s · https://freesound.org/s/666580/ · CC0
+  - `lataria_3` · bicycle crash 5.wav · 1.3 s · https://freesound.org/s/534161/ · CC0
+  - `lona_1` · OBJPBag-Int_TwoHitPunchingBag_Zus_OwSFX_Hard · 0.6 s · https://freesound.org/s/766865/ · CC0
+  - `metal_1` · A heavy battle rifle being dropped on the floor; 4 takes · 7.9 s · https://freesound.org/s/755987/ · CC0
+  - `metal_2` · bike_drop1.wav · 1.2 s · https://freesound.org/s/419116/ · CC0
+  - `pano_1` · Scratch on clothes · 4.4 s · https://freesound.org/s/448211/ · CC0
+  - `passos_1` · Work boots on wood floor · 19.0 s · https://freesound.org/s/798870/ · CC0
+  - `passos_2` · Boots; Heavy.wav · 3.4 s · https://freesound.org/s/661725/ · CC0
+  - `pedra_1` · Stein Aufschlag mit langem Decay 10.wav · 1.2 s · https://freesound.org/s/105287/ · CC0
+  - `raio_2` · High Intense Beam Morphing · 13.2 s · https://freesound.org/s/747181/ · CC0
+  - `raio_3` · laser weld.wav · 11.6 s · https://freesound.org/s/335984/ · CC0
+  - `raspa_2` · S023_Metal_Rail_Scrape_Mono.wav · 4.2 s · https://freesound.org/s/385939/ · CC0
+  - `raspa_3` · KnifeScrape01.mp3 · 1.4 s · https://freesound.org/s/351366/ · CC0
+  - `respira_1` · Masked_Breathing_Loop · 15.1 s · https://freesound.org/s/788056/ · CC0
+  - `rosnado_1` · Monster Growl · 1.4 s · https://freesound.org/s/559957/ · CC0
+  - `rosnado_2` · Monster Growl · 5.7 s · https://freesound.org/s/722984/ · CC0
+  - `rosnado_3` · MonsterGrowl.mp3 · 2.6 s · https://freesound.org/s/171178/ · CC0
+  - `servo_1` · cdtray2.wav · 0.4 s · https://freesound.org/s/625861/ · CC0
+  - `soco_1` · ANI Big Pipe Hit · 1.0 s · https://freesound.org/s/244983/ · CC0
+  - `soco_2` · Punch · 1.0 s · https://freesound.org/s/517744/ · CC0
+  - `soco_3` · Heavy Slam Impact · 0.9 s · https://freesound.org/s/879268/ · CC0
+  - `sonico_1` · G08-18-Aircraft-Sonic Boom.wav · 6.7 s · https://freesound.org/s/437881/ · CC0
+  - `sonico_2` · Cinema "Sonic Boom" · 3.7 s · https://freesound.org/s/785927/ · CC0
+  - `sub_1` · SYNDRM-PSY-BASS-D#-20230918_145819.wav · 1.4 s · https://freesound.org/s/706089/ · CC0
+  - `teleporte_1` · Fast Warp In · 1.2 s · https://freesound.org/s/735062/ · CC0
+  - `teleporte_2` · Time Travel -  Present · 7.8 s · https://freesound.org/s/585800/ · CC0
+  - `vento_1` · Strong Wind 03.wav · 64.0 s · https://freesound.org/s/518090/ · CC0
+  - `vibra_1` · Transformer buzz · 33.3 s · https://freesound.org/s/677736/ · CC0
+  - `vidro_1` · Glass Smash · 2.7 s · https://freesound.org/s/848312/ · CC0
+  - `vidro_2` · Windowcrash.wav · 2.1 s · https://freesound.org/s/613311/ · CC0
+  - `vidro_luz_1` · Desk Lamp Switch On · 7.0 s · https://freesound.org/s/556765/ · CC0
+  - `zap_1` · Ion Cannon Blast · 2.7 s · https://freesound.org/s/881260/ · CC0
