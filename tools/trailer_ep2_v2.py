@@ -5,8 +5,8 @@ sys.path.insert(0, os.path.dirname(__file__)); from ep2_tempos2 import *
 D, SAI = sys.argv[1:3]; MB = float(sys.argv[3]) if len(sys.argv) > 3 else 12.6; F = 30; FONTE = 'Inter'; run = lambda *a: subprocess.run(['ffmpeg', '-y', '-v', 'error', *a], check=True)
 # a faixa de cima esconde 128 px: nos closes o quadro DESCE (até 128 px, de graça) pra não cortar olhos, orelhas e crista. {página: [(de, até, px)]} em segundos da página
 DESCE = {'172': [(3.6, 5.7, 100), (11.9, 14, 90)], '173': [(0, 2.65, 100), (6.95, 9.2, 120)], '175': [(2.9, 5.6, 125)], '177': [(3.05, 5.95, 125), (5.95, 6.95, 50), (10.55, 12.95, 128), (12.95, 15.0, 70), (19.21, 20, 60)], '178': [(5.35, 5.9, 100)],
-         '179': [(0, 2.75, 128), (2.75, 5.6, 128), (6.4, 8.2, 120)], '180': [(1.75, 4.05, 60), (5.5, 7.95, (0, 115)), (15.05, 16.23, 90), (16.23, 18.67, 60), (18.67, 20, (30, 110))]}          # (0, 115) = desliza de um valor ao outro em 0,6 s
-passo = lambda px, a: str(px) if not isinstance(px, tuple) else f'({px[0]}+{px[1] - px[0]}*(0.5-0.5*cos(PI*clip((t-{a:.3f})/0.6,0,1))))'
+         '179': [(0, 2.75, 128), (2.75, 5.6, (0, 128, 1.7)), (6.4, 8.2, 120)], '180': [(1.75, 4.05, 60), (5.5, 7.95, (0, 115)), (15.05, 16.23, 90), (16.23, 18.67, 60), (18.67, 20, (30, 110))]}          # (0, 115) = desliza de um valor ao outro em 0,6 s
+passo = lambda px, a: str(px) if not isinstance(px, tuple) else f'({px[0]}+{px[1] - px[0]}*(0.5-0.5*cos(PI*clip((t-{a + .15:.3f})/{px[2] if len(px) > 2 else .6},0,1))))'
 ent, fil, k = [], [], 0
 for i, (p, a, d) in enumerate(PLANOS):
     n = round(d * F)
