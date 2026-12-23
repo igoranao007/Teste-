@@ -78,3 +78,6 @@ material/producao/interrogatorio/*.blend1
 material/producao/personagens/quazin/exports_v2/
 material/producao/personagens/quazin/*.blend1
 material/producao/personagens/quazin/texturas/base_v2.png
+# Pedro: modelo base sem autor/licença identificados ainda — GLB e texturas só entram no git depois disso (refazer: tools/blender/pedro_texturas.py + pedro.py)
+material/producao/personagens/pedro/*.glb
+material/producao/personagens/pedro/texturas/

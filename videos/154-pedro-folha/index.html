@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- PEDRO: folha no motor. ?v=frente|tres|lado|costas|rosto&clip=nome&boca=0…1&pisca=0…1&ox=−1…1 · ?clipes=1 grade dos 10 clipes · ?grupo=1 altura ao lado do elenco · sem parâmetro: vídeo de apresentação -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:22}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const q = new URLSearchParams(location.search), n = k => q.has(k) ? +q.get(k) : undefined;
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 26, cam: [0, .6, 3], alvo: [0, .5, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
+  const cam = (a, b) => { S.camera.position.set(...a); S.camera.lookAt(...b); };
+  if (q.get('clipes')) { const L = ['idle', 'walk', 'run', 'talk', 'wave', 'sit', 'p_pulo', 'p_voar', 'p_susto', 'p_olhar'], A = [];
+    for (const [i, c] of L.entries()) { const a = await E4.ator('pedro'); a.obj.position.set(((i % 5) - 2) * 1.5, i < 5 ? 1.7 : 0, 0); a.obj.rotation.y = .5; S.scene.add(a.obj); A.push([a, c]); } cam([0, 1.4, 8.4], [0, 1.35, 0]); S.update = t => A.forEach(([a, c]) => { a.pose(c, t); R.rosto(a, t); }); return; }
+  S.scene.add(P.caixa(14, .02, 8, P.mat({ cor: '#3a3d42' }), { pos: [0, -.012, 0] }));
+  if (q.get('grupo')) { const A = []; for (const [i, [k, c]] of [['gusta', 'm_idle_neutral'], ['pedro', 'wave'], ['metalis', 'idle'], ['adryan', 'm_idle_neutral']].entries()) { const a = await E4.ator(k); a.obj.position.x = (i - 1.5) * 1.1; S.scene.add(a.obj); A.push([a, c]); } cam([0, 1.0, 5.4], [0, .88, 0]); S.update = t => A.forEach(([a, c]) => a.pose(c, t)); return; }
+  const a = await E4.ator('pedro'); S.scene.add(a.obj);
+  if (q.get('v')) { const V = { frente: [0, .7, 3.1], tres: [1.9, .85, 2.4], lado: [3.1, .7, 0], costas: [-1, .9, -2.9], rosto: [.1, .75, 1.9] }[q.get('v')]; cam(V, [0, .5, 0]); S.update = t => { a.pose(q.get('clip') || 'idle', t); R.rosto(a, t, { boca: n('boca'), pisca: n('pisca') ?? 0, olhar: [n('ox') ?? 0, 0] }); }; return; }
+  // apresentação: gira · olha e pisca · fala (sem voz) · acena · anda · corre · pula · flutua · susto
+  const vz = t => Math.max(0, Math.sin(t * 15) * .55 + Math.sin(t * 6.3) * .5 + .15), lin = (t, a0, b0) => Math.min(1, Math.max(0, (t - a0) / (b0 - a0)));
+  S.update = t => {
+    a.obj.position.set(0, 0, 0); a.obj.rotation.y = 0; let c = [0, .72, 3.1], m = [0, .52, 0], o = {};
+    if (t < 4) { a.pose('idle', t); a.obj.rotation.y = lin(t, .4, 3.8) * Math.PI * 2; o = { pisca: 0, olhar: [0, 0] }; }
+    else if (t < 6.4) { a.pose('p_olhar', (t - 4) * 1.33); const g = (t - 4) / 2.4; o = { olhar: [g > .1 && g < .45 ? 1 : g > .52 && g < .88 ? -1 : 0, 0], pisca: Math.abs(g - .49) < .04 ? 1 : 0 }; c = [0, .75, 2.4]; }
+    else if (t < 8.8) { a.pose('talk', t - 6.4); o = { boca: vz(t) }; c = [.3, .75, 2.3]; }
+    else if (t < 10.6) a.pose('wave', t - 8.8);
+    else if (t < 16) { const an = t < 13.4, k = an ? t - 10.6 : t - 13.4, cl = an ? 'walk' : 'run', v = an ? a.passada / a.dur('walk') : a.corre / a.dur('run'), x = -(v * (an ? 1.4 : 1.3)) + v * k; a.pose(cl, k); a.obj.position.x = x; a.obj.rotation.y = Math.PI / 2; c = [an ? x * .6 : x * .92, .8, 4.4]; m = [c[0], .5, 0]; }
+    else if (t < 18.4) { a.pose('p_pulo', t - 16); c = [.6, .8, 4.4]; m = [0, .75, 0]; }
+    else if (t < 20.6) { a.pose('p_voar', t - 18.4); a.obj.rotation.y = .4; c = [.3, .9, 4.2]; m = [0, .85, 0]; }
+    else { a.pose('p_susto', t - 20.6); o = { boca: t < 21.6 ? 1 : 0, pisca: 0, olhar: [0, 0] }; }
+    cam(c, m); R.rosto(a, t, o);
+  };
+};
+</script></body></html>

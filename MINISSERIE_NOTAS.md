@@ -309,3 +309,7 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Teste: A = Qwen3-TTS 1.7B Base · B = VoxCPM2 (ambos Apache-2.0, rodam aqui na CPU, 14–104 s por frase). Semelhança medida com o original (antes → A / B, na frase do vídeo):
   Gusta 0,82 → 0,92 / 0,92 · Adryan 0,87 → 0,89 / 0,89 · Metalis 0,87 → 0,91 / 0,89. O "Nicolas" do Adryan ainda sai errado em várias tomadas.
 - Vídeo: `videos/153-vozes-teste` + `tools/vozes_teste.py`; tomadas em `audio/voz/teste_clone_novo/`. O filme e as vozes atuais não mudaram.
+- **Vozes: "pega o mais parecido com original" (diretor, 23/12)** → pela medida: Gusta = B (VoxCPM2), Adryan = B (VoxCPM2, quase empate), Metalis = A (Qwen3-TTS). Valem pras falas novas (EP2); o EP1 não muda sem pedido.
+
+## PERSONAGEM NOVO: PEDRO (23/12)
+- Modelo enviado pelo diretor (Kirby), em estilo PS1. Detalhes: `material/producao/personagens/pedro/LEIA.md`. Falta: papel na história, voz, altura, autor do modelo.
