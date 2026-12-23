@@ -294,3 +294,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
   carro com rodas/suspensão · posto · Igor no PC com mouse que anda · base do Dom vazia com o alerta de Casmiron · sala destruída com a passagem
   aberta · BANDEIRA DE BARLOTH em tecido simulado queimando com sangue); Toca do Anão no lugar da A24; logo TGP sobre a bandeira. Relatório:
   `entrega/trailer/AUDITORIA_TRAILER_v1.md`. Montagem: `tools/trailer_oficial.py`.
+- **QUAZIN — personagem novo (23/12, pedido do diretor antes do trailer do EP2)**: fantasia do GALO DO TREZE igual à arte, com o escudo; a cabeça do galo é a máscara.
+  Dois modelos: `quazin` (rosto dele) e `quazin_galo` (com a cabeça), mais a máscara solta. v1 = malha própria; o diretor pediu a MESMA BASE do Gusta → v2
+  (JashiPSX, `tools/blender/quazin_jashi.py`). Detalhes: `material/producao/personagens/quazin/LEIA.md`. AGUARDA APROVAÇÃO. Depois: trailer do EP2 (falta o diretor dizer o conteúdo).

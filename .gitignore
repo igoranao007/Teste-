@@ -73,3 +73,8 @@ previews/140-interrogatorio/
 previews/140-interrogatorio.jpg
 material/producao/interrogatorio/*.blend
 material/producao/interrogatorio/*.blend1
+
+# Quazin v2: derivado do Simple Character PSX (pago) — refazer com tools/blender/quazin_jashi.py
+material/producao/personagens/quazin/exports_v2/
+material/producao/personagens/quazin/*.blend1
+material/producao/personagens/quazin/texturas/base_v2.png
