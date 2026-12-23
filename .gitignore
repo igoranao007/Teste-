@@ -81,3 +81,7 @@ material/producao/personagens/quazin/texturas/base_v2.png
 # Pedro: modelo base sem autor/licença identificados ainda — GLB e texturas só entram no git depois disso (refazer: tools/blender/pedro_texturas.py + pedro.py)
 material/producao/personagens/pedro/*.glb
 material/producao/personagens/pedro/texturas/
+
+# Gaul: a base (JashiPSX) não pode ser redistribuída — refazer com tools/blender/gaul.py
+material/producao/personagens/gaul/exports/
+material/producao/personagens/gaul/texturas/

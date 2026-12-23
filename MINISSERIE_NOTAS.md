@@ -313,3 +313,7 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 
 ## PERSONAGEM NOVO: PEDRO (23/12)
 - Modelo enviado pelo diretor (Kirby), em estilo PS1. Detalhes: `material/producao/personagens/pedro/LEIA.md`. Falta: papel na história, voz, altura, autor do modelo.
+
+## PERSONAGEM NOVO: GAUL (24/12)
+- Técnico (polo do Bahia, calça bege), base do Gusta, rosto pintado. Detalhes: `material/producao/personagens/gaul/LEIA.md`. Falta: papel na história e voz.
+- O diretor confirmou: a série é do servidor de Discord dele, sem monetização.
