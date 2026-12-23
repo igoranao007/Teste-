@@ -71,8 +71,14 @@ def pintar_base(O, rosto):
     PB, PT_ = np.array([232, 232, 236.]), np.array([30, 30, 33.])
     # ── camisa e calção
     p, no, s = P_['body']; x, y, z = p[..., 0], p[..., 1], p[..., 2]; ax = np.abs(x); fr = y < .0; cam = s & (z > .952)
-    pr = (ax < .070) | (ax > .145) & (ax < .226) | (ax >= .226) & (z > 1.50); im[cam] = np.where(pr[..., None], PT_, PB)[cam]
-    est = cam & (((x > .02) & (z > 1.42) & fr) | (~fr & (z > 1.20))); D[est] = 1                                                   # apaga a estampa original
+    zi = np.clip(((z - .94) / .02).astype(int), 0, 45); lim = np.full((2, 46), .226)
+    for k in range(46):
+        for l in (0, 1):
+            m = cam & (zi == k) & ((x > 0) == bool(l))
+            if m.any(): lim[l, k] = ax[m].max() * .90
+    lb = cam & (ax > np.minimum(lim[(x > 0).astype(int), zi], .226)) & (z < 1.50); pr = (ax < .070) | (ax > .145) & ~lb      # faixa branca do lado: 90% da largura do tronco naquela altura
+    im[cam] = np.where(pr[..., None], PT_, PB)[cam]
+    est = cam & (((x > .02) & (z > 1.42) & fr) | (~fr & (z > 1.20))); D[est | cam & lb] = 1                                                   # apaga a estampa original
     vz = np.where(y < .02, 1.722 - .160 * (1 - np.clip(ax / .200, 0, 1)) ** .92, 1.700); d_ = z - vz; larg = np.where(y < .02, .034, .022)
     im[cam & (d_ > -.008)] = (10, 10, 12); im[cam & (d_ > 0)] = PB; im[cam & (d_ > larg)] = (10, 10, 12); forro = cam & (d_ > larg + .007); im[forro] = (24, 24, 27)                      # segunda pele preta
     rr = np.hypot(x, y - .025); im[s & (z > 1.66) & (rr < .112)] = (24, 24, 27)
