@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- TESTE (não oficial): Quazin falando — osso da mandíbula, íris e pálpebras (sem dentes; a máscara do galo não anima). Modelos: tools/blender/quazin_fala_teste.py · boca.json = volume da voz por quadro -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:7}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js';
+import * as E4 from '../../lib/elenco4.js';
+const { THREE } = P;
+window.SETUP = async () => {
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 26, cam: [0, 1.6, 1.6], alvo: [0, 1.56, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
+  const X = 'material/producao/personagens/quazin/exports_v2/teste_fala/', A = await E4.ator('quazin', { arq: X + 'quazin_fala.glb' });
+  S.scene.add(A.obj); const boca = await (await fetch('boca.json')).json(), q = new URLSearchParams(location.search);
+  const lerp = (L, t) => { let i = 0; while (i < L.length - 1 && t >= L[i + 1][0]) i++; const a = L[i], b = L[i + 1] || a, k = b === a ? 0 : Math.min(1, Math.max(0, (t - (b[0] - .10)) / .10)); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k); };   // olhar salta (sacada) em 0,1 s e fica
+  const pisca = (L, t) => Math.max(0, ...L.map(c => 1 - Math.abs(t - c) / .085));
+  // olhar: [tempo, lado, cima] em −1…1 (calmo: poucas mudanças)
+  const OA = [[0, 0, 0], [2.1, .8, 0], [3.0, 0, 0], [5.2, -.8, -.2], [6.1, 0, 0]], PA = [.7, 2.05, 4.3, 6.15], REPOUSO = .20;      // pálpebra um pouco baixa: sem olho arregalado
+  const v = new THREE.Vector3();
+  S.update = t => {
+    A.pose('m_idle_neutral', t); const b = +(q.get('boca') ?? boca[Math.min(209, Math.round(t * 30))]), [ox, oy] = lerp(OA, t), p = +(q.get('pisca') ?? Math.max(REPOUSO, pisca(PA, t)));
+    A.osso('jaw').rotateX(b * 5 * Math.PI / 180); A.osso('spine.005').rotateX(-.02 * b + .015 * Math.sin(t * 1.7)); A.osso('spine.005').rotateY(.05 * Math.sin(t * .9));
+    for (const L of ['L', 'R']) { const o = A.osso('eye.' + L), l = A.osso('lid.' + L); v.set(ox * .0034, oy * .0016 - .0004, 0).multiplyScalar(1 / .123).applyQuaternion(o.quaternion); o.position.add(v); l.scale.set(1, Math.max(.02, p), 1); }
+    const k = t / 7; S.camera.position.set(.30 - .24 * k, 1.63, 1.22 - .16 * k); S.camera.lookAt(0, 1.585, 0);
+  };
+};
+</script></body></html>
