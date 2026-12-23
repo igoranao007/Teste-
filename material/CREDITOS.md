@@ -157,3 +157,29 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
   - `vidro_2` · Windowcrash.wav · 2.1 s · https://freesound.org/s/613311/ · CC0
   - `vidro_luz_1` · Desk Lamp Switch On · 7.0 s · https://freesound.org/s/556765/ · CC0
   - `zap_1` · Ion Cannon Blast · 2.7 s · https://freesound.org/s/881260/ · CC0
+
+
+## Teste de luta v2 (24/12) — sons novos, todos CC0 (freesound.org)
+- `bip_1.mp3` · Radar · 1.4 s · https://freesound.org/s/584179/ · CC0
+- `trava_1.mp3` · Blip 5 · 3.2 s · https://freesound.org/s/262861/ · CC0
+- `tiro_2.mp3` · ScifiHeavyBlasterShot.wav · 1.7 s · https://freesound.org/s/531861/ · CC0
+- `escudo_1.mp3` · Sound Design Elements Impact SFX PS 043 · 1.9 s · https://freesound.org/s/812709/ · CC0
+- `escudo_2.mp3` · Sound Design Elements Impact SFX PS 071 · 2.0 s · https://freesound.org/s/812737/ · CC0
+- `gemido_1.mp3` · Mask Grunt Sound · 0.7 s · https://freesound.org/s/536372/ · CC0
+- `gemido_2.mp3` · Male grunt.MP3 · 2.3 s · https://freesound.org/s/399626/ · CC0
+- `gemido_3.mp3` · malegrunt03 · 2.0 s · https://freesound.org/s/874593/ · CC0
+- `estrangula_3.mp3` · Male Choking_1 · 6.5 s · https://freesound.org/s/318080/ · CC0
+- `predio_1.mp3` · Building Collapse · 7.9 s · https://freesound.org/s/845932/ · CC0
+- `predio_3.mp3` · Bakers house collapse · 7.0 s · https://freesound.org/s/721600/ · CC0
+- `trinca_1.mp3` · cracking.mp3 · 0.7 s · https://freesound.org/s/665085/ · CC0
+- `trinca_2.mp3` · VSH-38-pop-concrete wall-med.wav · 1.1 s · https://freesound.org/s/369138/ · CC0
+- `trinca_3.mp3` · Bone breaking.wav · 0.7 s · https://freesound.org/s/241030/ · CC0
+- `hidra_1.mp3` · door, close, space hatch, hydrolic.wav · 3.9 s · https://freesound.org/s/402501/ · CC0
+- `hidra_2.mp3` · Handcar Pump 5 (In 3) · 1.1 s · https://freesound.org/s/832470/ · CC0
+- `hidra_3.mp3` · Hydraulics 2.mp3 · 4.7 s · https://freesound.org/s/442259/ · CC0
+- `monta_1.mp3` · Mechanical Drone Texture (Seamless Loop) · 6.0 s · https://freesound.org/s/865628/ · CC0
+- `monta_3.mp3` · Transformer 12.wav · 2.4 s · https://freesound.org/s/218270/ · CC0
+- `tanque_2.mp3` · Droid falls over (messy).mp3 · 4.0 s · https://freesound.org/s/589621/ · CC0
+- `berroc_2.mp3` · man scream.ogg · 1.0 s · https://freesound.org/s/203594/ · CC0
+- `berroc_3.mp3` · "HA!" - NO reverb.wav · 2.4 s · https://freesound.org/s/623441/ · CC0
+- `forca_2.mp3` · Grunting effort pushing something.wav · 3.7 s · https://freesound.org/s/680135/ · CC0

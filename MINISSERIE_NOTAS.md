@@ -340,3 +340,11 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - CORRIDA do Quazin consertada (crítica do diretor no trailer): passada medida no clipe (3,77 m por ciclo; antes 2,6, o pé patinava), braços pra trás com as lâminas arrastando (antes o clipe jogava a lâmina na frente do corpo). Use `LU.CORRE`. A página 180 do trailer continua com a corrida antiga.
 - Som: `node` exporta `material/luta-teste.json` (tempos reais); `tools/trilha_luta.py` faz música e efeitos; `tools/montar_luta.sh` monta com as faixas pretas e até 13 MB.
 - Final em aberto de propósito: ninguém morre, o anel do Oliveira se parte.
+
+## TESTE DE LUTA v2 — Oliveira TECNOLÓGICO + bafo pesado (24/12 — AGUARDA APROVAÇÃO; é teste, não entra na história)
+- Pedido do diretor: "oliveira é mais tecnológico" e o bafo "mais imponente e bem difícil de segurar". A v1 continua guardada (`videos/190-teste-luta`).
+- Página `videos/191-teste-luta-v2` (59,7 s); motor `lib/luta.js` + `lib/luta_tec.js` (drones, visão com mira, escudo de hexágonos, garras, propulsores, canhão, raio gigante, estragos que ficam: máscara trincada, roupa queimada, vala, caixa d'água, prédio cortado).
+- O bafo dura uns 10 s: arrasta, encosta na parede, joelho no chão, o olho apaga, acende, três passos, desvia e corta um prédio.
+- Som: `material/luta-teste-v2.json` + `tools/trilha_luta2.py`; montagem: `tools/montar_luta.sh <mix> <saida> <video> material/luta-teste-v2-quadro.json`.
+- Gritos e gemidos do Quazin são gravações CC0 PROVISÓRIAS (trocar se o amigo do diretor gravar).
+- `node render.mjs 191 --trecho=q0:q1` renderiza só um pedaço (quadros) pra refazer um plano sem renderizar tudo.

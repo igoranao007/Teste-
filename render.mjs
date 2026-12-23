@@ -1,4 +1,4 @@
-// uso: node render.mjs [prefixos...] [--preview[=N]] [--at=t1,t2] [--fps=N] [--conc=N]
+// uso: node render.mjs [prefixos...] [--preview[=N]] [--at=t1,t2] [--fps=N] [--conc=N] [--trecho=q0:q1] (só os quadros q0…q1-1 → out/<nome>_q0-q1.mp4)
 import { chromium } from 'playwright';
 import { spawn } from 'child_process';
 import http from 'http';
@@ -51,12 +51,13 @@ async function one(name, fmt) {
     console.log(tag, 'preview', times.join(','), errs.size ? 'ERROS: ' + [...errs].join(' | ') : 'ok', ((Date.now() - t0) / 1000).toFixed(1) + 's');
     await ctx.close(); return;
   }
-  const N = Math.round(V.dur * fps), tmp = `out/${tag}.video.mp4`;
+  const N = Math.round(V.dur * fps), [q0, q1] = flag('trecho') ? String(flag('trecho')).split(':').map(Number) : [0, N], parte = flag('trecho') ? `_${q0}-${q1}` : '', tmp = `out/${tag}${parte}.video.mp4`;
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...(process.platform === 'darwin' ? ['-c:v', 'h264_videotoolbox', '-b:v', (fps >= 50 ? 28 : fps >= 30 ? 20 : 16) + 'M', '-maxrate', (fps >= 50 ? 40 : 28) + 'M', '-bufsize', '60M'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', '15']), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let i = 0; i < N; i++) { const b = await shot(i / fps); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); }
+  for (let i = q0; i < q1; i++) { const b = await shot(i / fps); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
   const wav = `audio/${name}.wav`;
-  if (existsSync(wav)) await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', `out/${tag}.mp4`]), rmSync(tmp);
+  if (parte) await run('mv', [tmp, `out/${tag}${parte}.mp4`]);
+  else if (existsSync(wav)) await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', `out/${tag}.mp4`]), rmSync(tmp);
   else await run('mv', [tmp, `out/${tag}.mp4`]);
   console.log(tag, `${N} quadros @${fps}fps`, existsSync(wav) ? '+ áudio' : '(sem áudio)', errs.size ? 'ERROS: ' + [...errs].join(' | ') : '', ((Date.now() - t0) / 1000).toFixed(0) + 's');
   await ctx.close();

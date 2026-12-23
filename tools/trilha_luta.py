@@ -2,8 +2,8 @@
 uso: python tools/trilha_luta.py <pasta de trabalho> <pasta do vsco-2-ce> <pasta de sons (usa também <pasta>2 e <pasta>3)> [musica|mix]"""
 import sys, os, json
 _mod = sys.argv[4] if len(sys.argv) > 4 else 'mix'; sys.path.insert(0, os.path.dirname(__file__)); import trilha_ep2_v2 as T; from trilha_ep2_v2 import *
-D, VSCO, SONS = sys.argv[1:4]; J = json.load(open(os.path.join(os.path.dirname(__file__), '../material/luta-teste.json'))); TOT = J['dur']; N = int((TOT + 1) * SR); CE = {c['nome']: c for c in J['cenas']}
-T.arq = lambda n: next(f for f in (f'{SONS}{k}/{n}.mp3' for k in ('', '2', '3')) if os.path.exists(f)); arq = T.arq
+D, VSCO, SONS = sys.argv[1:4]; J = json.load(open(os.path.join(os.path.dirname(__file__), f"../material/{os.environ.get('LUTA', 'luta-teste')}.json"))); TOT = J['dur']; N = int((TOT + 1) * SR); CE = {c['nome']: c for c in J['cenas']}
+T.arq = lambda n: next(f for f in (f'{SONS}{k}/{n}.mp3' for k in ('', '2', '3', '4')) if os.path.exists(f)); arq = T.arq
 def real(c, a):                                           # tempo de ação da cena → segundo do filme (mesma conta do cenas.js)
     c = CE[c]; R = c['ritmo']; t = 0; ac = 0
     for i, (t0, v) in enumerate(R):
@@ -59,7 +59,7 @@ def musica():
     t = np.arange(N) / SR; k = np.ones(N)
     for a, b_, piso in [(IM - .13, IM, .0), (real('sumico', .84), real('sumico', 1.7), .45), (SO - .22, SO - .01, .0), (SO + 1.6, lv, .4), (RA - .10, RA, .0), (FI + .55, FI + 1.2, .12)]: k = np.minimum(k, 1 - (1 - piso) * np.clip((t - a) / .08, 0, 1) * np.clip((b_ - t) / .015 + 1, 0, 1))
     return M * k[:, None]
-def efeitos():
+def efeitos(mais=None, respira=((23.4, 25.0), (39.3, 40.6))):    # mais(X, S, PI, choque) → dicionário de deixas novas (v2)
     X = np.zeros((N, 2)); S = lambda n, t, g, pan=0, **k: por(X, som(n, **k), t, g, pan); G = lambda a, b=None: (lambda x: vari(x, a)); PI = lambda n, t, g, pan=0, r=1.0, d=None: pico_em(X, vari(som(n, 0, d), r), t, g, pan)
     por(X, ambiente('vento_1', TOT, 0, .5, .3), 0, .16); por(X, ambiente('fogo_1', TOT, 0, .5, .3), 0, .07, -.3)
     pan = {'encarada': -.2, 'sumico': 0}
@@ -86,20 +86,22 @@ def efeitos():
      'raio': lambda t, g: (lambda d: (por(X, ambiente('raio_2', d, 1.0, .02, .06), t, .30 * g, .1), por(X, vari(ambiente('raio_2', d * .6, 2.0, .02, .06), .55), t, .34 * g, -.1), por(X, ambiente('raio_3', d, .5, .02, .06), t, .40 * g, -.3), S('expl_g_1', t, .5 * g, d=3, sai=2)))(real('raio', 4.43) - t),
      'passo': lambda t, g: (PI('soco_3', t, .7 * g, -.2, .6), S('pedra_1', t, .5 * g, -.2)), 'final': lambda t, g: (choque(t, 1.0 * g, .7), S('expl_g_2', t, .8 * g, d=4.5, sai=3), S('sonico_2', t, .7 * g), PI('impacto_2', t, .8 * g)),
      'quebra': lambda t, g: (S('vidro_2', t, .7 * g, -.2), S('vidro_luz_1', t + .03, .5 * g, -.2), S('curto_1', t, .4 * g, -.2, d=1.2), por(X, vari(som('servo_1'), np.linspace(1, .4, 20)), t + .2, .3 * g, -.2)), 'joelho': lambda t, g: (PI('clunk_1', t, .7 * g, -.2, .7), PI('soco_3', t, .4 * g, -.2, .7))}
+    if mais: R1.update(mais(X, S, PI, choque))
     falta = {e[1] for e in J['eventos']} - set(R1) - {'vento'}; assert not falta, falta
     for t, n, g, c in J['eventos']:
         if n != 'vento': R1[n](t, g)
-    for a, b in [(23.4, 25.0), (39.3, 40.6)]: por(X, ambiente('respira_1', b - a, 0, .2, .3), a, .28, -.1)   # ofegante por dentro da máscara
+    for a, b in respira: por(X, ambiente('respira_1', b - a, 0, .2, .3), a, .28, -.1)   # ofegante por dentro da máscara
     return rev(X, SALA, .10)
 def chegada_(): T.SONS = SONS; return T.chegada()
-if __name__ == '__main__':
+def mixar(musica, efeitos, pre='luta'):
     T.SONS = SONS
-    if _mod == 'musica' or not os.path.exists(f'{D}/luta_musica.wav'): sf.write(f'{D}/luta_musica.wav', musica().astype(np.float32), SR, subtype='FLOAT')
+    if _mod == 'musica' or not os.path.exists(f'{D}/{pre}_musica.wav'): sf.write(f'{D}/{pre}_musica.wav', musica().astype(np.float32), SR, subtype='FLOAT')
     if _mod == 'musica': sys.exit()
-    m = sf.read(f'{D}/luta_musica.wav')[0]; e = efeitos(); en = np.abs(e).max(1); j = int(.03 * SR); en = np.maximum.reduceat(en, np.arange(0, N, j)); en = np.repeat(np.convolve(en, np.ones(5) / 5, 'same'), j)[:N]; duck = (1 / (1 + .75 * np.clip(en, 0, 1.2)))[:, None]   # os golpes abrem espaço na música
+    m = sf.read(f'{D}/{pre}_musica.wav')[0]; e = efeitos(); en = np.abs(e).max(1); j = int(.03 * SR); en = np.maximum.reduceat(en, np.arange(0, N, j)); en = np.repeat(np.convolve(en, np.ones(5) / 5, 'same'), j)[:N]; duck = (1 / (1 + .75 * np.clip(en, 0, 1.2)))[:, None]   # os golpes abrem espaço na música
     x = m * .74 * duck + e * .62; x = filt(x, 'high', 26); t = np.arange(N) / SR; x *= np.clip((TOT - t) / .06, 0, 1)[:, None]
     p = np.abs(x).max(1); w = int(.004 * SR); q = np.maximum.reduceat(p, np.arange(0, N, w)); q = np.maximum(np.maximum(q, np.roll(q, -1)), np.roll(q, 1)); g = np.minimum(1, .86 / (q + 1e-9))
     for i in range(1, len(g)): g[i] = min(g[i], g[i - 1] + .010)
     g = np.interp(np.arange(N), np.arange(len(g)) * w + w / 2, g); x = np.clip(x * g[:, None], -.9, .9)
-    for n_, y_ in (('s_mus', m * .74 * duck), ('s_efe', e * .62)): sf.write(f'{D}/luta_{n_}.wav', y_.astype(np.float32), SR, subtype='FLOAT')
-    sf.write(f'{D}/luta_mix.wav', x[: int(TOT * SR)].astype(np.float32), SR); print('mix', round(TOT, 2), 's · limitou', round(float((g < .9).mean() * 100), 1), '% · menor ganho', round(float(g.min()), 2))
+    for n_, y_ in (('s_mus', m * .74 * duck), ('s_efe', e * .62)): sf.write(f'{D}/{pre}_{n_}.wav', y_.astype(np.float32), SR, subtype='FLOAT')
+    sf.write(f'{D}/{pre}_mix.wav', x[: int(TOT * SR)].astype(np.float32), SR); print('mix', round(TOT, 2), 's · limitou', round(float((g < .9).mean() * 100), 1), '% · menor ganho', round(float(g.min()), 2))
+if __name__ == '__main__': mixar(musica, efeitos)
