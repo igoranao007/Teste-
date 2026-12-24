@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 1 v2 · vitrine do helicóptero: ?h=1 antigo, ?h=2 novo; t = plano (0…7) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as H1 from '../../lib/heli.js'; import * as HN from '../../lib/heli2.js'; import * as CH from '../../lib/chuva.js';
+const q = new URLSearchParams(location.search), novo = q.get('h') !== '1';
+window.SETUP = async () => { const K = await CN.abrir('c06', H1.LUZ), { cena, S } = K, HP = await H1.heliponto(S), H = await (novo ? HN : H1).helicoptero(); cena.add(H.g); const CV = novo && q.get('c') !== '0' ? CH.chuva(cena, { n: 2600, alt: 8, raio: 9, vel: 21, larg: .011, opac: .46, inc: .22, resp: 420, coberto: (x, y, z) => x > -2.1 && x < 3.1 && Math.abs(z) < 1.13 && y < 2.75 }) : null;
+  const PL = [[[6.6, 2.0, 7.2], [-.8, 1.7, 0], 46, 1], [[-9.5, 3.4, 7.0], [-1.6, 1.7, 0], 44, 0], [[1.6, 1.9, 4.6], [-.3, 1.55, 0], 46, 1], [[.42, 1.98, .10], [-1.6, 1.55, .0], 78, 1], [[-.75, 2.05, .15], [2.4, 1.35, -.05], 62, 1], [[6.2, 1.5, .6], [0, 1.7, 0], 44, 0], [[-.2, 1.7, 9.5], [-1.9, 1.75, 0], 50, 0], [[-7.4, 7.5, 6.4], [-1.4, 1.4, 0], 46, .5]];
+  K.base = () => K.HL?.luzes ?? []; K.intLuz = .62; K.corLuz = '#ffe2bc'; K.cada = t => { K.HL = H.em(t + .03, { giro: 1, porta: PL[Math.min(7, t | 0)][3] }); HP.em(t, 1); if (novo) HP.som.material.uniforms.uOpac.value *= .4; CV?.em(t, S.camera, 1); };
+  K.planos = PL.map(([p, a, f], i) => [i, () => K.fixo(p, a, f)]); K.depois = () => K.preto(0); };
+</script></body></html>
