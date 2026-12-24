@@ -13,7 +13,7 @@ import glob; BOLD = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVu
 fo = lambda p, s: ImageFont.truetype(p, s); s = lambda a, b, t: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a)))); hs = lambda i: (np.sin(i * 127.1 + 3.7) * 43758.5453) % 1
 # ── roteiro de corte: (começa, filme, segundo do filme, tom, ano)
 q = lambda a, b, k: a + (b - a) * k
-CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + 2.6, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 4.6, 'BrazilSo1948', 556, 'k', ''), (e(1) + 5.6, 'BrazilSo1948', 622, 'k', ''), (e(1) + 6.9, 'DetroitC1965', 781, 'v', ''), (e(1) + 8.0, 'Rocheste1963', 497, 'v', ''), (EST, 'Cinejornal1962', 242.2, 'z', ''), (EST + 1.25, 'Cinejornal1962', 266.0, 'z', 'est'), (GOL, 'Cinejornal1962', 279.7, 'z', 'est'),
+CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + .55, 'MAPA0', 0, '', ''), (e(1) + 2.6, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 4.6, 'BrazilSo1948', 556, 'k', ''), (e(1) + 5.6, 'BrazilSo1948', 622, 'k', ''), (e(1) + 6.9, 'DetroitC1965', 781, 'v', ''), (e(1) + 8.0, 'Rocheste1963', 497, 'v', ''), (EST, 'Cinejornal1962', 242.2, 'z', ''), (EST + 1.25, 'Cinejornal1962', 266.0, 'z', 'est'), (GOL, 'Cinejornal1962', 279.7, 'z', 'est'),
           (e(2) - .35, 'OnGuard1956', 10.5, 'k', ''), (e(2) + 2.2, 'OnGuard1956', 379, 'k', ''), (e(2) + 3.7, 'OnGuard1956', 428, 'k', ''), (e(2) + 5.0, 'BrazilSo1948', 135, 'v', ''), (e(2) + 6.4, 'Rocheste1963', 381, 'v', ''), (e(2) + 7.7, 'DetroitC1965', 163, 'v', ''), (e(2) + 8.9, 'BrazilSo1948', 473, 'v', ''),
           (f(2) + .5, 'Rocheste1963', 543, 'v', ''), (f(2) + 1.7, '97325_hm_family_scenes_1963', 357, 'c', ''), (e(3) - .7, 'LOGO', 0, '', ''), (e(3) + 5.6, 'Rocheste1963', 659, 'v', ''), (e(3) + 7.0, 'IndustryOnPa', 385, 'z', ''), (A0, 'PS1', 0, '', ''), (A3, 'PSV', 0, '', ''), (e(4) + 2.2, 'SteelASy1936', 316, 'z', ''), (e(4) + 3.1, 'Brazilat1943', 144, 'z', ''),
           (INV, 'INVASAO', 0, '', ''), (VOL, 'DetroitC1965', 1037, 'v', ''), (e(5) + 1.5, 'OnGuard1956', 60, 'v', ''), (e(5) + 2.7, 'JORNAL', 0, '', ''), (e(5) + 5.9, 'MAPA', 0, '', '')]
@@ -76,16 +76,27 @@ def jornal(u, foto):
     for c in range(2):
         for l in range(24): x0 = 340 + c * 200; w = 182 * (.6 if l % 7 == 6 else .94 + .06 * hs(l + c * 9)); d.line((x0, 200 + l * 15, x0 + w, 200 + l * 15), fill=(96, 88, 78), width=5)
     k = 1.02 + .10 * u / 3.2; a = -6 + 1.2 * u; im = im.rotate(a, Image.BICUBIC, expand=False, fillcolor=(26, 20, 18)); w2, h2 = W / k, H / k; cx, cy = 330 + 6 * u, 300 - 4 * u; return np.asarray(im.crop((int(cx - w2 / 2), int(cy - h2 / 2), int(cx + w2 / 2), int(cy + h2 / 2))).resize((W, H), Image.BILINEAR)).astype(np.float32)
-def mapa(u):                                                                    # a ilha se parte: verde de um lado, amarelo do outro
-    im = Image.new('RGB', (W, H), (20, 52, 92)); d = ImageDraw.Draw(im)
-    for i in range(0, W, 40): d.line((i, 0, i, H), fill=(28, 66, 110))
-    for i in range(0, H, 40): d.line((0, i, W, i), fill=(28, 66, 110))
-    n = 26; th = np.linspace(0, 2 * np.pi, n, endpoint=False); P = [(320 + np.cos(a) * (190 + 40 * hs(i)), 250 + np.sin(a) * (120 + 34 * hs(i + 40))) for i, a in enumerate(th)]; k = s(.9, 1.7, u); rac = [(330 + (hs(j + 5) - .5) * 60, 90 + j * 34) for j in range(11)]; g = 34 * k
-    for lado, cor, dx in ((-1, (58, 168, 92), -g), (1, (224, 176, 52), g)):
-        m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(P, fill=255); r = Image.new('L', (W, H)); ImageDraw.Draw(r).polygon(rac + ([(0, 480), (0, 0)] if lado < 0 else [(640, 480), (640, 0)]), fill=255); mm = Image.fromarray(np.minimum(np.asarray(m), np.asarray(r))); base = (196, 178, 128); c = tuple(int(base[i] * (1 - k) + cor[i] * k) for i in range(3)); im.paste((12, 32, 60), (int(dx) + 6, int(8 + 6 * k * lado)), mm); im.paste(c, (int(dx), int(4 * k * lado)), mm)
-    d = ImageDraw.Draw(im)
-    for i in range(11): x, y = 170 + 300 * hs(i * 3 + 1), 165 + 170 * hs(i * 5 + 2); dx = -g if x < 330 else g; d.ellipse((x + dx - 5, y - 5, x + dx + 5, y + 5), fill=(120, 20, 16))
-    texto(d, (320, 26), 'BARLOTH · 1991', fo(BOLD, 34), (255, 255, 255), 'ma'); return np.asarray(im).astype(np.float32) + 200 * max(0, 1 - abs(u - .95) / .1)
+_mp = {}
+def mapas():                                                                    # o MAPA ORIGINAL da ilha (e as duas metades na linha oficial da divisão, as mesmas do trailer)
+    if not _mp:
+        D = f'{R}/material/producao/minisserie/trailer_v3_origem/'; ab_ = lambda n: Image.open(D + n).convert('RGBA'); _mp['todo'] = ab_('mapa_politico_ilha_de_barloth.png').convert('RGB'); m = np.asarray(_mp['todo']).astype(np.float32); terra = (m[..., 1] > m[..., 2] * 1.04)
+        t_ = Image.fromarray((terra * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MinFilter(9)); g = t_.copy(); ImageDraw.floodfill(g, (4, 1530), 128); ilha = np.asarray(g) != 128
+        L_ = m @ np.array([.3, .59, .11], np.float32); oeste = np.asarray(ab_('mapa_metade_oeste.png').split()[3]).astype(np.float32) / 255 > .5
+        for n, lado, cor in (('o', oeste, (1.02, 1.18, .86)), ('l', ~oeste, None)):
+            c = m * np.array(cor or (1, 1, 1), np.float32); c = c if cor else np.clip(L_[..., None] / 112, 0, 2.1) * np.array([206, 160, 40], np.float32); claro = L_ > 165; c[claro] = m[claro]; a = (ilha & lado) * 255; _mp[n] = Image.fromarray(np.dstack([np.clip(c, 0, 255), a]).astype(np.uint8), 'RGBA')
+        mar = m.copy(); mar[ilha] = (30, 74, 138); mar[80:520, :445] = mar[960:1400, :445][::-1]; _mp['mar'] = Image.fromarray(mar.astype(np.uint8)).filter(ImageFilter.GaussianBlur(14)); J_ = json.load(open(D + 'mapa_divisao_linha.json')); _mp['linha'] = J_['linha']
+    return _mp
+def _vista(im, cx, cy, z): w = 2048 / z; h = w * .75; x0 = min(2048 - w, max(0, cx - w / 2)); y0 = min(1536 - h, max(0, cy - h / 2)); return im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + w, y0 + h))
+def mapa0(u): return np.asarray(_vista(mapas()['todo'], 1140, 760, 1.0 + .035 * s(0, 3.5, u))).astype(np.float32)      # 1952: o mapa na parede da escola
+def mapa(u):                                                                    # 1991: a ilha racha na linha da divisão; oeste verde, leste amarelo
+    M = mapas(); z = 1.0 + .012 * u; k = s(.95, 1.9, u); g = 46 * k
+    if u < .95: im = _vista(M['todo'], 1140, 770, z)
+    else:
+        B_ = M['mar'].copy(); c = s(.95, 1.5, u)
+        for n, dx, dy in (('o', -g, 10 * k), ('l', g, -8 * k)):
+            q = M[n]; sb = Image.new('RGBA', q.size, (6, 18, 44, 255)); sb.putalpha(q.split()[3].point(lambda v: v * 150 // 255)); B_.paste(sb, (int(dx) + 14, int(dy) + 18), sb); B_.paste(q, (int(dx), int(dy)), q)
+        im = _vista(B_, 1140, 770, z)
+    d = ImageDraw.Draw(im); texto(d, (20, 292), '1991', fo(BOLD, 44), (255, 240, 200)); return np.asarray(im).astype(np.float32) + 200 * max(0, 1 - abs(u - .95) / .1)
 rng = np.random.default_rng(7); YY, XX = np.mgrid[0:H, 0:W]; VG = (1 - .32 * ((XX / W * 2 - 1) ** 4 + (YY / H * 2 - 1) ** 4) - .10 * ((XX / W * 2 - 1) ** 2 + (YY / H * 2 - 1) ** 2)).astype(np.float32)
 def fita(x, t, sujo, puxa=0):                                                   # cor atrasada e borrada, linhas que tremem, faixa de rastreio, chuvisco, varredura
     j = np.arange(H); yl = x @ np.array([.3, .59, .11], np.float32); yl = (yl + np.roll(yl, 1, 1) + np.roll(yl, -1, 1)) / 3 + .5 * (yl - (np.roll(yl, 2, 1) + np.roll(yl, -2, 1)) / 2); cr = x - (x @ np.array([.3, .59, .11], np.float32))[..., None]; p = cr[:, ::8]; cr = np.repeat((p + np.roll(p, 1, 1)) / 2, 8, 1); cr = np.roll(cr, 6, 1); cr = (cr + np.roll(cr, 1, 0) + np.roll(cr, -1, 0)) / 3; x = yl[..., None] + cr * 1.05
@@ -106,6 +117,7 @@ def quadro(t, i0, t0, c, nxt):
     if nome == 'LOGO': x = logo(u)
     elif nome == 'INVASAO': x = invasao(u, t)
     elif nome == 'MAPA': x = mapa(u)
+    elif nome == 'MAPA0': x = tom(mapa0(u), 'k')
     elif nome == 'JORNAL': x = jornal(u, FOTO())
     elif nome in ('PS1', 'PSV'): x = None
     else:
