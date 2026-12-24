@@ -4,13 +4,13 @@ C = Cena('c06', sys.argv[1], sys.argv[2], sys.argv[4:]); e, f, P, A, nota = C.e,
 CHEGA = 3.7; SOBE = f(11) + .5; SENTA = SOBE + 2.1; FECHA = f(12) + .35; VOA = FECHA + 1.15; FIM = C.dur
 lp = lambda q: (lambda y: filt(y, 'low', q, 2)); af = lambda r, k=None: (lambda y: (k or (lambda z: z))(vari(y, r))); eco = lambda k=.3, i=SALA, q=None: (lambda y: rev(filt(y, 'low', q) if q else y, i, k))
 # ── o helicóptero o tempo todo: chega forte, recua debaixo da conversa, engole tudo quando decola
-A('heli_1', 0, 3.4, .46, ent=.4, sai=1.2); A('heli_1', 1.8, SOBE - 1.4, .17, a=2, ent=1.2, sai=1.0, fx=lp(2600)); A('heli_1', SOBE - .4, VOA - SOBE + .8, .24, a=1, ent=1.0, sai=.8, fx=lp(3800))
+A('heli_1', 0, 3.4, .30, ent=.4, sai=1.2); A('heli_1', 1.8, SOBE - 1.4, .075, a=2, ent=1.2, sai=1.0, fx=lp(2600)); A('heli_1', SOBE - .4, VOA - SOBE + .8, .18, a=1, ent=1.0, sai=.8, fx=lp(3800))
 A('heli_1', VOA - .3, 5.2, .44, a=3, ent=.8, sai=2.4, fx=lambda y: vari(y, np.linspace(1.0, 1.14, 12))); P('helipasa_1', VOA + 2.6, .40, .2, d=min(9, FIM - VOA - 2.4), ent=1.2, sai=2.0)
 A('ventania_1', 0, FIM - .2, .05, ent=.4, sai=1.0, fx=lp(3200)); P('ventania_2', VOA + .1, .30, d=5.5, ent=.5, sai=2.0)
 P('heli_2', VOA - 1.2, .50, a=22, d=min(11, FIM - VOA + 1), ent=1.4, sai=2.2)
 # ── chuva pesada: no concreto, na lataria (só com a câmera dentro da cabine) e os trovões entre as falas
-A('chuvaforte_1', 0, FIM - .1, .20, ent=.3, sai=1.2, fx=lp(6500)); A('chuva_1', 0, FIM - .1, .12, ent=.3, sai=1.2); A('chuvaforte_2', SENTA, FECHA - SENTA + .8, .16, ent=.4, sai=.5, fx=lp(1500))
-for q, g, r in ((.5, .60, .9), (f(6) + .5, .42, .8), (f(11) + .4, .50, .95), (VOA + 3.4, .55, .85)): P('trovao_1', q, g, .2, d=5, sai=2.4, fx=af(r))
+A('chuvaforte_1', 0, FIM - .1, .15, ent=.3, sai=1.2, fx=lp(6500)); A('chuva_1', 0, FIM - .1, .12, ent=.3, sai=1.2); A('chuvaforte_2', SENTA, FECHA - SENTA + .8, .16, ent=.4, sai=.5, fx=lp(1500))
+for q, g, r in ((.5, .60, .9), (f(6) + .5, .42, .8), (f(11) + .4, .50, .95), (VOA + 3.4, .55, .85)): P('trovao_1', q, g, .2, d=3.6 if q < 1 else 5, sai=2.2, fx=af(r))
 # ── a rotação da pá: batida grave que acompanha
 for i, t in enumerate(np.arange(VOA, min(VOA + 5, FIM - 1), .172)): por(C.X, grave(.16, 70, 45, 9), t, .10 * np.exp(-max(0, t - VOA - 1.5) * .7))
 # ── gente: o Gaul andando com pressa, o Igor correndo atrás
