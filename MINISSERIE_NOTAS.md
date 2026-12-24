@@ -371,3 +371,6 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Palavras do diretor: "Gostei tanto da luta que ser oficial / Com certas mudanças pra ter falas Obviamente e algumas lutas". Vale a versão completa com o som do Gold Experience (páginas 193 + 194). Deixa de ser só teste.
 - A FAZER no EP2: falas (com legenda) e mudanças em algumas lutas. O diretor ainda vai dizer quais; não inventar antes de perguntar.
 - PERGUNTAR ao começar: em que ponto do EP2 a luta entra; quem fala o quê e onde; o que muda nas lutas; voz do Quazin (os gritos são provisórios); se o som do anime continua na versão oficial.
+
+## Ittu (24/12)
+Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo enviado. Detalhes em `material/producao/personagens/ittu/LEIA.md`. Falta aprovação, papel, voz e altura.

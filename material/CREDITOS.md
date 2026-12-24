@@ -212,3 +212,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 
 ## Luta completa (24/12)
 - Mesmos sons, orquestra e captura de movimento das lutas v1, v2 e v3 (acima). O som dourado do anel é original, sintetizado em `tools/dourado.py`.
+
+## Ittu (24/12)
+- Rosto e cabelo: "Rei Ayanami School uniform", de **Expert_bean28** (https://sketchfab.com/iadiaz2841) · https://sketchfab.com/3d-models/rei-ayanami-school-uniform-734ef94fe0a54b41b59c20941fff7601 · **CC BY 4.0** · modificado: só a cabeça foi usada, reduzida e com textura refeita pra PS1; corpo e roupa são outros.
