@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 1 · CRÉDITOS (28 s): a pena queimada do final continua caindo do lado, o texto sobe. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:28}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as FX from '../../lib/fxcena.js';
+const { THREE } = P, { v3, cam, hsh } = E2, s = P.suave, L = P.lerp;
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 0, 6], alvo: [0, 0, 0], ...TE.LUZ, nevoa: { cor: '#000000', perto: 8, longe: 60 } }), cena = S.scene; S.scene.background = new THREE.Color('#050608');
+  const PN = Array.from({ length: 9 }, (_, i) => { const m = TE.pena(1); const g = new THREE.Group(); g.add(m); cena.add(g); return g; }); const br = FX.poeira(cena, { n: 170, caixa: [-3.6, -2.4, -2, 3.6, 2.4, 1], cor: '#ff8030', tam: .014, sobe: .22 });
+  const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; cv.className = 'layer'; document.getElementById('stage').appendChild(cv); const x = cv.getContext('2d');
+  // [tipo, texto, texto da direita]
+  const T = [['t', 'THE GREEN PATH'], ['s', 'EPISÓDIO 2 · PARTE 1'], ['e'], ['h', 'VOZES'], ['p', 'IGOR', 'a voz do diretor'], ['p', 'TODOS OS OUTROS', 'vozes de computador'], ['e'],
+    ['h', 'HISTÓRIA E DIREÇÃO'], ['c', 'o diretor da série'], ['e'], ['h', 'IMAGEM, SOM E MONTAGEM'], ['c', 'feitos com Claude'], ['e'],
+    ['h', 'MODELOS 3D'], ['p', 'Rosto e cabelo do Ittu', 'Expert_bean28 · CC BY 4.0'], ['p', 'Carros', 'GGBot · CC BY 4.0'], ['p', 'Corpos dos personagens', 'JashiPSX'], ['p', 'Mata, objetos e texturas', 'Quaternius · Poly Haven · ambientCG'], ['e'],
+    ['h', 'SONS'], ['c', 'freesound.org (CC0)'], ['h', 'INSTRUMENTOS DA TRILHA'], ['c', 'VSCO 2 Community Edition (CC0)'], ['e'], ['m', 'Série de fã, sem fins lucrativos, feita para um servidor de amigos.'], ['e'], ['t', 'CONTINUA NA PARTE 2']];
+  const ALT = { t: 84, s: 52, h: 58, p: 46, c: 46, m: 46, e: 58 }; let y0 = 0; const Y = T.map(q => (y0 += ALT[q[0]])), TOT = y0;
+  S.update = t => { cam(S, [0, 0, 6], [0, 0, 0], 40, .0004, t); PN.forEach((g, i) => { const v = .20 + .16 * hsh(i), y = 2.9 - ((t * v + hsh(i + 3) * 6) % 6), sg = i % 2 ? 1 : -1; g.position.set(sg * (2.45 + .75 * hsh(i + 7)) + .22 * Math.sin(t * .8 + i), y, -.8 * hsh(i)); g.rotation.set(.7 * Math.sin(t * .7 + i), t * .5 * sg + i, .8 * Math.sin(t * .9 + i * 2)); g.scale.setScalar(.42 + .2 * hsh(i + 1)); }); br.em(t, S.camera, .8);
+    P.fogoLuz([{ pos: [-2.6, -2, 1.5], cor: '#ff7a30', raio: 5, int: 1.5 }, { pos: [2.6, -2, 1.5], cor: '#ff5a20', raio: 5, int: 1.4 }]);
+    x.clearRect(0, 0, 1920, 1080); x.fillStyle = 'rgba(0,0,0,.30)'; x.fillRect(0, 0, 1920, 1080); const sobe = L(860, 540 - TOT + 40, Math.min(1, t / 24.6)); T.forEach((q, i) => { const y = sobe + Y[i]; if (y < -80 || y > 1160 || q[0] === 'e') return; x.globalAlpha = s(-20, 120, y) * (1 - s(960, 1080, y)); x.textAlign = 'center'; const k = q[0]; x.shadowColor = '#000'; x.shadowBlur = 8;
+      if (k === 't') { x.fillStyle = '#39d85a'; x.font = '900 62px Inter, sans-serif'; x.letterSpacing = '9px'; x.fillText(q[1], 964, y); } else if (k === 's') { x.fillStyle = '#e8efe4'; x.font = '700 28px Inter, sans-serif'; x.letterSpacing = '6px'; x.fillText(q[1], 963, y); } else if (k === 'h') { x.fillStyle = '#39d85a'; x.font = '700 24px Inter, sans-serif'; x.letterSpacing = '5px'; x.fillText(q[1], 962, y); }
+      else if (k === 'p') { x.letterSpacing = '0px'; x.font = '600 30px Inter, sans-serif'; x.textAlign = 'right'; x.fillStyle = '#9fb0a4'; x.fillText(q[1], 936, y); x.textAlign = 'left'; x.fillStyle = '#f0f4ee'; x.fillText(q[2], 984, y); } else { x.letterSpacing = '0px'; x.fillStyle = '#f0f4ee'; x.font = `${k === 'm' ? 'italic 500 27' : '600 30'}px Inter, sans-serif`; x.fillText(q[1], 960, y); } }); x.globalAlpha = 1; x.shadowBlur = 0; x.letterSpacing = '0px';
+    const p = Math.max(1 - s(0, .8, t), s(27, 27.95, t)); if (p > 0) { x.fillStyle = `rgba(0,0,0,${p})`; x.fillRect(0, 0, 1920, 1080); } };
+};
+</script></body></html>

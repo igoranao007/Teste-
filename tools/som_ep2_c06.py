@@ -25,4 +25,4 @@ C.cama(e(4), f(4) - e(4), (38, 41), 34, .6); nota('violT', e(6) + 1.6, f(6) - e(
 [nota('cello', e(9) + t, l, n, v) for t, l, n, v in [(0, 2.4, 50, 42), (2.4, 2.0, 53, 42), (4.4, 2.6, 57, 46), (7.0, 2.4, 55, 42)]]
 [nota('piano', e(12) + t, 4, n, v) for t, n, v in [(0, 69, 38), (2.2, 65, 36), (4.4, 62, 38), (6.4, 60, 36)]]; C.cama(e(12), VOA - e(12), (34, 41), 38, .8)
 q = VOA + .2; [nota('cello', q + t, l, n, v) for t, l, n, v in [(0, 1.6, 57, 72), (1.6, 1.6, 60, 74), (3.2, FIM - q - 3.6, 62, 78)]]; [nota('violT', q + t, l, n, v) for t, l, n, v in [(0, 3.2, 69, 62), (3.2, FIM - q - 3.6, 74, 68)]]; C.cama(q, FIM - q - .4, (38, 45), 62, 1.1); C.cresc(VOA + .3, 2, .30)
-C.fecha(sys.argv[3])
+C.fecha(sys.argv[3], GE=2.3)

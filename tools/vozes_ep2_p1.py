@@ -27,4 +27,9 @@ for i in range(N):
     for id, q, tx in F:
         o = f'{D}/{id}-{i + 1}.wav'
         if os.path.exists(o): continue
-        t0 = time.time(); torch.manual_seed(41 + i * 13); w, sr = gera(id, q, tx, i); sf.write(o, w, sr); print(id, i + 1, round(len(w) / sr, 1), 's em', round(time.time() - t0), flush=True)
+        t0 = time.time()
+        for sem in range(5):  # o gerador às vezes sorteia um som que não existe e cai: tenta outra semente
+            try: torch.manual_seed(41 + i * 13 + sem * 101); w, sr = gera(id, q, tx if sem == 0 else tx.replace('...', '.').strip('. ') + '!', i); break
+            except IndexError: print(id, 'caiu, outra semente', flush=True)
+        else: continue
+        sf.write(o, w, sr); print(id, i + 1, round(len(w) / sr, 1), 's em', round(time.time() - t0), flush=True)
