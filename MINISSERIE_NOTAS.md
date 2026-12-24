@@ -379,3 +379,4 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 ## EP2 — ROTEIRO v1 (24/12 — PROPOSTA, AGUARDA APROVAÇÃO; não produzir antes)
 - `entrega/ep2/ROTEIRO_EP2_v1.md`, a partir do roteiro do diretor. Pedidos dele: 13 a 17 minutos, sem cena preta atrás de cena preta, conversa de verdade e nada genérico, os dois lados com motivo certo, dizer por que o Dom está errado, resolver se o Quazin foi capturado.
 - As ideias novas estão marcadas no arquivo e listadas na seção 7: só viram história com o ok dele.
+- **Roteiro v2 (24/12, diretor: "pode ter mais minutos", os 13 a 17 eram só estimativa)**: `entrega/ep2/ROTEIRO_EP2_v2.md`, 21 cenas, 26:25. A v1 fica guardada. Entraram as cenas 5 (Igor e Dom amigos), 6 (Gaul vai embora), 12 (Quazin antes dos mísseis) e 17 (o Dom descobre que o aviso não chegou); a luta oficial entra inteira. AGUARDA APROVAÇÃO.
