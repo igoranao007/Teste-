@@ -4,7 +4,7 @@ uso: python3 tools/ep2_tempos_cena.py c02 <pasta das falas escolhidas>        (a
 import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(__file__)); from falas_ep2_p1 import falas, R
 # {cena: (segundos antes da 1ª fala, segundos depois da última, {id: pausa ANTES dela})}  pausa padrão .38 s
-PAUSAS = {'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 4.7, 'c01_05': 3.0}),
+PAUSAS = {'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 5.7, 'c01_05': 3.0}),
           'c02': (6.2, 6.5, {'c02_02': .55, 'c02_03': .7, 'c02_04': 1.5, 'c02_05': 8.2, 'c02_06': .7, 'c02_08': .8, 'c02_09': .55, 'c02_10': .55, 'c02_11': 2.3, 'c02_12': 1.100, 'c02_13': .9, 'c02_14': 2.6, 'c02_15': .6, 'c02_16': 3.2, 'c02_17': .8,
                          'c02_18': 2.080, 'c02_19': .9, 'c02_20': 3.4, 'c02_21': .8, 'c02_22': .9, 'c02_23': .5, 'c02_24': .6, 'c02_25': 2.2}),
           'c03': (6.4, 12.0, {'c03_02': .6, 'c03_03': .7, 'c03_04': .8, 'c03_05': 3.6}),

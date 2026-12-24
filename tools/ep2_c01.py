@@ -5,7 +5,7 @@ import sys, json, subprocess, numpy as np, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IA, PS, OUT = sys.argv[1:4]; AT = [float(a) for a in sys.argv[5].split(',')] if len(sys.argv) > 5 else None
 J = json.load(open(f'{R}/material/ep2/c01.json')); F = J['falas']; e = lambda n: F[f'c01_{n:02d}']['t']; f = lambda n: e(n) + F[f'c01_{n:02d}']['d']; DUR = J['dur']; FPS = 30; W, H = 640, 480
-A0, A3, B1 = f(3) - 2.6, e(4) - .35, e(4) + 2.2                       # os mesmos da página 201
+A0, A3, B1 = f(3) - 1.6, e(4) - .35, e(4) + 2.2                       # os mesmos da página 201
 GOL = e(2) - .35 - 1.45; EST = GOL - 3.35                               # futebol: estádio lotado, o lance, a torcida
 INV = f(4) + .02; VOL = e(5) - .28; MASC = f(5) + .9; TRAVA = MASC + 2.6
 ft = lambda n, s: ImageFont.truetype(f'{R}/{n}', s)
@@ -13,10 +13,10 @@ import glob; BOLD = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVu
 fo = lambda p, s: ImageFont.truetype(p, s); s = lambda a, b, t: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a)))); hs = lambda i: (np.sin(i * 127.1 + 3.7) * 43758.5453) % 1
 # ── roteiro de corte: (começa, filme, segundo do filme, tom, ano)
 q = lambda a, b, k: a + (b - a) * k
-CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + .7, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 3.9, 'BrazilSo1948', 556, 'k', ''), (e(1) + 5.9, 'BrazilSo1948', 622, 'k', ''), (e(1) + 7.7, 'DetroitC1965', 781, 'v', ''), (e(1) + 9.4, 'Rocheste1963', 497, 'v', ''), (EST, 'Cinejornal1962', 242.2, 'z', ''), (EST + 1.25, 'Cinejornal1962', 266.0, 'z', 'est'), (GOL, 'Cinejornal1962', 279.7, 'z', 'est'),
+CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + .7, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 3.9, 'BrazilSo1948', 559, 'k', ''), (e(1) + 5.9, 'BrazilSo1948', 622, 'k', ''), (e(1) + 7.7, 'DetroitC1965', 781, 'v', ''), (e(1) + 9.4, 'Rocheste1963', 497, 'v', ''), (EST, 'Cinejornal1962', 242.2, 'z', ''), (EST + 1.25, 'Cinejornal1962', 266.0, 'z', 'est'), (GOL, 'Cinejornal1962', 279.7, 'z', 'est'),
           (e(2) - .35, 'OnGuard1956', 10.5, 'k', ''), (e(2) + 2.2, 'OnGuard1956', 379, 'k', ''), (e(2) + 3.7, 'OnGuard1956', 428, 'k', ''), (e(2) + 5.25, 'BrazilSo1948', 135, 'v', ''), (e(2) + 6.8, 'Rocheste1963', 381, 'v', ''), (e(2) + 7.8, 'DetroitC1965', 163, 'v', ''), (e(2) + 9.2, 'BrazilSo1948', 473, 'v', ''),
-          (f(2) + .5, 'Rocheste1963', 543, 'v', ''), (f(2) + 1.7, '97325_hm_family_scenes_1963', 357, 'c', ''), (e(3) - .7, 'LOGO', 0, '', ''), (e(3) + 5.6, 'Rocheste1963', 659, 'v', ''), (e(3) + 7.0, 'IndustryOnPa', 385, 'z', ''), (A0, 'PS1', 0, '', ''), (A3, 'PSV', 0, '', ''), (e(4) + 2.2, 'SteelASy1936', 316, 'z', ''), (e(4) + 3.1, 'Brazilat1943', 144, 'z', ''),
-          (INV, 'INVASAO', 0, '', ''), (VOL, 'DetroitC1965', 1037, 'v', ''), (e(5) + 1.5, 'OnGuard1956', 60, 'v', ''), (e(5) + 2.7, 'JORNAL', 0, '', ''), (e(5) + 5.9, 'MAPA', 0, '', '')]
+          (f(2) + .5, 'Rocheste1963', 543, 'v', ''), (f(2) + 1.7, '97325_hm_family_scenes_1963', 357, 'c', ''), (e(3) - .7, 'LOGO', 0, '', ''), (e(3) + 6.2, 'Rocheste1963', 659, 'v', ''), (e(3) + 7.3, 'IndustryOnPa', 385, 'z', ''), (A0, 'PS1', 0, '', ''), (A3, 'PSV', 0, '', ''), (e(4) + 2.2, 'SteelASy1936', 316, 'z', ''), (e(4) + 3.1, 'Brazilat1943', 144, 'z', ''),
+          (INV, 'INVASAO', 0, '', ''), (VOL, 'DetroitC1965', 1037, 'v', ''), (e(5) + 1.6, 'OnGuard1956', 60, 'v', ''), (e(5) + 3.2, 'JORNAL', 0, '', ''), (e(5) + 6.3, 'MAPA', 0, '', '')]
 CORTES.sort(key=lambda c: c[0])
 class Filme:                                                                    # lê o trecho em ordem, 640×480, 30 qps
     def __init__(s, arq, t0, crop=True): s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(t0), '-i', arq, '-vf', f"{'crop=ih*4/3:ih,' if crop else ''}fps=30,scale={W}:{H}:flags=bilinear", '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); s.u = None
@@ -168,7 +168,7 @@ def main():
             it = []
             if .5 < t < 5 and not (t < 1.4 and int(t * 4) % 2): it.append(((40, 34), 'PLAY ►', 'la'))
             if .5 < t < MASC and nome not in ('MAPA', 'JORNAL') and not INV - .1 < t < VOL: it.append(((600, 34), f'SP 0:00:{int(t):02d}', 'ra'))
-            if t < 5 and t > .5: it.append(((40, 424), 'FITA 14', 'la'))
+            if .5 < t < e(1) + .7: it.append(((40, 424), 'FITA 14', 'la'))
             if it: x = osd(x, it)
             if t <= TRAVA: x = fita(x, t, sujo, puxa)
             o = tubo(x)
