@@ -14,8 +14,8 @@ P('clunk_2', e(4) + .45, .10, d=.3, fx=af(1.3)); P('raspa_1', e(4) + .4, .06, d=
 for i, t in enumerate(COL): P('tique_2', t - .5, .07, .1, d=.10, fx=af(1.25)); P('mastiga_1', t + .15, .055, .1, a=.2 + .3 * (i % 3), d=.9, sai=.3, fx=lp(2600))
 [P('pano_%d' % (1 + i % 3), t, .09, d=.8) for i, t in enumerate([4.6, e(7) - .3, e(10) - .5, e(14) + 2, e(18) - .2, e(21) - .4])]
 # ── as risadas: os dois juntos na primeira; na segunda a do Igor acaba antes
-P('risoj_3', RI1, .42, -.12, d=3.2, sai=.5, fx=af(.80)); P('risoh_3', RI1 + .25, .26, .18, d=2.6, sai=.4, fx=af(1.0)); P('risoj_3', RI1 + 2.4, .18, -.12, a=1.2, d=1.9, sai=.7, fx=af(.78))
-P('risoj_3', RI2, .50, -.12, d=3.2, sai=.4, fx=af(.80)); P('risoh_1', RI2 + .35, .22, .18, d=1.1, sai=.4); P('respira_3', RI2 + 2.0, .14, .15, d=1.4)
+P('risoigor_1', RI1 + .2, .30, .15, d=4.6, sai=.9); P('risodom_1', RI1, .32, -.12, d=3.4, sai=.5)
+P('risodom_2', RI2, .36, -.12, sai=.2); P('risoigor_2', RI2 + .5, .22, .15, d=1.7, sai=.4); P('respira_3', RI2 + 2.2, .14, .15, d=1.4)   # “hehehe… rapaz.”
 P('respira_1', f(14) + .9, .14, .1, d=1.6); P('arfa_1', f(14) + 2.0, .05, .1, d=.6)      # a hora em que ele quase conta
 # ── o helicóptero: primeiro o vento, depois as peças voando
 A('heli_1', HELI - 1.2, FIM - HELI + 1.2, .34, ent=2.6, sai=.12); A('ventania_1', HELI - .3, FIM - HELI + .3, .34, ent=.9, sai=.12); P('domino_1', HELI + .35, .36, a=.4, d=2.2); P('raspa_2', HELI + .5, .18, d=1.2, fx=af(1.2)); [P('tique_%d' % (1 + i % 3), HELI + .4 + .17 * i, .14, (-1) ** i * .4, d=.12, fx=af(.6 + .07 * (i % 5))) for i in range(12)]
@@ -27,3 +27,4 @@ C.cama(e(14) + 1.5, f(16) - e(14) - .5, (31, 38), 42, .9); nota('violT', f(14) -
 C.cama(e(18), f(22) - e(18) + .4, (33, 40), 38, .8); nota('violT', e(21) + .2, e(23) - e(21) + .6, 76, 42); [nota('cello', e(21) + t, 2.4, n, 48) for t, n in [(.3, 52), (2.4, 55)]]
 [nota('piano', RI2 + 1.8 + t, 4, n, 40) for t, n in [(0, 66), (.9, 62), (2.0, 57)]]; C.cama(RI2 + 1.4, FIM - RI2 - 1.6, (31, 38), 48, 1.0); nota('cello', RI2 + 2.4, FIM - RI2 - 2.8, 43, 54)
 C.fecha(sys.argv[3], GE=1.1, sala={f'c05_{i:02d}': (SALA, .03) for i in range(1, 24)})
+h = lambda t: '%d:%02d:%05.2f' % (t // 3600, t % 3600 // 60, t % 60); open(sys.argv[3].rsplit('.', 1)[0] + '.ass', 'a', encoding='utf-8').write("Dialogue: 0,%s,%s,L,,0,0,0,,{\\c&H3CD8FF&}DOM: Rapaz...\n" % (h(RI2 + 1.05), h(RI2 + 2.4)))
