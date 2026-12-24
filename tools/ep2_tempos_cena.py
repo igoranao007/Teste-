@@ -19,6 +19,8 @@ PAUSAS = {'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 5.7, 'c01_0
           'c12': (9.0, 9.5, {'c12_02': .8, 'c12_03': .8, 'c12_04': 3.0, 'c12_05': .5, 'c12_06': 2.0, 'c12_07': .15, 'c12_08': .35, 'c12_09': .15, 'c12_10': 6.5}),
           'c13': (8.0, 31.712, {'c13_02': .6, 'c13_03': .5, 'c13_04': 3.6, 'c13_05': .5, 'c13_07': .4, 'c13_08': .3, 'c13_09': 3.4, 'c13_10': .7, 'c13_11': 16.0, 'c13_12': 66.0})}
 FPS = 30
+# quando a tomada escolhida muda uma palavrinha do roteiro, a legenda acompanha o que foi dito
+DITO = {'c10_03': 'Quem foi que te falou isso?', 'c10_06': 'Tu falou de dominó, Igor!', 'c10_10': 'Aposto que tu nem sabe o nome deles.', 'c10_13': 'Eu só soube das fábricas ontem de noite! E tu? Tu andou do lado dele três meses! Eu vi vocês apertando a mão!', 'c10_14': 'Eu fui lá implorar pra ele!', 'c10_17': 'E as pessoas que tavam lá dentro?', 'c10_38': 'Nem pra isso tu veio, Igor? Tu sempre escapa! Sempre!', 'c05_11': 'E tu falou o quê pra ela?', 'c05_16': 'É, deve ter sido sorte.', 'c05_17': 'Eu te vi com o Mobos hoje no corredor. Vocês tavam bem, hein? Apertando a mão.', 'c05_20': 'Não. Tu vai ficar bravo comigo. Joga aí.', 'c05_22': 'Fala, ué.', 'c11_08': 'Eles vão sair. Eu vou pedir direito.'}
 def volume(x, sr):
     n = int(sr / FPS); k = len(x) // n; r = np.sqrt((x[:k * n].reshape(k, n) ** 2).mean(1)); r = r / (np.percentile(r, 95) + 1e-9); return [round(float(v), 2) for v in np.clip((r - .06) * 1.12, 0, 1)]
 def cena(c, pasta=None):
@@ -28,7 +30,7 @@ def cena(c, pasta=None):
         w = f'{pasta}/{id}.wav' if pasta else ''
         if os.path.exists(w): import soundfile as sf; x, sr = sf.read(w); x = x if x.ndim == 1 else x.mean(1); d = len(x) / sr; V[id] = volume(x, sr)
         else: d = len(tx.split()) / 2.7 + .3; V[id] = [round(max(0, .55 + .45 * np.sin(k * .9) * np.sin(k * .37 + i)), 2) for k in range(int(d * FPS))]
-        F[id] = {'q': q, 't': round(t, 3), 'd': round(d, 3), 'tx': tx}; t += d
+        F[id] = {'q': q, 't': round(t, 3), 'd': round(d, 3), 'tx': DITO.get(id, tx)}; t += d
     return {'dur': round(t + z, 2), 'falas': F, 'voz': V}
 if __name__ == '__main__':
     J = cena(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None); os.makedirs(f'{R}/material/ep2', exist_ok=True); json.dump(J, open(f'{R}/material/ep2/{sys.argv[1]}.json', 'w'), ensure_ascii=False)
