@@ -232,7 +232,7 @@ Termina no clarão da meia-noite, com a chamada da parte 2. Texto da v5, com o f
 ➡️ A câmera fica na hélice girando. Ela vira a luz de uma sirene.
 
 ### CENA 7 · O HELICÓPTERO · 0:26
-*Manhã seguinte, chuva. Polícia, ambulância. A maleta aberta e vazia: **é a maleta do EP1**. Pedaços da roupa do Gaul com o crachá. Rasgada, mas sem sangue.*
+*Manhã seguinte, chuva, no meio da mata. Polícia, ambulância. O plantão mostra o mapa de Barloth com a rota e o local da queda (perto de Kessinburgh). A maleta aberta e vazia: **é a maleta do EP1**. Pedaços da roupa do Gaul com o crachá. Rasgada, mas sem sangue.*
 
 **REPÓRTER:** "O helicóptero caiu uns vinte minutos depois de sair da sede. Os bombeiros ainda procuram o cientista Gaul. Até agora só encontraram essa maleta, que já estava aberta e sem nada dentro."
 
