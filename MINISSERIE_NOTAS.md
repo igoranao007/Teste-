@@ -374,3 +374,8 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 
 ## Ittu (24/12)
 Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo enviado. Detalhes em `material/producao/personagens/ittu/LEIA.md`. Falta aprovação, papel, voz e altura.
+- Diretor (24/12): Ittu é cientista, sem lado ainda; voz masculina da internet; um pouco mais baixo que o Gusta (ficou 1,74 m).
+
+## EP2 — ROTEIRO v1 (24/12 — PROPOSTA, AGUARDA APROVAÇÃO; não produzir antes)
+- `entrega/ep2/ROTEIRO_EP2_v1.md`, a partir do roteiro do diretor. Pedidos dele: 13 a 17 minutos, sem cena preta atrás de cena preta, conversa de verdade e nada genérico, os dois lados com motivo certo, dizer por que o Dom está errado, resolver se o Quazin foi capturado.
+- As ideias novas estão marcadas no arquivo e listadas na seção 7: só viram história com o ok dele.
