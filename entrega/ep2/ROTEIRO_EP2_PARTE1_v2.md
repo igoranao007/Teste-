@@ -280,63 +280,63 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 ➡️ Um zumbido de motor. Uma sombra com asas de morcego passa por cima dos dois.
 
-### CENA 15 · QUAZIN E LUAN · 2:30 🆕 NA PARTE 1
-*O ataque **não acabou**. Míssil ainda cai no fundo, prédio desaba, gente corre pegando fogo. A fábrica do lado do estádio está rachada, mas de pé. Colado nela, um prédio com gente gritando na janela. Quazin segura a entrada do prédio com as costas e vai puxando as pessoas pra fora.*
-
-*Zumbido de motor. **Luan** desce no **planador**, estilo Duende Verde, com granada verde na mão. Ele joga a primeira na fábrica. **Explode.** O prédio do lado treme inteiro e um pedaço cai, com gente dentro.*
-
-**QUAZIN:** "Ei! Ei, para! Tem gente aqui, porra!"
-
-*Luan fica parado no ar, olhando pra ele.*
-
-**LUAN:** "Sai daí. Essa fábrica ainda tá de pé."
-
-*Quazin olha pro menino, encostado no muro. Fala baixo com ele, sem tirar o olho do Luan.*
+### CENA 15 · QUAZIN E LUAN · 2:30 🆕 NA PARTE 1 ✅ aprovada
+*O ataque **não acabou**: míssil ainda cai no fundo, prédio desaba, gente corre. O Quazin já mandou o menino pra um lugar seguro:*
 
 **QUAZIN:** "Tá vendo a farmácia ali na esquina? Vai pra lá, entra embaixo do balcão e só sai quando eu chamar."
 
-**MENINO:** "E tu?"
+**MENINO:** "E o meu pai?"
 
-**QUAZIN:** "Eu já vou. Corre."
+**QUAZIN:** "Vai, eu acho teu pai."
 
-*O menino sai correndo, mancando, e some na fumaça. **Só depois disso** o Quazin levanta a voz.*
+*O menino sai correndo, mancando, e some na fumaça. Quazin cava o entulho com a mão e puxa um homem, ainda segurando duas garrafas de água.*
 
-**QUAZIN:** "Foram vocês que fizeram isso?"
+**QUAZIN:** "Tu tem um filho? Pequeno, tava no estádio?"
 
-**LUAN:** "A gente avisou. Passou na televisão."
+**PAI:** "Cadê ele? Cadê meu filho?!"
 
-**QUAZIN:** "Ninguém viu aviso nenhum! Tinha estádio cheio, cara, tinha criança!"
+**QUAZIN:** "Tá vivo, tá na farmácia. Bora, apoia em mim."
+
+*Eles andam uns passos. Uma granada verde derruba o resto da fábrica. O **planador** do **Luan**, estilo Duende Verde, passa roncando por cima. Ele vai seguir direto, mas **vê o crachá da Barloth Research no pescoço do homem** e desce na frente dos dois.*
+
+**LUAN:** "Tu ainda trabalha na recepção?"
+
+**PAI:** "Trabalho... Moço, eu só quero ver meu filho."
+
+**LUAN:** "Novembro. Uma senhora de lenço azul, sentava na cadeira do canto. Ia todo dia."
+
+*O homem tenta lembrar. Tenta de verdade.*
+
+**PAI:** "É muita gente, moço. Eu só entrego o formulário."
+
+*O Luan ri baixinho, balançando a cabeça.*
+
+**LUAN:** "Tu nem lembra dela."
+
+**QUAZIN:** "Cara, tem um moleque esperando ele ali na esquina."
+
+**LUAN:** "Ela também esperou. Larga ele."
+
+**QUAZIN:** "Foi tu que fez isso tudo? Tinha criança naquele estádio, porra!"
 
 **LUAN:** "Eu sei. Eu vi as luzes acesas."
 
-*Silêncio. Só o fogo.*
+*Silêncio, só o fogo. O Quazin senta o homem no chão, devagar. Põe a máscara do galo e fica na frente dele.*
 
-**QUAZIN:** "Tu viu... e deixou?"
+**LUAN:** "Tu conheceu ele agora. Vai morrer por ele?"
 
-**LUAN:** "Minha mãe morreu na porta dessa empresa. Todo dia passava gente dessa rua do lado dela, com camisa de time, indo ver jogo. Ninguém parou. Agora tu quer que eu pare?"
+**QUAZIN:** "Eu prometi pro filho dele."
 
-*Ele tira o pino da segunda granada. Uma mulher grita na janela. Quazin não sai da porta.*
+*O Luan olha pro homem, olha pro Quazin e **puxa a adaga**. O fogo brilha na lâmina. Atrás, o pai tenta se arrastar pra farmácia. Uma garrafa de água rola até o pé do Luan, e ele pisa em cima.*
 
-**QUAZIN:** "Tua mãe ia ter nojo de tu."
-
-*O sorriso do Luan some. Ele joga a granada longe, sem nem olhar. Explode atrás dele. Desce do planador e vem andando.*
-
-**LUAN:** "Fala dela de novo."
-
-*Quazin põe a máscara do galo.*
-
-**QUAZIN:** "Ela ia ter nojo de tu."
-
-***Luan puxa a adaga.** O fogo brilha na lâmina. Os dois frente a frente, a cidade caindo em volta.*
-
-**ACABA AQUI, sem cortar pro preto.** *A imagem fica: os dois parados, míssil caindo no fundo, som de sirene e fogo. O nome **THE GREEN PATH** entra por cima da cidade queimando.*
+**ACABA AQUI, sem cortar pro preto.** *A imagem fica nos dois, com a cidade caindo atrás, sirene e fogo. O nome **THE GREEN PATH** entra por cima.*
 
 *Sem chamada, sem créditos.*
 
 ---
 
 ## POR QUE O LUAN PUXA A ADAGA
-O Luan **é mal**. Ele viu a cidade acesa e deixou disparar, porque ninguém parou quando a mãe dele morreu. Está ali pra terminar de derrubar a fábrica, e o Quazin está na frente. Ele podia só jogar a granada, mas o Quazin fala da mãe dele. Aí vira pessoal, e ele quer resolver na mão.
+O Luan **é mal**. Viu a cidade acesa e deixou disparar. Está ali pra terminar de derrubar a fábrica e acha o homem que entregava formulário pra mãe dele. O homem nem lembra dela. O Quazin não pode sair da frente, porque prometeu pro menino achar o pai.
 
 ## O 50/50 ENTRE IGOR E DOM ✅
 | | **Igor** | **Dom** |
@@ -360,3 +360,5 @@ O Luan **é mal**. Ele viu a cidade acesa e deixou disparar, porque ninguém par
 As cenas 14 e 15 vieram pra cá, então ela **abre com a luta já começando**. As falas da mãe do Luan continuam lá, na pausa da luta. As asas do Corsa, estilo Falcão, são feitas lá.
 
 O Luan da Parte 2 muda junto: ele fura o olho do Quazin **de propósito**, e depois cobra o Dom por ter sido enganado, não por pena.
+
+**Aprovado:** na Parte 2 o Luan **mata o pai** no começo da luta, e o Quazin ainda tem que voltar pro menino sabendo disso.

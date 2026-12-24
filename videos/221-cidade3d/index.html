@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script><script src="../../lib/boot.js"></script><style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as SK from '../../lib/skyline.js'; import * as RU from '../../lib/ruina.js';
+// vitrine da cidade 3D: ?hora=dia|tarde|noite
+const { THREE } = P, h = new URLSearchParams(location.search).get('hora') ?? 'noite';
+window.SETUP = async () => { const L = { dia: { fundo: '#a8d4ee', n: '#b8d8ea', luz: { keyDir: [.4, .8, .4], keyCor: '#fff2d8', fillDir: [-.6, .3, .4], fillCor: '#8aa8c8', amb: '#7888a0' }, ceu: ['#d8ecf4', '#9ccae8', '#5a9cd0'] }, tarde: { fundo: '#e08a50', n: '#d88a64', luz: { keyDir: [.12, .32, -.94], keyCor: '#ffb070', fillDir: [-.3, .7, .65], fillCor: '#6a6ea0', amb: '#66545e' }, ceu: ['#ffd27a', '#ff9a4e', '#c8607a', '#5a4a8c', '#2c3a70'] }, noite: { fundo: '#0a0f22', n: '#141c3a', luz: { keyDir: [-.4, .8, .45], keyCor: '#5a6c98', fillDir: [.6, .3, .7], fillCor: '#8a6a50', amb: '#434a68' }, ceu: ['#3a3460', '#1c2048', '#0e1230', '#070a1a'] } }[h];
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 42, cam: [0, 46, 0], alvo: [0, 40, -100], fundo: L.fundo, nevoa: { cor: L.n, perto: 60, longe: 420 }, luz: L.luz }); S.camera.far = 1200; S.camera.updateProjectionMatrix(); RU.ceu(S.scene, L.ceu, 700);
+  const C = SK.cidade(S.scene, { hora: h, semente: 71, pular: (x, z) => Math.abs(x) < 14 && Math.abs(z) < 14 }); const V = [[[0, 46, 0], [30, 34, -100]], [[0, 30, 0], [-90, 20, -60]], [[13.5, 5, 40], [13.5, 8, -100]], [[60, 80, 60], [0, 0, -30]]];
+  S.update = t => { C.em(t); const [a, b] = V[Math.min(3, t / 2 | 0)]; S.camera.position.set(...a); S.camera.lookAt(...b); }; };
+</script></body></html>

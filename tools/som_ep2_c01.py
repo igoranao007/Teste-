@@ -12,10 +12,10 @@ R('vhsplay_1', 0, .55, d=2.4, sai=.6); R('vhsplay_2', .1, .0)
 A('mar_1', 1.5, e(1) + 5.4 - 1.5 + 1.0, .32, ent=.3, sai=.8); P('porto_2', e(1) + 5.9, .26, .2, d=3.2, sai=1.2); P('fogos_3', e(1) + 7.7, .34, d=1.5, sai=.4)
 # futebol: arquibancada, chute, apito, gol
 GOL = e(2) - 1.8; EST = GOL - 3.35; P('torcida_2', EST - .1, .40, d=4.2, ent=.3, sai=.8); P('chute_1', EST + 1.75, .70, -.1, d=.5); P('chute_2', EST + 2.75, .85, .15, d=.5); P('apito_1', GOL + .1, .16, d=.9, sai=.2); P('gola_3', GOL - .75, .95, a=3.0, d=3.2, ent=.25, sai=.9)
-P('foguete_2', e(2) - .35, .50, d=2.8, ent=.05, sai=.5); P('aviao_1', e(2) + 2.1, .36, a=5, d=3.0, ent=.4, sai=.6); A('mar_2', e(2) + 5.25, 1.6, .24, ent=.2, sai=.4); A('rua_1', e(2) + 6.8, 3.8, .22, ent=.2, sai=.5); P('crianca_1', f(2) + .6, .28, d=3.0, ent=.4, sai=.8)
+P('foguete_2', e(2) - .35, .50, d=2.8, ent=.05, sai=.5); P('aviao_1', e(2) + 2.1, .36, a=5, d=3.0, ent=.4, sai=.6); A('mar_2', e(2) + 5.25, 1.6, .24, ent=.2, sai=.4); A('ruabr_1', e(2) + 6.8, 3.8, .22, ent=.2, sai=.5); P('crianca_1', f(2) + .6, .28, d=3.0, ent=.4, sai=.8)
 P('porto_3', e(3) + 6.2, .22, d=1.7, sai=.5); P('vidro_3', e(3) + 7.5, .12, d=.5)
 # ── a rua: gente, carro passando de um lado pro outro, o táxi, a caixinha
-A('rua_1', A0 - .02, A3 - A0 + .02, 0); por(RUA, borda(ler(C.arq('rua_1'))[int(4 * SR):int((4 + A3 - A0) * SR)], .02, .04), A0, .85); por(RUA, borda(ler(C.arq('rua_3'))[int(20 * SR):int((20 + A3 - A0) * SR)], .02, .04), A0, .5)
+A('ruabr_1', A0 - .02, A3 - A0 + .02, 0); por(RUA, borda(ler(C.arq('ruabr_1'))[int(4 * SR):int((4 + A3 - A0) * SR)], .02, .04), A0, .85); por(RUA, borda(ler(C.arq('ruabr_1'))[int(42 * SR):int((42 + A3 - A0) * SR)], .02, .04), A0, .5)
 R('carro_2', A0 + .1, .55, -.2, a=2.6, d=2.6, ent=.4, sai=.8); R('carro_3', A0 + 2.4, .30, .3, d=2.4, ent=.3, sai=.6)
 for i in range(13): t = A0 + .15 + i * .52; R('passos_1', t, (.26 if t < A0 + 2.9 else .17) + .03 * (i % 2), .3 * (-1) ** i, a=[.35, 1.0, 1.65, 2.3][i % 4], d=.45, fx=af([1, .93, 1.07, .97][i % 4]))
 R('papel_1', A0 + 2.7, .30, .1, d=.9)
