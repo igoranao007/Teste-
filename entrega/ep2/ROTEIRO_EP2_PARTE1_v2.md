@@ -260,9 +260,9 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 *Uma batidinha embaixo de uma laje. Três vezes.*
 
-**QUAZIN:** "Olha pra mim. Eu vou levantar isso e tu vai sair de costas, devagar. Tá sentindo a perna?"
+**QUAZIN:** "Olha pra mim. Eu vou levantar isso e tu vai sair de costas, devagar. Tá doendo a perna?"
 
-**MENINO:** "Essa aqui não mexe. Cadê o meu pai?"
+**MENINO:** "Tá, mas dá pra andar. Cadê o meu pai?"
 
 **QUAZIN:** "A gente vai procurar ele. Segura no meu pescoço e não solta."
 
@@ -280,85 +280,63 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 ➡️ Um zumbido de motor. Uma sombra com asas de morcego passa por cima dos dois.
 
-### CENA 15 · QUAZIN E LUAN · 2:50 🆕 NA PARTE 1
-*Um prédio rachado, quase caindo. Gente gritando no segundo andar. Quazin deixou o menino sentado atrás de um muro e está segurando a parede sozinho. **Luan** chega em cima do **planador**, estilo Duende Verde: motor roncando, fumaça verde, farol cortando a poeira. Máscara de gás.*
+### CENA 15 · QUAZIN E LUAN · 2:30 🆕 NA PARTE 1
+*O ataque **não acabou**. Míssil ainda cai no fundo, prédio desaba, gente corre pegando fogo. A fábrica do lado do estádio está rachada, mas de pé. Colado nela, um prédio com gente gritando na janela. Quazin segura a entrada do prédio com as costas e vai puxando as pessoas pra fora.*
 
-**LUAN:** "Sai debaixo disso, cara! Vai cair tudo!"
+*Zumbido de motor. **Luan** desce no **planador**, estilo Duende Verde, com granada verde na mão. Ele joga a primeira na fábrica. **Explode.** O prédio do lado treme inteiro e um pedaço cai, com gente dentro.*
 
-**QUAZIN:** "Então me ajuda! Tem gente lá em cima!"
+**QUAZIN:** "Ei! Ei, para! Tem gente aqui, porra!"
 
-**LUAN:** "Não tem ninguém aí. Esvaziaram tudo antes."
+*Luan fica parado no ar, olhando pra ele.*
 
-*Uma mulher grita da janela. Luan congela.*
+**LUAN:** "Sai daí. Essa fábrica ainda tá de pé."
 
-**LUAN:** "...Não. Não era pra ter ninguém."
+*Quazin olha pro menino, encostado no muro. Fala baixo com ele, sem tirar o olho do Luan.*
 
-*Ele não pensa. Sobe com o planador, pega a mulher e uma criança, desce. Sobe de novo. **Os dois trabalham juntos**, sem falar. O último sai, e a parede desaba atrás deles. Os dois caem sentados na calçada, sem ar.*
+**QUAZIN:** "Tá vendo a farmácia ali na esquina? Vai pra lá, entra embaixo do balcão e só sai quando eu chamar."
 
-**QUAZIN:** "Valeu, cara. Sozinho eu não ia conseguir. Como é teu nome?"
+**MENINO:** "E tu?"
 
-**LUAN:** "Luan."
+**QUAZIN:** "Eu já vou. Corre."
 
-*Quazin ri de cansado e estende a mão. Luan aperta. **Quazin não solta.** Está olhando pro símbolo no peito dele.*
+*O menino sai correndo, mancando, e some na fumaça. **Só depois disso** o Quazin levanta a voz.*
 
-**QUAZIN:** "Esse desenho aí."
+**QUAZIN:** "Foram vocês que fizeram isso?"
 
-*Ele puxa do entulho um pedaço de lata queimada. **O mesmo símbolo.***
+**LUAN:** "A gente avisou. Passou na televisão."
 
-**QUAZIN:** "Tava no meio do gramado. Eu achei que era de um avião."
+**QUAZIN:** "Ninguém viu aviso nenhum! Tinha estádio cheio, cara, tinha criança!"
 
-*Luan puxa a mão. Não consegue.*
+**LUAN:** "Eu sei. Eu vi as luzes acesas."
 
-**LUAN:** "Eu posso explicar."
+*Silêncio. Só o fogo.*
 
-**QUAZIN:** "Tu falou que esvaziaram antes. Como é que tu sabia que era pra esvaziar?"
+**QUAZIN:** "Tu viu... e deixou?"
 
-**LUAN:** "A gente avisou! Passou na televisão, em todos os canais. Eu tava lá quando ele gravou!"
+**LUAN:** "Minha mãe morreu na porta dessa empresa. Todo dia passava gente dessa rua do lado dela, com camisa de time, indo ver jogo. Ninguém parou. Agora tu quer que eu pare?"
 
-**QUAZIN:** "Tinha uma senhora ali com o rádio ligado a noite toda. Ela me falou que um rapaz pediu desculpa e sumiu no meio da frase. Foi esse o aviso?"
+*Ele tira o pino da segunda granada. Uma mulher grita na janela. Quazin não sai da porta.*
 
-*Isso acerta o Luan. Ele olha em volta. A rua inteira. **Ele não sabia.***
+**QUAZIN:** "Tua mãe ia ter nojo de tu."
 
-**LUAN:** "Não... não, ele falou que ia dar tempo. Eles tiveram duas horas."
+*O sorriso do Luan some. Ele joga a granada longe, sem nem olhar. Explode atrás dele. Desce do planador e vem andando.*
 
-**QUAZIN:** "Tem um menino ali atrás procurando o pai. Tu vai lá comigo e vai falar isso pra ele."
+**LUAN:** "Fala dela de novo."
 
-**LUAN:** "Eu não posso."
+*Quazin põe a máscara do galo.*
 
-**QUAZIN:** "Vai sim. Levanta."
+**QUAZIN:** "Ela ia ter nojo de tu."
 
-*Ele puxa o Luan pelo braço. As pessoas que os dois acabaram de salvar já estão olhando. Uma aponta pro símbolo.*
+***Luan puxa a adaga.** O fogo brilha na lâmina. Os dois frente a frente, a cidade caindo em volta.*
 
-**HOMEM:** "Ele é um deles?"
-
-**OLIVEIRA (rádio do Luan):** "Luan, volta agora. Se te pegarem aí, acabou pra todo mundo."
-
-*Todo mundo ouviu. O círculo começa a fechar. O planador está do outro lado do Quazin.*
-
-**LUAN:** "Me deixa passar, cara. Por favor."
-
-**QUAZIN:** "Eu não vou te bater. Eu só quero que tu olhe pra eles."
-
-**LUAN:** "Sai da frente."
-
-**QUAZIN:** "Não."
-
-*A respiração do Luan dentro da máscara, cada vez mais rápida. A mão dele tremendo desce até a cintura. Não é raiva: **é medo**. O menino aparece atrás do muro.*
-
-**MENINO:** "Moço...?"
-
-***Luan puxa a adaga.** O som da lâmina. O fogo brilha nela. Quazin olha pra adaga, olha pro menino, e entra na frente dele.*
-
-**CORTA PRO PRETO.**
-
-**THE GREEN PATH · FIM DA PARTE 1.**
+**ACABA AQUI, sem cortar pro preto.** *A imagem fica: os dois parados, míssil caindo no fundo, som de sirene e fogo. O nome **THE GREEN PATH** entra por cima da cidade queimando.*
 
 *Sem chamada, sem créditos.*
 
 ---
 
 ## POR QUE O LUAN PUXA A ADAGA
-Não é por causa de uma pergunta. São cinco passos: ele ajuda → é descoberto → descobre que o aviso não chegou → o Quazin quer que ele encare as vítimas → o rádio entrega ele e o povo fecha o cerco. Ele está com culpa, com medo e sem saída.
+O Luan **é mal**. Ele viu a cidade acesa e deixou disparar, porque ninguém parou quando a mãe dele morreu. Está ali pra terminar de derrubar a fábrica, e o Quazin está na frente. Ele podia só jogar a granada, mas o Quazin fala da mãe dele. Aí vira pessoal, e ele quer resolver na mão.
 
 ## O 50/50 ENTRE IGOR E DOM ✅
 | | **Igor** | **Dom** |
@@ -371,6 +349,7 @@ Não é por causa de uma pergunta. São cinco passos: ele ajuda → é descobert
 
 ## NO EPISÓDIO TODO
 - **Voz:** refazer as bugadas (Gaul, menino e as que a conferência pegar), risadas naturais, todas no mesmo volume, nada em inglês.
+- **Tom:** a série não é family friendly. Palavrão, sangue, corpos nos escombros, mortes que doem. A morte do menino (Parte 2) continua sem mostrar.
 - **Corpo:** mãos e braços conferidos cena por cena, começando por Gaul e Mobos.
 - **Fundo:** cidade 3D com prédio, janela, rua e carro. Nada de foto chapada.
 - **Som:** sirene, helicóptero, chuva, trovão, torcida, motor do planador, prédio rangendo, gente gritando, passos em cada piso.
@@ -379,3 +358,5 @@ Não é por causa de uma pergunta. São cinco passos: ele ajuda → é descobert
 
 ## O QUE ISSO MUDA NA PARTE 2
 As cenas 14 e 15 vieram pra cá, então ela **abre com a luta já começando**. As falas da mãe do Luan continuam lá, na pausa da luta. As asas do Corsa, estilo Falcão, são feitas lá.
+
+O Luan da Parte 2 muda junto: ele fura o olho do Quazin **de propósito**, e depois cobra o Dom por ter sido enganado, não por pena.
