@@ -6,13 +6,14 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IA, PS, OUT = sys.argv[1:4]; AT = [float(a) for a in sys.argv[5].split(',')] if len(sys.argv) > 5 else None
 J = json.load(open(f'{R}/material/ep2/c01.json')); F = J['falas']; e = lambda n: F[f'c01_{n:02d}']['t']; f = lambda n: e(n) + F[f'c01_{n:02d}']['d']; DUR = J['dur']; FPS = 30; W, H = 640, 480
 A0, A3, B1 = f(3) - 2.6, e(4) - .35, e(4) + 2.2                       # os mesmos da página 201
+GOL = e(2) - .35 - 1.45; EST = GOL - 3.35                               # futebol: estádio lotado, o lance, a torcida
 INV = f(4) + .02; VOL = e(5) - .28; MASC = f(5) + .9; TRAVA = MASC + 2.6
 ft = lambda n, s: ImageFont.truetype(f'{R}/{n}', s)
 import glob; BOLD = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))); SERIF = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf')), BOLD); MONO = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf')))
 fo = lambda p, s: ImageFont.truetype(p, s); s = lambda a, b, t: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a)))); hs = lambda i: (np.sin(i * 127.1 + 3.7) * 43758.5453) % 1
 # ── roteiro de corte: (começa, filme, segundo do filme, tom, ano)
 q = lambda a, b, k: a + (b - a) * k
-CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + 2.6, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 4.6, 'BrazilSo1948', 556, 'k', ''), (e(1) + 5.6, 'BrazilSo1948', 622, 'k', ''), (e(1) + 6.9, 'DetroitC1965', 781, 'v', ''), (e(1) + 8.0, 'Rocheste1963', 497, 'v', ''), (e(1) + 9.2, 'DetroitC1965', 999, 'v', 'est'),
+CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + 2.6, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 4.6, 'BrazilSo1948', 556, 'k', ''), (e(1) + 5.6, 'BrazilSo1948', 622, 'k', ''), (e(1) + 6.9, 'DetroitC1965', 781, 'v', ''), (e(1) + 8.0, 'Rocheste1963', 497, 'v', ''), (EST, 'Cinejornal1962', 242.2, 'z', ''), (EST + 1.25, 'Cinejornal1962', 266.0, 'z', 'est'), (GOL, 'Cinejornal1962', 279.7, 'z', 'est'),
           (e(2) - .35, 'OnGuard1956', 10.5, 'k', ''), (e(2) + 2.2, 'OnGuard1956', 379, 'k', ''), (e(2) + 3.7, 'OnGuard1956', 428, 'k', ''), (e(2) + 5.0, 'BrazilSo1948', 135, 'v', ''), (e(2) + 6.4, 'Rocheste1963', 381, 'v', ''), (e(2) + 7.7, 'DetroitC1965', 163, 'v', ''), (e(2) + 8.9, 'BrazilSo1948', 473, 'v', ''),
           (f(2) + .5, 'Rocheste1963', 543, 'v', ''), (f(2) + 1.7, '97325_hm_family_scenes_1963', 357, 'c', ''), (e(3) - .7, 'LOGO', 0, '', ''), (e(3) + 5.6, 'Rocheste1963', 659, 'v', ''), (e(3) + 7.0, 'IndustryOnPa', 385, 'z', ''), (A0, 'PS1', 0, '', ''), (A3, 'PSV', 0, '', ''), (e(4) + 2.2, 'SteelASy1936', 316, 'z', ''), (e(4) + 3.1, 'Brazilat1943', 144, 'z', ''),
           (INV, 'INVASAO', 0, '', ''), (VOL, 'DetroitC1965', 1037, 'v', ''), (e(5) + 1.5, 'OnGuard1956', 60, 'v', ''), (e(5) + 2.7, 'JORNAL', 0, '', ''), (e(5) + 5.9, 'MAPA', 0, '', '')]
@@ -29,11 +30,22 @@ def tom(x, k):
     return x
 esc = lambda n: Image.open(next(iter(glob.glob(f'{R}/material/producao/minisserie/times/{n}')))).convert('RGBA')
 def texto(d, xy, tx, fnt, cor, anc='la', som=3): d.text((xy[0] + som, xy[1] + som), tx, font=fnt, fill=(0, 0, 0), anchor=anc); d.text(xy, tx, font=fnt, fill=cor, anchor=anc)
-def placar(x, u):                                                               # vinheta de esporte dos anos 80: os dois escudos
-    im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); k = s(.1, .5, u); y = int(330 + (1 - k) * 170); d.polygon([(40, y), (600, y), (580, y + 92), (60, y + 92)], fill=(18, 26, 84)); d.rectangle((60, y + 88, 580, y + 94), fill=(255, 154, 60)); d.line((40, y, 600, y), fill=(240, 230, 200), width=3)
-    for n, cx in (('cruzados*.png', 106), ('irmandade_fc.png', 534)):
-        g = esc(n); g.thumbnail((86, 100)); im.paste(g, (cx - g.width // 2, y - 12), g)
-    texto(d, (158, y + 26), 'CRUZADOS', fo(BOLD, 24), (255, 255, 255)); texto(d, (158, y + 52), 'DE BARLOTH', fo(BOLD, 18), (255, 210, 140)); texto(d, (482, y + 36), 'IRMANDADE', fo(BOLD, 21), (255, 255, 255), 'ra'); texto(d, (322, y + 32), '×', fo(BOLD, 34), (255, 154, 60), 'ma'); return np.asarray(im).astype(np.float32)
+_pl = {}
+def _placar(a, b):                                                              # desenhado em 3× e reduzido: letra e borda retas; [escudo][nome][gol × gol][nome][escudo], espelhado no centro
+    if (a, b) in _pl: return _pl[a, b]
+    Q = 3; w, h = 560, 84; im = Image.new('RGBA', (w * Q, h * Q)); d = ImageDraw.Draw(im); r = lambda x0, y0, x1, y1, c, **o: d.rectangle((x0 * Q, y0 * Q, x1 * Q - 1, y1 * Q - 1), fill=c, **o); AN = f'{R}/trailer-biff-japan/fonts/Anton.ttf'
+    grad = lambda x0, y0, x1, y1, c0, c1: [r(x0, y0 + j, x1, y0 + j + 1, tuple(int(c0[n] + (c1[n] - c0[n]) * j / (y1 - y0)) for n in range(3)) + (255,)) for j in range(int(y1 - y0))]
+    r(4, 16, w - 4, 72, (0, 0, 0, 120)); grad(0, 12, w, 68, (44, 74, 168), (12, 22, 78)); r(0, 12, w, 14, (214, 224, 250, 255)); r(0, 64, w, 68, (255, 146, 40, 255)); m = w / 2; grad(m - 62, 6, m + 62, 74, (250, 246, 232), (206, 204, 196)); r(m - 62, 70, m + 62, 74, (255, 146, 40, 255)); r(m - 62, 6, m + 62, 8, (255, 255, 255, 255))
+    tx = lambda x, y, t, tam, c, f=AN: (d.text((x * Q + 4, y * Q + 4), t, font=ImageFont.truetype(f, tam * Q), fill=(0, 0, 0, 150), anchor='mm') if c[0] > 120 else None, d.text((x * Q, y * Q), t, font=ImageFont.truetype(f, tam * Q), fill=c, anchor='mm'))
+    for lado, n, g in ((-1, 'cruzados*.png', a), (1, 'irmandade_fc.png', b)):
+        e0 = esc(n); e0 = e0.crop(e0.split()[3].getbbox()); e0.thumbnail((66 * Q, 76 * Q), Image.LANCZOS); cx = m + lado * 242; im.alpha_composite(e0, (int(cx * Q - e0.width / 2), int(41 * Q - e0.height / 2))); tx(m + lado * 34, 39, str(g), 46, (16, 24, 74, 255))
+    tx(m - 136, 31, 'CRUZADOS', 26, (255, 255, 255, 255)); tx(m - 136, 54, 'DE BARLOTH', 14, (255, 214, 150, 255)); tx(m + 136, 31, 'IRMANDADE', 26, (255, 255, 255, 255)); tx(m + 136, 54, 'FUTEBOL CLUBE', 14, (255, 214, 150, 255)); c = (120, 116, 108, 255)
+    for q in (-1, 1): d.line(((m - 7 * q) * Q, 32 * Q, (m + 7 * q) * Q, 46 * Q), fill=c, width=4 * Q)
+    im = im.resize((w, h), Image.LANCZOS); _pl[a, b] = im; return im
+def placar(x, u, gol):                                                          # entra deslizando de baixo; no gol, o número troca e a barra pisca
+    im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)).convert('RGBA'); k = s(0, .35, u); p = _placar(1 if gol >= 0 else 0, 0)
+    if 0 <= gol < .5 and int(gol * 10) % 2 == 0: p = Image.blend(p, Image.merge('RGBA', [Image.new('L', p.size, 255)] * 3 + [p.split()[3]]), .45)
+    im.alpha_composite(p, (40, int(302 + (1 - k) * 190))) if k > .02 and 302 + (1 - k) * 190 < 480 - 84 or k >= .99 else im.paste(p, (40, int(302 + (1 - k) * 190)), p); return np.asarray(im.convert('RGB')).astype(np.float32)
 _logo = None
 def logo(u):                                                                    # a logo da estatal (mesmo desenho da vinheta do trailer) montando
     im = Image.new('RGB', (W, H)); a = np.zeros((H, W, 3), np.float32); g = np.linspace(0, 1, H)[:, None]; a[:] = (np.array([7, 11, 48]) * (1 - g) + np.array([84, 40, 116]) * g)[:, None]; im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im); hz = 372
@@ -99,7 +111,7 @@ def quadro(t, i0, t0, c, nxt):
     else:
         if i0 not in ab: ab.clear(); ab[i0] = Filme(f'{IA}/{nome}/v.mp4', ini + (u if AT else 0))
         x = tom(ab[i0].le(), k)
-        if ano == 'est': x = placar(x, u)
+        if ano == 'est': x = placar(x, t - EST - 1.35, t - GOL)
         elif ano: im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)); texto(ImageDraw.Draw(im), (52, 380), ano, fo(BOLD, 52), (255, 240, 200)); x = np.asarray(im).astype(np.float32)
         if nome[0] == 'O' and ini < 11: pass
     return x

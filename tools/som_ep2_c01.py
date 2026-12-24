@@ -9,7 +9,9 @@ def R(n, t, g, pan=0, fx=None, **k): por(RUA, (fx or (lambda y: y))(C.som(n, **k
 # ── a máquina: engole a fita, roda
 R('vhsplay_1', 0, .55, d=2.4, sai=.6); R('vhsplay_2', .1, .0)
 # ── o que se vê, bem baixinho atrás da voz
-A('mar_1', 1.5, e(1) + 2.6 - 1.5 + 1.0, .32, ent=.3, sai=.8); P('porto_2', e(1) + 5.7, .26, .2, d=3.2, sai=1.2); P('fogos_3', e(1) + 6.9, .34, d=1.5, sai=.4); P('torcida_2', e(1) + 9.15, .62, d=3.6, ent=.25, sai=1.2)
+A('mar_1', 1.5, e(1) + 2.6 - 1.5 + 1.0, .32, ent=.3, sai=.8); P('porto_2', e(1) + 5.7, .26, .2, d=3.2, sai=1.2); P('fogos_3', e(1) + 6.9, .34, d=1.5, sai=.4)
+# futebol: arquibancada, chute, apito, gol
+GOL = e(2) - 1.8; EST = GOL - 3.35; P('torcida_2', EST - .1, .40, d=4.2, ent=.3, sai=.8); P('chute_1', EST + 1.75, .70, -.1, d=.5); P('chute_2', EST + 2.75, .85, .15, d=.5); P('apito_1', GOL + .1, .16, d=.9, sai=.2); P('gola_3', GOL - .75, .95, a=3.0, d=3.2, ent=.25, sai=.9)
 P('foguete_2', e(2) - .35, .50, d=2.8, ent=.05, sai=.5); P('aviao_1', e(2) + 2.1, .36, a=5, d=3.0, ent=.4, sai=.6); A('mar_2', e(2) + 5.0, 1.6, .24, ent=.2, sai=.4); A('rua_1', e(2) + 6.4, 4.2, .22, ent=.2, sai=.5); P('crianca_1', f(2) + .6, .28, d=3.0, ent=.4, sai=.8)
 P('porto_3', e(3) + 5.6, .22, d=1.7, sai=.5); P('vidro_3', e(3) + 7.4, .12, d=.5)
 # ── a rua: gente, carro passando de um lado pro outro, o táxi, a caixinha
