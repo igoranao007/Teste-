@@ -141,7 +141,7 @@ def main():
     N = int(min(DUR, TRAVA + .35) * FPS); ps = None; congela = None
     if AT: idx = [int(a * FPS) for a in AT]
     else:
-        idx = range(int(os.environ.get('DE', '0')), N); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE); ps = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', PS, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); n201 = round(T201 * FPS); buf = None
+        idx = range(int(os.environ.get('DE', '0')), min(N, int(os.environ.get('ATE', '999999')))); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE); ps = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', PS, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); n201 = round(T201 * FPS); buf = None
     folhas = []
     for n in idx:
         t = n / FPS; i0 = max([-1] + [i for i, c in enumerate(CORTES) if c[0] <= t + 1e-6]); c = CORTES[i0] if i0 >= 0 else None; nome = c[1] if c else ''; pq = None
