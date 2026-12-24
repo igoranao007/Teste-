@@ -90,3 +90,6 @@ entrega/luta/
 # Ittu: corpo na base JashiPSX (não pode ser redistribuída) — refazer com tools/blender/ittu.py <modelo original>
 material/producao/personagens/ittu/exports*/
 material/producao/personagens/ittu/texturas/
+
+# Ittu: vídeo de apresentação (regerável: node render.mjs 195-ittu); a folha em imagem fica no git
+entrega/ittu/*.mp4
