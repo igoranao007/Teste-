@@ -119,7 +119,8 @@ def mais(X, S, PI, choque):
     def fogo(t, g): PI('chama_3', t + .1, .8 * g, 0, .9); AMB('fogo_1', RC(2.6) - t, t, .34 * g, .1, None, 1.0, .3, .05); PI('lamina_2', t, .4 * g, 0, .7)
     def liga(t, g): S('estatica_1', t, .20 * g, d=.7, sai=.4); PI('zap_1', t + .06, .4 * g, 0, .7); [PI('tique_1', t + .2 + k * .06, .2 * g, 0, 1.5, .1) for k in range(7)]; PI('bip_1', t + .55, .3 * g, 0, 1.6, .4); PI('bip_1', t + .74, .4 * g, 0, 2.2, .4); PI('sub_1', t + .1, .5 * g, 0, 1, 1.5)
     def ouro(t, g):                                                                   # o som dourado inteiro (já vem no tempo da cena) + cada gomo de metal encostando de leve
-        por(X, dourado(CE['religa']['gomos'], RE(8.35)), 0, 1.0 * g)
+        fora = os.environ.get('ANEL')                                                # ANEL=<wav no tempo da cena> troca o som dourado por outro
+        por(X, L.T.ler(fora) if fora else dourado(CE['religa']['gomos'], RE(8.35)), 0, 1.0 * g)
         for k, (l, e) in enumerate(CE['religa']['gomos']): PI('metal_2', e, .10 * g, (-1) ** k * .3, 1.5 + .05 * k, .4); PI('tique_1', e, .12 * g, (-1) ** k * .3, 1.2, .1); PI('pedra_1', l + .1, .10 * g, (-1) ** k * .4, 1.5, .3)
     def fecha(t, g): PI('clunk_1', t, .40 * g, 0, .8); PI('metal_1', t, .26 * g, 0, .6); S('liga_2', t, .22 * g, sai=1.2)
     def pulso(t, g): S('coracao_1', t - .06, 1.0 * g, d=1.0, sai=.3); PI('sub_1', t + .03, .6 * g, 0, .9, 1.0); PI('chama_3', t + .06, .28 * g, 0, .7, .8)
