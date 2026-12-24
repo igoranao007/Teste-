@@ -1,20 +1,22 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:BS;src:url(file:///mnt/skills/examples/canvas-design/canvas-fonts/BigShoulders-Bold.ttf)}
 html,body{margin:0;background:#050505}canvas{display:block;width:1080px;height:1920px}</style></head><body><canvas id="c" width="2160" height="3840"></canvas><script>
-// SPOILER EP2 · PARTE 1: oito quadros juntos, rasgados por linhas diagonais tortas; "A CURA" em sangue, quase invisível, atrás de tudo
+// SPOILER EP2 · PARTE 1: dez quadros juntos, rasgados por linhas diagonais tortas; "A CURA" em sangue, quase invisível, atrás de tudo
 const W = 1080, H = 1920, c = document.getElementById('c'), x = c.getContext('2d'); x.scale(2, 2); let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-const C1 = q => 575 - .285 * q, C2 = q => 690 + .235 * q, C3 = q => 1330 - .262 * q, C4 = q => 1432 + .225 * q;
+const C1 = q => 520 - .264 * q, C2 = q => 610 + .222 * q, C4 = q => 1440 + .2315 * q, S1 = [470, 640], S2 = [515, 395], S5 = [640, 520];
+const N1 = [735, C2(735)], N2 = [676, 1078], N3 = [655, 1180], N4 = [588, C4(588)], E1 = [0, 1192], E2 = [1080, 1112];
 // [quadro, polígono, centro na tela (x, y), ponto do quadro que cai ali (0…1), largura do quadro, giro]
-const S1 = [470, 640], S2 = [515, 385], S5 = [640, 520];
 const P = [
-  [1, [[0, 0], [S1[0], 0], [S1[1], C1(S1[1])], [0, C1(0)]], [285, 250], [.485, .46], 1130, -3],
-  [2, [[S1[0], 0], [W, 0], [W, C1(W)], [S1[1], C1(S1[1])]], [815, 165], [.53, .42], 760, 4],
-  [3, [[0, C1(0)], [S2[0], C1(S2[0])], [S2[1], C2(S2[1])], [0, C2(0)]], [285, 610], [.50, .44], 900, -5],
-  [4, [[S2[0], C1(S2[0])], [W, C1(W)], [W, C2(W)], [S2[1], C2(S2[1])]], [775, 630], [.66, .50], 1010, 3],
-  [5, [[0, C2(0)], [W, C2(W)], [W, C3(W)], [0, C3(0)]], [325, 1010], [.50, .48], 930, -4],
-  [6, [[0, C3(0)], [W, C3(W)], [W, C4(W)], [0, C4(0)]], [800, 1345], [.49, .44], 1180, 2],
-  [7, [[0, C4(0)], [S5[0], C4(S5[0])], [S5[1], H], [0, H]], [275, 1705], [.475, .56], 860, -4],
-  [8, [[S5[0], C4(S5[0])], [W, C4(W)], [W, H], [S5[1], H]], [832, 1775], [.51, .50], 590, 3]];
+  [1, [[0, 0], [S1[0], 0], [S1[1], C1(S1[1])], [0, C1(0)]], [285, 225], [.485, .46], 1060, -3],
+  [2, [[S1[0], 0], [W, 0], [W, C1(W)], [S1[1], C1(S1[1])]], [815, 150], [.53, .42], 740, 4],
+  [3, [[0, C1(0)], [S2[0], C1(S2[0])], [S2[1], C2(S2[1])], [0, C2(0)]], [285, 562], [.50, .44], 880, -5],
+  [4, [[S2[0], C1(S2[0])], [W, C1(W)], [W, C2(W)], [S2[1], C2(S2[1])]], [775, 580], [.66, .50], 960, 3],
+  [5, [[0, C2(0)], N1, N2, E1], [325, 905], [.50, .48], 830, -4],
+  [10, [N1, [W, C2(W)], E2, N3], [884, 978], [.506, .615], 890, 3],
+  [9, [E1, N2, N3, N4, [0, C4(0)]], [322, 1290], [.345, .28], 1010, -4],
+  [6, [N3, E2, [W, C4(W)], N4], [850, 1395], [.49, .44], 1120, 3],
+  [7, [[0, C4(0)], [S5[0], C4(S5[0])], [S5[1], H], [0, H]], [275, 1710], [.475, .56], 840, -4],
+  [8, [[S5[0], C4(S5[0])], [W, C4(W)], [W, H], [S5[1], H]], [832, 1785], [.51, .50], 560, 3]];
 const img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
 const cam = p => { x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
 // ── A CURA: letra cheia, borda comida, sangue escorrendo de onde a letra acaba
@@ -29,20 +31,20 @@ function sangue() { const k = document.createElement('canvas'); k.width = W; k.h
 (async () => { await document.fonts.load('900 100px BS'); x.fillStyle = '#050404'; x.fillRect(0, 0, W, H); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   for (const [n, p, [cx, cy], [fx, fy], w, rot] of P) { const i = await img(`quadros/q${n}.jpg`), h = w * i.height / i.width; x.save(); cam(p); x.clip(); x.translate(cx, cy); x.rotate(rot * Math.PI / 180); x.drawImage(i, -fx * w, -fy * h, w, h); x.restore(); }
   // o fundo: soma vermelho só no escuro (o que é claro fica na frente das letras)
-  { const k = sangue(), a = +(new URLSearchParams(location.search).get('a') ?? .36), papel = [[10, 797], [522, 828], [667, 860], [663, 1040], [500, 1058], [436, 1122], [434, 1218], [300, 1250], [18, 1240]];
-    // quem fica na frente das letras: braço ensanguentado do Dom, olhos, Oliveira, cabeça e corpo do Igor, Ittu
-    const frente = [papel, [[634, 640], [668, 582], [740, 580], [800, 640], [790, 690], [838, 790], [790, 838], [735, 810], [690, 690]], [[838, 640], [905, 610], [985, 690], [1000, 740], [960, 900], [850, 850]], [[672, 1180], [720, 1130], [800, 1165], [905, 1165], [912, 1290], [905, 1370], [975, 1470], [985, 1660], [640, 1590], [655, 1470], [700, 1420], [655, 1290]], [[236, 580], [250, 540], [300, 540], [302, 590], [325, 680], [312, 745], [240, 735]]];
+  { const k = sangue(), a = +(new URLSearchParams(location.search).get('a') ?? .36), mv = (q, a, b, k) => q.map(([u, v]) => [b[0] + (u - a[0]) * k, b[1] + (v - a[1]) * k]), papel = mv([[10, 797], [522, 828], [667, 860], [663, 1040], [500, 1058], [436, 1122], [434, 1218], [300, 1250], [18, 1240]], [325, 1010], [325, 905], 830 / 930);
+    // quem fica na frente das letras: braço ensanguentado do Dom, Oliveira, Ittu, a sombra, a cabeça e o corpo do Igor
+    const kd = 960 / 1010, frente = [papel, ...[[[634, 640], [668, 582], [740, 580], [800, 640], [790, 690], [838, 790], [790, 838], [735, 810], [690, 690]], [[838, 640], [905, 610], [985, 690], [1000, 740], [960, 900], [850, 850]]].map(q => mv(q, [775, 630], [775, 580], kd)), mv([[236, 580], [250, 540], [300, 540], [302, 590], [325, 680], [312, 745], [240, 735]], [285, 610], [285, 562], 880 / 900), mv([[672, 1180], [720, 1130], [800, 1165], [905, 1165], [912, 1290], [905, 1370], [975, 1470], [985, 1660], [640, 1590], [655, 1470], [700, 1420], [655, 1290]], [800, 1345], [850, 1395], 1120 / 1180), [[.44, .36], [.46, .295], [.52, .29], [.535, .38], [.578, .46], [.572, .66], [.552, .78], [.545, .945], [.465, .945], [.462, .77], [.445, .67], [.437, .48]].map(([u, v]) => { const dx = (u - .506) * 890, dy = (v - .615) * 890 * 9 / 16, q = 3 * Math.PI / 180; return [884 + dx * Math.cos(q) - dy * Math.sin(q), 978 + dx * Math.sin(q) + dy * Math.cos(q)]; })];
     x.save(); x.beginPath(); x.rect(0, 0, W, H); for (const q of frente) { const ar = q.reduce((t, b, i) => { const n = q[(i + 1) % q.length]; return t + b[0] * n[1] - n[0] * b[1]; }, 0), z = ar > 0 ? [...q].reverse() : q; z.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); } x.clip('nonzero'); x.globalCompositeOperation = 'screen'; x.globalAlpha = a; x.drawImage(k, 0, 0); x.restore();
     x.save(); cam(papel); x.clip(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = a * .62; x.drawImage(k, 0, 0); x.restore(); }
   // sombra no canto do título
-  { const g = x.createRadialGradient(240, 1385, 20, 240, 1385, 420); g.addColorStop(0, 'rgba(3,3,6,.85)'); g.addColorStop(1, 'rgba(3,3,6,0)'); x.save(); cam(P[5][1]); x.clip(); x.fillStyle = g; x.fillRect(0, 900, 800, 900); x.restore(); }
+  { const g = x.createRadialGradient(250, 1440, 20, 250, 1440, 330); g.addColorStop(0, 'rgba(3,3,6,.85)'); g.addColorStop(1, 'rgba(3,3,6,0)'); x.save(); cam(P[6][1]); x.clip(); x.fillStyle = g; x.fillRect(0, 900, 800, 900); x.restore(); }
   // ── as linhas: rasgos pretos, tortos, de grossura desigual, com um fio claro na borda
   const risco = (a, b, e0, e1, fio = 1) => { const n = 26, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, U = [], D = []; for (let i = 0; i <= n; i++) { const u = i / n, e = e0 + (e1 - e0) * u, j = (R() - .5) * 3.2; U.push([a[0] + dx * u + nx * (e / 2 + j), a[1] + dy * u + ny * (e / 2 + j)]); D.push([a[0] + dx * u - nx * (e / 2 + (R() - .5) * 3.2), a[1] + dy * u - ny * (e / 2 + (R() - .5) * 3.2)]); } cam([...U, ...D.reverse()]); x.fillStyle = '#040303'; x.fill(); if (fio) { x.beginPath(); U.forEach(([p, q], i) => i ? x.lineTo(p, q) : x.moveTo(p, q)); x.strokeStyle = 'rgba(214,220,210,.34)'; x.lineWidth = 1.1; x.stroke(); } };
-  risco([-20, C1(-20)], [1100, C1(1100)], 9, 19); risco([-20, C2(-20)], [1100, C2(1100)], 20, 8); risco([-20, C3(-20)], [1100, C3(1100)], 8, 17); risco([-20, C4(-20)], [1100, C4(1100)], 18, 9);
+  risco([-20, C1(-20)], [1100, C1(1100)], 9, 19); risco([-20, C2(-20)], [1100, C2(1100)], 19, 9); risco([-20, 1195], N2, 10, 15); risco(N1, N3, 9, 13); risco(N3, [1100, 1108], 14, 8); risco(N3, N4, 12, 9); risco([-20, C4(-20)], [1100, C4(1100)], 17, 9);
   risco([S1[0] - 8, -15], [S1[1] + 2, C1(S1[1])], 8, 13); risco([S2[0], C1(S2[0])], [S2[1], C2(S2[1])], 14, 8); risco([S5[0], C4(S5[0])], [S5[1] - 4, H + 15], 9, 15);
   // rasgos soltos, que não separam nada: a bagunça
-  risco([-20, 118], [112, 62], 7, 0, 0); risco([1100, 566], [842, 470], 8, 0, 0); risco([1100, 1190], [930, 1262], 6, 0, 0); risco([-20, 1120], [165, 1196], 7, 0, 0); risco([330, 1940], [402, 1770], 7, 0, 0); risco([905, -20], [968, 92], 6, 0, 0);
+  risco([-20, 118], [112, 62], 7, 0, 0); risco([1100, 560], [905, 482], 8, 0, 0); risco([1100, 1395], [975, 1330], 6, 0, 0); risco([-20, 1060], [70, 1096], 6, 0, 0); risco([330, 1940], [402, 1790], 7, 0, 0); risco([905, -20], [968, 88], 6, 0, 0); risco([1100, 930], [1000, 968], 6, 0, 0);
   // ── título
-  x.save(); x.translate(44, 1392); x.fillStyle = '#ece8dc'; x.textBaseline = 'alphabetic'; x.shadowColor = '#000'; x.shadowBlur = 16; x.font = '900 92px BS'; x.fillText('EPISÓDIO 2', 0, 0); const w = x.measureText('EPISÓDIO 2').width; x.font = '900 46px BS'; x.fillStyle = '#c8c4b6'; x.fillText('PARTE 1', w + 18, -1); x.restore();
+  x.save(); x.translate(44, 1424); x.fillStyle = '#ece8dc'; x.textBaseline = 'alphabetic'; x.shadowColor = '#000'; x.shadowBlur = 16; x.font = '900 92px BS'; x.fillText('EPISÓDIO 2', 0, 0); const w = x.measureText('EPISÓDIO 2').width; x.font = '900 46px BS'; x.fillStyle = '#c8c4b6'; x.fillText('PARTE 1', w + 18, -1); x.restore();
   { const g = x.createRadialGradient(W / 2, H / 2, 620, W / 2, H / 2, 1180); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, W, H); } window.pronto = 1; })();
 </script></body></html>
