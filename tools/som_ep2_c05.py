@@ -5,7 +5,7 @@ lp = lambda q: (lambda y: filt(y, 'low', q, 2)); af = lambda r, k=None: (lambda 
 PEGA = f(4) - .15; HELI = f(23) + 3.6; RI1 = f(9) + .1; RI2 = f(23) + .45; JOG = [2.9, f(4) + 3.0, e(5) - 2.3, f(16) + .8, e(21) - 2.2]
 COL = [PEGA + 2.3, PEGA + 5.0, e(8) + 1.2, RI1 + 5.0, e(11) + .2, e(13) + 1.0, e(15) - 1.6, e(17) + 1.2, f(20) + .5, e(23) - 3.2]
 # ── o terraço no fim da tarde: vento manso, a cidade lá embaixo, mar longe
-A('vento_1', 0, FIM, .10, ent=1.2, sai=.2, fx=lp(1500)); A('cidade_1', 0, FIM, .055, ent=1.5, sai=.3, fx=lp(1800)); A('mar_1', 0, 9, .05, ent=.8, sai=4, fx=lp(1500)); A('rua_1', 6, HELI - 6, .025, ent=3, sai=2, fx=lp(900))
+A('vento_1', 0, FIM, .10, ent=1.2, sai=.2, fx=lp(1500)); A('cidade_1', 0, FIM, .055, ent=1.5, sai=.3, fx=lp(1800)); A('mar_1', 0, 9, .05, ent=.8, sai=4, fx=lp(1500)); A('ruabr_1', 6, HELI - 6, .025, ent=3, sai=2, fx=lp(900))
 # ── dominó: pega, pousa com estalo; mexe na pilha
 for i, t in enumerate(JOG): P('domino_1', t - .05, .10, a=.45, d=.35, sai=.1); P('tique_1', t + .98, .20, d=.14, fx=af(.62)); P('clunk_2', t + .97, .28, d=.18, sai=.08, fx=af(1.7))
 P('domino_1', e(15) - .4, .16, a=.4, d=2.2); P('domino_1', f(16) + 2.4, .14, a=.4, d=2.0)

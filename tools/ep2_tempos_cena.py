@@ -5,10 +5,14 @@ import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(__file__)); from falas_ep2_p1 import falas, R; from falas_v2 import V2
 # {cena: (segundos antes da 1ª fala, segundos depois da última, {id: pausa ANTES dela})}  pausa padrão .38 s
 # v2: que falas entram em cada cena, na ordem (as novas moram em falas_v2.py). Cena fora daqui = falas do roteiro 1 na ordem de sempre
-ORDEM = {'c5b': ['c5b_01', 'c5b_02', 'c5b_03']}
+_n = lambda c, *a: [f'{c}_{i:02d}' for i in a]
+ORDEM = {'c5b': _n('c5b', 1, 2, 3), 'c8b': _n('c8b', 1, 2, 3), 'c0b': _n('c0b', 1, 2), 'c10': _n('c10', *range(1, 36), 60, 61, 62, 63), 'c11': _n('c11', 1, 2, 3, 40, 41, 42, 43, 44, 45, 6, 7, 8, 9, 10),
+         'c12': _n('c12', 40, 41, 42, 3, 4, 5, 6, 7, 8, 9, 10)}
 def lista(c):
     T = {f[0]: f for f in falas()}; T.update({v[0]: (v[0], v[1], v[2]) for v in V2}); return [T[i] for i in ORDEM[c]] if c in ORDEM else [f for f in falas() if f[0].startswith(c)]
-PAUSAS = {'c5b': (2.4, 11.4, {'c5b_02': 3.6, 'c5b_03': 17.4}),
+PAUSAS = {'c8b': (7.6, 7.0, {'c8b_02': .9, 'c8b_03': .9}),
+          'c0b': (7.0, 9.0, {'c0b_02': 1.6}),
+          'c5b': (2.4, 11.4, {'c5b_02': 3.6, 'c5b_03': 17.4}),
           'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 5.7, 'c01_05': 3.0}),
           'c02': (6.2, 6.5, {'c02_02': .55, 'c02_03': .7, 'c02_04': 1.5, 'c02_05': 8.2, 'c02_06': .7, 'c02_08': .8, 'c02_09': .55, 'c02_10': .55, 'c02_11': 2.3, 'c02_12': 1.100, 'c02_13': .9, 'c02_14': 2.6, 'c02_15': .6, 'c02_16': 3.2, 'c02_17': .8,
                          'c02_18': 2.080, 'c02_19': .9, 'c02_20': 3.4, 'c02_21': .8, 'c02_22': .9, 'c02_23': .5, 'c02_24': .6, 'c02_25': 2.2}),
