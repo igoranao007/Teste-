@@ -19,6 +19,7 @@ As v1 a v4 continuam guardadas.
 - **Oliveira:** formal, sempre "você". Carrega culpa.
 - **Pedro:** fala pouco, com medo de dar notícia ruim.
 - **Quazin:** nordestino, tranquilo, engraçado sem querer. (Melhor teu amigo conferir.)
+- **Gusta:** sério e fiel ao Igor, o mesmo do EP1. É quem está no telefone na noite do sinal.
 - **Phantom:** exagerado e reclamão. **Metalis:** o mesmo do posto, simpático demais.
 
 O **"tu"** é de amigo e o **"você"** é de quem é distante. O Dom só chama o Igor de "você" na hora do "Você sabia disso, Igor!".
@@ -474,11 +475,11 @@ O Mobos vai ligar onze fábricas do ARG, do lado de bairro pobre. O Dom descobre
 ### CENA 12 · DEZ SEGUNDOS · 1:18
 *O Igor de verdade, prancheta na mão **esquerda**, na frente de um microfone. Era ele falando pelo robô. O dedo ainda está no botão. Ele chora sem fazer barulho. O telefone toca.*
 
-**NELSON (telefone):** "Seu Igor, eu perdi a imagem do boneco lá no salão."
+**GUSTA (telefone):** "Igor, eu perdi a imagem do boneco lá no salão."
 
-**IGOR:** "Eu vi, Nelson."
+**IGOR:** "Eu vi, Gusta."
 
-**NELSON (telefone):** "E tá entrando um sinal aqui que não é nosso. Vem lá da base, em todos os canais. Eu deixo passar?"
+**GUSTA (telefone):** "E tá entrando um sinal aqui que não é nosso. Vem lá da base, em todos os canais. Eu deixo passar?"
 
 *Todas as TVs mudam. A silhueta do Dom, sem jeito, perto demais da câmera.*
 
@@ -490,13 +491,13 @@ O Mobos vai ligar onze fábricas do ARG, do lado de bairro pobre. O Dom descobre
 
 **DOM (TV):** "Boa noite. Desculpa entrar assim na casa de vocês. Meu nome é Dom. Eu preciso contar uma coisa que a Barloth Research escondeu. Vocês precisam..."
 
-**IGOR:** "Corta isso. Nelson, corta agora!"
+**IGOR:** "Corta isso. Gusta, corta agora!"
 
-**NELSON (telefone):** "Mas o rapaz ainda tá falando, seu Igor. Não é melhor ouvir o que ele..."
+**GUSTA (telefone):** "Mas ele ainda tá falando, Igor. Não é melhor ouvir o que ele..."
 
 **IGOR:** "Se ele contar que existe uma cura, amanhã tem cem mil pessoas na porta dessas fábricas, com filho no colo! E é lá que elas vão morrer!"
 
-*Nelson não responde. Igor larga o telefone e puxa a alavanca ele mesmo. Chiado em todas as telas.*
+*Gusta não responde. Igor larga o telefone e puxa a alavanca ele mesmo. Chiado em todas as telas.*
 
 **IGOR:** "Pronto. Amanhã eu explico tudo direito."
 
@@ -715,11 +716,11 @@ O Mobos vai ligar onze fábricas do ARG, do lado de bairro pobre. O Dom descobre
 
 *Sala das TVs. O Igor no chão, o telefone no ouvido.*
 
-**NELSON (telefone):** "Seu Igor, o sinal voltou sozinho. Era isso que o rapaz ia falar?"
+**GUSTA (telefone):** "Igor, o sinal voltou sozinho. Era isso que ele ia falar?"
 
 *Igor não consegue responder.*
 
-**NELSON (telefone):** "A minha irmã mora do lado de uma fábrica, seu Igor. Ela não atende."
+**GUSTA (telefone):** "A minha irmã mora do lado de uma fábrica, Igor. Ela não atende."
 
 ➡️ A mensagem termina de tocar de novo, num rádio na mesa do Dom.
 
@@ -938,7 +939,8 @@ O Mobos vai ligar onze fábricas do ARG, do lado de bairro pobre. O Dom descobre
 4. **O radinho da dona Célia** para na hora em que o Igor corta o sinal, e ela lembra da frase certinha.
 5. **Deixar pra depois:** Igor, Pedro, Oliveira e Ittu fazem a mesma coisa, e toda vez alguém paga por isso.
 6. **A maleta** do helicóptero é a do EP1.
-7. **A menina do hospital:** o Dom prometeu que era "logo". O episódio não responde o que aconteceu com ela.
+7. **O Gusta do EP1:** "Isso não pode ser comentado em qualquer lugar." Agora a gente sabe que ele estava no telefone quando o Igor cortou o aviso.
+8. **A menina do hospital:** o Dom prometeu que era "logo". O episódio não responde o que aconteceu com ela.
 
 **Teorias que ficam abertas:** o que o Ittu anotou, quem pagou pela cura do Quazin e da perna do menino, e se o Gaul está vivo.
 
@@ -953,7 +955,7 @@ O Mobos vai ligar onze fábricas do ARG, do lado de bairro pobre. O Dom descobre
 
 - **Modelos:** camisas e bandeiras dos dois times, Mobos, menino, dona Célia, povo, planador, maça e asas do Corsa.
 - **Cenários:** sala do Gaul, corredor de vidro, terraço e heliponto, base militar, saída do estádio, rua, estufa do Ittu.
-- **Vozes:** Gaul, Ittu, Mobos, Quazin, Phantom, Nicolas, Corsa, Pedro, Nelson, narrador, repórter, menino, dona Célia, homem e mulher da rua.
+- **Vozes:** Gaul, Ittu, Mobos, Quazin, Phantom, Nicolas, Corsa, Pedro, narrador, repórter, menino, dona Célia, homem e mulher da rua.
 
 ## 6. Preciso do teu ok
 
