@@ -396,6 +396,6 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 ## EP2 — regras de produção (24/12)
 - **Sala do Gaul = `lib/ep2sala.js`** (a mesma do trailer: fechada, escura, neon, telão do ARG). Nunca janela nem céu aberto. Usar em toda cena na sala dele.
 - **Enfermaria dos catorze = `lib/enfermaria.js`** (leito 14 vem vazio: o DOM deita debaixo do cobertor; `em(t, viva, { dom, apaga })`).
-- **Mãos = `lib/mao.js`**: `MA.novas(ator, { cor, manga })` troca a mão de luva por mão com dedos; poses por nome (`borda`, `caneta`, `pinca`, `apoiada`, `explica`...). Objeto pequeno vai na pinça com `MA.levar` / `MA.pincaEm`.
+- **Mãos = MÃO DE LUVA** (decisão do diretor, 24/12): a malha original do personagem, dedos juntos. `MA.luva(ator)` em `lib/mao.js` cuida das poses por nome (`borda`, `caneta`, `pinca`, `apoiada`, `explica`...) e objeto pequeno vai na pinça com `MA.levar` / `MA.pincaEm`. `MA.novas` (dedos separados) foi RECUSADA: não usar.
 - **Conferir mão de perto SEMPRE antes de mostrar** (pedido do diretor): objeto na mão, dedo atravessando, nada flutuando.
 - `window.__cam = [px,py,pz, ax,ay,az, fov]` dá câmera livre pra conferência em toda cena que usa `E2.cam`.
