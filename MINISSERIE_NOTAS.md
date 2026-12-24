@@ -394,8 +394,9 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 - **MUDANÇA DE HISTÓRIA (diretor, 24/12), pós-créditos**: o MENINO MORREU ("foi assim em todas as cidades"); o Quazin quase chora de raiva e pergunta como o Ittu sabe; o Ittu fica em silêncio e responde que não vai dizer, quem está no controle é ele. Consequência na cena 17: o menino não aparece mais vivo na farmácia, só a bandeirinha dele. O roteiro que vale agora são os arquivos PARTE1 e PARTE2 (a v5 fica de arquivo).
 
 ## EP2 — regras de produção (24/12)
-- **Sala do Gaul = `lib/ep2sala.js`** (a mesma do trailer: fechada, escura, neon, telão do ARG). Nunca janela nem céu aberto. Usar em toda cena na sala dele.
+- **Sala do Gaul = `lib/ep2sala.js`**: IGUAL à do trailer (painel liso, escura, neon, limpa). Tralha e textura de foto RECUSADAS (24/12). Nunca janela nem céu aberto.
 - **Enfermaria dos catorze = `lib/enfermaria.js`** (leito 14 vem vazio: o DOM deita debaixo do cobertor; `em(t, viva, { dom, apaga })`).
-- **Mãos = MÃO DE LUVA** (decisão do diretor, 24/12): a malha original do personagem, dedos juntos. `MA.luva(ator)` em `lib/mao.js` cuida das poses por nome (`borda`, `caneta`, `pinca`, `apoiada`, `explica`...) e objeto pequeno vai na pinça com `MA.levar` / `MA.pincaEm`. `MA.novas` (dedos separados) foi RECUSADA: não usar.
+- **Mãos = as do TRAILER** (decisão do diretor, 24/12): `MA.trailer(ator, V.punho)` em `lib/mao.js`. `MA.novas` (dedos separados) e `MA.luva` foram RECUSADAS: não usar. Só pode ajustar POSIÇÃO da mão/objeto.
 - **Conferir mão de perto SEMPRE antes de mostrar** (pedido do diretor): objeto na mão, dedo atravessando, nada flutuando.
 - `window.__cam = [px,py,pz, ax,ay,az, fov]` dá câmera livre pra conferência em toda cena que usa `E2.cam`.
+- **Mudança grande em personagem ou visual aprovado: PERGUNTAR ao diretor antes** (24/12). Mostrar o antes e o depois e só aplicar com o ok dele. Conserto de bug pode seguir; trocar malha, roupa, mão, proporção ou estilo, não.
