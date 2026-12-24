@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><!-- folha de conferência: a rua de Barloth (lib/rua.js) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:10}</script><script src="../../lib/boot.js"></script><style>#stage{background:#000}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as RU from '../../lib/rua.js';
+window.SETUP = async () => { const h = new URLSearchParams(location.search).get('hora') ?? 'tarde', S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 9], alvo: [0, 1.6, 0], ...RU.LUZ[h] }); S.camera.far = 900; S.camera.updateProjectionMatrix(); const R = await RU.rua(S.scene, { hora: h });
+  const C = [[[-7, 3.2, 10], [0, 2, 0], 46], [[-16, 1.8, 2.4], [4, 2.2, 3], 50], [[0, 1.7, 5], [-1.2, 1.7, 0], 44], [[-1.2, 1.5, -1.6], [0, 1.9, 8], 60], [[12, 9, 12], [-10, 2, 4], 50]];
+  S.update = t => { const l = R.em(t, { canal: t % 2 < 1 ? 0 : 1 }), c = C[Math.floor(t / 2) % 5]; P.fogoLuz(l); E2.cam(S, c[0], c[1], c[2], 0, t); }; };
+</script></body></html>

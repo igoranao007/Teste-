@@ -22,7 +22,7 @@ Termina no clarão da meia-noite, com a chamada da parte 2. Texto da v5, com o f
 
 *O sinal é invadido. Vermelho: **EXPERIMENTOS HUMANOS**. Números de 1 a 13, riscados. O 14 não. O sinal volta como se nada tivesse acontecido.*
 
-**NARRADOR:** "...futuro pra nossa gente. Até que, em 1991, uma pesquisa do cientista Gaul dividiu a empresa. E depois dividiu o país."
+**NARRADOR:** "...futuro pra nossa gente. Até que, em 1991, uma pesquisa do cientista Wallen Gaul dividiu a empresa. E depois dividiu o país."
 
 *A fita mastiga.*
 
@@ -57,7 +57,7 @@ Termina no clarão da meia-noite, com a chamada da parte 2. Texto da v5, com o f
 
 *Gaul demora pra responder.*
 
-**GAUL:** "Porque nos testes do Wallen eram catorze pessoas e só uma levantou."
+**GAUL:** "Porque nos meus testes eram catorze pessoas e só uma levantou."
 
 **IGOR:** "Eu sei, eu assinei os papéis. Os outros treze morreram da doença."
 
@@ -71,7 +71,7 @@ Termina no clarão da meia-noite, com a chamada da parte 2. Texto da v5, com o f
 
 **IGOR:** "Mas as camas ficavam tudo na mesma sala..."
 
-**GAUL:** "Uma do lado da outra. O Wallen quis economizar aparelho."
+**GAUL:** "Uma do lado da outra. Eu quis economizar aparelho."
 
 *Igor olha pros dois vasos. Senta.*
 

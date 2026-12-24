@@ -1,0 +1,158 @@
+"""EP2 · PARTE 1 · CENA 1 (A FITA): monta a propaganda com filme de arquivo de domínio público (Prelinger, baixado em <ia>), desenhos e os pedaços em PS1 da página 201,
+passa tudo por uma fita VHS (numpy) dentro de um tubo 4:3 e grava o vídeo mudo.
+uso: python tools/ep2_c01.py <ia> <201 renderizado.mp4> <saida.mp4> [--at t1,t2,…  → folha.jpg]"""
+import sys, json, subprocess, numpy as np, os
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); IA, PS, OUT = sys.argv[1:4]; AT = [float(a) for a in sys.argv[5].split(',')] if len(sys.argv) > 5 else None
+J = json.load(open(f'{R}/material/ep2/c01.json')); F = J['falas']; e = lambda n: F[f'c01_{n:02d}']['t']; f = lambda n: e(n) + F[f'c01_{n:02d}']['d']; DUR = J['dur']; FPS = 30; W, H = 640, 480
+A0, A3, B1 = f(3) - 2.6, e(4) - .35, e(4) + 2.2                       # os mesmos da página 201
+INV = f(4) + .02; VOL = e(5) - .28; MASC = f(5) + .9; TRAVA = MASC + 2.6
+ft = lambda n, s: ImageFont.truetype(f'{R}/{n}', s)
+import glob; BOLD = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))); SERIF = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf')), BOLD); MONO = next(iter(glob.glob('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf')))
+fo = lambda p, s: ImageFont.truetype(p, s); s = lambda a, b, t: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a)))); hs = lambda i: (np.sin(i * 127.1 + 3.7) * 43758.5453) % 1
+# ── roteiro de corte: (começa, filme, segundo do filme, tom, ano)
+q = lambda a, b, k: a + (b - a) * k
+CORTES = [(1.5, 'SafeInPort', 14, 'k', ''), (e(1) + 2.6, 'BrazilSo1948', 600, 'k', '1952'), (e(1) + 4.6, 'BrazilSo1948', 556, 'k', ''), (e(1) + 5.6, 'BrazilSo1948', 622, 'k', ''), (e(1) + 6.9, 'DetroitC1965', 781, 'v', ''), (e(1) + 8.0, 'Rocheste1963', 497, 'v', ''), (e(1) + 9.2, 'DetroitC1965', 999, 'v', 'est'),
+          (e(2) - .35, 'OnGuard1956', 10.5, 'k', ''), (e(2) + 2.2, 'OnGuard1956', 379, 'k', ''), (e(2) + 3.7, 'OnGuard1956', 428, 'k', ''), (e(2) + 5.0, 'BrazilSo1948', 135, 'v', ''), (e(2) + 6.4, 'Rocheste1963', 381, 'v', ''), (e(2) + 7.7, 'DetroitC1965', 163, 'v', ''), (e(2) + 8.9, 'BrazilSo1948', 473, 'v', ''),
+          (f(2) + .5, 'Rocheste1963', 543, 'v', ''), (f(2) + 1.7, '97325_hm_family_scenes_1963', 357, 'c', ''), (e(3) - .7, 'LOGO', 0, '', ''), (e(3) + 5.6, 'Rocheste1963', 659, 'v', ''), (e(3) + 7.0, 'IndustryOnPa', 385, 'z', ''), (A0, 'PS1', 0, '', ''), (A3, 'PSV', 0, '', ''), (e(4) + 2.2, 'SteelASy1936', 316, 'z', ''), (e(4) + 3.1, 'Brazilat1943', 144, 'z', ''),
+          (INV, 'INVASAO', 0, '', ''), (VOL, 'DetroitC1965', 1037, 'v', ''), (e(5) + 1.5, 'OnGuard1956', 60, 'v', ''), (e(5) + 2.7, 'JORNAL', 0, '', ''), (e(5) + 5.9, 'MAPA', 0, '', '')]
+CORTES.sort(key=lambda c: c[0])
+class Filme:                                                                    # lê o trecho em ordem, 640×480, 30 qps
+    def __init__(s, arq, t0, crop=True): s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(t0), '-i', arq, '-vf', f"{'crop=ih*4/3:ih,' if crop else ''}fps=30,scale={W}:{H}:flags=bilinear", '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); s.u = None
+    def le(s): b = s.p.stdout.read(W * H * 3); s.u = np.frombuffer(b, np.uint8).reshape(H, W, 3).astype(np.float32) if len(b) == W * H * 3 else s.u; return s.u
+def tom(x, k):
+    l = x @ np.array([.3, .59, .11], np.float32); lo, hi = np.percentile(l[::4, ::4], [2, 98.5]); x = (x - lo) * (222 / max(60, hi - lo)) + 12; l = (l - lo) * (222 / max(60, hi - lo)) + 12
+    if k == 'k': x = l[..., None] * .22 + x * .78; x = x * [1.04, .99, .88] + [8, 4, 0]                       # anos 50: cor de cartão-postal
+    elif k == 'v': x = l[..., None] * -.18 + x * 1.18; x = x * [1.05, 1.0, .95] + [6, 2, 4]                 # 70/80
+    elif k == 'z': x = l[..., None] * [1.06, .96, .80] + [10, 4, 0]                                       # preto e branco envelhecido
+    elif k == 'c': x = l[..., None] * .1 + x * .9; x = 255 * (np.clip(x, 0, 255) / 255) ** .8 * [1.05, .98, .85]
+    return x
+esc = lambda n: Image.open(next(iter(glob.glob(f'{R}/material/producao/minisserie/times/{n}')))).convert('RGBA')
+def texto(d, xy, tx, fnt, cor, anc='la', som=3): d.text((xy[0] + som, xy[1] + som), tx, font=fnt, fill=(0, 0, 0), anchor=anc); d.text(xy, tx, font=fnt, fill=cor, anchor=anc)
+def placar(x, u):                                                               # vinheta de esporte dos anos 80: os dois escudos
+    im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); k = s(.1, .5, u); y = int(330 + (1 - k) * 170); d.polygon([(40, y), (600, y), (580, y + 92), (60, y + 92)], fill=(18, 26, 84)); d.rectangle((60, y + 88, 580, y + 94), fill=(255, 154, 60)); d.line((40, y, 600, y), fill=(240, 230, 200), width=3)
+    for n, cx in (('cruzados*.png', 106), ('irmandade_fc.png', 534)):
+        g = esc(n); g.thumbnail((86, 100)); im.paste(g, (cx - g.width // 2, y - 12), g)
+    texto(d, (158, y + 26), 'CRUZADOS', fo(BOLD, 24), (255, 255, 255)); texto(d, (158, y + 52), 'DE BARLOTH', fo(BOLD, 18), (255, 210, 140)); texto(d, (482, y + 36), 'IRMANDADE', fo(BOLD, 21), (255, 255, 255), 'ra'); texto(d, (322, y + 32), '×', fo(BOLD, 34), (255, 154, 60), 'ma'); return np.asarray(im).astype(np.float32)
+_logo = None
+def logo(u):                                                                    # a logo da estatal (mesmo desenho da vinheta do trailer) montando
+    im = Image.new('RGB', (W, H)); a = np.zeros((H, W, 3), np.float32); g = np.linspace(0, 1, H)[:, None]; a[:] = (np.array([7, 11, 48]) * (1 - g) + np.array([84, 40, 116]) * g)[:, None]; im = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(im); hz = 372
+    for i in range(9): z = ((i + u * .5) % 9) / 9; y = hz + (H - hz) * z * z; d.line((0, y, W, y), fill=(int(60 + 60 * z), int(44 + 46 * z), int(120 + 88 * z)))
+    for i in range(-14, 15): d.line((W / 2 + i * 22, hz, W / 2 + i * 110, H), fill=(80, 60, 150))
+    for i in range(70): c = int(90 + 150 * abs(np.sin(u * 1.3 + i))); d.rectangle((hs(i) * W, hs(i + 80) * 340, hs(i) * W + 1, hs(i + 80) * 340 + 1), fill=(c, c, c))
+    cx, cy, Rr = 320, 170, 104; cam = Image.new('RGBA', (W, H)); c = ImageDraw.Draw(cam); cores = [(255, 233, 160), (255, 202, 104), (255, 170, 72), (255, 150, 62), (246, 116, 78), (232, 84, 98), (206, 62, 122), (150, 58, 148), (92, 58, 168)]
+    m = Image.new('L', (W, H)); ImageDraw.Draw(m).ellipse((cx - Rr, cy - Rr, cx + Rr, cy + Rr), fill=255); fx = Image.new('RGBA', (W, H)); fd = ImageDraw.Draw(fx)
+    for i in range(9): k = s(.05 + i * .09, .55 + i * .09, u); y = cy - Rr + i * 2 * Rr / 9; o = (1 - k) * (1 if i % 2 else -1) * Rr * 2.2; fd.rectangle((cx - Rr + o, y, cx + Rr + o, y + 2 * Rr / 9 * (.96 - i * .062)), fill=cores[i] + (int(255 * k),))
+    kq = s(.9, 1.4, u); fd.polygon([(cx - 1.1 * Rr, cy + Rr * .6)] + [(cx + a * Rr, cy + (b + (1 - kq) * .5) * Rr) for a, b in [(-.8, .44), (-.62, .3), (-.5, .34), (-.3, .02), (-.16, -.16), (-.06, -.1), (.08, .1), (.2, .02), (.34, .2), (.5, .28), (.66, .36), (1.1, .5)]] + [(cx + 1.1 * Rr, cy + Rr * .6)], fill=(18, 24, 60, int(255 * kq))); im.paste(fx, (0, 0), Image.composite(fx.split()[3], Image.new('L', (W, H)), m))
+    ko = s(1.2, 1.9, u); th = np.linspace(.2 * np.pi, .2 * np.pi + ko * 1.6 * np.pi, 60); co, si = np.cos(-.38), np.sin(-.38); pts = [(cx + (np.cos(t) * 1.32 * Rr) * co - (np.sin(t) * .3 * 1.32 * Rr) * si, cy + (np.cos(t) * 1.32 * Rr) * si + (np.sin(t) * .3 * 1.32 * Rr) * co) for t in th]
+    if ko > 0: d.line(pts, fill=(244, 240, 224), width=7); x0, y0 = pts[-1]; d.ellipse((x0 - 8, y0 - 8, x0 + 8, y0 + 8), fill=(255, 255, 255))
+    kt = s(1.7, 2.3, u); al = lambda c0: tuple(int(v * kt + 40 * (1 - kt)) for v in c0)
+    if kt > 0: texto(d, (320, 292), 'A R G', fo(BOLD, 60), al((232, 238, 255)), 'ma', 4); d.rectangle((320 - 190 * kt, 366, 320 + 190 * kt, 369), fill=(255, 154, 60)); texto(d, (320, 376), 'BARLOTH RESEARCH CENTER', fo(BOLD, 23), al((255, 255, 255)), 'ma'); texto(d, (320, 410), 'DESDE 1980', fo(BOLD, 17), al((255, 210, 140)), 'ma')
+    a = np.asarray(im).astype(np.float32); b = np.asarray(im.filter(ImageFilter.GaussianBlur(10))).astype(np.float32); return np.clip(a + b * .45 + 255 * max(0, 1 - abs(u - 2.5) / .14) * .5, 0, 255)
+def invasao(u, t):                                                              # EXPERIMENTOS HUMANOS: 1–13 riscados, o 14 não
+    im = Image.new('RGB', (W, H), (34 + int(30 * hs(int(t * 30))), 0, 0)); d = ImageDraw.Draw(im); tr = lambda k: (hs(int(t * 30) + k) - .5) * (22 if hs(int(t * 15) + 9 * k) > .8 else 3)
+    d.text((320 + tr(1), 34), 'EXPERIMENTOS', font=fo(BOLD, 62), fill=(255, 30, 18), anchor='ma'); d.text((320 + tr(2), 102), 'HUMANOS', font=fo(BOLD, 62), fill=(255, 30, 18), anchor='ma')
+    for i in range(14):
+        if u < .25 + i * .055: break
+        l, c = divmod(i, 7); x, y = 78 + c * 81, 236 + l * 104; z = i == 13; d.text((x + tr(i), y), f'{i + 1:02d}', font=fo(MONO, 50), fill=(255, 255, 255) if z else (200, 20, 14), anchor='mm')
+        if not z and u > .95 + i * .05: d.line((x - 38, y + 18 + 6 * hs(i), x + 38, y - 18 - 6 * hs(i + 3)), fill=(255, 60, 40), width=8)
+        if z and u > 1.7: r = 42 + 3 * np.sin(t * 14); d.ellipse((x - r, y - r, x + r, y + r), outline=(255, 255, 255), width=5)
+    return np.asarray(im).astype(np.float32)
+def jornal(u, foto):
+    im = Image.new('RGB', (760, 600), (214, 204, 178)); d = ImageDraw.Draw(im); pr = (34, 30, 28); d.text((380, 18), 'DIÁRIO DE BARLOTH', font=fo(SERIF, 52), fill=pr, anchor='ma'); d.line((30, 88, 730, 88), fill=pr, width=3); d.text((34, 94), 'EDIÇÃO DE DOMINGO', font=fo(SERIF, 13), fill=pr); d.text((726, 94), '20 DE JANEIRO DE 1991', font=fo(SERIF, 13), fill=pr, anchor='ra'); d.line((30, 114, 730, 114), fill=pr, width=1)
+    d.text((380, 124), 'PESQUISA RACHA A ESTATAL', font=fo(SERIF, 41), fill=pr, anchor='ma'); g = np.asarray(Image.fromarray(np.clip(foto, 0, 255).astype(np.uint8)).convert('L').resize((330, 330)).crop((25, 10, 305, 320))).astype(np.float32); g = np.clip((g - g.min()) / (np.ptp(g) + 1) * 250, 0, 255); yy, xx = np.mgrid[0:g.shape[0], 0:g.shape[1]]; pt = 128 + 60 * np.sin(xx * 1.57 + yy * 1.57) * np.sin(xx * 1.57 - yy * 1.57); b = np.where(g + (pt - 128) * .9 > 118, 208, 40)[..., None] * np.array([1, .955, .84]); im.paste(Image.fromarray(b.astype(np.uint8)), (40, 190)); d.rectangle((40, 190, 320, 500), outline=pr, width=2); d.text((40, 506), 'O cientista Wallen Gaul, autor do estudo.', font=fo(SERIF, 12), fill=pr)
+    for c in range(2):
+        for l in range(24): x0 = 340 + c * 200; w = 182 * (.6 if l % 7 == 6 else .94 + .06 * hs(l + c * 9)); d.line((x0, 200 + l * 15, x0 + w, 200 + l * 15), fill=(96, 88, 78), width=5)
+    k = 1.02 + .10 * u / 3.2; a = -6 + 1.2 * u; im = im.rotate(a, Image.BICUBIC, expand=False, fillcolor=(26, 20, 18)); w2, h2 = W / k, H / k; cx, cy = 330 + 6 * u, 300 - 4 * u; return np.asarray(im.crop((int(cx - w2 / 2), int(cy - h2 / 2), int(cx + w2 / 2), int(cy + h2 / 2))).resize((W, H), Image.BILINEAR)).astype(np.float32)
+def mapa(u):                                                                    # a ilha se parte: verde de um lado, amarelo do outro
+    im = Image.new('RGB', (W, H), (20, 52, 92)); d = ImageDraw.Draw(im)
+    for i in range(0, W, 40): d.line((i, 0, i, H), fill=(28, 66, 110))
+    for i in range(0, H, 40): d.line((0, i, W, i), fill=(28, 66, 110))
+    n = 26; th = np.linspace(0, 2 * np.pi, n, endpoint=False); P = [(320 + np.cos(a) * (190 + 40 * hs(i)), 250 + np.sin(a) * (120 + 34 * hs(i + 40))) for i, a in enumerate(th)]; k = s(.9, 1.7, u); rac = [(330 + (hs(j + 5) - .5) * 60, 90 + j * 34) for j in range(11)]; g = 34 * k
+    for lado, cor, dx in ((-1, (58, 168, 92), -g), (1, (224, 176, 52), g)):
+        m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(P, fill=255); r = Image.new('L', (W, H)); ImageDraw.Draw(r).polygon(rac + ([(0, 480), (0, 0)] if lado < 0 else [(640, 480), (640, 0)]), fill=255); mm = Image.fromarray(np.minimum(np.asarray(m), np.asarray(r))); base = (196, 178, 128); c = tuple(int(base[i] * (1 - k) + cor[i] * k) for i in range(3)); im.paste((12, 32, 60), (int(dx) + 6, int(8 + 6 * k * lado)), mm); im.paste(c, (int(dx), int(4 * k * lado)), mm)
+    d = ImageDraw.Draw(im)
+    for i in range(11): x, y = 170 + 300 * hs(i * 3 + 1), 165 + 170 * hs(i * 5 + 2); dx = -g if x < 330 else g; d.ellipse((x + dx - 5, y - 5, x + dx + 5, y + 5), fill=(120, 20, 16))
+    texto(d, (320, 26), 'BARLOTH · 1991', fo(BOLD, 34), (255, 255, 255), 'ma'); return np.asarray(im).astype(np.float32) + 200 * max(0, 1 - abs(u - .95) / .1)
+rng = np.random.default_rng(7); YY, XX = np.mgrid[0:H, 0:W]; VG = (1 - .32 * ((XX / W * 2 - 1) ** 4 + (YY / H * 2 - 1) ** 4) - .10 * ((XX / W * 2 - 1) ** 2 + (YY / H * 2 - 1) ** 2)).astype(np.float32)
+def fita(x, t, sujo, puxa=0):                                                   # cor atrasada e borrada, linhas que tremem, faixa de rastreio, chuvisco, varredura
+    j = np.arange(H); yl = x @ np.array([.3, .59, .11], np.float32); yl = (yl + np.roll(yl, 1, 1) + np.roll(yl, -1, 1)) / 3 + .5 * (yl - (np.roll(yl, 2, 1) + np.roll(yl, -2, 1)) / 2); cr = x - (x @ np.array([.3, .59, .11], np.float32))[..., None]; p = cr[:, ::8]; cr = np.repeat((p + np.roll(p, 1, 1)) / 2, 8, 1); cr = np.roll(cr, 6, 1); cr = (cr + np.roll(cr, 1, 0) + np.roll(cr, -1, 0)) / 3; x = yl[..., None] + cr * 1.05
+    fb = (t * 61) % 900 - 160; fx = np.clip(1 - np.abs(j - fb) / 14, 0, 1); cab = np.clip(j - (H - 14), 0, None) * 1.6; r = rng.random(H); dx = 1.0 * np.sin(j * .11 + t * 9) * (1 + sujo * 6) + (r - .5) * (1 + fx * 24 + sujo * 14) + cab * (1 + rng.random()) + puxa * 60 * np.sin(j * .02 + t * 7) * (np.abs(j - H * (.5 + .4 * np.sin(t * 5))) < 90)
+    ix = (XX + dx[:, None].astype(int)) % W; x = x[YY, ix]; n = rng.normal(size=(H, W)).astype(np.float32); n = (n + np.roll(n, 1, 1)) * .6; x = x * .93 + 10 + n[..., None] * (8 + sujo * 90 + fx[:, None, None] * 45); ris = (fx > .5)[:, None] & (rng.random((H, W)) > .93); x[ris] += 120
+    if sujo > .25: L = rng.random(H) < sujo * .10; x[L] = x[L] * .3 + 190
+    x *= VG[..., None] * np.where(j % 2, .86, 1)[:, None, None] * (1 + .025 * np.sin(t * 50)); return x
+TUBO = None
+def tubo(x):                                                                    # 640×480 → 1440×1080 no meio da tela, canto arredondado, brilho derramando no escuro
+    global TUBO; im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)); g = im.resize((1440, 1080), Image.BICUBIC); o = np.zeros((1080, 1920, 3), np.float32); pe = np.asarray(im.resize((48, 36), Image.BOX).filter(ImageFilter.GaussianBlur(5)).resize((1920, 1080), Image.BICUBIC)).astype(np.float32); o += pe * .10
+    if TUBO is None: m = Image.new('L', (1440, 1080)); ImageDraw.Draw(m).rounded_rectangle((4, 4, 1435, 1075), 70, fill=255); TUBO = (np.asarray(m.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255)[..., None]
+    o[:, 240:1680] = o[:, 240:1680] * (1 - TUBO) + np.asarray(g).astype(np.float32) * TUBO; return o
+def osd(x, itens):
+    im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); [texto(d, xy, tx, fo(MONO, 28), (255, 255, 255), an) for xy, tx, an in itens]; return np.asarray(im).astype(np.float32)
+ab = {}; TC = lambda i, i0: (i, i0)
+def quadro(t, i0, t0, c, nxt):
+    _, nome, ini, k, ano = c; u = t - t0
+    if nome == 'LOGO': x = logo(u)
+    elif nome == 'INVASAO': x = invasao(u, t)
+    elif nome == 'MAPA': x = mapa(u)
+    elif nome == 'JORNAL': x = jornal(u, FOTO())
+    elif nome in ('PS1', 'PSV'): x = None
+    else:
+        if i0 not in ab: ab.clear(); ab[i0] = Filme(f'{IA}/{nome}/v.mp4', ini + (u if AT else 0))
+        x = tom(ab[i0].le(), k)
+        if ano == 'est': x = placar(x, u)
+        elif ano: im = Image.fromarray(np.clip(x, 0, 255).astype(np.uint8)); texto(ImageDraw.Draw(im), (52, 380), ano, fo(BOLD, 52), (255, 240, 200)); x = np.asarray(im).astype(np.float32)
+        if nome[0] == 'O' and ini < 11: pass
+    return x
+_ft = None
+def quad_ps(t):                                                                 # um quadro da página 201 (1920×1080)
+    b = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{max(0, t - T201):.3f}', '-i', PS, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout; return np.frombuffer(b, np.uint8).reshape(1080, 1920, 3).astype(np.float32)
+T201 = float(os.environ.get('T201', '36.3'))
+def FOTO():
+    global _ft
+    if _ft is None: _ft = quad_ps(float(os.environ.get('TFOTO', '45')))[:, 420:1500]
+    return _ft
+def main():
+    N = int(DUR * FPS); ps = None; congela = None
+    if AT: idx = [int(a * FPS) for a in AT]
+    else:
+        idx = range(N); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE); ps = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', PS, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); n201 = round(T201 * FPS); buf = None
+    folhas = []
+    for n in idx:
+        t = n / FPS; i0 = max([-1] + [i for i, c in enumerate(CORTES) if c[0] <= t + 1e-6]); c = CORTES[i0] if i0 >= 0 else None; nome = c[1] if c else ''; pq = None
+        if nome in ('PS1', 'PSV'):
+            if AT: pq = quad_ps(t)
+            else:
+                while n201 <= n: b = ps.stdout.read(1920 * 1080 * 3); buf = np.frombuffer(b, np.uint8).reshape(1080, 1920, 3).astype(np.float32) if len(b) == 1920 * 1080 * 3 else buf; n201 += 1
+                pq = buf
+        if nome == 'PS1': o = pq                                                 # fora da fita: a vida real, tela cheia
+        else:
+            if c is None: x = np.zeros((H, W, 3), np.float32); x[:] = (24, 40, 200) if t > .35 else 0
+            elif nome == 'PSV': x = np.asarray(Image.fromarray(pq[:, 240:1680].astype(np.uint8)).resize((W, H), Image.BILINEAR)).astype(np.float32); x = tom(x, 'v')
+            else: x = quadro(t, i0, c[0], c, None)
+            sujo = .04 + .05 * (hs(int(t * 1.7)) > .8)
+            if t < .35: sujo = .9
+            elif t < 1.5: sujo = .10
+            for tr in (1.5, INV, VOL): sujo = max(sujo, .85 * max(0, 1 - abs(t - tr) / .16))
+            if INV < t < VOL: sujo = max(sujo, .22 + .3 * (hs(int(t * 9)) > .75))
+            puxa = 0
+            if t > MASC:                                                            # a fita mastiga: engasga, dobra, trava, e a luz vai comendo tudo até sobrar um retângulo branco
+                m = (t - MASC) / (TRAVA - MASC); puxa = min(1, m * 1.6); sujo = max(sujo, .16 + .5 * min(1, m) * (hs(int(t * 11)) > .4))
+                if congela is None or (m < .62 and hs(int(t * 7)) > .45): congela = x.copy()
+                x = np.roll(congela, int((hs(int(t * 13)) - .5) * 180 * min(1, m)) + int(t * 400 * m) * (m > .35 and m < .75), 0); b = s(.55, .95, m); x = x * (1 - b) + np.array([246, 246, 242]) * b; sujo *= 1 - s(.8, 1, m); puxa *= 1 - s(.8, 1, m)
+            it = []
+            if .5 < t < 5 and not (t < 1.4 and int(t * 4) % 2): it.append(((40, 34), 'PLAY ►', 'la'))
+            if .5 < t < MASC and not INV - .1 < t < VOL: it.append(((600, 34), f'SP 0:00:{int(t):02d}', 'ra'))
+            if t < 5 and t > .5: it.append(((40, 424), 'FITA 14', 'la'))
+            if it: x = osd(x, it)
+            if t <= TRAVA: x = fita(x, t, sujo, puxa)
+            o = tubo(x)
+            k = s(TRAVA - .35, TRAVA + .9, t)
+            if k > 0:                                                                  # o retângulo branco cresce até virar a folha da prancheta (1º quadro da cena 2)
+                w, h = 720 + (960 - 720) * k * 1.02, 540; ima = np.array([246, 246, 242], np.float32); m0 = np.zeros((1080, 1920, 1), np.float32); m0[:, int(960 - w):int(960 + w)] = 1; a = s(TRAVA - .35, TRAVA + .1, t); o = o * (1 - m0 * a) + ima * m0 * a
+        o = np.clip(o, 0, 255).astype(np.uint8)
+        if AT: folhas.append(Image.fromarray(o).resize((640, 360)))
+        else: enc.stdin.write(o.tobytes())
+    if AT:
+        c = 5; l = -(-len(folhas) // c); S = Image.new('RGB', (c * 640, l * 360)); [S.paste(q, (i % c * 640, i // c * 360)) for i, q in enumerate(folhas)]; S.resize((c * 420, l * 236)).save(OUT, quality=88)
+    else: enc.stdin.close(); enc.wait(); print('ok', N)
+main()
