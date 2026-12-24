@@ -394,7 +394,7 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 - **MUDANÇA DE HISTÓRIA (diretor, 24/12), pós-créditos**: o MENINO MORREU ("foi assim em todas as cidades"); o Quazin quase chora de raiva e pergunta como o Ittu sabe; o Ittu fica em silêncio e responde que não vai dizer, quem está no controle é ele. Consequência na cena 17: o menino não aparece mais vivo na farmácia, só a bandeirinha dele. O roteiro que vale agora são os arquivos PARTE1 e PARTE2 (a v5 fica de arquivo).
 
 ## EP2 — regras de produção (24/12)
-- **Cor das legendas** (diretor, 24/12): VERDE = Igor e aliados (Gaul, Gusta, Adryan, Nicolas, Luan, Oliveira) · AMARELO = Dom e os dele (Pedro, Phantom) · BRANCO = neutro (Ittu, Mobos, Quazin, Célia, menino, repórter, narrador). Caixa escura + nome, estilo EP1. Está em `tools/somcena.py`.
+- **Cor das legendas** (diretor, 24/12): VERDE = Igor e aliados (Gaul, Gusta, Adryan, Nicolas) · AMARELO = Dom e os dele (Luan, Oliveira, Pedro, Phantom) · BRANCO = neutro (Ittu, Mobos, Quazin, Célia, menino, repórter, narrador). Caixa escura + nome, estilo EP1. Está em `tools/somcena.py`.
 - **Entrega**: a cena 2 vai sozinha; depois disso o diretor quer a PARTE 1 INTEIRA pronta pra assistir.
 - **DOM fica PRESO na cela** (decisão do diretor, 24/12: ele é experimento): `lib/cela.js`. A enfermaria (`lib/enfermaria.js`) é só dos treze mortos; o leito 14 está vazio, monitor apagado. Só sai da cela quando o Mobos manda arrumar terno e crachá (cena 3).
 - **Sala do Gaul = `lib/ep2sala.js`**: IGUAL à do trailer (painel liso, escura, neon, limpa). Tralha e textura de foto RECUSADAS (24/12). Nunca janela nem céu aberto.

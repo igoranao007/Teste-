@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Mobos, Dona Célia, menino e repórter: t inteiro = vista (0 grupo · 1 grupo 3/4 · 2 costas · 3..6 rosto · 7..10 rosto 3/4 falando · 11 andando) -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:13}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js';
+const { THREE } = P, N = ['mobos', 'celia', 'menino', 'reporter', 'gusta_rosto'];
+window.SETUP = async () => {
+  const S = P.palco({ divisor: 2, tremor: 0, fov: 26, cam: [0, 1, 5], alvo: [0, .95, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
+  S.scene.add(P.caixa(14, .02, 8, P.mat({ cor: '#3a3d42' }), { pos: [0, -.012, 0] })); const A = [];
+  for (const [i, k] of N.entries()) { const a = await E4.ator(k); a.obj.position.x = (i - 2) * .95; S.scene.add(a.obj); A.push(a); }
+  const v = new THREE.Vector3();
+  S.update = t => { const e = Math.floor(t + .001);
+    A.forEach((a, i) => { a.obj.rotation.y = e === 1 ? .7 : e === 2 ? Math.PI : 0; a.pose(e === 11 ? 'walk' : 'm_idle_neutral', e === 11 ? t - 11 + i * .2 : 0); R.rosto(a, t, { boca: e > 6 && e < 11 ? .8 : 0, pisca: 0, olhar: [0, 0] }); });
+    let c = [0, 1.05, 6.2], m = [0, .92, 0];
+    if (e > 2 && e < 11) { const a = A[(e - 3) % 4]; a.obj.updateMatrixWorld(true); a.osso('spine.005').getWorldPosition(v); c = e < 7 ? [v.x, v.y + .08, v.z + 1.05] : [v.x + .6, v.y + .1, v.z + .85]; m = [v.x, v.y + .02, v.z]; }
+    S.camera.position.set(...c); S.camera.lookAt(...m); };
+};
+</script></body></html>

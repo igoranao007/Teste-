@@ -93,3 +93,8 @@ material/producao/personagens/ittu/texturas/
 
 # Ittu: vídeo de apresentação (regerável: node render.mjs 195-ittu); a folha em imagem fica no git
 entrega/ittu/*.mp4
+# Mobos, Dona Célia, menino e repórter (EP2): base JashiPSX — refazer com tools/blender/elenco_ep2.py <nome>
+material/producao/personagens/mobos/
+material/producao/personagens/celia/
+material/producao/personagens/menino/
+material/producao/personagens/reporter/
