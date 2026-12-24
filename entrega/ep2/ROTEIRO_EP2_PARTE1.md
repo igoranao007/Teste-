@@ -1,7 +1,7 @@
 # THE GREEN PATH — EPISÓDIO 2 · PARTE 1
-**Aprovado pelo diretor em 24/12 · duração estimada: 21:02**
+**Aprovado pelo diretor em 24/12 · duração estimada: 22 minutos**
 
-Termina no clarão da meia-noite, no fim da cena 13. Texto tirado da v5, sem mudança.
+Termina no clarão da meia-noite, com a chamada da parte 2. Texto da v5, com o final ampliado a pedido do diretor em 24/12.
 
 ---
 
@@ -492,6 +492,22 @@ Termina no clarão da meia-noite, no fim da cena 13. Texto tirado da v5, sem mud
 
 **QUAZIN:** "Deve ser a antena. Amanhã eu passo aqui e dou uma olhada pra senhora."
 
-*Ele põe a cabeça do galo e repete o tombo, de propósito, procurando o bico no chão. O menino gargalha. O relógio vira: 00:00. O som some.*
+*Ele põe a cabeça do galo e repete o tombo, de propósito, procurando o bico no chão. O menino gargalha. O relógio vira: 00:00. **O som some.** O menino para de rir e aponta pro céu.*
 
-➡️ Clarão. Num quadro rápido, o mesmo clarão sai das TVs e o Igor cobre o rosto. Volta pra rua, já destruída.
+**MENINO:** "Moço... aquilo é fogo de artifício?"
+
+**O FINAL DA PARTE 1** *(uns 40 segundos, sem ninguém falar, só música crescendo)*
+
+1. *Onze riscos de luz sobem por trás das montanhas e se abrem no céu, lindos. A rua inteira para e olha, sorrindo. Alguém aplaude.*
+2. *Quazin tira a cabeça do galo devagar. Ele é o único que não está sorrindo.*
+3. *Base: a luz dos mísseis passa no vidro. A silhueta do Dom, os dois olhos vermelhos, a cidade toda acesa na frente dele.*
+4. *Sala das TVs: o chiado nas telas treme. O Igor levanta a cabeça.*
+5. *Quazin joga o corpo em cima do menino. As lâminas de pena se abrem em volta dos dois, feito um escudo.*
+6. *Clarão branco. Silêncio de verdade.*
+7. *No branco, só uma pena queimando, caindo. Ela encosta no chão, e a batida é o título.*
+
+**THE GREEN PATH — EPISÓDIO 2 · PARTE 1. CONTINUA.**
+
+**CHAMADA DA PARTE 2** *(uns 20 segundos, cortes no ritmo da música)*: *o Quazin levanta a laje · o planador do Luan na frente da lua · a adaga · o bafo do Oliveira · o anel se remontando · a bala do Phantom parada no ar · as asas do Corsa. Corta tudo. No preto, só a voz:*
+
+**OLIVEIRA:** "Você ainda tem chance de ficar vivo, Quazin."

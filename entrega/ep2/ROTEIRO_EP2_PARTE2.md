@@ -1,7 +1,7 @@
 # THE GREEN PATH — EPISÓDIO 2 · PARTE 2
 **Aprovado pelo diretor em 24/12 · duração estimada: 19:04**
 
-Começa na rua destruída, logo depois do clarão. Texto tirado da v5, sem mudança.
+Começa na rua destruída, logo depois do clarão. Texto da v5 com as mudanças pedidas pelo diretor em 24/12: o menino morreu (cenas 17 e 22) e o Ittu mostra que está no controle.
 
 ---
 
@@ -163,7 +163,7 @@ Começa na rua destruída, logo depois do clarão. Texto tirado da v5, sem mudan
 ➡️ A poeira cobre a lente. Quando baixa, é de manhã.
 
 ### CENA 17 · SEIS DA MANHÃ · 1:22
-*Sol nascendo, céu rosa, cidade destruída. **O menino está sentado na porta da farmácia, esperando**, com a máscara do galo no colo. Um rádio nos escombros chia e volta sozinho. Outros rádios da rua ligam junto.*
+*Sol nascendo, céu rosa, cidade destruída. **A porta da farmácia: ninguém.** No degrau, só a bandeirinha da Irmandade que o menino carregava. Um rádio nos escombros chia e volta sozinho. Outros rádios da rua ligam junto.*
 
 **DOM (rádio):** "Boa noite. Desculpa entrar assim na casa de vocês. Meu nome é Dom. Eu preciso contar uma coisa que a Barloth Research escondeu. Vocês precisam sair de casa agora, todo mundo que mora perto de uma fábrica. À meia-noite elas vão ser destruídas."
 
@@ -376,24 +376,40 @@ Começa na rua destruída, logo depois do clarão. Texto tirado da v5, sem mudan
 
 **QUAZIN:** "Cadê o menino? Eu deixei ele na esquina da farmácia. Eu falei que voltava."
 
-**ITTU:** "Ele tá bem. Eu vi ele semana passada jogando bola. Joga mal pra caramba, mas tá bem."
+*Ittu para de mexer nos aparelhos.*
 
-**QUAZIN:** "Jogando bola? Com aquela perna? ...Que dia é hoje?"
+**ITTU:** "Ele morreu, Quazin."
 
-**ITTU:** "Deixa eu pegar uma água pra você primeiro."
+*Quazin olha pra ele sem entender.*
 
-**QUAZIN:** "Que dia é hoje, rapaz?"
+**QUAZIN:** "Não. Eu tirei ele de lá. Eu botei ele atrás do muro, ele tava falando comigo."
 
-*Ittu para com o copo na mão.*
+**ITTU:** "Ele ficou te esperando. O prédio do lado caiu de madrugada, e não deu tempo de ninguém chegar. Foi assim em todas as cidades. As onze."
 
-**ITTU:** "Já faz quatro anos."
+*Quazin leva a mão ao rosto e sente o olho que tinha perdido. A boca treme. Ele fecha a mão no lençol até rasgar.*
 
-*Quazin não fala nada. Passa a mão no olho que tinha perdido. Olha as plantas, uma por uma.*
+**QUAZIN:** "Ele me contou o gol... Ele tava de olho fechado, me contando o gol, porque eu pedi."
 
-**QUAZIN:** "O que foi que tu fez comigo?"
+*Uma lágrima só. O choro não sai, vira raiva.*
 
-**ITTU:** "Descansa hoje. Amanhã eu te explico tudo. Prometo."
+**QUAZIN:** "Tu falou que o prédio caiu de madrugada. Tu falou que ele ficou me esperando. Como é que tu sabe disso?"
 
-*É a promessa do Igor. Ittu sai, pega a prancheta e anota uma coisa. **A câmera não mostra o quê.** Fica no rosto dele.*
+*Ittu fica em silêncio. Pela primeira vez, ele não parece tímido.*
+
+**QUAZIN:** "Tu tava lá? Responde, rapaz! Como é que tu sabe?!"
+
+*Ittu puxa uma cadeira, senta na frente dele e ajeita os óculos sem pressa.*
+
+**ITTU:** "Isso eu não vou te responder. Aqui quem tá no controle sou eu."
+
+*Quazin tenta levantar. A perna não obedece. Ele olha em volta e vê as plantas mortas, fileira por fileira, até o fundo.*
+
+**QUAZIN:** "Há quanto tempo eu tô aqui?"
+
+*Ittu pega a prancheta e anota uma coisa. **A câmera não mostra o quê.***
+
+**ITTU:** "Quatro anos."
+
+*Ele apaga a luz. No escuro, só o olho novo do Quazin, aberto.*
 
 **PRETO. FIM.**
