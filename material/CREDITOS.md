@@ -209,3 +209,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - `trovao_3.mp3` · thunder3.ogg · 3.5 s · https://freesound.org/s/475094/ · CC0
 - `whoosh_2.mp3` · Sound Design Elements Whoosh SFX 052 · 2.4 s · https://freesound.org/s/812689/ · CC0
 - `zumbe_1.mp3` · FPV Drone Flight 3 · 13.5 s · https://freesound.org/s/854466/ · CC0
+
+## Luta completa (24/12)
+- Mesmos sons, orquestra e captura de movimento das lutas v1, v2 e v3 (acima). O som dourado do anel é original, sintetizado em `tools/dourado.py`.

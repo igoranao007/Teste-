@@ -356,3 +356,12 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Efeitos novos em `lib/luta_fx.js`: rastro de lâmina, fantasmas, chama no corpo, estrela de impacto, chão levantando, cratera, coluna de fumaça, meteoro, relâmpago, separação de cor na pancada.
 - Som: `material/luta-teste-v3.json` + `tools/trilha_luta3.py` (tema próprio do Oliveira); montagem: `tools/montar_luta.sh <mix> <saida> <video> material/luta-teste-v3-quadro.json`.
 - ATENÇÃO som: `arfa_1.mp3` NÃO é respiração (é zíper; veio com nome errado e está na v2, cena do chão). Não usar mais.
+
+## LUTA COMPLETA Quazin × Oliveira (24/12 — AGUARDA APROVAÇÃO; é teste, não entra na história)
+- Pedido do diretor: "refaz a v2 com esse movimento e junta tudo"; mostrar o que acontece entre a queda do Quazin e a volta dele com poder (o corte seco não fazia sentido); o anel se reconstruir MAIS DEVAGAR com um som bonito, no espírito do Gold Experience (JoJo). v1, v2 e v3 continuam guardadas e iguais.
+- Duas páginas que emendam na mesma pose e na mesma luz: `videos/193-luta-completa-p1` (58,3 s, a v2 refeita com `lib/mocap.js`) e `videos/194-luta-completa-p2` (85,55 s, a v3 com as mudanças). Total 143,85 s.
+- ANEL: 12 gomos, cada um com a sua hora (`gomos` na cena `religa`): acorda no chão, sobe, paira e encaixa. ~6 s (antes 1,6 s).
+- SOM DOURADO: `tools/dourado.py`, ORIGINAL e sintetizado do zero (sino de vidro, harpa, pó de luz, coro morno; uma nota por gomo, si♭ → dó → ré maior no fechamento). Nenhum áudio do anime foi usado.
+- Cena nova `renasce` (9,6 s): Quazin caído, Oliveira vem andando, o coração bate, a lâmina acende, ele se levanta inteiro num plano só, a mira do Oliveira avisa "SINAIS: SUBINDO". O primeiro ataque com fogo agora é um plano contínuo (agacha, arranca, corta) com os dois na tela.
+- Som: `material/luta-completa-p1.json` e `-p2.json` → `tools/trilha_luta_c1.py` e `trilha_luta_c2.py` → `tools/junta_luta.py` (uma mix só). Montagem: juntar os dois vídeos e `tools/montar_luta.sh <mix> <saida> <video> material/luta-completa-quadro.json`.
+- A respiração do Quazin que era som de zíper na v2 (`arfa_1`) saiu.
