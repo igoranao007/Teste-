@@ -89,7 +89,7 @@ Termina no clarão da meia-noite, com a chamada da parte 2. Texto da v5, com o f
 
 **IGOR:** "Que rapaz?"
 
-**GAUL:** "O catorze. O Dom. Ele tá lá na cama comendo pudim. Me perguntou se podia conhecer os outros treze, pra agradecer."
+**GAUL:** "O catorze. O Dom. Ele tá lá na cela comendo pudim. Me perguntou se podia conhecer os outros treze, pra agradecer."
 
 *Igor fecha os olhos.*
 
