@@ -183,3 +183,29 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - `berroc_2.mp3` · man scream.ogg · 1.0 s · https://freesound.org/s/203594/ · CC0
 - `berroc_3.mp3` · "HA!" - NO reverb.wav · 2.4 s · https://freesound.org/s/623441/ · CC0
 - `forca_2.mp3` · Grunting effort pushing something.wav · 3.7 s · https://freesound.org/s/680135/ · CC0
+
+## Teste de luta v3 (24/12) — captura de movimento
+- **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu) — uso livre, inclusive em projetos comerciais. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." Trechos em `material/mocap-luta-lista.json` (chutes, giros, boxe, quedas).
+- **Quaternius — Universal Animation Library 1 e 2** · CC0 · https://opengameart.org/ (golpes de espada, gancho, rolamento, arremesso, voo pra trás).
+- Convertidos por `tools/mocap_converter.py` → `material/mocap-luta.json` (pode redistribuir).
+
+### Sons novos da v3 (freesound.org, CC0)
+- `berro_1.mp3` · Surfer dude - Male Scream · 2.3 s · https://freesound.org/s/818874/ · CC0
+- `chama_3.mp3` · ESE - WHOOSH - CALM - Fire Flame.wav · 2.4 s · https://freesound.org/s/475879/ · CC0
+- `desliga_1.mp3` · Short Circuit · 2.4 s · https://freesound.org/s/881277/ · CC0
+- `dino_1.mp3` · Nanotyrannus Roaring Sound Effect · 3.0 s · https://freesound.org/s/770338/ · CC0
+- `dino_2.mp3` · Beast 9 · 2.3 s · https://freesound.org/s/676482/ · CC0
+- `forca_1.mp3` · Swing grunt.mp3 · 1.0 s · https://freesound.org/s/661242/ · CC0
+- `jato_2.mp3` · Large Rocket Engine · 11.0 s · https://freesound.org/s/237974/ · CC0
+- `leao_1.mp3` · S01-09_Short lion roars.wav · 2.9 s · https://freesound.org/s/675443/ · CC0
+- `leao_2.mp3` · Monster Roar 4 · 3.6 s · https://freesound.org/s/553173/ · CC0
+- `liga_2.mp3` · EMP Blast · 3.0 s · https://freesound.org/s/881278/ · CC0
+- `servo_2.mp3` · Servo.mp3 · 2.2 s · https://freesound.org/s/532695/ · CC0
+- `servo_3.mp3` · Robot walk, looped · 1.2 s · https://freesound.org/s/729437/ · CC0
+- `tanque_3.mp3` · Fall debris (crash) · 3.9 s · https://freesound.org/s/703248/ · CC0
+- `tique_1.mp3` · Foley_Object_Clock_Old_Tick_Sequence_Stereo · 16.4 s · https://freesound.org/s/790019/ · CC0
+- `trovao_1.mp3` · thunder4.wav · 5.6 s · https://freesound.org/s/693877/ · CC0
+- `trovao_2.mp3` · strike 3 sec.wav · 3.7 s · https://freesound.org/s/195439/ · CC0
+- `trovao_3.mp3` · thunder3.ogg · 3.5 s · https://freesound.org/s/475094/ · CC0
+- `whoosh_2.mp3` · Sound Design Elements Whoosh SFX 052 · 2.4 s · https://freesound.org/s/812689/ · CC0
+- `zumbe_1.mp3` · FPV Drone Flight 3 · 13.5 s · https://freesound.org/s/854466/ · CC0

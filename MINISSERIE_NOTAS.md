@@ -348,3 +348,11 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Som: `material/luta-teste-v2.json` + `tools/trilha_luta2.py`; montagem: `tools/montar_luta.sh <mix> <saida> <video> material/luta-teste-v2-quadro.json`.
 - Gritos e gemidos do Quazin são gravações CC0 PROVISÓRIAS (trocar se o amigo do diretor gravar).
 - `node render.mjs 191 --trecho=q0:q1` renderiza só um pedaço (quadros) pra refazer um plano sem renderizar tudo.
+
+## TESTE DE LUTA v3 — CONTINUAÇÃO, o Oliveira VENCE (24/12 — AGUARDA APROVAÇÃO; é teste, não entra na história)
+- Pedidos do diretor: "o combate tava duro", "continua com a luta", "Oliveira vencendo no final / luta épica mas Oliveira tendo vantagem", "mais efeitos". Começa onde a v2 parou. v1 e v2 continuam guardadas e iguais.
+- Página `videos/192-teste-luta-v3` (70,75 s): religa → troca → arrasta → reação → céu → vitória. No fim a mira diz "SINAIS: FRACOS / NEUTRALIZADO": o Quazin está VIVO.
+- DUREZA resolvida na base: `lib/mocap.js` toca captura de movimento real nos nossos bonecos (`MC.atuar` emenda golpes, trava o pé, não afunda no chão; `MC.duelo` calcula a distância pro golpe CHEGAR no corpo do outro). Galeria pra escolher golpe: `videos/_mocap/index.html?c=combo,giro_ar`. Conferir distância dos golpes: abrir a página com `?contato`. Não usar o clipe `levanta_c` (sai torto).
+- Efeitos novos em `lib/luta_fx.js`: rastro de lâmina, fantasmas, chama no corpo, estrela de impacto, chão levantando, cratera, coluna de fumaça, meteoro, relâmpago, separação de cor na pancada.
+- Som: `material/luta-teste-v3.json` + `tools/trilha_luta3.py` (tema próprio do Oliveira); montagem: `tools/montar_luta.sh <mix> <saida> <video> material/luta-teste-v3-quadro.json`.
+- ATENÇÃO som: `arfa_1.mp3` NÃO é respiração (é zíper; veio com nome errado e está na v2, cena do chão). Não usar mais.
