@@ -398,7 +398,7 @@ Começa na rua destruída, logo depois do clarão. Texto da v5 com as mudanças 
 
 **QUAZIN:** "Tu tava lá? Responde, rapaz! Como é que tu sabe?!"
 
-*Ittu puxa uma cadeira, senta na frente dele e ajeita os óculos sem pressa.*
+*Ittu puxa uma cadeira, senta na frente dele e ajeita o jaleco sem pressa.*
 
 **ITTU:** "Isso eu não vou te responder. Aqui quem tá no controle sou eu."
 

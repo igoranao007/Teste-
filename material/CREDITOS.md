@@ -215,3 +215,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 
 ## Ittu (24/12)
 - Rosto e cabelo: "Rei Ayanami School uniform", de **Expert_bean28** (https://sketchfab.com/iadiaz2841) · https://sketchfab.com/3d-models/rei-ayanami-school-uniform-734ef94fe0a54b41b59c20941fff7601 · **CC BY 4.0** · modificado: só a cabeça foi usada, reduzida e com textura refeita pra PS1; corpo e roupa são outros.
+
+## EP2 — sala do Gaul e enfermaria
+- Objetos `material/modelos/lab2/*.glb` e texturas `material/ep2/tx/*.png`: Poly Haven (https://polyhaven.com), CC0, reduzidos pro visual PS1.

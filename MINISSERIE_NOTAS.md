@@ -392,3 +392,10 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 - **DECISÃO DO DIRETOR (24/12): EP2 em DUAS PARTES, entregues separadas.** Parte 1 = cenas 1 a 13 (acaba no clarão da meia-noite); parte 2 = cenas 14 a 22. Roteiros: `entrega/ep2/ROTEIRO_EP2_PARTE1.md` e `_PARTE2.md`. Produção começa pela parte 1. Em aberto, só pra parte 2: idade do Luan, idade do Nicolas, motivo do Phantom.
 - **PEDIDOS DO DIRETOR PRA PRODUÇÃO DO EP2 (24/12)**: efeitos visuais de verdade; movimento nunca duro nem simples; o fim da parte 1 tem que dar HYPE pra parte 2 (final ampliado + chamada, cena 13).
 - **MUDANÇA DE HISTÓRIA (diretor, 24/12), pós-créditos**: o MENINO MORREU ("foi assim em todas as cidades"); o Quazin quase chora de raiva e pergunta como o Ittu sabe; o Ittu fica em silêncio e responde que não vai dizer, quem está no controle é ele. Consequência na cena 17: o menino não aparece mais vivo na farmácia, só a bandeirinha dele. O roteiro que vale agora são os arquivos PARTE1 e PARTE2 (a v5 fica de arquivo).
+
+## EP2 — regras de produção (24/12)
+- **Sala do Gaul = `lib/ep2sala.js`** (a mesma do trailer: fechada, escura, neon, telão do ARG). Nunca janela nem céu aberto. Usar em toda cena na sala dele.
+- **Enfermaria dos catorze = `lib/enfermaria.js`** (leito 14 vem vazio: o DOM deita debaixo do cobertor; `em(t, viva, { dom, apaga })`).
+- **Mãos = `lib/mao.js`**: `MA.novas(ator, { cor, manga })` troca a mão de luva por mão com dedos; poses por nome (`borda`, `caneta`, `pinca`, `apoiada`, `explica`...). Objeto pequeno vai na pinça com `MA.levar` / `MA.pincaEm`.
+- **Conferir mão de perto SEMPRE antes de mostrar** (pedido do diretor): objeto na mão, dedo atravessando, nada flutuando.
+- `window.__cam = [px,py,pz, ax,ay,az, fov]` dá câmera livre pra conferência em toda cena que usa `E2.cam`.
