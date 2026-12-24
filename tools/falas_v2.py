@@ -2,7 +2,7 @@
 (id, quem, legenda, como falar pro programa de voz, jeito em inglês [vox] ou (exaggeration, cfg, temp) [cb])"""
 V2 = [
  # 5B · a sala vazia
- ('c5b_01', 'igor', 'Gaul, eu não consegui contar. Vem comigo, tu explica melhor que eu...', None, (.5, .5, .7)),
+ ('c5b_01', 'igor', 'Gaul, eu não consegui contar. Vem comigo, tu explica melhor que eu...', 'Gaúl... eu não consegui contar. Vem comigo, tu explica melhor que eu.', (.5, .5, .7)),
  ('c5b_02', 'igor', '...Gaul?', 'Gaúl? Tu tá aí?', (.55, .45, .7)),
  ('c5b_03', 'igor', 'Não. Não, não, não.', None, (.8, .4, .8)),
  # 8B · a ligação

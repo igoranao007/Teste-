@@ -4,7 +4,7 @@ C = Cena('c04', sys.argv[1], sys.argv[2], sys.argv[4:]); e, f, P, A, nota = C.e,
 FECHA = f(1) - .55; OMB = FECHA + 1.25; RI = OMB + 1.5; APERTO = OMB + 3.0; CAM = f(2) + .25; MON = CAM + 1.1; PARA = f(1) - 2.0; FIM = C.dur
 lp = lambda q: (lambda y: filt(y, 'low', q, 2)); af = lambda r, k=None: (lambda y: (k or (lambda z: z))(vari(y, r))); eco = lambda k=.5, i=SALAO, q=None: (lambda y: rev(filt(y, 'low', q) if q else y, i, k))
 # ── o hall: ar-condicionado, gente ao longe; do lado de lá do vidro fica abafado
-A('sala_1', 0, MON + .3, .16, ent=.3, sai=.2); A('multidao_1', 0, MON, .035, ent=.5, sai=.3, fx=lp(1400)); A('vibra_1', FECHA + .4, MON - FECHA - .4, .03, ent=.4, sai=.2)
+A('sala_1', 0, MON + .3, .16, ent=.3, sai=.2); A('feirabr_1', 0, MON, .035, ent=.5, sai=.3, fx=lp(1400)); A('vibra_1', FECHA + .4, MON - FECHA - .4, .03, ent=.4, sai=.2)
 # ── dois pares de passos andando juntos, fora de compasso um do outro
 for q, (pas, g, pan, r) in enumerate([(.56, .30, -.15, .92), (.60, .26, .18, 1.06)]):
     for i, t in enumerate(np.arange(.12 + .21 * q, PARA - .05, pas)): P('passos_1', t, g * (.9 + .1 * (i % 2)), pan, a=[.35, 1.0, 1.65, 2.3][(i + q) % 4], d=.45, fx=af(r * [1, .97, 1.03, .99][i % 4], eco(.45)))
@@ -19,7 +19,7 @@ P('pano_2', APERTO - .35, .16, fx=lp(1200)); P('peito_2', APERTO, .50, d=.7, fx=
 P('clunk_1', APERTO + 1.0, .12, d=.4); P('respira_3', APERTO + 1.6, .28, d=1.5, sai=.4)
 # ── a câmera de segurança acorda e a tarde passa correndo
 P('servo_1', CAM + .15, .34, d=.9, fx=af(1.3, eco(.3))); P('bip_1', CAM + .95, .16, d=.16, sai=.05); P('estatica_1', MON - .05, .22, d=.35, sai=.1)
-A('monitor_1', MON, FIM - MON, .12, ent=.05, sai=.4); A('multidao_2', MON + .3, FIM - MON - .6, .10, ent=.5, sai=.6, fx=af(1.9, lp(3000)))
+A('monitor_1', MON, FIM - MON, .12, ent=.05, sai=.4); A('feirabr_2', MON + .3, FIM - MON - .6, .10, ent=.5, sai=.6, fx=af(1.9, lp(3000)))
 for i in range(5): t = MON + .55 + i * .42; P('corre_1', t, .16, -.5 + .25 * i, a=.1 * i, d=.6, sai=.2, fx=af(1.5, lp(2600)))
 A('digita_1', MON + .3, FIM - MON - .8, .06, ent=.2, sai=.2, fx=af(1.8))
 # ── música: o tema do DOM quase alegre; quando a porta fecha, só o grave fica

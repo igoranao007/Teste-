@@ -2,9 +2,14 @@
 (início e duração de cada fala + volume da voz por quadro, pra boca e corpo). Sem áudio ainda = duração estimada (dá pra montar a imagem antes).
 uso: python3 tools/ep2_tempos_cena.py c02 <pasta das falas escolhidas>        (as pausas de cada cena ficam em PAUSAS)"""
 import sys, os, json, numpy as np
-sys.path.insert(0, os.path.dirname(__file__)); from falas_ep2_p1 import falas, R
+sys.path.insert(0, os.path.dirname(__file__)); from falas_ep2_p1 import falas, R; from falas_v2 import V2
 # {cena: (segundos antes da 1ª fala, segundos depois da última, {id: pausa ANTES dela})}  pausa padrão .38 s
-PAUSAS = {'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 5.7, 'c01_05': 3.0}),
+# v2: que falas entram em cada cena, na ordem (as novas moram em falas_v2.py). Cena fora daqui = falas do roteiro 1 na ordem de sempre
+ORDEM = {'c5b': ['c5b_01', 'c5b_02', 'c5b_03']}
+def lista(c):
+    T = {f[0]: f for f in falas()}; T.update({v[0]: (v[0], v[1], v[2]) for v in V2}); return [T[i] for i in ORDEM[c]] if c in ORDEM else [f for f in falas() if f[0].startswith(c)]
+PAUSAS = {'c5b': (2.4, 11.4, {'c5b_02': 3.6, 'c5b_03': 17.4}),
+          'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 5.7, 'c01_05': 3.0}),
           'c02': (6.2, 6.5, {'c02_02': .55, 'c02_03': .7, 'c02_04': 1.5, 'c02_05': 8.2, 'c02_06': .7, 'c02_08': .8, 'c02_09': .55, 'c02_10': .55, 'c02_11': 2.3, 'c02_12': 1.100, 'c02_13': .9, 'c02_14': 2.6, 'c02_15': .6, 'c02_16': 3.2, 'c02_17': .8,
                          'c02_18': 2.080, 'c02_19': .9, 'c02_20': 3.4, 'c02_21': .8, 'c02_22': .9, 'c02_23': .5, 'c02_24': .6, 'c02_25': 2.2}),
           'c03': (6.4, 12.0, {'c03_02': .6, 'c03_03': .7, 'c03_04': .8, 'c03_05': 3.6}),
@@ -20,12 +25,12 @@ PAUSAS = {'c01': (2.6, 6.0, {'c01_02': 3.1, 'c01_03': 3.8, 'c01_04': 5.7, 'c01_0
           'c13': (8.0, 3.712, {'c13_02': .6, 'c13_03': .5, 'c13_04': 3.6, 'c13_05': .5, 'c13_07': .4, 'c13_08': .3, 'c13_09': 3.4, 'c13_10': .7, 'c13_11': 16.0, 'c13_12': 66.0})}
 FPS = 30
 # quando a tomada escolhida muda uma palavrinha do roteiro, a legenda acompanha o que foi dito
-DITO = {'c06_09': 'Conta pro Dom, hoje! Se ele souber por outra pessoa, ele não vai te perdoar. E eu vou dar razão pra ele.', 'c10_03': 'Quem foi que te falou isso?', 'c10_06': 'Tu falou de dominó, Igor!', 'c10_10': 'Aposto que tu nem sabe o nome deles.', 'c10_13': 'Eu só soube das fábricas ontem de noite! E tu? Tu andou do lado dele três meses! Eu vi vocês apertando a mão!', 'c10_14': 'Eu fui lá implorar pra ele!', 'c10_17': 'E as pessoas que tavam lá dentro?', 'c10_38': 'Nem pra isso tu veio, Igor? Tu sempre escapa! Sempre!', 'c05_11': 'E tu falou o quê pra ela?', 'c05_16': 'É, deve ter sido sorte.', 'c05_17': 'Eu te vi com o Mobos hoje no corredor. Vocês tavam bem, hein? Apertando a mão.', 'c05_20': 'Não. Tu vai ficar bravo comigo. Joga aí.', 'c05_22': 'Fala, ué.', 'c11_08': 'Eles vão sair. Eu vou pedir direito.'}
+DITO = {'c5b_02': '...Gaul? Tu tá aí?', 'c06_09': 'Conta pro Dom, hoje! Se ele souber por outra pessoa, ele não vai te perdoar. E eu vou dar razão pra ele.', 'c10_03': 'Quem foi que te falou isso?', 'c10_06': 'Tu falou de dominó, Igor!', 'c10_10': 'Aposto que tu nem sabe o nome deles.', 'c10_13': 'Eu só soube das fábricas ontem de noite! E tu? Tu andou do lado dele três meses! Eu vi vocês apertando a mão!', 'c10_14': 'Eu fui lá implorar pra ele!', 'c10_17': 'E as pessoas que tavam lá dentro?', 'c10_38': 'Nem pra isso tu veio, Igor? Tu sempre escapa! Sempre!', 'c05_11': 'E tu falou o quê pra ela?', 'c05_16': 'É, deve ter sido sorte.', 'c05_17': 'Eu te vi com o Mobos hoje no corredor. Vocês tavam bem, hein? Apertando a mão.', 'c05_20': 'Não. Tu vai ficar bravo comigo. Joga aí.', 'c05_22': 'Fala, ué.', 'c11_08': 'Eles vão sair. Eu vou pedir direito.'}
 def volume(x, sr):
     n = int(sr / FPS); k = len(x) // n; r = np.sqrt((x[:k * n].reshape(k, n) ** 2).mean(1)); r = r / (np.percentile(r, 95) + 1e-9); return [round(float(v), 2) for v in np.clip((r - .06) * 1.12, 0, 1)]
 def cena(c, pasta=None):
     a, z, P = PAUSAS[c]; t = a; F = {}; V = {}
-    for i, (id, q, tx) in enumerate(f for f in falas() if f[0].startswith(c)):
+    for i, (id, q, tx) in enumerate(lista(c)):
         if i: t += P.get(id, .38)
         w = f'{pasta}/{id}.wav' if pasta else ''
         if os.path.exists(w): import soundfile as sf; x, sr = sf.read(w); x = x if x.ndim == 1 else x.mean(1); d = len(x) / sr; V[id] = volume(x, sr)
