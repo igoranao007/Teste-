@@ -141,7 +141,7 @@ def main():
                 x = np.roll(congela, int((hs(int(t * 13)) - .5) * 180 * min(1, m)) + int(t * 400 * m) * (m > .35 and m < .75), 0); b = s(.55, .95, m); x = x * (1 - b) + np.array([246, 246, 242]) * b; sujo *= 1 - s(.8, 1, m); puxa *= 1 - s(.8, 1, m)
             it = []
             if .5 < t < 5 and not (t < 1.4 and int(t * 4) % 2): it.append(((40, 34), 'PLAY ►', 'la'))
-            if .5 < t < MASC and not INV - .1 < t < VOL: it.append(((600, 34), f'SP 0:00:{int(t):02d}', 'ra'))
+            if .5 < t < MASC and nome not in ('MAPA', 'JORNAL') and not INV - .1 < t < VOL: it.append(((600, 34), f'SP 0:00:{int(t):02d}', 'ra'))
             if t < 5 and t > .5: it.append(((40, 424), 'FITA 14', 'la'))
             if it: x = osd(x, it)
             if t <= TRAVA: x = fita(x, t, sujo, puxa)

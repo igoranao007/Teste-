@@ -43,12 +43,12 @@ class Cena:
         for id, q in s.F.items():
             x = ler(f'{s.pasta}/{id}.wav')[:, 0]; x = filt(x, 'high', 75); y = x * alvo / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); y = np.tanh(y * 1.25) / 1.25; i, k = (sala or {}).get(id, (SALA, .10)); por(V, rev(st(borda(st(y), .005, .03)), i, k), q['t'])
         return V
-    def fecha(s, saida, sala=None, GM=.8, GE=.55, cortes=()):
+    def fecha(s, saida, sala=None, GM=.8, GE=.55, cortes=(), fv=None, fm=None):          # fv(voz) e fm(música, efeitos): filtros da cena (fita, rádio…)
         for k, ns in s.I.items():
             nome, g, pan, rv = TIMBRE[k]; y = np.zeros((s.N, 2)); por(y, s.O.naipe(nome, ns, s.N), 0, 1, pan); y = rev(y, SALAO, rv, 0); a = np.abs(y).max(1); r = np.percentile(a[a > a.max() * .06], 97) + 1e-9; s.M += y / r * g * .5
         t = np.arange(s.N) / SR
         for a, b, piso in cortes: s.M *= (1 - (1 - piso) * np.clip((t - a) / .2, 0, 1) * np.clip((b - t) / .3, 0, 1))[:, None]
-        v = s.vozes(sala); en = np.abs(v).max(1); j = int(.05 * SR); en = np.maximum.reduceat(en, np.arange(0, s.N, j)); en = np.repeat(np.convolve(np.maximum(np.maximum(en, np.roll(en, -2)), np.roll(en, 3)), np.ones(5) / 5, 'same'), j)[:s.N]; duck = (1 / (1 + 6 * np.clip(en, 0, .35)))[:, None]
+        v = s.vozes(sala); v = fv(v) if fv else v; s.M, s.X = fm(s.M, s.X) if fm else (s.M, s.X); en = np.abs(v).max(1); j = int(.05 * SR); en = np.maximum.reduceat(en, np.arange(0, s.N, j)); en = np.repeat(np.convolve(np.maximum(np.maximum(en, np.roll(en, -2)), np.roll(en, 3)), np.ones(5) / 5, 'same'), j)[:s.N]; duck = (1 / (1 + 6 * np.clip(en, 0, .35)))[:, None]
         mu, ef = s.M * GM * duck, s.X * GE * duck ** .8; x = filt(mu + ef + v, 'high', 26); p = np.abs(x).max(1); w = int(.004 * SR); q = np.maximum.reduceat(p, np.arange(0, s.N, w)); q = np.maximum(np.maximum(q, np.roll(q, -1)), np.roll(q, 1)); g = np.minimum(1, .89 / (q + 1e-9))
         for i in range(1, len(g)): g[i] = min(g[i], g[i - 1] + .012)
         x = np.clip(x * np.interp(np.arange(s.N), np.arange(len(g)) * w + w / 2, g)[:, None], -.93, .93)[: int(s.dur * SR)]; sf.write(saida, x.astype(np.float32), SR)
