@@ -142,11 +142,19 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 **DOM:** "Não é necessário."
 
-**LUAN:** "Como não é necessário? Dá tempo, se sair agora dá tempo."
+**LUAN:** "Como não? Dá tempo!"
 
-**DOM:** "Eu falei que não é necessário, Luan."
+**DOM:** "Quebra hoje, amanhã eles montam outra. Eu quero que não sobre nada."
+
+**OLIVEIRA:** "E a cura, senhor? Vai junto?"
+
+*Dom olha pra própria mão.*
+
+**DOM:** "A cura não tá lá."
 
 *Oliveira e Luan se olham.*
+
+> **Por que ele destrói as fábricas:** ele não apoia as fábricas, ele apoia a cura. A máquina puxa a vida do pobre que mora do lado pra vender juventude pra rico. E ele não precisa dela: a cura está no corpo dele. Destruindo tudo, ele vira o único que decide quem vive.
 
 **OLIVEIRA:** "Então essas pessoas têm que ser avisadas."
 
@@ -210,7 +218,7 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 *O menino corre e chuta. Quazin pula pro lado errado de propósito. **GOL.** O menino corre de braço aberto, gritando sozinho pro estádio inteiro vazio.*
 
-> 💡 **O DOM VÊ (15 segundos).** *Base, 23:59. O dedo do Oliveira em cima do botão. Pela janela, a cidade toda acesa. O estádio aceso.*
+> ✅ **O DOM VÊ (15 segundos), aprovada pelo diretor.** *Base, 23:59. O dedo do Oliveira em cima do botão. Pela janela, a cidade toda acesa. O estádio aceso.*
 >
 > **OLIVEIRA:** "Senhor... tem muita luz acesa ainda."
 >
@@ -352,7 +360,7 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 ## POR QUE O LUAN PUXA A ADAGA
 Não é por causa de uma pergunta. São cinco passos: ele ajuda → é descoberto → descobre que o aviso não chegou → o Quazin quer que ele encare as vítimas → o rádio entrega ele e o povo fecha o cerco. Ele está com culpa, com medo e sem saída.
 
-## O 50/50 ENTRE IGOR E DOM 💡
+## O 50/50 ENTRE IGOR E DOM ✅
 | | **Igor** | **Dom** |
 |---|---|---|
 | **Por que dá pra ficar do lado dele** | Sabe os treze nomes, não dorme, tentou evitar mais mortes | Quer salvar quem não pode pagar, foi enganado por três meses |
