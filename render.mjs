@@ -52,7 +52,7 @@ async function one(name, fmt) {
     await ctx.close(); return;
   }
   const N = Math.round(V.dur * fps), [q0, q1] = flag('trecho') ? String(flag('trecho')).split(':').map(Number) : [0, N], parte = flag('trecho') ? `_${q0}-${q1}` : '', tmp = `out/${tag}${parte}.video.mp4`;
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...(process.platform === 'darwin' ? ['-c:v', 'h264_videotoolbox', '-b:v', (fps >= 50 ? 28 : fps >= 30 ? 20 : 16) + 'M', '-maxrate', (fps >= 50 ? 40 : 28) + 'M', '-bufsize', '60M'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', '15']), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...(process.platform === 'darwin' ? ['-c:v', 'h264_videotoolbox', '-b:v', (fps >= 50 ? 28 : fps >= 30 ? 20 : 16) + 'M', '-maxrate', (fps >= 50 ? 40 : 28) + 'M', '-bufsize', '60M'] : ['-c:v', 'libx264', '-preset', process.env.PRESET ?? 'veryfast', '-crf', '15']), '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = q0; i < q1; i++) { const b = await shot(i / fps); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); }
   ff.stdin.end(); await new Promise(r => ff.on('close', r));
   const wav = `audio/${name}.wav`;
