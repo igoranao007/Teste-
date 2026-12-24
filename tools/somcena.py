@@ -62,15 +62,20 @@ class Cena:
                 else: cur += fr
             bl.append(cur.strip()); tot = sum(map(len, bl)); a = q['t']
             for b in bl: z = a + q['d'] * len(b) / tot; L.append((a, z, q['q'].upper(), b)); a = z
-        open(ass, 'w', encoding='utf-8').write(LEG + ''.join(f"Dialogue: 0,{h(a)},{h(z + .12)},L,,0,0,0,,{{\\c&H9AE65C&}}{n}{{\\c&HF4F8F0&}}  {tx}\n" for a, z, n, tx in L))
+        open(ass, 'w', encoding='utf-8').write(LEG + ''.join(f"Dialogue: 0,{h(a)},{h(min(z + .25, next((q[0] for q in L if q[0] > a + .01), 9e9)))},L,,0,0,0,,{{\\c{cor(n)}}}{NOMES.get(n, n)}: {tx}\n" for a, z, n, tx in L))
+# cor da legenda pelo LADO do personagem (diretor, 24/12): verde = Igor e aliados · amarelo = lado do Dom · branco = neutro. Caixa escura e nome, como no EP1
+LADO = {**{q: '&H6AFF39&' for q in ('IGOR', 'GAUL', 'GUSTA', 'ADRYAN', 'NICOLAS', 'LUAN', 'OLIVEIRA')}, **{q: '&H3CD8FF&' for q in ('DOM', 'PEDRO', 'PHANTOM')}}; cor = lambda n: LADO.get(n, '&HFFFFFF&')
+NOMES = {'REPORTER': 'REPÓRTER', 'CELIA': 'DONA CÉLIA'}
 LEG = '''[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
 PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: L,DejaVu Sans Mono,40,&H00F4F8F0,&H00FFFFFF,&H00101408,&H00000000,1,0,0,0,100,100,0,0,1,4,1,2,120,120,64,1
+Style: L,DejaVu Sans Mono,40,&H00FFFFFF,&H00FFFFFF,&H33060C02,&H33060C02,-1,0,0,0,100,100,0,0,3,12,0,2,200,200,60,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
