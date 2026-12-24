@@ -41,9 +41,9 @@ V2 = [
  ('c11_10', 'dom', 'Expurgo.', 'O nome é... Ispúrgu.', (.4, .55, .65)),
  ('c08_07', 'dom', 'Nove e dezessete da manhã. Que horas eu acordei, Ittu?', 'Nove e dezessete da manhã. Que horas eu acordei, Ítu?', (.5, .5, .7)),
  # 12 · o esconderijo
- ('c12_40', 'gusta', 'Igor! Tu tá bem? Eu falei pra tu tirar esse colar, ele aperta em tu o que apertarem no boneco!', None, 'worried, scolding a friend on the phone'),
- ('c12_41', 'igor', 'Se eu tirasse... a voz não ia sair igual. Ele ia perceber.', None, (.75, .35, .8)),
- ('c12_42', 'gusta', 'Se pegaram o Gaul, o próximo é tu. Fica aí embaixo e manda o boneco no teu lugar.', 'Se pegaram o Gaúl, o próximo é tu. Fica aí embaixo e manda o boneco no teu lugar.', 'low, serious, urgent, on the phone'),
+ ('c12a_01', 'gusta', 'Igor! Tu tá bem? Eu falei pra tu tirar esse colar, ele aperta em tu o que apertarem no boneco!', None, 'worried, scolding a friend on the phone'),
+ ('c12a_02', 'igor', 'Se eu tirasse... a voz não ia sair igual. Ele ia perceber.', None, (.75, .35, .8)),
+ ('c12a_03', 'gusta', 'Se pegaram o Gaul, o próximo é tu. Fica aí embaixo e manda o boneco no teu lugar.', 'Se pegaram o Gaúl, o próximo é tu. Fica aí embaixo e manda o boneco no teu lugar.', 'low, serious, urgent, on the phone'),
  # 13 · fim de jogo
  ('c13_40', 'torc1', 'Falta? Aquilo foi falta aonde, meu amigo? O cara se jogou!', None, 'indignant, laughing, arguing with a friend'),
  ('c13_41', 'torc2', 'Se jogou nada, eu tava do lado! E bateu bonito, vai, admite.', None, 'teasing a friend, cheerful'),
