@@ -366,3 +366,8 @@ secreta** · 69 Kessinburgh · 70 base do Dom · 71 casa do Phantom (fim).
 - Som: `material/luta-completa-p1.json` e `-p2.json` → `tools/trilha_luta_c1.py` e `trilha_luta_c2.py` → `tools/junta_luta.py` (uma mix só). Montagem: juntar os dois vídeos e `tools/montar_luta.sh <mix> <saida> <video> material/luta-completa-quadro.json`.
 - A respiração do Quazin que era som de zíper na v2 (`arfa_1`) saiu.
 - SOM DO ANEL (troca pedida): o diretor não gostou do som dourado sintetizado e mandou o efeito do anime. O arquivo dele NÃO vai pro repositório. `tools/anel_de_fora.py <efeito.wav> .33 <cena.wav>` encaixa (acorda, um toque a cada 4 gomos, forte no fechamento); depois `ANEL=<cena.wav>` em `trilha_luta_c2.py` e `junta_luta.py`. Entrega: `LUTA_COMPLETA_som_Gold_Experience.mp4`.
+
+## DECISÃO DO DIRETOR (24/12): a luta Quazin × Oliveira é OFICIAL e entra no EP2
+- Palavras do diretor: "Gostei tanto da luta que ser oficial / Com certas mudanças pra ter falas Obviamente e algumas lutas". Vale a versão completa com o som do Gold Experience (páginas 193 + 194). Deixa de ser só teste.
+- A FAZER no EP2: falas (com legenda) e mudanças em algumas lutas. O diretor ainda vai dizer quais; não inventar antes de perguntar.
+- PERGUNTAR ao começar: em que ponto do EP2 a luta entra; quem fala o quê e onde; o que muda nas lutas; voz do Quazin (os gritos são provisórios); se o som do anime continua na versão oficial.
