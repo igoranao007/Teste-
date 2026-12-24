@@ -1,6 +1,6 @@
 # LUAN GORDO — aliado do DOM (camisa do Atlético-MG · máscara de gás)
 
-15 anos, gordo, pele "branco queimado", cabelo escuro meio cacheado, óculos, máscara de gás (metade de baixo do rosto) e a camisa
+Adulto (diretor, 24/12: não pode ter 15 anos; proposta: 20 na luta do EP2 e 24 no EP1), gordo, pele "branco queimado", cabelo escuro meio cacheado, óculos, máscara de gás (metade de baixo do rosto) e a camisa
 do Atlético-MG enviada pelo diretor (`referencia/camisa_atletico.jpg`; escudo CAM redesenhado em pixel art — uso fan-made).
 Conceito em `referencia/conceito.png`.
 
