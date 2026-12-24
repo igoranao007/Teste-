@@ -106,16 +106,18 @@ def quadro(t, i0, t0, c, nxt):
 _ft = None
 def quad_ps(t):                                                                 # um quadro da página 201 (1920×1080)
     b = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{max(0, t - T201):.3f}', '-i', PS, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout; return np.frombuffer(b, np.uint8).reshape(1080, 1920, 3).astype(np.float32)
+C02 = None
+if os.environ.get('C02'): C02 = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.environ['C02'], '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout, np.uint8).reshape(1080, 1920, 3).astype(np.float32)
 T201 = float(os.environ.get('T201', '36.3'))
 def FOTO():
     global _ft
     if _ft is None: _ft = quad_ps(float(os.environ.get('TFOTO', '45')))[:, 420:1500]
     return _ft
 def main():
-    N = int(DUR * FPS); ps = None; congela = None
+    N = int(min(DUR, TRAVA + .35) * FPS); ps = None; congela = None
     if AT: idx = [int(a * FPS) for a in AT]
     else:
-        idx = range(N); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE); ps = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', PS, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); n201 = round(T201 * FPS); buf = None
+        idx = range(int(os.environ.get('DE', '0')), N); enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE); ps = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', PS, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE); n201 = round(T201 * FPS); buf = None
     folhas = []
     for n in idx:
         t = n / FPS; i0 = max([-1] + [i for i, c in enumerate(CORTES) if c[0] <= t + 1e-6]); c = CORTES[i0] if i0 >= 0 else None; nome = c[1] if c else ''; pq = None
@@ -146,9 +148,8 @@ def main():
             if it: x = osd(x, it)
             if t <= TRAVA: x = fita(x, t, sujo, puxa)
             o = tubo(x)
-            k = s(TRAVA - .35, TRAVA + .9, t)
-            if k > 0:                                                                  # o retângulo branco cresce até virar a folha da prancheta (1º quadro da cena 2)
-                w, h = 720 + (960 - 720) * k * 1.02, 540; ima = np.array([246, 246, 242], np.float32); m0 = np.zeros((1080, 1920, 1), np.float32); m0[:, int(960 - w):int(960 + w)] = 1; a = s(TRAVA - .35, TRAVA + .1, t); o = o * (1 - m0 * a) + ima * m0 * a
+            k = s(TRAVA - .30, TRAVA + .05, t)                                        # assenta no 1º quadro da cena 2: o mesmo tubo, branco e limpo
+            if k > 0 and C02 is not None: o = o * (1 - k) + C02 * k
         o = np.clip(o, 0, 255).astype(np.uint8)
         if AT: folhas.append(Image.fromarray(o).resize((640, 360)))
         else: enc.stdin.write(o.tobytes())
