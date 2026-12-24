@@ -1,0 +1,26 @@
+"""EP2 parte 1 v2, cena 13 (Fim de jogo): som inteiro. uso: python tools/som_ep2_c13v2.py <falas escolhidas> <vsco-2-ce> <saida.wav> <pasta de som 1> [2…]     (tempos = os mesmos da página 233)"""
+import sys, os; from somcena import *
+C = Cena('c13', sys.argv[1], sys.argv[2], sys.argv[4:]); e, f, P, A, nota = C.e, C.f, C.P, C.A, C.nota; FIM = C.dur
+lp = lambda q: (lambda y: filt(y, 'low', q, 2)); af = lambda r, k=None: (lambda y: (k or (lambda z: z))(vari(y, r))); eco = lambda k=.4, i=SALA, q=None: (lambda y: rev(filt(y, 'low', q) if q else y, i, k)); tem = lambda n: any(os.path.exists(f'{d}/{n}.mp3') for d in C.pastas)
+V0 = f(46) + .2; TV = V0 + 2.05; PZ = TV + .45; TP = PZ + 2.2; T0 = e(47) - .5; TM = T0 + .9; LEV = e(50) - .55; AND = e(50) + 2.5; DA = e(2) - 1.75; ESV = e(9)
+# ── saída do jogo: torcida brasileira passando pelo portão, a arquibancada ainda cantando longe; vai esvaziando até sobrar a rua
+A('torcida_1', 0, 26, .13, ent=.4, sai=12, fx=lp(1500)); A('ruabr_1', 0, ESV + 6, .17, ent=.5, sai=22, fx=lp(5200)); A('feirabr_2', 0, e(1) + 6, .10, ent=.5, sai=9, fx=lp(3800)); A('ruabr_3', 0, FIM, .06, a=8, ent=4, sai=.3, fx=lp(2200)); A('cidade_1', 0, FIM, .05, ent=.5, sai=.3, fx=lp(700)); P('apito_1', 1.4, .05, .5, d=1.0, fx=lp(1800)); P('gola_3', .3, .10, -.2, d=5, ent=.8, sai=3, fx=lp(1300))
+for i, t in enumerate(np.arange(.2, 30, .29)): P('passos_%d' % (1 + i % 2), t, .055 + .03 * (i % 3 == 0), -.6 + .24 * (i % 6), a=[.35, 1.0, 1.65, 2.3][i % 4], d=.3, fx=af(.9 + .05 * (i % 5)))
+P('carro_2', 33, .09, d=6, ent=1.4, sai=2.6, fx=lp(1700)); P('carro_3', 78, .08, d=5, ent=1.2, sai=2, fx=lp(1500)); P('carro_2', 104, .05, d=6, ent=1.4, sai=2.6, fx=lp(1200)); P('sirenebr_1', 60, .018, .5, d=14, ent=5, sai=6, fx=lp(1100)); A('fogo_1', 0, FIM, .025, ent=1, sai=.3, fx=lp(2400))
+# ── o carrinho da dona Célia: espiga, papel, tampa, o rádio que parou de pegar
+P('pano_1', DA - .4, .12, d=.8); P('papel_1', DA, .16, d=.7); [P('mastiga_%d' % (1 + i % 3), t - .05, .10, -.15, a=.2, d=1.2, sai=.5) for i, t in enumerate((f(1) + 1, f(3) + .9, f(3) + 2.4, f(5) + 1.1, f(6) - 1.2, f(8) + .7, f(8) + 2.1, e(9) + 3.2, e(9) + 6.4, e(9) + 9.2))]; [P('clunk_2', t, .08, .3, d=.3, fx=af(1.3)) for t in (28.0, e(1) + 2.2, 47.4, e(9) - 2.4, f(10) + 1.2)]
+P('estatica_2', e(9) - 1.0, .16, .3, d=1.4, sai=.3, fx=lp(3400)); [P('peito_1', e(9) + t, .12, .3, d=.25) for t in (-.7, -.45, 3.1, 3.3)]; P('estatica_1', e(9) + 2.8, .12, .3, d=1.1, sai=.3, fx=lp(3400)); [P('passos_1', e(4) - 1.9 + .42 * i, .13, -.3 + .06 * i, a=[.35, 1.0, 1.65, 2.3][i % 4], d=.35, fx=af(1.2)) for i in range(5)]
+if tem('meninoN1'): P('meninoN1', f(7) + .02, .30, .1, d=1.6, sai=.4)
+# ── "quer ver um negócio engraçado?": veste a máscara, corre, tropeça, cai de cara, procura o bico
+P('mascara_1', TV - .6, .30, -.1, d=1.0); P('pano_2', PZ - .1, .16, d=.7); [P('passos_2', PZ + .25 + .235 * i, .28, -.3 + .06 * i, a=[.35, 1.0, 1.65][i % 3], d=.24, fx=af(1.05)) for i in range(8)]; P('derrapa_1', TP - .16, .12, d=.5, fx=af(1.3)); P('whoosh_1', TP + .05, .14, d=.5); P('tombo_3', TP + .48, .52, d=1.0); P('peito_2', TP + .52, .30, d=.4); por(C.X, grave(.35, 90, 44, 9), TP + .5, .35); P('pano_3', TP + .7, .16, d=.7)
+[P('peito_1', TP + 1.95 + .30 * i, .13, (-1) ** i * .2, d=.2, fx=af(1.4)) for i in range(int((T0 - TP - 2) / .30))]; P('mascara_2', TM - .1, .22, d=1.0); P('arfa_1', TM + 1.9, .18, d=1.2)
+if tem('meninoN2'): P('meninoN2', TP + 2.0, .42, .25, d=max(1.2, T0 - TP - 1.7), sai=.4)
+if tem('meninoN1'): P('meninoN1', f(47) - .1, .30, .25, d=1.4, sai=.4)
+P('pano_1', LEV + .3, .14, d=.8)
+for i, t in enumerate(np.arange(AND + .9, FIM - .1, .52)): k = np.interp(t, [AND, FIM], [1, .55]); P('passos_1', t, .19 * k, -.05, a=[.35, 1.0, 1.65, 2.3][i % 4], d=.42, fx=eco(.10 + .5 * (1 - k), SALAO, 3400)); P('passos_1', t + .23, .11 * k, .12, a=[1.65, .35, 2.3, 1.0][i % 4], d=.36, fx=af(1.2, eco(.10 + .5 * (1 - k), SALAO, 3400)))
+# ── música: piano leve de fim de jogo; brinca no tombo; fica bonito no "me segue aí"
+[nota('piano', 1.6 + t, 3, n, 40) for t, n in [(0, 67), (.5, 71), (1.0, 74), (1.8, 76), (2.6, 74), (3.6, 71), (4.6, 69), (5.4, 67)]]; C.cama(.6, 9, (43, 50), 30, .6); [nota('piano', e(1) - 3 + t, 3, n, 34) for t, n in [(0, 71), (.7, 74), (1.4, 72), (2.3, 67)]]
+[nota('piano', f(3) + .4 + t, 3, n, 38) for t, n in [(0, 71), (.6, 74), (1.2, 79), (2.0, 76)]]; [nota('piano', e(5) + t, 3, n, 34) for t, n in [(.2, 67), (1.6, 71), (3.0, 69)]]; C.cama(e(9) + 1.5, f(10) - e(9), (40, 47), 34, .7); [nota('cello', e(9) + 3 + 2.6 * i, 2.7, n, 40) for i, n in enumerate([55, 54, 52, 50])]
+[nota('piano', e(45) + t, 4, n, 34) for t, n in [(.4, 64), (2.2, 62), (4.0, 59)]]; C.cama(e(44) - .4, f(45) - e(44) + 1.6, (40, 47), 32, .7); [nota('piano', V0 + .3 + .30 * i, 1.4, n, 44) for i, n in enumerate([67, 71, 74, 79, 78, 74, 71, 74, 79, 83, 86])]; [nota('piano', T0 + 1.4 + t, 3, n, 38) for t, n in [(0, 79), (.6, 76), (1.2, 74), (2.4, 71)]]
+C.cama(e(50) - .4, FIM - e(50) + .3, (43, 50, 59), 40, .8); [nota('cello', e(50) + .4 + 2.3 * i, 2.4, n, 46) for i, n in enumerate([59, 62, 60, 59, 55, 57])]; [nota('piano', e(50) + .8 + 1.5 * i, 4, n, 38) for i, n in enumerate([67, 71, 74, 79, 78, 74, 71, 74, 79])]; nota('viol', AND, FIM - AND - .2, 74, 40)
+C.fecha(sys.argv[3], GM=.75, GE=.85, sala={i: (SALA, .02) for i in C.F})

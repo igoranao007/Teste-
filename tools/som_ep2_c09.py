@@ -4,10 +4,10 @@ C = Cena('c09', sys.argv[1], sys.argv[2], sys.argv[4:]); e, f, P, A, nota = C.e,
 lp = lambda q: (lambda y: filt(y, 'low', q, 2)); af = lambda r, k=None: (lambda y: (k or (lambda z: z))(vari(y, r))); eco = lambda k=.4, i=SALA, q=None: (lambda y: rev(filt(y, 'low', q) if q else y, i, k)); ls = np.linspace
 PARA = 9.2; AG = 11.4; TOCA = 12.7; OLHA = 13.6; SOBE = f(1) - .5; ABRE = f(1) + .55; ENTRA = ABRE + 1.6; MORTO = ABRE + 3.0; MAPA = MORTO + 3.5; OLHOS = MAPA + 2.9; SOME = OLHOS + 3.0; CORRE = f(2) - .35
 # ── luz de emergência, prédio desligado
-A('sala_2', 0, FIM, .17, ent=.1, sai=.1, fx=lp(1000)); A('zumbido_2', 0, ABRE, .06, ent=.2, sai=1, fx=lp(900)); A('sirene_1', 0, FIM, .016, ent=1, sai=.1, fx=lp(700)); [P('luzoff_%d' % (1 + i % 3), t, .06, .3, d=.4) for i, t in enumerate((1.6, 5.3, 8.6, 11.9))]
+A('chuvaforte_2', 0, FIM, .08, ent=.2, sai=.1, fx=lp(480)); P('trovao_1', 7.4, .16, -.3, d=4, ent=.05, sai=2, fx=lp(420)); P('trovao_3', OLHOS - 1.6, .20, .3, d=4, ent=.05, sai=2, fx=lp(520)); A('sala_2', 0, FIM, .17, ent=.1, sai=.1, fx=lp(1000)); A('zumbido_2', 0, ABRE, .06, ent=.2, sai=1, fx=lp(900)); A('sirene_1', 0, FIM, .016, ent=1, sai=.1, fx=lp(700)); [P('luzoff_%d' % (1 + i % 3), t, .06, .3, d=.4) for i, t in enumerate((1.6, 5.3, 8.6, 11.9))]
 P('gota_2', .02, .55, d=.9, fx=eco(.7, SALAO)); [P('gota_%d' % (1 + i % 3), t, .16, d=.8, fx=eco(.7, SALAO)) for i, t in enumerate((1.4, 6.9, 10.3, 14.6))]
-# ── o robô andando (passo com um fio de motor), a caneta na prancheta, para
-for i, t in enumerate(np.arange(2.0, PARA - .2, .58)): P('passos_1', t, .24, a=[.35, 1.0, 1.65, 2.3][i % 4], d=.5, fx=eco(.5, SALAO)); P('servo_1', t + .1, .012, d=.25, fx=af(1.4))
+# ── o Igor andando (nenhum som de robô: ninguém sabe ainda), a caneta na prancheta, para
+for i, t in enumerate(np.arange(2.0, PARA - .2, .58)): P('passos_1', t, .24, a=[.35, 1.0, 1.65, 2.3][i % 4], d=.5, fx=eco(.5, SALAO))
 P('caneta_1', 4.7, .20, d=1.4); P('caneta_2', 6.0, .14, d=.9); P('clunk_2', PARA + .1, .08, d=.3); P('respira_3', PARA + .7, .14, d=1.2)
 P('pano_2', AG, .22, d=.9); P('gosma_1', TOCA, .26, d=.7); P('gosma_3', OLHA + .1, .14, d=.6); P('arfa_1', OLHA + .9, .18, d=1.0); P('pano_1', e(1) - .7, .16, d=.7)
 P('clunk_1', ABRE - .1, .30, d=.5, fx=eco(.5)); P('porta_2', ABRE + .1, .34, a=0, d=1.8, sai=.5, fx=af(.8, eco(.5, SALAO))); [P('passos_1', ENTRA + .55 * i, .16, a=[.35, 1.0, 1.65][i], d=.5, fx=eco(.4)) for i in range(3)]; P('gosma_2', ENTRA + 1.2, .16, d=.6)
