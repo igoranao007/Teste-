@@ -297,7 +297,7 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 **QUAZIN:** "Tá vivo, tá na farmácia. Bora, apoia em mim."
 
-*Eles andam uns passos. Uma granada verde derruba o resto da fábrica. O **planador** do **Luan**, estilo Duende Verde, passa roncando por cima. Ele vai seguir direto, mas **vê o crachá da Barloth Research no pescoço do homem** e desce na frente dos dois.*
+*Eles andam uns passos. Uma granada verde derruba o resto da fábrica. O **planador** do **Luan**, estilo Duende Verde, passa roncando por cima. Ele vai seguir direto, mas **vê o crachá da Barloth Research no pescoço do homem** volta e começa a rodar em volta dos dois, sem pousar.*
 
 **LUAN:** "Tu ainda trabalha na recepção?"
 
@@ -327,9 +327,11 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 **QUAZIN:** "Eu prometi pro filho dele."
 
-*O Luan olha pro homem, olha pro Quazin e **puxa a adaga**. O fogo brilha na lâmina. Atrás, o pai tenta se arrastar pra farmácia. Uma garrafa de água rola até o pé do Luan, e ele pisa em cima.*
+*O Luan **não desce do planador em nenhum momento**: roda em volta dos dois a conversa inteira, no alto, cercando. Quando o Quazin tenta ir pra farmácia, ele corta o caminho. Lá de cima ele **puxa a adaga**. O pai se arrasta e uma garrafa de água rola pro meio da rua.*
 
-**ACABA AQUI, sem cortar pro preto.** *A imagem fica nos dois, com a cidade caindo atrás, sirene e fogo. O nome **THE GREEN PATH** entra por cima.*
+*O Luan acelera a volta, abre e **mergulha rasante**. O Quazin se joga pro lado e a lâmina pega de raspão. A asa risca o asfalto e a garrafa estoura embaixo do planador. O Luan sobe, faz a curva por cima da cidade pegando fogo e volta. O Quazin corre na direção dele e pula.*
+
+**ACABA AQUI, no meio do movimento, um instante antes de os dois se baterem.** *Um prédio cai atrás. Sem título, sem corte pro preto.*
 
 *Sem chamada, sem créditos.*
 
