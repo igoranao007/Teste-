@@ -470,4 +470,5 @@ As cenas 1, 2 e 3 já estão aprovadas e **não mudam**. Daqui pra baixo, tudo q
 - **Homem resgatado quase invisível**, da cor da pedra.
 - **Máscara do galo pendurada** no quadril atravessando a perna.
 - **Legenda cortada no meio da frase** ("Bora," / "me segue aí").
+- **Coisa flutuando perto da mão:** nas lajes, na chapa e no pai, a mão parava de 8 a 33 cm antes. Já consertado: a mão segura por baixo e o objeto acompanha. Tem um conferidor que mede a distância em toda pegada, e ele vale pras cenas novas.
 - **Áudio de fala bugado:** estou passando todas as falas por um conferidor que ouve e compara com o texto. As ruins são regravadas.
