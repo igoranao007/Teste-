@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <!-- EP2 · PARTE 1 v3 · CENA 14 C · QUEM DER PRA TIRAR. O Torcedor 2 sai de baixo da laje e pergunta do amigo; o Quazin vê a manga amarela parada e não conta. Os dois levantam a viga e tiram a Torcedora, depois os irmãos. O senhor já tá morto. "Cadê os bombeiros?" / "Devem tá vindo." — com o quartel pegando fogo atrás dele. -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:81}</script><script src="../../lib/boot.js"></script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:78.9}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as E4 from '../../lib/elenco4.js'; import * as CN from '../../lib/cena.js'; import * as VV from '../../lib/vivo.js'; import * as FX from '../../lib/fxcena.js'; import * as RB from '../../lib/ruinas_barloth.js'; import * as RG from '../../lib/resgate.js'; import * as PG from '../../lib/pega.js'; import * as PN from '../../lib/planador.js'; import * as GU from '../../lib/guerra.js'; import * as TE from '../../lib/terraco.js'; import { foto, mistura } from '../../lib/levita.js'; import * as DC from '../../lib/dona_celia.js'; import * as QT from '../../lib/quartel.js';
@@ -99,7 +99,7 @@ window.SETUP = async () => { E4.ELENCO.irma = { ...E4.ELENCO.povo03, esc: .66 };
   K.base = t => { const o = [...U.em(t, S.camera)]; po.em(t, S.camera, .55); return o; }; K.intLuz = .55; K.corLuz = '#ffc8a0';
   // ═══ câmera ═══
   const fx = K.fixo, os = (E, n = 'spine.005') => E.C.W(n), lz = (p, int = 1.2, raio = 2.8, cor = '#ffc090') => [{ pos: p.toArray ? p.toArray() : p, cor, raio, int }], loc = (q, a, b, fov, x) => fx(no(q, ...a).toArray(), no(q, ...b).toArray(), fov, x), emE = (E, a, b, fov, x = {}) => { const h = os(E), C = E.C; return fx(h.clone().add(C.dir(...a)).toArray(), h.clone().add(C.dir(...b)).toArray(), fov, { tr: .0014, luz: lz(h.clone().add(C.dir(a[0] * .7 + .4, a[1] + .35, a[2] * .8)), 1.15, 2.6, '#ffc8a0'), ...x }); };
-  K.planos = [
+  K.minPlano = .74; K.planos = [
     [0, (u, t) => loc(SA, [1.6, .42, -1.9], [.3, .75, .6], 50, { abalo: .002 })],
     [A0 + 1.5, (u, t) => loc(SA, [2.6 - .05 * u, 1.35, .95], [.15, .55, .35], 46, { abalo: .004 * FA.k + .001, luz: lz(no(SA, 1.6, 1.4, .3), 1.0) })], [A0 + 3.3, (u, t) => loc(SA, [1.7, .40, -2.3 - .10 * u], [.6, .45, .1], 48, { abalo: .003 + (t > A0 + 5.0 ? .03 * Math.exp(-(t - A0 - 5.1) * 6) : 0), luz: lz(no(SA, 1.4, 1.2, -1.4), 1.0) })],
     [TA, (u, t) => loc(SA, [3.0, .95, -1.55 + .03 * u], [1.12, .55, -1.12], 40, { luz: lz(no(SA, 2.0, 1.5, -1.2), 1.3) })],

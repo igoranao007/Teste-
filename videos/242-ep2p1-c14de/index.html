@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <!-- EP2 · PARTE 1 v3 · CENA 14 D–E · TRÊS BATIDAS e A MOÇA DO MILHO. O último grito e nada. Ele senta, cabeça entre as mãos: toc, toc, toc. Prende a respiração. De novo. Cava feito bicho. "Tu me jogou." / "Joguei. Foi mal." O menino agarra o pescoço dele. Nas costas, olho fechado, conta o gol; lá atrás, na fumaça, um homem de camisa branca corre pro outro lado gritando um nome, e só a gente vê. -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:93}</script><script src="../../lib/boot.js"></script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:92.74}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as E4 from '../../lib/elenco4.js'; import * as CN from '../../lib/cena.js'; import * as VV from '../../lib/vivo.js'; import * as FX from '../../lib/fxcena.js'; import * as RB from '../../lib/ruinas_barloth.js'; import * as RG from '../../lib/resgate.js'; import * as PG from '../../lib/pega.js'; import * as DC from '../../lib/dona_celia.js'; import * as QT from '../../lib/quartel.js'; import * as GU from '../../lib/guerra.js'; import * as TE from '../../lib/terraco.js'; import { foto, mistura } from '../../lib/levita.js';
@@ -90,7 +90,7 @@ window.SETUP = async () => {
   // ═══ câmera ═══
   const fx = K.fixo, loc = (q, a, b, fov, x) => fx(no(q, ...a).toArray(), no(q, ...b).toArray(), fov, x), cz = (q, t, dx, dy, dz, fov = 34, o = {}) => { const h = K.cab(q, o.t0 ?? t); return fx([h.x + dx, h.y + dy, h.z + dz], [h.x + (o.ax ?? 0), h.y + (o.ay ?? -.05), h.z + (o.az ?? 0)], fov, { chave: q, tr: .001, ...o.x }); }, os = (E, n = 'spine.005') => E.C.W(n);
   const emQ = (t, a, b, fov, x = {}) => { const h = os(Q), C = Q.C; return fx(h.clone().add(C.dir(...a)).toArray(), h.clone().add(C.dir(...b)).toArray(), fov, { tr: .0014, luz: [{ pos: h.clone().add(C.dir(a[0] * .7 + .4, a[1] + .35, a[2] * .8)).toArray(), cor: '#ffc8a0', raio: 2.6, int: 1.5 }], ...x }); };
-  K.planos = [
+  K.minPlano = .74; K.planos = [
     [0, (u, t) => fx([-7.2 + .05 * u, 2.3, 10.2], [-2.6, 1.0, 14.8], 48, { tr: .001 })], [e(1) - .25, (u, t) => emQ(t, [.40, -.02, 1.1 - .02 * u], [0, -.03, 0], 36, { tr: .003 })], [f(1) + .5, (u, t) => fx([-1.2, 6.2 + .12 * u, 20.5 + .1 * u], [-3.2, .6, 13.2], 46, { tr: .0008 })],
     [SEN0 - .9, (u, t) => fx([-1.05, 1.0, 11.45 - .02 * u], [-2.85, L(1.30, .72, s(.2, 1.9, u)), 13.25], 44, { luz: [{ pos: [-1.6, 1.8, 12.4], cor: '#ffc090', raio: 2.8, int: 1.0 }] })], [SEN0 + 3.4, (u, t) => fx([-1.75 - .015 * u, .78, 11.95 + .02 * u], [-2.80, .92, 13.15], 40, { luz: [{ pos: [-1.9, 1.5, 12.6], cor: '#ffc090', raio: 2.2, int: 1.1 }] })], [BAT + 1.25, (u, t) => emQ(t, [.30, .02, .98 - .02 * u], [0, -.02, 0], 32)],
     [BAT2 - .5, (u, t) => loc(SD, [1.35, .30, -.70], [.0, .18, .75], 44, { luz: [{ pos: no(SD, .6, 1.0, -.2).toArray(), cor: '#ffc090', raio: 2.2, int: 1.0 }] })], [COR - .25, (u, t) => loc(SD, [2.7, .60, -1.9], [-.3, .85, -.7], 50, { abalo: .003 })],

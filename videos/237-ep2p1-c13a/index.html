@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <!-- EP2 · PARTE 1 v3 · CENA 13A · O PAI E O FILHO. A torcida sai; a câmera acha um pai de camisa branca, gravata e crachá, com o menino no ombro. Carrinho da dona Célia: a sede, a água, o relógio ("quando chegar no doze eu já voltei"), 23:51. Ele some na torcida, olha pra trás e acena. -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:75}</script><script src="../../lib/boot.js"></script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:80.06}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as M from '../../lib/modelo.js'; import * as E2 from '../../lib/ep2.js'; import * as E4 from '../../lib/elenco4.js'; import * as V from '../../lib/v4.js'; import * as CN from '../../lib/cena.js'; import * as VV from '../../lib/vivo.js'; import * as FX from '../../lib/fxcena.js'; import * as SK from '../../lib/skyline.js'; import * as RU2 from '../../lib/rua.js'; import * as SE from '../../lib/saida_estadio.js'; import * as TE from '../../lib/terraco.js'; import { foto, mistura } from '../../lib/levita.js';  import * as RG from '../../lib/resgate.js'; import * as PG from '../../lib/pega.js'; import * as PI2 from '../../lib/pai.js'; import * as RELO from '../../lib/relogio_pulso.js'; import * as TS from '../../lib/torcida_saida.js'; import * as FA from '../../lib/farmacia.js';
@@ -49,7 +49,7 @@ window.SETUP = async () => { const LN = RU2.LUZ.noite, K = await CN.abrir('c13a'
   // ═══ luz e câmera ═══
   K.base = t => [{ pos: [-6.0, 3.4, 9.2], cor: '#ffb060', raio: 10, int: 2.1 }, { pos: [6.0, 3.4, 9.2], cor: '#ffb060', raio: 10, int: 2.1 }, { pos: [0, 3.5, -3], cor: '#ffe0a4', raio: 9, int: 2.0 }, { pos: [0, 3.2, 2.2], cor: '#ffc880', raio: 8, int: 1.7 }, { pos: [1.4, 2.0, 6.75], cor: '#ffc070', raio: 3.6, int: 1.6 }]; K.intLuz = .5; K.corLuz = '#ffe4c0';
   const fx = K.fixo, mm = t => cabM(t).lerp(K.cab('pai', t), .45), ROLS = -1, rl = () => RL.g.position, cl = (E, ang, dist, fov = 34, dy = .02, by = .05) => { const h = E.C.W('spine.005').add(v3(0, .06, 0)), a = E.obj.rotation.y + ang; return fx([h.x + sen(a) * dist, h.y + dy, h.z + Math.cos(a) * dist], [h.x, h.y - by, h.z], fov, { chave: E.nome, tr: .0015 }); }, anda = (t, dx, dy, dz, fov) => { const m = mm(t); return fx([m.x + dx, m.y + dy + .02 * sen(t * 6.1), m.z + dz], [m.x, m.y - .10, m.z], fov, { chave: 'pai', tr: .002 }); };
-  K.planos = [
+  K.minPlano = .74; K.planos = [
     [0, (u, t) => { const k = s2((u - .5) / 4.2), m = K.cab('torc1', t).lerp(K.cab('torc2', t), .5); return fx([L(1.5, -4.9, k), L(6.3, 2.5, k), L(16.5, 8.6, k)], [L(0, m.x, k), L(5.9, m.y - .15, k), L(0, m.z, k)], L(40, 44, k), { tr: .0008 }); }],
     [e(41) - .1, (u, t) => { const m = K.cab('torc1', t).lerp(K.cab('torc2', t), .5); return fx([m.x + .35, m.y + .02, m.z + 2.2], [m.x, m.y - .1, m.z], 40, { chave: 'torc2', tr: .002 }); }],
     [f(41) + .4, (u, t) => fx([-.9 + .06 * u, 1.75, 1.3], [.1, 1.95, -6], 40)],
