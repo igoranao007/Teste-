@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <!-- EP2 · PARTE 1 v3 · CENA 4 · O APERTO DE MÃO. O Igor vem com DOIS pudins, ensaiando: ele tava indo contar. Vira o corredor e vê os dois do outro lado do vidro. O Mobos passa por ele e fala pela metade. O Igor olha pro Dom lá no fundo e não vai.
      (v2: Corredor de vidro, dia. O Dom pede, o Mobos sorri, a porta de vidro fecha e corta o som: de longe, com o Igor, parece um negócio fechado. O Igor olha pra câmera: é a câmera de segurança, e a tarde passa correndo no monitor.) -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:78}</script><script src="../../lib/boot.js"></script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:79.01}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as V from '../../lib/v4.js'; import * as SG from '../../lib/ep2sala.js'; import * as SK from '../../lib/skyline.js'; import * as RU from '../../lib/ruina.js'; import * as CN from '../../lib/cena.js'; import * as EP from '../../lib/ep2p1.js'; import * as PU from '../../lib/pudim.js'; import * as PG from '../../lib/pega.js';
@@ -66,7 +66,7 @@ window.SETUP = async () => { const K = await CN.abrir('c04v3', { fundo: '#bcd8e8
     const aNoite = t > MON + 3.6; I.obj.visible = !(t > MON + 3.8); PD.L.visible = PD.R.visible = I.obj.visible; D.obj.visible = Mb.obj.visible = t < MON; if (D.AU) D.AU.halo.visible = t < MON; K.el.func.obj.visible = t > PASS - 3.0 && t < PASS + 6; if (K.el.func.obj.visible) K.vive('func', t, { foco: [[0, () => v3(11, 1.5, 20)], [PASS - .6, () => K.cab('igor', K.t), .5], [PASS + 2.0, () => v3(11, 1.5, 22), .5]], maoL: [], maoR: [] }); pes.forEach((E, i) => { const T0 = MON + 3.8 + i * .42, u = (t - T0) / .62, on = aNoite && u > 0 && u < 1; E.obj.visible = on; if (on) { const dir = i % 2 ? 1 : -1, x = 9 - dir * 4.2 + dir * 8.4 * u; E.C.em(L(6.4, 12.4, dir > 0 ? u : 1 - u), [-1.6, .9, -.6, 1.6, .2][i] + .3 * Math.sin(u * 5), dir * H2); E.A.pose('u_Walk_Loop', u * 6.0 / 1.38 * E.A.dur('u_Walk_Loop')); } }); };
   K.base = t => [{ pos: [K.pos('dom', t).x + .6, 2.5, .2], cor: '#fff2d8', raio: 3.2, int: .35 }];
   const fx = K.fixo, pI = t => K.pos('igor', t), an2 = (t, dx, dy, dz, fov, by = .06) => { const h = K.cab('igor', t); return fx([h.x + dx, h.y + dy, h.z + dz], [h.x, h.y - by, h.z], fov, { chave: 'igor', intLuz: .3, tr: .0015 }); }, pd = (t, q) => PD[q].position;
-  K.planos = [
+  K.minPlano = .82; K.planos = [
     [0, (u, t) => fx([10.75 + .03 * u, 1.05 + .02 * u, 4.6], [11.75, 1.25, 14], 34)],
     [e(10) - .5, (u, t) => an2(t, .38, -.06, -1.65, 38, .20)],
     [f(10) - 1.4, (u, t) => an2(t, -.55, .02, -1.02, 34)],
