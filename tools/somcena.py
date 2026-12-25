@@ -23,6 +23,7 @@ def ler(f):
     return _L[f]
 # timbre: (instrumento do VSCO, volume, lado, reverb)
 TIMBRE = dict(piano=('piano', .46, 0, .75), pianoG=('piano', .30, -.1, .6), celloS=('celloS', .5, .25, .22), baixo=('baixo', .42, .3, .3), violaS=('violaS', .3, .1, .25), cello=('cello', .40, .2, .5), viol=('viol', .32, -.3, .5), violT=('violT', .2, -.2, .5), trompa=('trompa', .42, -.25, .5), tuba=('tuba', .3, .1, .3))
+VOL = {'c13_68': .66, 'c13_74': .66, 'c13_44': 1.3}      # acerto fino de fala que, medida no vídeo pronto, saiu alta (grito) ou baixa demais
 class Cena:
     def __init__(s, id, falas, vsco, pastas):
         s.id = id; s.J = json.load(open(f'{R_}/material/ep2/{id}.json')); s.F = s.J['falas']; s.dur = s.J['dur']; s.N = int((s.dur + .5) * SR); s.X, s.M = np.zeros((s.N, 2)), np.zeros((s.N, 2)); s.pasta = falas; s.pastas = pastas; s.O = Orquestra(vsco); s.I = {}
@@ -41,7 +42,7 @@ class Cena:
     def vozes(s, sala=None, alvo=.17):
         V = np.zeros((s.N, 2))
         for id, q in s.F.items():
-            x = ler(f'{s.pasta}/{id}.wav')[:, 0]; x = filt(x, 'high', 75); y = x * alvo * (.74 if q['q'] == 'dom' and s.id != 'c02' else 1) / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); y = np.tanh(y * 1.25) / 1.25; i, k = (sala or {}).get(id, (SALA, .10)); por(V, rev(st(borda(st(y), .005, .03)), i, k), q['t'])
+            x = ler(f'{s.pasta}/{id}.wav')[:, 0]; x = filt(x, 'high', 75); y = x * alvo * VOL.get(id, 1) * (.74 if q['q'] == 'dom' and s.id != 'c02' else 1) / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); y = np.tanh(y * 1.25) / 1.25; i, k = (sala or {}).get(id, (SALA, .10)); por(V, rev(st(borda(st(y), .005, .03)), i, k), q['t'])
         return V
     def fecha(s, saida, sala=None, GM=.8, GE=.55, cortes=(), fv=None, fm=None):          # fv(voz) e fm(música, efeitos): filtros da cena (fita, rádio…)
         for k, ns in s.I.items():
