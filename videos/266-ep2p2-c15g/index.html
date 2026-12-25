@@ -3,7 +3,7 @@
 <script>VIDEO={w:1920,h:1080,fps:30,dur:110}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
-import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as FX from '../../lib/fxcena.js'; import * as RB from '../../lib/ruinas_barloth.js'; import * as RG from '../../lib/resgate.js'; import * as PG from '../../lib/pega.js'; import * as BW from '../../lib/bar_wilson.js'; import * as RF from '../../lib/rua_farmacia.js'; import * as PAI from '../../lib/pai.js'; import * as PN from '../../lib/planador.js'; import * as DC from '../../lib/dona_celia.js'; import * as TE from '../../lib/terraco.js'; import { pendurado } from '../../lib/levita.js';
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as FX from '../../lib/fxcena.js'; import * as RB from '../../lib/ruinas_barloth.js'; import * as RG from '../../lib/resgate.js'; import * as PG from '../../lib/pega.js'; import * as BW from '../../lib/bar_wilson.js'; import * as RF from '../../lib/rua_farmacia.js'; import * as PAI from '../../lib/pai.js'; import * as VO from '../../lib/voo.js'; import * as PN from '../../lib/planador.js'; import * as DC from '../../lib/dona_celia.js'; import * as TE from '../../lib/terraco.js'; import { pendurado } from '../../lib/levita.js';
 const QE = (x, y, z) => new P.THREE.Quaternion().setFromEuler(new P.THREE.Euler(x, y, z, 'YXZ'));
 const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp, PI = Math.PI, sen = Math.sin, s2 = RG.s2, SG = [['L', 1], ['R', -1]], FQ = RF.FQ, no = (...a) => RF.no(FQ, ...a);
 window.SETUP = async () => {
@@ -36,8 +36,8 @@ const AD = new THREE.Group(), LAM = P.mat({ cor: '#c8d0d8' }); { const g = new T
   // ═══ lá em cima: o planador levando o Quazin pelo pescoço ═══
   const V = await PN.planador(cena); await K.ator('luan', { par: null, rota: [[0, 0, 0, 0], [900, 0, 0, 0]] }); await K.ator('quazin', { par: null, rota: [[0, 0, 0, 0], [900, 0, 0, 0]] }); const LU = K.el.luan, Q = K.el.quazin, KZ = await TE.quazin(cena, { limpo: true, Q: Q.A }); KZ.lamina(0, 0); KZ.G.obj.visible = false; KZ.mask.visible = false;
   const HL = P.textura(48, 48, (x, w) => { const g = x.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, '#fff'); g.addColorStop(.25, '#8a8a8a'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, w); }, { niveis: 0 }), LV = new THREE.Sprite(new THREE.SpriteMaterial({ map: HL, color: new THREE.Color('#50ff60'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); cena.add(LV); const BR = new THREE.Sprite(new THREE.SpriteMaterial({ map: HL, color: new THREE.Color('#fff0d0'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); cena.add(BR);
-  const poV = t => { const u = Math.max(0, t - .9); return v3(35.4 - 9 * u - 1.2 * u * u, .9 + 1.2 * u + 1.5 * u * u, 22.3 - 1.6 * u); };
-  const voo = t => { const on = t > .55 && t < POR; V.g.visible = LV.visible = on; LU.obj.visible = on; Q.obj.visible = on; V.sombra(0, 0, 0, 0); if (!on) return; const u = t - .9, p = poV(t); if (u < 0) p.set(35.4 - 26 * u, .9 - 1.6 * u, 22.3 - 1.5 * u); V.em(t, { x: p.x, y: p.y, z: p.z, ry: -H2, arf: u < 0 ? .1 : -.55 * s(0, .8, u), rol: .12 * sen(t * 2), gas: 1.4 }); V.pilota(LU, t, { agacha: .22, curva: .12 }); const h = V.g.localToWorld(v3(-.62, 1.35, .35)); const C = LU.C; C.mao('R', h, { dedos: [-.2, .3, .9], indice: [.9, .1, .1], polo: [-1, -.5, 0], fecha: .8 }, 1); K.solta('luan', t);
+  const poV = t => { const u = Math.max(0, t - .9); return t < .9 ? v3(35.4 - 24 * (t - .9), 1.15 - 1.0 * (t - .9), 22.2 + 9 * (t - .9)) : v3(35.4 - 15 * u - 3.4 * u * u, 1.15 + 1.4 * u + 3.3 * u * u, 22.2 + 1.2 * u - 1.9 * u * u); }, DIN = VO.dinamica(poV, .1, 14), RV = VO.rastro(cena, { chao: Y0, liga: t => t > .3 && t < POR });
+  const voo = t => { const on = t > .55 && t < POR; V.g.visible = LV.visible = on; LU.obj.visible = on; Q.obj.visible = on; V.sombra(0, 0, 0, 0); if (!on) return; const p = poV(t); V.em(t, DIN(t)); V.pilota(LU, t, { agacha: .22, curva: .12 }); const h = V.g.localToWorld(v3(-.62, 1.35, .35)); const C = LU.C; C.mao('R', h, { dedos: [-.2, .3, .9], indice: [.9, .1, .1], polo: [-1, -.5, 0], fecha: .8 }, 1); K.solta('luan', t);
     const c = Q.C; c.em(h.x, h.z, H2, 0); c.base('m_idle_neutral', t); const pe = os(Q, 'spine.004'); Q.obj.position.y += h.y - pe.y; Q.obj.position.x += h.x - pe.x; Q.obj.position.z += h.z - pe.z; Q.obj.updateMatrixWorld(true); K.solta('quazin', t); LV.position.copy(p).add(v3(0, -.1, 0)); LV.scale.setScalar(1.6 + .02 * p.distanceTo(S.camera.position)); };
   // ═══ os vivos ═══
   const anda = E => { const r = E.rota(K.t); return P.clamp(r.v / .5); };
@@ -73,7 +73,7 @@ const AD = new THREE.Group(), LAM = P.mat({ cor: '#c8d0d8' }); { const g = new T
   const LZ = (p, i = 1, r = 3) => ({ luz: [{ pos: p, cor: '#ffc090', raio: r, int: i }] }), W = (a, b, fov, x = {}) => K.fixo(a, b, fov, { tr: .0010, ...x }), loc = (a, b, fov, x) => W(no(...a).toArray(), no(...b).toArray(), fov, x), emM = (a, b, fov, i = 1.1) => { const h = os(M0), C = M0.C; return W(h.clone().add(C.dir(...a)).toArray(), h.clone().add(C.dir(...b)).toArray(), fov, { luz: [{ pos: h.clone().add(C.dir(a[0] * .7 + .3, a[1] + .35, a[2] * .8)).toArray(), cor: '#ffc8a0', raio: 2.4, int: i }] }); };
   K.minPlano = .7; K.planos = [
     [0, u => W([36.62, -.02, 21.05], [35.62, .02, 21.98], 38, { ...LZ([36.2, .9, 21.2], 1.1, 2.2), abalo: .05 * Math.exp(-Math.abs(K.t - .95) * 2.2) })],
-    [CEU - 3.9, u => { const g = V.g.position; return W([37.6, .35, 23.4], [L(33, g.x, .5), Math.min(26, g.y * .7), g.z], 50, { tr: .002 }); }],
+    [1.22, (u, t) => { const g = poV(t - .07); return { ...W([37.6, .35, 23.4], [L(33, g.x, .62), Math.min(30, g.y * .72), L(22.6, g.z, .7)], 54, { tr: .002 }), abalo: VO.solavanco(DIN, t, [37.6, .35, 23.4]) }; }],
     [CEU, u => W([36.62 - .03 * u, -.02, 21.05], [35.62, .02, 21.98], 34, LZ([36.2, .9, 21.2], 1.0, 2.2))],
     [POR - 1.4, u => loc([.5, 1.35, 5.2 - .10 * u], [.35, 1.18, 0], 40, { luz: [{ pos: no(.3, 2.4, 1.6).toArray(), cor: '#cfe8d8', raio: 3.6, int: .9 }] })],
     [e(1) - .3, u => loc([-.05, 1.42, 1.65], [.95, 1.42, -.15], 38, { luz: [{ pos: no(.2, 1.9, 1.2).toArray(), cor: '#ffc8a0', raio: 2.4, int: 1.1 }] })],
@@ -100,6 +100,6 @@ const AD = new THREE.Group(), LAM = P.mat({ cor: '#c8d0d8' }); { const g = new T
     [CEUO - .4, u => W([36.35, .28, 23.6 - .02 * u], [36.4, .52, 21.8], 40, LZ([36.3, 1.8, 22.8], 1.15, 3))],
     [e(4) - .4, u => emM([.30, -.06, .92 - .01 * u], [0, -.02, 0], 35)],
     [f(4) + 2.4, u => W([39.1 + .05 * u, .62, 22.75], [35.0, .78 + .13 * u, 22.0], 46, LZ([37.6, 2.0, 22.8], .9, 3.4))]];
-  K.depois = t => { FX.vinheta(vx, .45, '8,2,2'); K.preto(1 - s(0, .5, t)); };
+  K.depois = t => { RV.em(t, DIN, S.camera, V.g.visible ? 1 : 0); FX.vinheta(vx, .45, '8,2,2'); K.preto(1 - s(0, .5, t)); };
 };
 </script></body></html>
