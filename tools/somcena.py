@@ -70,7 +70,7 @@ class Cena:
         open(ass, 'w', encoding='utf-8').write(LEG + ''.join(f"Dialogue: 0,{h(a)},{h(min(z + .25, next((q[0] for q in L if q[0] > a + .01), 9e9)))},L,,0,0,0,,{{\\c{cor(n)}}}{NOMES.get(n, n)}: {tx}\n" for a, z, n, tx in L))
 # cor da legenda pelo LADO do personagem (diretor, 24/12): verde = Igor e aliados · amarelo = lado do Dom · branco = neutro. Caixa escura e nome, como no EP1
 LADO = {**{q: '&H6AFF39&' for q in ('IGOR', 'GAUL', 'GUSTA', 'ADRYAN', 'NICOLAS')}, **{q: '&H3CD8FF&' for q in ('DOM', 'PEDRO', 'PHANTOM', 'LUAN', 'OLIVEIRA')}}; cor = lambda n: LADO.get(n, '&HFFFFFF&')
-NOMES = {'REPORTER': 'REPÓRTER', 'CELIA': 'DONA CÉLIA'}
+NOMES = {'REPORTER': 'REPÓRTER', 'CELIA': 'DONA CÉLIA', 'FUNCIONARIA': 'FUNCIONÁRIA'}
 LEG = '''[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
