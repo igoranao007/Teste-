@@ -14,3 +14,13 @@
 - Chegada, meio e depois. Sem corte seco. Luta com objetivo, virada e fala curta dentro do golpe.
 - Míssil caindo nas cenas de guerra. Mesma cidade destruída em todas.
 - Ver em quadro grande e em sequência, do começo ao fim, no arquivo final.
+
+## Regras que entraram depois da Parte 1 (v3)
+- **"Do zero" é do zero:** se o diretor mandou refazer, a coreografia, a ordem e a câmera são novas. Da versão velha só ficam lugar e modelo. Comparar golpe por golpe com a antiga antes de mandar.
+- **Lógica do movimento:** ninguém sai de cena e volta sem motivo. O Luan cerca e rodeia.
+- **Fundo de cada plano:** nada de chão vazio nem fim do mapa. Dar uma volta de câmera livre em cada cenário.
+- **Nada boiando:** fogo, laje, papel, objeto na mão e corpo levantando.
+- **Ninguém atravessa ninguém:** medir a posição dos dois em cada golpe.
+- **Rosto conta a emoção:** lágrima no rosto (não no braço) e só a partir da hora certa.
+- **Ver em movimento:** depois de renderizar, folha com 4 quadros por segundo da luta inteira.
+- **Avisar o diretor** quando uma entrega que ele espera ainda está rodando.
