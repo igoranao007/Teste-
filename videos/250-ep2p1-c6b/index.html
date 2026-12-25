@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 1 v3 · CENA 6B · HOJE. Madrugada no alojamento: o Igor chega encharcado na porta do Dom pra contar tudo. A mão para no ar. Lá dentro o Dom fala com a mãe e diz que o Igor é quem cuida dele. "Amanhã eu conto." O Dom abre a porta e só tem uma poça de água. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:65.2}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as PG from '../../lib/pega.js'; import * as FX from '../../lib/fxcena.js'; import * as VV from '../../lib/vivo.js'; import * as AS from '../../lib/alojamento_sede.js';
+const { THREE } = P, { v3, hsh } = E2, s = P.suave, L = P.lerp, PI = Math.PI, H2 = PI / 2;
+window.SETUP = async () => { const K = await CN.abrir('c6b', AS.LUZ), { cena, S, dur, vx } = K, e = n => K.J.em('c6b_0' + n), f = n => K.J.fim('c6b_0' + n); S.camera.near = .05; S.camera.far = 500; S.camera.updateProjectionMatrix(); const A = await AS.alojamentoSede(cena);
+  // ═══ marcas ═══
+  const CHEGA = 7.6, MAO = e(1) - 2.0, BAIXA = f(2) + 1.4, TESTA = f(2) + 7.2, SOLTA = f(3) + 1.8, VAI = SOLTA + .9, ABRE = VAI + 4.6, OLHA = ABRE + 1.4, POCA = ABRE + 3.6, Z0 = .30; K.M = { CHEGA, MAO, BAIXA, TESTA, SOLTA, VAI, ABRE, OLHA, POCA };
+  await K.ator('igor', { par: null, passo: .66, rota: [[0, -7.4, .05, H2], [1.0, -7.4, .05, H2], [CHEGA - .6, -.35, .02, H2, 'linear'], [CHEGA + .3, .02, Z0, 0, 'suave', 1], [TESTA - .9, .02, Z0, 0], [TESTA, .02, Z0 + .27, 0, 'suave', 1], [SOLTA, .02, Z0 + .27, 0], [SOLTA + .7, .04, Z0 + .02, 0, 'suave', 1], [VAI, .04, Z0 + .02, 0], [VAI + .5, .25, .10, H2, 'suave', 1], [ABRE - .1, 6.2, -.05, H2, 'linear'], [ABRE, 40, 0, H2], [dur, 40, 0, H2]] });
+  await K.ator('dom', { par: null, rota: [[0, .3, 3.0, PI], [ABRE - .2, 0, 1.95, PI], [ABRE + 1.0, 0, 1.18, PI, 'suave', 1], [dur, 0, 1.18, PI]] }); const I = K.el.igor, D = K.el.dom; D.obj.traverse(m => { const u = m.material?.uniforms?.uInflar; if (u && m.material.side === THREE.BackSide) { u.value *= .55; m.material.uniforms.uCor.value.set('#ffb468'); } });
+  // encharcado: roupa e pelo escurecem, e ele pinga
+  I.obj.traverse(m => { const u = m.material?.uniforms?.uCor; if (u && m.material.side !== THREE.BackSide) u.value.multiplyScalar(.66); });
+  const got = Array.from({ length: 34 }, (_, i) => { const m = P.caixa(.0035, .012, .0035, P.mat({ cor: '#a8c0e0', semLuz: true })); cena.add(m); return m; }), PQ = [FX.poca(cena, .03, .34, .62, .44, 3, .036), FX.poca(cena, -.13, .50, .34, .26, 5, .040), FX.poca(cena, .20, .42, .30, .24, 8, .042)];
+  const PEG = []; for (let i = 0; i < 26; i++) { const x = -7.0 + i * .27, m = P.malha(new THREE.PlaneGeometry(.21, .10), P.mat({ cor: '#10141c', opac: .55 })); m.rotation.set(-H2, 0, .1 * (hsh(i) - .5)); m.position.set(x, .022, (i % 2 ? .10 : -.08) + .02 * hsh(i + 4)); m.userData.t = 1.0 + (x + 7.4) / 7.05 * (CHEGA - 1.6); cena.add(m); PEG.push(m); }
+  for (let i = 0; i < 20; i++) { const x = .5 + i * .28, m = P.malha(new THREE.PlaneGeometry(.21, .10), P.mat({ cor: '#10141c', opac: .55 })); m.rotation.set(-H2, 0, .1 * (hsh(i + 50) - .5)); m.position.set(x, .023, (i % 2 ? .12 : -.10)); m.userData.t = VAI + .5 + (x - .25) / 5.95 * (ABRE - VAI - .6); cena.add(m); PEG.push(m); }
+  const passo = t => t < 9 ? null : .22 * Math.sin(t * .55 + .4) + .06 * VV.vento(t * .8, 3), portaA = t => s(ABRE, ABRE + .75, t);
+  K.antes = t => { };
+  K.cada = t => { const pa = portaA(t); I.obj.visible = t < ABRE - .1; A.em(t, S.camera, { porta: pa, luz: 1, passo: t > TESTA + 1.5 && t < VAI + 1 ? .02 : passo(t) }); D.obj.visible = pa > .001; PEG.forEach(m => m.visible = t > m.userData.t);
+    const enche = s(CHEGA, CHEGA + 16, t); PQ.forEach((q, i) => { const k = s(CHEGA + i * 3, CHEGA + 14 + i * 5, t); for (const o of [q.a, q.b]) { o.visible = k > .01; o.scale.set((o.userData.sx ??= o.scale.x) * Math.max(.01, k), (o.userData.sy ??= o.scale.y) * Math.max(.01, k), 1); } q.em('#ffb860', portaA(t) * .8 + .25, t); }); void enche;
+    // gotas: caem da manga, do cabelo e da barra
+    got.forEach((m, i) => { const cic = .55 + 1.1 * hsh(i), j = Math.floor(t / cic + hsh(i + 9)), u = (t / cic + hsh(i + 9) - j) * cic; const b = ['forearm.L', 'forearm.R', 'spine.005', 'spine.001', 'shin.L', 'shin.R'][i % 6], w = I.C.W(b), y0 = w.y - .06, y = y0 - 4.9 * u * u; m.visible = y > .03 && I.obj.visible && hsh(i * 7 + j) > .25; m.position.set(w.x + .10 * (hsh(i + j * 3) - .5), y, w.z + .10 * (hsh(i + j * 5) - .5) + (i % 6 === 2 ? .12 : 0)); });
+    const ri = s(f(1) + .2, f(1) + .8, t) * (1 - s(e(2) + 1.0, e(2) + 2.4, t)), triste = s(e(2) + 6.5, f(2), t), ts = s(TESTA - .9, TESTA, t) * (1 - s(SOLTA, SOLTA + .8, t)), mk = s(MAO - .7, MAO, t) * (1 - s(BAIXA, BAIXA + 2.2, t));
+    K.vive('igor', t, { boca: K.fala('igor'), ar: t < CHEGA + 2 ? 4 : 2.0, curva: .06 + .03 * triste + .25 * ts, queixo: -.05 * ri + .10 * triste * (1 - ts) + .16 * ts, foco: [[0, () => v3(K.pos('igor', K.t).x + 4, 1.25, .1)], [CHEGA - 1.6, () => v3(0, 1.7, 1.08), .5], [CHEGA + 1.0, () => v3(0, .05, 1.0), .7], [MAO - .9, () => v3(0, 1.40, 1.08), .6], [e(1) + .2, () => v3(-.08, 1.40, 1.6), .5], [e(2) + 6.8, () => v3(.05, .9, 1.0), .9], [BAIXA + .2, () => I.C.W('hand.L'), .8], [BAIXA + 2.6, () => v3(0, .1, .95), .8], [TESTA - 1.0, () => v3(0, 1.30, 1.6), .5], [VAI - .3, () => v3(.8, 1.2, -.2), .5], [VAI + .5, () => v3(K.pos('igor', K.t).x + 4, .9, 0), .5]], maoL: [], maoR: [], pos: E => { const C = E.C; if (mk > 0) PG.segura(C, 'L', v3(.17, L(1.05, 1.42, s(0, .6, mk)), .90 + .006 * Math.sin(t * 9) * (1 + ri) - .10 * s(BAIXA, BAIXA + 1.6, t)), { mundo: true, dedos: [-.1, .35, .95], indice: [-.45, .85, -.1], polo: [1, -.8, -.2], fecha: L(.95, .45, s(BAIXA, BAIXA + 1.5, t)) }, mk); const ap = s(TESTA - .3, TESTA + .5, t) * (1 - s(SOLTA - .2, SOLTA + .5, t)); if (ap > 0) PG.segura(C, 'R', v3(-.24, 1.18, 1.048), { mundo: true, dedos: [.05, .95, .15], indice: [.9, 0, 0], polo: [-1, -.8, -.2], fecha: .08 }, ap); } });
+    if (pa > 0) K.vive('dom', t, { ar: 2, curva: .04 + .22 * s(POCA - .2, POCA + .8, t), foco: [[0, () => v3(0, 1.6, 0)], [OLHA - .2, () => v3(-6, 1.5, 0), .4], [OLHA + .9, () => v3(6, 1.5, 0), .45], [POCA - .3, () => v3(.05, .03, .36), .6]], maoL: [], maoR: [], pos: E => { const C = E.C, k = s(ABRE + .3, ABRE + .9, t); PG.segura(C, 'R', v3(.49, 1.32, 1.13), { mundo: true, dedos: [-.1, .7, -.7], indice: [0, .7, .7], polo: [1, -.5, .3], fecha: .35 }, k); } }); };
+  K.base = t => A.luzes(t, { porta: portaA(t), luz: 1 }); K.intLuz = .95; K.corLuz = '#ffd0a0'; const fx = K.fixo, px = t => K.pos('igor', t).x, cab = t => K.cab('igor', t);
+  K.planos = [
+    [0, (u, t) => fx([4.6 - .05 * u, 1.35, -.55], [-3, 1.15, .12], 40)],
+    [4.7, (u, t) => fx([px(t) + .9, .16, -.62], [px(t) - .15, .14, .05], 44)],
+    [CHEGA - .9, (u, t) => fx([-1.75, 1.45, -.72], [.02, 1.28, .55], 42, { chave: 'igor' })],
+    [CHEGA + 1.6, (u, t) => fx([-.72 + .02 * u, .20, -.10], [.05, .06, .98], 44)],
+    [MAO - .9, (u, t) => fx([1.18 - .015 * u, 1.55, .02], [-.05, 1.42, .72], 38, { chave: 'igor' })],
+    [e(1) - .15, (u, t) => fx([-.95 + .01 * u, 1.60, .16], [.05, 1.50, .55], 40, { chave: 'igor' })],
+    [f(1) + .15, (u, t) => { const q = cab(t); return fx([q.x + .84 - .010 * u, q.y - .02, q.z + .42], [q.x - .02, q.y - .09, q.z], 36, { chave: 'igor' }); }],
+    [e(2) + 3.0, (u, t) => fx([.62 - .01 * u, 1.46, .62], [.12, 1.42, .94], 34)],
+    [e(2) + 5.6, (u, t) => { const q = cab(t); return fx([q.x - .92 + .012 * u, q.y - .02, q.z + .40], [q.x + .02, q.y - .10, q.z + .02], 36, { chave: 'igor' }); }],
+    [BAIXA + .1, (u, t) => fx([-2.6 + .05 * u, 1.25, -.68], [.10, 1.05, .45], 36)],
+    [BAIXA + 2.9, (u, t) => fx([-.55 + .01 * u, .30, .00], [.03, .05, .42], 40)],
+    [TESTA - 1.0, (u, t) => fx([-1.35 + .02 * u, 1.45, .02], [.02, 1.30, .72], 38, { chave: 'igor' })],
+    [e(3) - .8, (u, t) => { const q = cab(t); return fx([q.x + .86 - .012 * u, q.y - .04, q.z + .06], [q.x, q.y - .07, q.z + .05], 36, { chave: 'igor' }); }],
+    [SOLTA + .15, (u, t) => fx([-3.4 - .08 * u, 1.3, -.45], [1.4, 1.0, .25], 38)],
+    [ABRE - .5, (u, t) => fx([-1.9, 1.38, -.70], [.05, 1.18, .95], 44)],
+    [OLHA + .55, (u, t) => fx([.55, 1.35, -.85], [0, 1.42, 1.2], 44)],
+    [POCA, (u, t) => fx([-.75 + .02 * u, .48 - .01 * u, -.52], [.02, L(.85, .10, s(.8, 2.6, u)), .72], 44)]];
+  K.depois = (t, u, i) => { K.preto(1 - s(.05, 1.2, t)); FX.vinheta(vx, .5); K.preto(s(dur - 1.4, dur - .1, t)); };
+};
+</script></body></html>
