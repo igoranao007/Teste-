@@ -9,7 +9,7 @@ window.SETUP = async () => {
   const K = await CN.abrir('p16b', { ...PR.LUZ16, nevoa: PR.LUZ16.nevoa }), { cena, S, vx } = K, e = n => K.J.em('p16_' + String(n).padStart(2, '0')), f = n => K.J.fim('p16_' + String(n).padStart(2, '0')); S.camera.far = 1500; S.camera.near = .05; S.camera.updateProjectionMatrix();
   // ═══ marcas ═══
   const JX = ES.SALA.JX, ES1 = 7.4, GR = f(11) + 2.4, GP = GR + 1.7, KI = GP + 1.3, VI = KI + 5.0, TR = VI + 4.3, FT = TR + 1.0, rit = LU_.ritmo(CO.RITMO.map(([a, v], i, A) => { let t = 0; for (let k = 0; k < i; k++) t += (A[k + 1][0] - A[k][0]) / A[k][1]; return [t, v]; })), inv = LU_.inverso(CO.RITMO.map(([a, v], i, A) => { let t = 0; for (let k = 0; k < i; k++) t += (A[k + 1][0] - A[k][0]) / A[k][1]; return [t, v]; })), tT = a => FT + inv(a), BI = tT(CO.BIND), GRI = f(14) + .7, EMP = GRI + .55, QB = EMP + .85;
-  K.M = { ES1, GR, GP, KI, VI, TR, FT, BI, GRI, EMP, QB, FIM: K.dur }; if (location.search) console.error('MARCAS', JSON.stringify(K.M));
+  K.M = { ES1, GR, GP, KI, VI, TR, FT, BI, GRI, EMP, QB, FIM: K.dur }; Object.assign(K.M, { TOQ: CO.TOQUES.map(q => +tT(q[0]).toFixed(3)), CRAVA: tT(CO.CRAVA), MONP: tT(CO.MONITOR.pega), MONB: tT(CO.MONITOR.bate), CADP: tT(CO.CADEIRA.pega), CADB: tT(CO.CADEIRA.bate), COL: tT(CO.COLUNA), CTL: tT(CO.CORTES.luan), CTQ: tT(CO.CORTES.quazin) }); if (location.search) console.error('MARCAS', JSON.stringify(K.M));
   // ═══ lugar ═══
   const EC = ES.escritorio(cena, { quebra: QB }), MG = new THREE.Group(); MG.position.y = -76.8; cena.add(MG); const M = await PR.mundo(MG, { alt: (x, z, r) => { const d = Math.hypot(x, z - 13); return d < 45 ? 30 + r * 42 : 16 + r * r * 74; } }), CA = PR.estilhacos(cena, 420), FA = FX.faiscas(cena, 420), SP = P.sangue ? null : null;
   // ═══ elenco ═══

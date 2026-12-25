@@ -53,6 +53,7 @@ class Cena:
         mu, ef = s.M * GM * duck, s.X * GE * duck ** .8; x = filt(mu + ef + v, 'high', 26); p = np.abs(x).max(1); w = int(.004 * SR); q = np.maximum.reduceat(p, np.arange(0, s.N, w)); q = np.maximum(np.maximum(q, np.roll(q, -1)), np.roll(q, 1)); g = np.minimum(1, .89 / (q + 1e-9))
         for i in range(1, len(g)): g[i] = min(g[i], g[i - 1] + .012)
         x = np.clip(x * np.interp(np.arange(s.N), np.arange(len(g)) * w + w / 2, g)[:, None], -.93, .93)[: int(s.dur * SR)]; sf.write(saida, x.astype(np.float32), SR)
+        dq = {i: round(20 * np.log10(rms(v[int(q['t'] * SR):int((q['t'] + q['d']) * SR)]) / rms((mu + ef)[int(q['t'] * SR):int((q['t'] + q['d']) * SR)])), 1) for i, q in s.F.items()}; print('voz acima do fundo (dB), menores:', sorted(dq.items(), key=lambda z: z[1])[:4])
         db = lambda y: round(20 * np.log10(rms(y)), 1); print('mix', round(s.dur, 1), 's · pico', round(float(np.abs(x).max()), 2), '· voz', db(v), 'música', db(mu), 'efeitos', db(ef), '· limitou', round(float((g < .9).mean() * 100), 1), '%'); s.legenda(saida.rsplit('.', 1)[0] + '.ass')
     def legenda(s, ass):
         import re; h = lambda t: f'{int(t // 3600)}:{int(t // 60) % 60:02d}:{t % 60:05.2f}'; L = []
