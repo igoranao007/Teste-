@@ -329,7 +329,11 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 *O Luan **não desce do planador em nenhum momento**: roda em volta dos dois a conversa inteira, no alto, cercando. Quando o Quazin tenta ir pra farmácia, ele corta o caminho. Lá de cima ele **puxa a adaga**. O pai se arrasta e uma garrafa de água rola pro meio da rua.*
 
-*O Luan acelera a volta, abre e **mergulha rasante**. O Quazin se joga pro lado e a lâmina pega de raspão. A asa risca o asfalto e a garrafa estoura embaixo do planador. O Luan sobe, faz a curva por cima da cidade pegando fogo e volta. O Quazin corre na direção dele e pula.*
+*O Luan acelera a volta, abre e **mergulha rasante**. O alvo não é o Quazin, **é o pai**. Ele **arremessa a adaga** do planador. O Quazin se joga na frente e não chega a tempo: pega no peito. O planador passa por cima dos dois e a garrafa estoura.*
+
+*Silêncio. O Quazin ajoelha do lado dele. **O pai morre.** O crachá com a foto dele no chão, sujo de sangue, do lado da água que ele ia levar pro filho. A farmácia onde o menino está escondido fica a poucos metros.*
+
+*O Quazin levanta a cabeça devagar. Lá em cima o Luan faz a curva por cima da cidade pegando fogo e puxa outra adaga. O Quazin corre na direção dele e pula.*
 
 **ACABA AQUI, no meio do movimento, um instante antes de os dois se baterem.** *Um prédio cai atrás. Sem título, sem corte pro preto.*
 
