@@ -408,4 +408,10 @@ def p23():        # depois dos créditos
 
 RUA_, PIA0_ = 4.0, 8.0
 if CEN == 'p22b': AGA_, MO_ = 3.6, 5.0
+def p22c():       # créditos: o tema devagar, com a chuva da cabana indo embora
+    A('chuva_1', 0, 16, .08, ent=.2, sai=8); A('vento_1', 0, FIM, .06, ent=.5, sai=5, fx=lp(1200)); P('trovao_3', .1, .16, d=6, ent=.4, sai=4, fx=lp(500))
+    for i, (b, n) in enumerate(((0, 38), (4.8, 34), (9.6, 41), (14.4, 36), (19.2, 38))): C.cama(b + .1, 5.2 if i < 4 else 4.4, (n, n + 7, n + 12), 42, .9); nota('cello', b + .1, 4.9, n + 12, 50)
+    [nota('piano', t + .4, 4, n, v) for t, n, v in ((0, 62, 44), (1.2, 65, 42), (2.4, 69, 46), (4.8, 70, 46), (6.0, 69, 42), (7.2, 65, 40), (9.6, 67, 44), (10.8, 69, 42), (12.0, 72, 46), (14.4, 69, 42), (15.6, 65, 40), (16.8, 64, 38), (19.2, 62, 42), (21.0, 57, 32))]
+    [(nota('trompa', b, 4.4, n, 52), nota('viol', b, 4.4, n + 12, 44)) for b, n in ((9.7, 57), (14.5, 60))]
+
 globals()[CEN](); C.fecha(sys.argv[4], GM=GM, GE=GE, sala=sala, fv=fv, fm=fm)
