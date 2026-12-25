@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 2 refeita · conferência: Quazin do experimento e Ittu novos. t inteiro = vista -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as E4 from '../../lib/elenco4.js'; import * as RO from '../../lib/rosto.js'; import * as X2 from '../../lib/experimento2.js';
+const { THREE } = P, { v3 } = E2;
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 30, cam: [0, 1.4, 5], alvo: [0, 1, 0], fundo: '#101615', nevoa: { cor: '#101615', perto: 5, longe: 14 }, luz: { keyDir: [.5, .8, .7], keyCor: '#f0e8d0', fillDir: [-.8, .2, .3], fillCor: '#2c5048', amb: '#454e50' } });
+  const Q = await E4.ator('quazin_rosto'), I = await E4.ator('ittu'); S.scene.add(Q.obj, I.obj); for (const A of [Q, I]) { A.pose('m_idle_neutral', 0); A.obj.updateMatrixWorld(true); }
+  const RQ = X2.rostoAberto(Q), RI = X2.roupa(I); S.scene.add(P.caixa(8, 4, .1, P.mat({ mapa: E2.TX.painel('#2c3634', '#141a19', '#3c4a46') }), { pos: [0, 2, -2.2], sx: 10, sy: 6 }), P.caixa(8, .1, 6, P.mat({ cor: '#1c2422' }), { pos: [0, -.05, 0], sx: 8 }));
+  const VS = [['q', .10, .66, 1.66, 1.655], ['q', .75, .66, 1.70, 1.655], ['q', -1.35, .66, 1.66, 1.655], ['i', .12, 3.1, 1.05, .93], ['i', .85, 3.1, 1.25, .93], ['i', -.35, 1.0, 1.50, 1.44], ['i', .6, .9, .95, .85], ['i', 1.2, .9, .95, .85]];
+  window.__X = { Q, I, X2 };
+  S.update = t => { const [q, a, d, h, y] = VS[Math.floor(t) % VS.length]; Q.obj.visible = q === 'q'; I.obj.visible = q === 'i'; S.camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); S.camera.near = .03; S.camera.updateProjectionMatrix(); S.camera.lookAt(0, y, 0); S.camera.updateMatrixWorld(true); I.pose('m_idle_neutral', 0); RO.rosto(I, 1.2, { boca: 0, pisca: 0 }); I.obj.updateMatrixWorld(true); RQ.em(t, S.camera.position); RI.em(t); }; return S; };
+</script></body></html>
