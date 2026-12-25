@@ -4,6 +4,7 @@ s = open('videos/296-ep2p1-c15d-cerco/index.html').read(); F = 202.58
 def tr(a, b, n=1):
     global s
     assert s.count(a) >= 1, a[:80]; s = s.replace(a, b) if n == 0 else s.replace(a, b, n)
+tr('RF.rua(K, cena, S, { praca: true,', 'RF.rua(K, cena, S, { praca: true, cidade: false,')
 tr('dur:202.58', 'dur:231.2'); tr("CN.abrir('c15d'", "CN.abrir('p16n'"); tr('K.dur', 'FIM0', 0); tr('window.SETUP = async () => {', 'const FIM0 = 202.58; window.SETUP = async () => {'); tr("import { foto, mistura }", "import * as LA from '../../lib/luta_ar.js'; import * as BNO from '../../lib/barloth_noite.js'; import { foto, mistura }")
 tr("[-.36, 42.8, 1.45, 19.6], [0, 37.2, 1.25, 22.2], [.5, 28, 1.4, 24]", "...ROTA"); tr("  // ═══ trajetos ═══", open('videos/292-ep2p2-r01/rota.js').read() + "\n  // ═══ trajetos ═══")
 tr("VO.dinamica(emV, 0, FIM + .4,", "VO.dinamica(emV, 0, FIM + 29.2,"); tr("if (t > FIM - .5) q.rol *=", "if (t > FIM - .5 && t < FIM + .1) q.rol *="); tr("const x = 0", "const x = 0") if False else None
