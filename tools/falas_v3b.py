@@ -10,6 +10,10 @@ V3B = [
  ('c04_12', 'mobos', 'Igor! Esse pudim aí é pra mim?', None, 'cheerful, friendly boss, surprised to see him'),
  ('c04_13', 'igor', 'É... é do Dom.', None, (.45, .45, .75)),
  ('c04_14', 'mobos', 'Bom rapaz, o Dom. Entende as coisas rápido.', None, 'satisfied, calm, slightly cold'),
+ # 8 · o Dom sozinho com as fichas (lendo baixinho, contente)
+ ('c08_20', 'dom', 'Dona Lourdes.', 'Dona Lourdes.', (.35, .5, .65)),
+ ('c08_21', 'dom', 'João. Cícero.', 'João... Cícero.', (.35, .5, .65)),
+ ('c08_22', 'dom', 'Dona Rita. Antônio.', 'Dona Rita... Antônio.', (.35, .5, .65)),
  # 5 · o dominó
  ('c05_30', 'dom', 'Semana que vem eu trago o meu. O meu tá completo.', None, (.45, .5, .7)),
  ('c05_31', 'igor', 'Combinado.', None, (.45, .5, .7)),

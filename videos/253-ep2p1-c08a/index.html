@@ -1,0 +1,68 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 1 v3 · CENA 8, começo: AS TREZE FICHAS. O Dom sozinho na sala do Gaul: senta na cadeira dele, abre a gaveta, acha as fichas e lê nome por nome, contente. O dedo para numa hora: 09:17. Na outra também. E na outra. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:39.39}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as V from '../../lib/v4.js'; import * as CN from '../../lib/cena.js'; import * as SG from '../../lib/ep2sala.js'; import * as PG from '../../lib/pega.js'; import * as FX from '../../lib/fxcena.js'; import * as GF from '../../lib/sala_gaul_fichas.js';
+const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp, PI = Math.PI;
+window.SETUP = async () => { const K = await CN.abrir('c08a'), { cena, S, dur, vx } = K, e = n => K.J.em('c08_' + n), f = n => K.J.fim('c08_' + n); const SL = await SG.salaGaul(cena, { dx: .5 }), { MX, est, cad } = SL, Y = est.Y; est.teclado.visible = false; est.fita.visible = false; est.vcr.visible = false; est.g.children.at(-1).position.set(.50, Y + .045, .08);
+  // ═══ luminária pendurada (a mesma da 209) ═══
+  const LX = MX - .35, LZ = -2.55, lum = new THREE.Group(); lum.position.set(LX, 3.86, LZ); cena.add(lum); { const c = P.mat({ cor: '#14181c' }), q = P.malha(new THREE.CylinderGeometry(.07, .30, .20, 12, 1, true), P.mat({ cor: '#3c4a50', lados: THREE.DoubleSide })); q.position.y = -1.32; lum.add(P.cilindro(.008, .008, 1.2, c, { pos: [0, -.6, 0], seg: 4 }), P.cilindro(.05, .07, .10, c, { pos: [0, -1.2, 0], seg: 8 }), q, P.esfera(.065, P.mat({ cor: '#ffd9a0', semLuz: true }), { pos: [0, -1.37, 0], seg: 8 })); } const cn = FX.cone(1.75, .20, .95, '#4a3820'); cn.position.y = -1.40; lum.add(cn); const poe = FX.poeira(cena, { n: 90, caixa: [MX - 2.2, .5, -3.8, MX + 1.9, 2.6, -.6], cor: '#8a7a60', tam: .008 });
+  // ═══ o que ele deixou: caneca, óculos reserva, foto da equipe, livros empilhados, a pasta ═══
+  const FI = GF.fichas(cena), GV = GF.gaveteiro(cena, MX + .66, -3.02, Y), RL = GF.relogio(cena, [MX - 1.95, 2.45, 6.80], PI, [16, 21]);
+  { const cores = ['#7a2a24', '#24506a', '#3a5a34', '#8a6a24', '#4a3464', '#2c3440', '#8a4a24', '#305a5a', '#6a2440']; let y = Y; for (let i = 8; i >= 0; i--) { const W = .155 + .02 * hsh(i), D = .215 + .02 * hsh(i + 3), A = .028 + .016 * hsh(i + 7), b = P.caixa(W, A, D, P.mat({ cor: cores[i] }), { pos: [MX - .60, y + A / 2, -2.90], rot: [0, .16 * (hsh(i) - .5), 0] }); y += A; cena.add(b); } }
+  GF.foto(cena, MX, Y); const PAS = GF.pasta(cena);
+  // ═══ marcas ═══
+  const DX = MX + .24, DZ = -2.27, ABRE = 1.0, FECHA = 3.4, CHEGA = 6.4, SENTA = 8.3, GAV = 10.2, PEGA = 11.5, MESA = 12.9, C0 = e(20) - .5, T = [C0, e(21) - .5, e(21) + .75, e(22) - .4, e(22) + .9], DEDO = T[4] + 3.0, H1 = DEDO + 1.0, HB = H1 + 2.9, HC = HB + 1.9, VIRA = HC + 1.7, NV = 8, dt = .50, ULT = VIRA + NV * dt, FIM = ULT + 2.4;
+  for (let i = 0; i < NV; i++) T.push(VIRA + .45 + i * dt); K.M = { ABRE, FECHA, CHEGA, SENTA, GAV, PEGA, MESA, DEDO, H1, HB, HC, VIRA, ULT, FIM, ...Object.fromEntries(T.map((v, i) => ['T' + i, v])) };
+  await K.ator('dom', { par: null, passo: .8, rota: [[0, MX, 9.0, PI], [ABRE + .3, MX, 8.6, PI], [CHEGA - .6, DX + .62, -1.0, PI, 'suave'], [CHEGA + .5, DX + .10, -1.55, PI + .1, 'suave', 1], [dur, DX + .10, -1.55, PI + .1]] }); const D = K.el.dom; D.obj.traverse(m => { const u = m.material?.uniforms?.uInflar; if (u && m.material.side === THREE.BackSide) { u.value *= .30; m.material.uniforms.uCor.value.set('#78c4e4'); } });
+  const PIL = v3(MX + .66, Y + .012, -2.89), P0 = i => GF.lugar(i, MX, Y), mesaD = () => v3(MX + .1, .8, -2.95);
+  const cartao = (i, t) => { const a = P0(i), g = T[i], u = s(g - (i < 5 ? .42 : .28), g, t), y = L(PIL.y + .003 + (12 - i) * .0012, a.y, u) + .07 * Math.sin(PI * u); return { u, p: v3(L(PIL.x, a.x, u), y, L(PIL.z, a.z, u)), r: L(0, a.r, u), incl: .35 * Math.sin(PI * u) }; };
+  const hora = i => { const a = P0(i), c = Math.cos(a.r), n = Math.sin(a.r); return v3(a.x - .004 * c + .074 * n, a.y + .010, a.z + .074 * c + .004 * n); };
+  const SEQ = [[DEDO, 4], [HB, 3], [HC, 2]];
+  K.cada = t => { const cam = S.camera; SL.em(t, { abre: s(ABRE - .8, ABRE, t) * (1 - s(FECHA, FECHA + 1, t)) + .9 * s(FIM + .1, FIM + .7, t), cam: cam.position }); RL.em(t); const nerv = s(VIRA, ULT, t), bal = .035 + .02 * nerv; lum.rotation.set(.4 * bal * Math.sin(t * 2.6 + .6), 0, bal * Math.cos(t * 2.6)); lum.updateMatrixWorld(true); K.lamp = lum.localToWorld(v3(0, -1.40, 0));
+    const ab = s(GAV, GAV + .9, t) - .55 * s(MESA + .8, MESA + 1.5, t); GV.em(ab); GV.g.updateMatrixWorld(true); const senta = t >= SENTA;
+    cad.position.set(DX - MX, 0, DZ + .02 + .30 * (1 - s(SENTA + .1, SENTA + .8, t))); cad.rotation.y = L(-.55, .42, s(CHEGA + .6, SENTA + .3, t));
+    // a pasta: da gaveta pra mesa
+    const dentro = GV.G.localToWorld(v3(0, .492, -.02)), k = s(PEGA + .35, MESA, t), fimP = v3(PIL.x, Y + .004, PIL.z), pp = dentro.clone().lerp(fimP, k); pp.y += .16 * Math.sin(PI * k); PAS.position.copy(pp); PAS.rotation.set(.25 * Math.sin(PI * k), 0, 0); { const u = s(MESA + .35, MESA + 1.0, t); PAS.cap.rotation.z = -PI * u; PAS.cap.position.y = L(.020, .002, s(.5, 1, u)); } PAS.updateMatrixWorld(true);
+    FI.forEach((q, i) => { const c = cartao(i, t); if (t < MESA + .2) { q.position.copy(PAS.localToWorld(v3(0, .006 + (12 - i) * .001, 0))); q.rotation.set(-H2 + PAS.rotation.x, 0, 0); } else { q.position.copy(c.p); q.rotation.set(-H2 + c.incl, 0, c.r); } });
+    const des = s(DEDO - .5, DEDO, t) * (1 - s(VIRA - .3, VIRA + .1, t)), tre = (n, a) => .004 * a * (Math.sin(t * 31 + n) + .7 * Math.sin(t * 47 + n * 2));
+    const alvoD = () => { let p = hora(4).add(v3(0, .0, .05 - .05 * s(DEDO, H1, t))); if (t > HB - .7) p.lerp(hora(3), s(HB - .7, HB, t)); if (t > HC - .6) p.lerp(hora(2), s(HC - .6, HC, t)); p.y += .035 * (Math.sin(PI * s(HB - .7, HB, t)) + Math.sin(PI * s(HC - .6, HC, t))); return p; };
+    const braco = E => { const C = E.C; // mão no ombro da cadeira antes de sentar
+      if (!senta) { const c = s(CHEGA + .5, CHEGA + 1.0, t); if (c > 0) { cad.updateMatrixWorld(true); PG.segura(C, 'R', cad.localToWorld(v3(-.05, 1.20, .30)), { mundo: true, dedos: C.dir(.2, -.2, 1).toArray(), indice: C.dir(1, .1, 0).toArray(), polo: C.dir(-.8, -1, -.2).toArray(), fecha: .35 }, c); } return; }
+      const lado = { L: [[SENTA, 'mesa']], R: [[SENTA, 'mesa']] }; const repR = v3(MX + .46, Y + .030, -2.74), repL = v3(MX - .40, Y + .030, -2.76);
+      const poseM = (q, sg, p, kk, fe = .18, d = [-sg * .12, -.25, .95]) => PG.segura(C, q, p, { mundo: true, dedos: d, indice: [sg, 0, 0], polo: [sg * .9, -.5, -.4], fecha: fe }, kk);
+      // direita: puxa a gaveta, traz a pasta, distribui, aponta
+      let pR = repR.clone(), fR = .18, dR = [.12, -.25, .95], pL = repL.clone(), fL = .18, dL = [-.12, -.25, .95];
+      const g1 = s(GAV - .7, GAV - .05, t) * (1 - s(GAV + 1.0, GAV + 1.4, t)); if (g1 > 0) { pR.lerp(GV.puxador().add(v3(0, .0, .02)), g1); fR = L(fR, .7, g1); dR = [.12, L(-.25, -.1, g1), L(.95, -1, g1) || .1]; dR = v3(.1, -.6, -.7).lerp(v3(.12, -.25, .95), 1 - g1).toArray(); }
+      const g2 = s(PEGA - .25, PEGA + .3, t) * (1 - s(MESA + .05, MESA + .5, t)); if (g2 > 0) { pR.lerp(PAS.localToWorld(v3(.07, .024, .12)), g2); fR = L(fR, .35, g2); }
+      const g3 = s(MESA - .4, MESA + .15, t) * (1 - s(MESA + 1.0, MESA + 1.5, t)); if (g3 > 0) { const a = PAS.cap.rotation.z, b = PAS.localToWorld(v3(.13 + Math.cos(a + PI) * .22, .026 + Math.abs(Math.sin(a)) * .24, .08)); pR.lerp(b, g3); fR = .3; }
+      for (let i = 0; i < 13; i++) { const c = cartao(i, t), tv = i < 5 ? .42 : .28, k0 = s(T[i] - tv - (i < 5 ? .36 : .22), T[i] - tv, t) * (1 - s(T[i] + .04, T[i] + .55, t)); if (k0 <= 0) continue; pR.lerp(c.p.clone().add(v3(.02, .016 + .02 * s(T[i], T[i] + .15, t), .085)), k0); fR = L(fR, .30, k0); }
+      let kd = des; poseM('L', 1, pL.add(v3(tre(1, nerv), 0, tre(2, nerv))), 1, fL, dL);
+      if (kd > 0) { const a = alvoD(); V.pegar(E.A, 'R', pR.clone().lerp(a.clone().add(v3(.012, .028, .075)), kd).toArray(), v3(.12, -.25, .95).lerp(v3(-.10, -.38, .9), kd).toArray(), [1, .1, 0], [-.9, -.4, -.5], 1, L(.18, .05, kd)); } else poseM('R', -1, pR.add(v3(tre(5, nerv), 0, tre(7, nerv))), 1, fR, dR); };
+    const feliz = s(e(20), e(20) + 1, t) * (1 - s(H1, H1 + .4, t)), aceno = feliz * .05 * Math.sin((t - e(20)) * 2.4), fo = [[0, () => v3(MX, 1.4, -4)], [CHEGA - .8, () => v3(DX, 1.0, DZ), .6], [CHEGA + 1.0, () => v3(MX - .30, .85, -3.2), .6], [GAV - .6, () => GV.puxador(), .5], [MESA, mesaD, .6], [e(20) - .6, () => v3(P0(0).x, .8, P0(0).z), .4], [T[1], () => v3(P0(1).x, .8, P0(1).z), .4], [T[3], () => v3(P0(3).x, .8, P0(3).z), .4], [f(22) + .4, () => v3(MX - .30, .87, -3.2), .7], [f(22) + 1.9, () => v3(P0(4).x, .8, P0(4).z), .5], [HB - .5, () => v3(P0(3).x, .8, P0(3).z), .3], [HC - .4, () => v3(P0(2).x, .8, P0(2).z), .3], [VIRA, mesaD, .25], [FIM + .35, () => v3(MX, 1.4, 6), .5]];
+    { const eu = (t >= MESA - .15 && t < e(20) - .85) || (t >= VIRA - .1 && t < VIRA + 2.5); D.obj.traverse(m => { if (m.isMesh && /^head/.test(m.name)) m.visible = !eu; }); }
+    if (senta) { D.sent = () => ({ x: DX, z: DZ, y: .50, ry: PI + .20 * (1 - s(MESA, MESA + 1, t)) - .55 * s(GAV - .8, GAV - .1, t) * (1 - s(PEGA + .6, MESA, t)) + .18, curva: .26, frente: .40 }); K.senta('dom', t, { foco: fo, maoL: [], maoR: [], ar: 1.4 + 1.8 * nerv, queixo: aceno, curva: .24 + .10 * s(GAV - .7, GAV, t) * (1 - s(MESA, MESA + .6, t)) + .07 * s(HB, VIRA, t), pos: braco }); }
+    else { D.sent = null; K.vive('dom', t, { foco: fo, maoL: [], maoR: [], ar: 1.4, curva: .05 + .08 * s(CHEGA + .5, CHEGA + 1.2, t), pos: braco }); } };
+  K.base = t => { cn.visible = !K.perto; K.perto = false; const l = K.lamp ?? v3(LX, 2.4, LZ); poe.em(t, S.camera, .8); return [{ pos: [l.x, l.y - .15, l.z], cor: '#ffc88a', raio: 3.3, int: 1.05 }, { pos: [MX + .1, 1.35, -2.86], cor: '#4ab0ff', raio: 1.9, int: .42 }, { pos: [MX + 1.2, 1.9, -1.0], cor: '#4a90c8', raio: 3, int: .34 }, { pos: [MX, 2.0, 5.6], cor: '#cfeaff', raio: 4.5, int: .9 * s(ABRE - .8, ABRE, t) * (1 - .8 * s(FECHA, FECHA + 1, t)) }]; };
+  const fx = K.fixo, lz = (x, y, z, int = .6, raio = 1.3) => ({ pos: [x, y, z], cor: '#ffd8a0', raio, int }), azul = h => ({ pos: [h.x + .5, h.y + .4, h.z + .5], cor: '#6ab8e0', raio: 1.3, int: .9 }), em = (i, d, a, fov, lt = .5) => (u, t) => { K.perto = true; const q = P0(i); return fx([q.x + d[0], Y + d[1], q.z + d[2] - .012 * u], [q.x + a[0], Y, q.z + a[1]], fov, { luz: [lz(q.x + .1, 1.3, q.z + .15, lt)] }); };
+  K.minPlano = .74; K.planos = [
+    [0, (u, t) => fx([MX - 1.05 + .03 * u, 1.18, -3.55], [MX + .10, 1.05, 2.0], 46)],
+    [CHEGA - 1.7, (u, t) => fx([MX + 1.75 - .03 * u, 1.45, -3.35], [DX - .1, 1.12, -1.7], 46)],
+    [SENTA - .05, (u, t) => { K.perto = true; return fx([MX - .95 + .02 * u, 1.18, -2.40], [DX - .10, 1.05, -2.62], 46, { luz: [lz(MX - .1, 1.5, -2.7)] }); }],
+    [GAV - .35, (u, t) => { K.perto = true; return fx([MX + 1.25 - .02 * u, 1.10, -2.24], [MX + .62, .60, -2.66], 42, { luz: [lz(MX + .80, 1.2, -2.5, .8)] }); }],
+    [MESA - .15, (u, t) => { K.perto = true; const C = D.C, h = C.W('spine.005').add(C.dir(0, .10, .13)); return fx([h.x, h.y + .005 * Math.sin(t * 2), h.z], [MX + .42 - .10 * s(1, 2, u), .76, -2.95], 56, { rol: .02 * Math.sin(t * .8), luz: [lz(MX + .2, 1.3, -2.8)] }); }],
+    [e(20) - .85, em(0, [.03, .36, .22], [.03, -.01], 38)],
+    [f(20) + .55, (u, t) => { const h = K.cab('dom', SENTA + 3); K.perto = true; return fx([DX - .70 + .02 * u, 1.18, -3.02], [DX - .04, 1.16, DZ - .06], 40, { luz: [azul(v3(DX, 1.3, DZ)), lz(MX, 1.3, -2.8)] }); }],
+    [T[3] - .75, (u, t) => { K.perto = true; return fx([MX - .30 + .05 * u, 1.16, -2.56], [MX - .02 + .03 * u, .77, -2.96], 42, { luz: [lz(MX, 1.3, -2.8)] }); }],
+    [f(22) + .25, (u, t) => { K.perto = true; return fx([MX + .02 - .02 * u, .98, -2.66], [MX - .29, .845, -3.21], 32, { luz: [lz(MX - .2, 1.3, -2.9, .7)] }); }],
+    [DEDO - .7, em(4, [-.05, .30, .30], [0, .05], 34)],
+    [H1 + .8, (u, t) => { K.perto = true; return fx([DX - .98 + .03 * u, 1.22, -3.02], [DX - .06, 1.10, DZ - .16], 38, { luz: [azul(v3(DX, 1.3, DZ)), lz(MX, 1.3, -2.8)] }); }],
+    [HB - .85, em(3, [-.05, .22, .24], [0, .06], 32)],
+    [HC - .65, em(2, [-.05, .19, .22], [0, .066], 30)],
+    [VIRA - .1, (u, t) => { K.perto = true; const C = D.C, h = C.W('spine.005').add(C.dir(0, .10, .13)); return fx([h.x, h.y + .005 * Math.sin(t * 2), h.z], [MX + .12, .76, -2.93], 62 - 1.2 * u, { abalo: .003 * s(0, 3, u), rol: .03 * Math.sin(t * .9), luz: [lz(MX + .2, 1.3, -2.8)] }); }],
+    [VIRA + 2.5, (u, t) => { K.perto = true; return fx([DX + .80 - .04 * u, 1.24, -2.75], [DX - .02, 1.10, DZ - .10], 38, { abalo: .002, luz: [azul(v3(DX, 1.3, DZ))] }); }],
+    [ULT + .25, (u, t) => fx([MX + 1.05, 2.25 - .03 * u, -1.35], [MX - .05, .80, -2.90], 42)]];
+  K.depois = (t, u, i) => { FX.vinheta(vx, .45 + .15 * s(H1, ULT, t), '2,6,12'); K.preto(1 - s(.05, 1.0, t)); };
+};
+</script></body></html>
