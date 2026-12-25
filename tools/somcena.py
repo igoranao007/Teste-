@@ -60,7 +60,11 @@ class Cena:
             for fr in re.findall(r'[^.?!…,]+(?:\.\.\.|[.?!…,]+)?\s*', q['tx']):
                 if cur and len(cur) + len(fr) > 62: bl.append(cur.strip()); cur = fr
                 else: cur += fr
-            bl.append(cur.strip()); tot = sum(map(len, bl)); a = q['t']
+            bl.append(cur.strip())
+            for i in range(len(bl) - 1):                                                  # frase começada no fim do bloco ("… vestiário. Bora,") passa inteira pro bloco seguinte
+                m = re.match(r'(.*[.?!…])\s+([^.?!…]+,)$', bl[i])
+                if m and len(m[2]) + len(bl[i + 1]) <= 62: bl[i], bl[i + 1] = m[1], m[2] + ' ' + bl[i + 1]
+            tot = sum(map(len, bl)); a = q['t']
             for b in bl: z = a + q['d'] * len(b) / tot; L.append((a, z, q['q'].upper(), b)); a = z
         open(ass, 'w', encoding='utf-8').write(LEG + ''.join(f"Dialogue: 0,{h(a)},{h(min(z + .25, next((q[0] for q in L if q[0] > a + .01), 9e9)))},L,,0,0,0,,{{\\c{cor(n)}}}{NOMES.get(n, n)}: {tx}\n" for a, z, n, tx in L))
 # cor da legenda pelo LADO do personagem (diretor, 24/12): verde = Igor e aliados · amarelo = lado do Dom · branco = neutro. Caixa escura e nome, como no EP1
