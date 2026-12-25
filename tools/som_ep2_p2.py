@@ -9,6 +9,11 @@ def env(x, pts): return x * np.interp(t_(x), [p[0] for p in pts], [p[1] for p in
 def abafa(x, pts, q=420): w = np.interp(t_(x), [p[0] for p in pts], [p[1] for p in pts])[:, None]; return x * (1 - w) + lp(q)(x) * w * 1.15      # 0 = normal … 1 = debaixo d'água
 def tique(a, b, g=.10, pan=0, r=.95, q=3600, per=1.0):
     for i, t in enumerate(np.arange(a, b - .05, per / 2)): P('tique_%d' % (1 + i % 2), t, g * (1 if i % 2 == 0 else .72), pan, d=.09, sai=.05, fx=af(r * (1 if i % 2 == 0 else .88), lp(q)))
+# TRAVA: gravação com gente FALANDO (engasga_1 é "Mercy choking": diz "Mercy! Mercy!") ou que não é o que o nome diz (arfa_1/2/3 é barulho de roupa e almofada) nunca toca. Troca pelo som limpo.
+TROCA = {'engasga_1': 'engasga_2', 'arfa_1': 'respira_2', 'arfa_2': 'respira_3', 'arfa_3': 'respira_2'}
+_P, _A = P, A
+P = lambda n, *a, **k: _P(TROCA.get(n, n), *a, **k)
+A = lambda n, *a, **k: _A(TROCA.get(n, n), *a, **k)
 gar = lambda n, t, g, a=0, d=1.0, r=1.0, p=0, q=None: P(n, t, g, p, a=a, d=d, ent=.03, sai=min(.35, d * .4), fx=af(r, lp(q) if q else None))
 def pas(a, b, g=.20, dt=.56, r=.95, p=0, q=2600, casca=.25):
     for i, t in enumerate(np.arange(a, b, dt)):
