@@ -11,7 +11,7 @@ window.SETUP = async () => { const LN = RU2.LUZ.noite, K = await CN.abrir('c13',
   const RAMPA = z => 1.2 * (1 - P.clamp((z - 2.4) / 2.72));
   const FARM = [50, 0, 25.5];
   // ═══ marcas ═══
-  const V0 = f(46) + .2, TV = V0 + 2.05, PZ = TV + .45, TP = PZ + 2.2, T0 = e(47) - .5, TM = T0 + .9, LEV = e(50) - .55, AND = e(50) + 2.5, FIM = VIDEO.dur;
+  const V0 = f(46) + .2, TV = V0 + 2.05, PZ = TV + .45, TP = PZ + 2.2, T0 = e(47) - .5, TM = T0 + .9, LEV = e(50) - .55, AND = e(50) + 2.5, FIM = VIDEO.dur; K.M = { V0, TV, PZ, TP, T0, TM, LEV, AND };
   // ═══ elenco ═══
   const XQ = -1.10, SEAT = { x: XQ, z: 3.66, y: .72, ry: .06, frente: .60, piso: .45, abre: .19, curva: .12 };
   const R1 = [[0, -1.10, 4.42, 0], [PZ - .1, -1.10, 4.42, 0], [PZ + 1.35, -1.02, 6.15, 0, 'linear'], [TP + .1, -.95, 6.95, 0, 'linear'], [TP + .9, -.90, 7.75, 0, 'chega', 1], [LEV - .8, -.90, 7.75, 0], [LEV - .1, -.90, 7.751, -1.2, 'suave', 1], [AND, -.90, 7.75, -1.2], [AND + 2.4, -1.15, 5.6, PI, 'suave'], [AND + 7.6, -1.10, 1.0, PI, 'linear'], [AND + 14.2, -.30, -5.6, PI - .1, 'linear'], [FIM + 9, .05, -12, PI, 'linear']];

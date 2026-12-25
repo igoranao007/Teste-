@@ -9,7 +9,7 @@ window.SETUP = async () => {
   const K = await CN.abrir('c14f', RB.LUZR), { cena, S, vx } = K, e = n => K.J.em('c14_' + n), f = n => K.J.fim('c14_' + n); S.camera.far = 1200; S.camera.near = .05; S.camera.updateProjectionMatrix(); window.__K = K;
   // ═══ marcas ═══
   const ARB = f(21) + 1.4, TAPA = ARB + 1.7, ANDA = ARB + 3.6, PAR = ARB + 14.2, DESCE = PAR + 3.2, VAI = DESCE + 4.4, JO = VAI + 2.3, VIRA = JO + 5.0, REV = VIRA + 1.5, PEGA = f(23) + 2.4, OV = PEGA + 1.2, OVF = OV + 4.8, MO = OV + 7.4, MOF = MO + 3.0, ENT = e(24) - 2.6, SB = e(24) - 1.0, MIS = f(24) + 5.0, SAN = MIS + 3.2, TIRA = e(26) - 1.5, DA = f(26) - 1.5, FIM = K.dur, SAI = f(28) + 1.6;
-  K.M = { ARB, TAPA, ANDA, PAR, DESCE, VAI, JO, VIRA, REV, PEGA, OV, MO, ENT, SB, MIS, SAN, TIRA, DA, SAI };
+  K.M = { OVF, MOF, ARB, TAPA, ANDA, PAR, DESCE, VAI, JO, VIRA, REV, PEGA, OV, MO, ENT, SB, MIS, SAN, TIRA, DA, SAI };
   // ═══ lugar ═══
   const FQ = { x: 50, z: 25.5, ry: -H2 - .35 }, no = (q, x, y, z) => v3(x * Math.cos(q.ry) + z * sen(q.ry), y, -x * sen(q.ry) + z * Math.cos(q.ry)).add(v3(q.x, 0, q.z)), QP = [-8.5, 0, 35.5], ZC = 26.55;
   const U = await RB.ruinas(cena, S, { vaga: (x, z) => BW.VAGA_BAR(x, z) || (x > 3 && x < 60 && z > 25.3 && z < 28.2) || (x > 42 && z > 17) || (x > -15 && x < -1 && z > 22 && z < 36.5) || (x > 10 && x < 40 && z > 19 && z < 25.4 && hsh(x * 3 + z) > .35), semFogo: (x, z) => Math.abs(x + 13) < 1 && z > 26 && z < 29, fogos: [{ pos: [30.8, .6, 32.2], tam: .9, alt: 10, larg: 1, n: 14, raio: 5, int: 1.2 }, { pos: [39, 3, 38], tam: 3, alt: 30, larg: 5, n: 18, raio: 14, int: 1.2 }, ...QT.FOGOS(QP)] }), { conc, conc2, ferro, X } = U; QT.quartel(cena, { pos: QP });

@@ -8,7 +8,7 @@ const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp
 window.SETUP = async () => { const K = await CN.abrir('c13b', { fundo: '#070a18', nevoa: { cor: '#0a1024', perto: 90, longe: 460 }, luz: { keyDir: [.25, 1, .2], keyCor: '#e6ecf8', fillDir: [-.6, .3, -.5], fillCor: '#6a7ca8', amb: '#465274' } }), { cena, S, vx } = K, e = n => K.J.em('c13_' + n), f = n => K.J.fim('c13_' + n); S.camera.far = 1200; S.camera.near = .05; S.camera.updateProjectionMatrix();
   // ═══ marcas ═══
   const F1 = f(51), K0 = F1 + 6.2, G0 = K0 + .74, DOM = e(52) - 5.7, BOT = f(53) + 3.5, MN = BOT + 1.6, R0 = MN + 2.1, Z0 = e(51) - 11, GRM = G0 + 7.6, OLH = e(73) - 2.2, VIRA = f(54) + 2.2, RUN = f(55) - .35, B1 = RUN + 1.25, QUE = RUN + 3.6, PEG = QUE + 1.95, B2 = PEG + 2.1, TRO = PEG + 4.4, TUN = TRO + 5.2, JOG = TUN + .95, VIG = JOG + .75, B3 = VIG + 4.7;
-  K.M = { F1, K0, G0, DOM, BOT, MN, R0, VIRA, RUN, B1, QUE, PEG, B2, TRO, TUN, JOG, VIG, B3 };
+  K.M = { Z0, GRM, OLH, F1, K0, G0, DOM, BOT, MN, R0, VIRA, RUN, B1, QUE, PEG, B2, TRO, TUN, JOG, VIG, B3 };
   // ═══ estádio, cidade, céu ═══
   const TZ = 12, EST = await ES.estadio(cena, { cadeira: ['#1c2a6a', '#121c4a', '#c8a03a'], faixa: '#1c2a6a', tunel: { z: TZ, l: 4, h: 2.9 }, rede: true }); const CEU = RU.ceu(cena, ['#232a5c', '#141a40', '#0a0e26', '#05070f'], 900); CEU.position.y = -30;
   const CD = SK.cidade(cena, { hora: 'noite', semente: 61, n: 8, passo: 27, y0: 0, detalhe: 1, carros: 40, pular: (x, z) => Math.abs(x) < 96 && Math.abs(z) < 78, alt: (x, z, r) => (z < -70 && Math.abs(x) < 110 ? 6 + r * 11 : 14 + r * r * 52) });
