@@ -1,0 +1,11 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- teste do mundo da cena 16: torre + cidade em chamas -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:20}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as PR from '../../lib/predio2.js';
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...PR.LUZ16 }); S.camera.far = 1500; S.camera.updateProjectionMatrix(); const cena = S.scene;
+  const T = await PR.predio(cena, { vidros: [[2, 3, 18], [2.5, 4, 18]], buracos: [{ t: 1, x: 3, y: 55, r: 1.1 }], riscos: [{ L: [[0, -1, 66], [3, -1.4, 58]] }] }), M = await PR.mundo(cena), CA = PR.estilhacos(cena);
+  const CAM = [[0, [16, 62, 34], [-2, 56, 0], 50], [1, [-2, 58.5, 3.4], [-1.2, 61, 0], 50], [2, [2, 57, 9], [1.5, 58, 0], 50], [3, [3, 72, 4], [2, 0, 14], 55], [4, [30, 95, 70], [0, 40, 0], 55], [5, [-14, 40, 30], [40, 20, -40], 50], [6, [11, 40, 6], [9, 5, 60], 46], [7, [-6, 74, 30], [-1, 50, 0], 60]];
+  S.update = t => { let c = CAM[0]; for (const q of CAM) if (t >= q[0]) c = q; T.em(3); CA.em(t, [{ t: 1.6, p: [1.5, 60, 0], n: 60, v: 6, dir: [0, .2, 1], area: [4, 2] }]); E2.cam(S, c[1], c[2], c[3], 0, t, 0); P.fogoLuz(M.em(t, S.camera)); }; };
+</script></body></html>
