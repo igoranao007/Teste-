@@ -3,9 +3,9 @@
 <script>VIDEO={w:1920,h:1080,fps:30,dur:85.55}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
-import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js'; import * as LT from '../../lib/luta_tec.js'; import * as LF from '../../lib/luta_fx.js'; import * as MC from '../../lib/mocap.js'; import * as T2 from '../../lib/terraco2.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as CV from '../../lib/conversa.js'; import * as LU from '../../lib/luta.js'; import * as LT from '../../lib/luta_tec.js'; import * as LF from '../../lib/luta_fx.js'; import * as MC from '../../lib/mocap.js'; import * as T2 from '../../lib/terraco2.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
 const { THREE } = P, { v3, cam, hsh } = E2, s = P.suave, L = P.lerp, ch = VV.chaves, cl = P.clamp, OURO = [1, .72, .2], RUBRO = [1, .42, .26];
-window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TE.LUZ });
+window.SETUP = async () => { const J = await CV.relogio('p17d');  const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TE.LUZ });
   // ── efeitos de todas as cenas no relógio geral; pontos com nome ('hQ', 'xm'…) são medidos na pose daquele instante
   const F = { faiscas: [], ondas: [], poeira: [], cacos: [], rachas: [], explosoes: [] }, G = { crateras: [], paredes: [], colunas: [], laminas: [], brasas: [] }, ES = [], TR = [], PT = [];
   const pt = (c, t, p) => { if (Array.isArray(p)) return p; const a = [0, 1, 0]; PT.push([c, t, p, a]); return a; };
@@ -152,7 +152,7 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
 
     // ── aplica
     for (const [x, tam] of TR) { const d = t - x; if (d >= 0 && d < 1.3) { const e = Math.exp(-d * 6.5); tr += .0115 * tam * e; ab = Math.max(ab, 7 * Math.min(2.4, tam) * Math.exp(-d * 11)); } }
-    K.olhos(olhos); K.lamina(lam[0], lam[1]); A.queixo(-1.18 + 1.45 * cl(jaw), 27); if (!(N === 'ceu' && a > 5.12) ) { OB.visible = true; if (N !== 'reacao') QB.visible = true; } if (semO) OB.visible = false;
+    K.olhos(olhos); K.lamina(lam[0], lam[1]); if (t < 9) jaw = Math.max(jaw, .06 + .85 * J.v('oliveira', t)); A.queixo(-1.18 + 1.45 * cl(jaw), 27); if (!(N === 'ceu' && a > 5.12) ) { OB.visible = true; if (N !== 'reacao') QB.visible = true; } if (semO) OB.visible = false;
     { const gr = N === 'religa' ? (a < c.anel[1] ? .16 * Math.max(0, a - c.anel[0]) : .16 * (c.anel[1] - c.anel[0]) + (a - c.anel[1]) * 1.6) : giro; A.em_anel(t, gr, forca, -1); prendeAnel(gr); } if (N === 'religa' && a < c.anel[1]) juntaAnel(t, a); A.anel.visible = !semO && solto < .03 && OB.visible; X2.anelMetal(!(N === 'religa' && a < c.anel[1])); if (N === 'renasce' && solto > .02) { X2.drones(t, solto, sO.clone().add(v3(-.2, .55, 0)), sQ); X2.tiros(-9, [], []); } else if (N !== 'arrasta') { X2.drones(t, 0, sO, sQ); X2.tiros(-9, [], []); } X2.garras(garras); X2.levita(t, lev); depois.push(() => X2.propulsor(t, semO ? 0 : prop));
     if (!meteoro) FX.meteoro(sO, v3(0, -1, 0), t, 0);
     cam(S, C0[0], C0[1], C0[2], tr, t, rol); S.camera.updateMatrixWorld(true); X2.semCanhao(); BS.forEach(m => { if (m.position.distanceTo(S.camera.position) < 1.7) m.visible = false; }); A.facear(1); A.ondas(cenaA); FX.estrelas(t, ES); const rel = FX.relampago(t, REL); depois.forEach(g => g());
