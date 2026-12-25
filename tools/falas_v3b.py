@@ -25,6 +25,16 @@ V3B = [
  ('c07_10', 'funcionaria', 'Dom... tu era amigo dele, não era?', None, 'low voice, careful, sad for him'),
  # 8C · a porta
  ('c8c_01', 'mobos', 'Entra, rapaz. Fecha a porta.', None, 'friendly but cold, inviting him in'),
+ # 10 · a briga: os treze nomes um por um, e a voz do Dom falhando na folha
+ ('c10_70', 'igor', 'Lourdes.', 'Dona... Lourdes.', (.4, .45, .75)),
+ ('c10_71', 'igor', 'Antônio.', 'Seu... Antônio.', (.4, .45, .75)),
+ ('c10_72', 'igor', 'A Marta...', 'A Marta...', (.4, .45, .75)),
+ ('c10_73', 'igor', 'O Wilson, que roncava.', 'O Wilson... que roncava.', (.4, .45, .75)),
+ ('c10_74', 'igor', 'O Tiago, que queria... ser goleiro.', 'O Tiago... que queria... ser goleiro.', (.4, .45, .75)),
+ ('c10_75', 'igor', 'Eu sei os treze, Dom. Eu não durmo.', 'Eu sei os treze, Dom. ...Eu não durmo.', (.45, .45, .75)),
+ ('c10_76', 'dom', 'Isso é a tua letra. "Não contar...', 'Isso é a tua letra. Não contar... ao catorze.', (.45, .4, .75)),
+ ('c10_77', 'dom', '...ao 14."', 'Não contar. Ao catorze.', (.35, .4, .75)),
+ ('c10_78', 'dom', 'Tu tá preocupado com quem escolhe? Tu passou três meses escolhendo por mim. E nem o meu nome tu escreveu.', None, (.5, .45, .75)),
  # 10B · a chuva
  ('c0b_10', 'oliveira', 'O senhor quer que eu pare?', None, 'low, respectful, careful'),
  ('c0b_11', 'dom', 'Não. Segue.', None, (.4, .5, .7)),
