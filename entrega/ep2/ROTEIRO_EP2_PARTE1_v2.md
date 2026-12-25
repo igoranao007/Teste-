@@ -186,7 +186,7 @@ Aqui estão as cenas que **mudam**. As que não aparecem ficam com o mesmo texto
 
 **TORCEDOR 2:** "Se jogou nada, eu tava do lado! E bateu bonito, vai, admite."
 
-**TORCEDORA:** "Um a um tá ótimo. Domingo a gente resolve lá em casa."
+**TORCEDORA:** "Empate tá ótimo. Domingo a gente resolve lá em casa."
 
 **TORCEDOR 3:** "E aquele galo, hein? Quem foi que chamou o galo?"
 
