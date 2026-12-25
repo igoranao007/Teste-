@@ -1,0 +1,11 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 2 refeita · conferência: planador tecnológico. t inteiro = vista -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:6}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as PL from '../../lib/planador.js'; const { THREE } = P;
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 34, cam: [0, 1.4, 5], alvo: [0, 1, 0], fundo: '#14100f', nevoa: { cor: '#14100f', perto: 6, longe: 16 }, luz: { keyDir: [.5, .8, .7], keyCor: '#f0d8b8', fillDir: [-.8, .2, .3], fillCor: '#6a3a28', amb: '#4a4040' } });
+  const V = await PL.planador(S.scene, { tech: true }); S.scene.add(P.caixa(14, .1, 14, P.mat({ cor: '#2a2422' }), { pos: [0, -.05, 0], sx: 12, sz: 12 }));
+  const VS = [[.7, 2.6, 1.9], [Math.PI - .5, 2.4, 1.7], [.35, 2.5, .55], [0, 1.4, 3.0], [-.9, 1.6, 1.5], [Math.PI, 1.5, 1.15]];
+  S.update = t => { const [a, d, h] = VS[Math.floor(t) % VS.length]; V.em(t, { x: 0, y: 1, z: 0, ry: 0, arf: 0, rol: .1 * Math.sin(t), gas: 1.1 }); S.camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); S.camera.lookAt(0, 1, 0); S.camera.updateMatrixWorld(true); }; return S; };
+</script></body></html>

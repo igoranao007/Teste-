@@ -66,7 +66,7 @@ def r01():        # REFEITA: o agarrão. Vem abafado do fim da Parte 1, o mundo 
     global fm, sala; from som_voo import motor; Z = ZER; JA, SO, AL, DE, CA = Z + 2.35, Z + 5.0, Z + 9.3, Z + 11.7, Z + 25.2; Q_ = [(q['t'], q['t'] + q['d']) for q in C.F.values()]; print('rasantes', motor(C, R_, 'r01', 1.0, Q_))
     A('fogo_1', 0, JA, .16, ent=.3, sai=.1); A('cidade_1', 0, FIM, .035, ent=.4, sai=.3, fx=lp(700)); A('sirenebr_2', 0, FIM, .020, a=6, ent=1, sai=.5, fx=lp(700)); A('ventania_1', SO, AL - SO + 1.5, .34, ent=.1, sai=1.5); A('ventania_1', AL, GO - AL, .11, ent=1.4, sai=.1, fx=lp(1500)); A('vento_2', AL, GO - AL, .10, ent=2, sai=.3)
     # ele parado do lado do pai; o que vem crescendo
-    [P('respira_1', t, .20, .02, a=.2, d=1.6, ent=.05, sai=.5, fx=af(.76, lp(1100))) for t in (.5, 3.0)]; P('aviao_2', T1 - 2.5, .42, d=2.5, ent=2.2, sai=.03, fx=af([1.0, 1.5], lp(4200)))
+    [P('respira_1', t, .20, .02, a=.2, d=1.6, ent=.05, sai=.5, fx=af(.76, lp(1100))) for t in (.4, 2.0)]; P('aviao_2', T1 - 2.5, .42, d=2.5, ent=2.2, sai=.03, fx=af([1.0, 1.5], lp(4200)))
     # pega
     soco(T1, .95, .8); P('peito_2', T1, .5, d=.4); P('pano_1', T1 + .02, .5, d=.8); P('lataria_1', T1 + .02, .30, d=.8, sai=.5); por(C.X, grave(1.4, 92, 30, 2.4), T1, .75); gar('engasga_1', T1 + .10, .42, d=.9, r=.88); P('vidro_3', T1 + .10, .14, -.3, d=1.0, sai=.6)
     # arrasta: a ponta da bota no asfalto
@@ -78,10 +78,15 @@ def r01():        # REFEITA: o agarrão. Vem abafado do fim da Parte 1, o mundo 
     # sobe
     P('whoosh_2', SO - .25, .55, d=1.2, ent=.2, sai=.6, fx=af(.85)); [P('pano_%d' % (1 + i % 3), t, .20, (-1) ** i * .3, d=.8, fx=af(1.15)) for i, t in enumerate(np.arange(SO + .2, AL + .8, .62))]; [gar('engasga_%d' % (1 + i % 3), t, .26, a=.5 * (i % 2), d=.8, r=.88) for i, t in enumerate((SO + .7, SO + 2.2, SO + 3.6))]; [P('chute_%d' % (1 + i % 3), t, .16, d=.3, fx=af(.9)) for i, t in enumerate((SO + 1.1, SO + 1.9, SO + 2.9))]
     # parado no alto: o motor segura, o pano, ele sem ar
-    P('desliga_1', AL + .3, .10, d=1.2, sai=.8, fx=af(.7, lp(1800))); [P('lona_%d' % (1 + i % 3), t, .09, d=.5, fx=af(1.2)) for i, t in enumerate(np.arange(AL + 1.0, GA, 2.1))]; [gar('engasga_%d' % (1 + i % 3), t, .20, a=.6 * (i % 2), d=.8, r=.9) for i, t in enumerate((AL + 1.3, DE + .7, f(1) + .35))]; gar('arfa_2', e(2) - .75, .22, d=.6, r=.86); longe([(AL + 1.5, -.5), (DE + 1.1, .5), (f(2) + .5, .3)])
+    P('desliga_1', AL + .3, .10, d=1.2, sai=.8, fx=af(.7, lp(1800))); [P('lona_%d' % (1 + i % 3), t, .09, d=.5, fx=af(1.2)) for i, t in enumerate(np.arange(AL + 1.0, GA, 2.1))]; [gar('engasga_%d' % (1 + i % 3), t, .20, a=.6 * (i % 2), d=.8, r=.9) for i, t in enumerate((AL + 1.3, DE + .7, f(1) + .35))]; gar('arfa_2', e(2) - .75, .22, d=.6, r=.86); longe([(Z + 4.0 + .4, 0), (Z + 10.7 + .3, .4), (Z + 11.2 + .5, .2), (Z + 16.45 + .15, -.4), (Z + 18.75 + .9, .5)], 640, .30)
     P('sub_1', DE - .3, .30, d=2.6, ent=.6, sai=1.2)
     # as lâminas, o corte
     garras(GA, .72); por(C.X, grave(.6, 90, 46, 6), GA, .4); P('whoosh_1', GO - .20, .55, d=.45, sai=.2, fx=af(1.15)); P('corte_1', GO, .72, d=.6); P('raspa_1', GO + .02, .55, d=.7, fx=af(1.1)); lam(GO + .03, .6); P('lataria_1', GO + .05, .55, d=1.0, sai=.6); P('faisca_1', GO + .05, .42, d=1.0); gar('berro_1', GO + .06, .40, d=.8, r=1.06); por(C.X, grave(1.3, 88, 30, 2.4), GO, .7); P('espadac_2', SOL + .22, .6, .1, d=.6, fx=af(.85)); P('zap_1', SOL + .3, .3, d=.5)
+    # o míssil que passa por cima dos dois: assobio que rasga, clarão, e o estouro joga o planador
+    N1 = Z + 20.38; P('foguete_2', N1 - 1.1, .55, -.5, a=.3, d=1.15, ent=.7, sai=.03, fx=af([1.0, 1.7])); P('aviao_2', N1 - .9, .30, .2, d=1.0, ent=.6, sai=.05, fx=af([1.5, 2.1], lp(5200))); bomba(N1 + .05, .62, .35); P('lataria_1', N1 + .12, .32, d=.9, sai=.5, fx=af(.85)); P('pano_2', N1 + .1, .30, d=.8); gar('gemido_2', N1 + .15, .22, d=.5, r=1.05)
+    P('foguete_1', Z + 25.5, .30, .5, a=.3, d=1.0, ent=.6, sai=.04, fx=af([1.0, 1.5], lp(3600))); bomba(Z + 26.55, .42, .4)
+    # a segunda garra na asa
+    P('whoosh_3', SOL + 2.45, .3, d=.4); garras(SOL + 2.75, .5); P('raspa_1', SOL + 2.78, .4, d=.7, fx=af(1.15)); P('faisca_1', SOL + 2.77, .35, d=.8)
     # cai rodando
     A('ventania_1', SOL, FIM - SOL, .60, ent=.3, sai=.05, fx=af([.85, 1.3])); [P('whoosh_1', SOL + .35 + .46 * i, .34, (-1) ** i * .5, d=.5, sai=.25, fx=af(.85 + .04 * (i % 4))) for i in range(11)]; [P('pano_%d' % (1 + i % 3), SOL + .3 + .7 * i, .22, d=.7, fx=af(1.2)) for i in range(7)]; [P('raspa_%d' % (1 + i % 3), SOL + 1.5 + .8 * i, .22, d=.6, ent=.05, sai=.2, fx=af(1.2)) for i in range(3)]; gar('forca_1', SOL + 1.7, .28, d=.9, r=1.05); gar('forca_2', SOL + 3.0, .28, d=.8, r=.86); A('sirenebr_2', CA, FIM - CA, .07, a=2, ent=1.2, sai=.05, fx=lp(1800)); A('fogo_1', CA, FIM - CA, .16, ent=1.4, sai=.05)
     # música: nada até a mão fechar; corre na rua; cala na janela; nota parada no alto; volta no corte
