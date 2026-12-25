@@ -1,5 +1,17 @@
 """EP2 · PARTE 2 (roteiro v2, 25/12) — todas as falas. (id, quem, legenda, como falar pro programa de voz, jeito em inglês [vox] ou (exaggeration, cfg, temp) [cb: igor e dom])"""
 P2 = [
+ # ═══ REFEITA (roteiro v3): falas novas
+ ('r02_01', 'menino', 'Pai?', 'Pai? Cadê tu, pai?', 'small scared voice, calling softly, unsure'),
+ ('r02_03', 'menino', 'Pai?', 'Pai? Me responde, pai.', 'scared, voice trembling, a bit louder, calling'),
+ ('r02_02', 'menino', 'Pai, eu achei a farmácia. Eu fiz igual tu falou.', None, 'quiet, voice trembling, trying not to cry, proud and scared'),
+ ('r04_01', 'quazin', 'Tu contou pra tua mãe? O que tu fez hoje?', None, 'straining, face to face, out of breath, low'),
+ ('r05_01', 'luan', 'Morre logo!', 'Morre! Morre logo!', 'screaming with rage, losing control'),
+ ('r07_01', 'oliveira', 'Eu não posso deixar você descer.', None, 'heavy, low, regretful, firm'),
+ ('r08_01', 'oliveira', 'Eu pedi uma semana pra ele. Ele me deu duas horas.', None, 'out of breath, heavy, guilty, low'),
+ ('r08_02', 'quazin', 'Tinha gente vendendo milho, cara!', None, 'shouting, hurt, indignant, voice breaking'),
+ ('r12_01', 'phantom', 'Conversar? Tu explodiu a minha parede, cara!', None, 'startled, indignant, nervous, fast'),
+ ('r12_02', 'dom', 'Eu toquei duas vezes.', None, (.45, .5, .6)),
+ ('r12_03', 'phantom', 'Como é que tu fez isso?', None, 'out of breath, scared, low'),
  # 15G · o degrau
  ('p15_01', 'torcedora', 'Davi, fica aqui dentro comigo. Espera ele voltar.', None, 'worried, gentle, holding a child back'),
  ('p15_02', 'menino', 'Ele tava com o meu pai. Eu ouvi a voz do meu pai.', None, 'anxious, whispering, wants to run out'),
