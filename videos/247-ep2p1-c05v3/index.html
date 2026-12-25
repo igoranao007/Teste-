@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <!-- EP2 · PARTE 1 v3 · CENA 5 · O DOMINÓ. Agora eles JOGAM entre as falas; sete segundos de silêncio antes do "Sorte"; depois da gargalhada o sol termina de cair, os dois calados; o Dom recolhe as peças e devolve a repetida. Terraço da empresa, fim de tarde: Igor e Dom no chão, em volta de um caixote, dois pudins. O Dom contra o sol. O Igor quase conta dos treze. -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:176}</script><script src="../../lib/boot.js"></script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:178.53}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as V from '../../lib/v4.js'; import * as SK from '../../lib/skyline.js'; import * as CN from '../../lib/cena.js'; import * as TP from '../../lib/terraco_paz.js'; import * as RU from '../../lib/ruina.js'; import * as PU from '../../lib/pudim.js'; import * as PG from '../../lib/pega.js';
@@ -62,7 +62,7 @@ window.SETUP = async () => { const K = await CN.abrir('c05v3', TP.LUZ), { cena, 
     for (const [n, q, j] of [['jogada', null]]) for (const g of JOG) if (t > g[4] - .05 && t < g[4] + TJ) PG.mede('peça' + JOG.indexOf(g) + ' ' + g[0], K.el[g[0]].C, g[1], g.o); if (t > DEV && t < TOMA) PG.mede('devolve', D.C, 'R', REP.o); if (t > TOMA + .4 && t < BOL + .8) PG.mede('recebe', I.C, 'L', REP.o); };
   K.base = [{ pos: [0, .9, -.1], cor: '#ffb884', raio: 1.6, int: .28 }]; K.intLuz = .16; K.corLuz = '#ffc890';
   const h = q => K.cab(q, 0), hD = h('dom'), hI = h('igor'); const cD = (o = {}) => (u, t) => K.fixo([hI.x + (o.x ?? .34) * 1.62 - .006 * u, hI.y + (o.y ?? .06), hI.z + (o.z ?? .02) - (o.a ?? .012) * u], [hD.x + (o.ax ?? .02), hD.y - (o.b ?? .07), hD.z], o.fov ?? 34), cI = (o = {}) => (u, t) => K.fixo([hD.x + (o.x ?? -.36) * 1.6 + .006 * u, hD.y + (o.y ?? .06), hD.z - (o.z ?? 0) + (o.a ?? .012) * u], [hI.x + (o.ax ?? 0), hI.y - (o.b ?? .05), hI.z], o.fov ?? 34), lado = (o = {}) => (u, t) => K.fixo([(o.x ?? 1.95) - (o.a ?? .02) * u, o.y ?? .72, (o.z ?? .55)], [0, o.ay ?? .46, o.az ?? -.02], o.fov ?? 38), tampo = (p, a, fov = 34) => (u, t) => K.fixo([p[0], p[1], p[2] - .008 * u], a, fov);
-  K.planos = [
+  K.minPlano = .74; K.planos = [
     [0, (u, t) => { const k = s(0, 5.4, u); return K.fixo([L(-3.4, 1.9, k), L(3.6, 1.0, k), L(6.6, 2.5, k)], [L(14, .0, s(0, 4.6, u)), L(5.5, .42, s(0, 4.6, u)), L(-40, -.1, s(0, 4.6, u))], L(46, 40, k)); }],
     [e(1) - .25, cD()], [e(2) - .1, cI()], [e(3) - .15, cD({ x: .52, a: .02 })], [e(4) - .1, tampo([1.15, .72, .30], [.10, .34, .02], 40)],
     [PEGA + .6, lado({ x: 1.75, y: .66, z: .35 })], [JOG[1][4] - .3, tampo([-.98, .62, .16], [-.12, YC, .0], 30)], [JOG[2][4] - 1.4, lado({ x: 1.85, y: .68, z: .30 })], [JOG[2][4] + .2, tampo([1.02, .58, .24], [.22, YC, -.02], 32)], [JOG[2][4] + 2.2, lado({ x: -1.8, y: .70, z: .40 })], [e(5) - .7, cD({ x: .30, b: .10, fov: 36 })], [e(5) + 2.2, tampo([-.72, .58, -.26], [-.14, YC, .0], 30)], [e(6) - .15, cI({ x: -.30, fov: 31 })], [e(7) - .1, cD({ x: -.36 })], [e(8) - .1, cI({ x: .36 })], [e(9) - .1, cD({ x: .30, fov: 36 })],
