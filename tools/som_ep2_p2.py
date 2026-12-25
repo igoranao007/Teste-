@@ -62,6 +62,35 @@ def p15g():       # o degrau: a luta passa por cima, o som fica no chão com a g
     [nota('piano', t, 6, n, 34) for t, n in [(f(3) + .8, 62), (f(3) + 3.0, 65), (CEUO + .3, 69), (f(4) + 1.0, 74), (f(4) + 3.4, 72), (f(4) + 6.4, 69), (f(4) + 9.6, 65)]]; C.cama(CEUO, FIM - CEUO - .3, (33, 45, 52), 38, .9); nota('cello', f(4) + .6, 5, 57, 44); nota('cello', f(4) + 5.8, 6, 53, 44)
     sala = {'p15_01': (SALA, .16), 'p15_02': (SALA, .16)}
 
+def r01():        # REFEITA: o agarrão. Vem abafado do fim da Parte 1, o mundo volta na batida; na janela só o menino respirando
+    global fm, sala; from som_voo import motor; Z = ZER; JA, SO, AL, DE, CA = Z + 2.35, Z + 5.0, Z + 9.3, Z + 11.7, Z + 25.2; Q_ = [(q['t'], q['t'] + q['d']) for q in C.F.values()]; print('rasantes', motor(C, R_, 'r01', 1.0, Q_))
+    A('fogo_1', 0, JA, .16, ent=.3, sai=.1); A('cidade_1', 0, FIM, .035, ent=.4, sai=.3, fx=lp(700)); A('sirenebr_2', 0, FIM, .020, a=6, ent=1, sai=.5, fx=lp(700)); A('ventania_1', SO, AL - SO + 1.5, .34, ent=.1, sai=1.5); A('ventania_1', AL, GO - AL, .11, ent=1.4, sai=.1, fx=lp(1500)); A('vento_2', AL, GO - AL, .10, ent=2, sai=.3)
+    # ele parado do lado do pai; o que vem crescendo
+    [P('respira_1', t, .20, .02, a=.2, d=1.6, ent=.05, sai=.5, fx=af(.76, lp(1100))) for t in (.5, 3.0)]; P('aviao_2', T1 - 2.5, .42, d=2.5, ent=2.2, sai=.03, fx=af([1.0, 1.5], lp(4200)))
+    # pega
+    soco(T1, .95, .8); P('peito_2', T1, .5, d=.4); P('pano_1', T1 + .02, .5, d=.8); P('lataria_1', T1 + .02, .30, d=.8, sai=.5); por(C.X, grave(1.4, 92, 30, 2.4), T1, .75); gar('engasga_1', T1 + .10, .42, d=.9, r=.88); P('vidro_3', T1 + .10, .14, -.3, d=1.0, sai=.6)
+    # arrasta: a ponta da bota no asfalto
+    [P('raspa_%d' % (1 + i % 3), T1 + .32 + .30 * i, .42, .1 * (-1) ** i, d=.55, ent=.03, sai=.2, fx=af(1.05 - .04 * i)) for i in range(5)]; A('faisca_2', T1 + .4, 1.3, .22, ent=.05, sai=.2); [P('passos_2', t, .34, a=a, d=.24, fx=af(.8)) for t, a in ((T1 + .55, .35), (T1 + .88, 1.0), (T1 + 1.21, 1.65))]; [P('whoosh_3', t, .26, p, d=.5, sai=.25) for t, p in ((T1 + .75, .5), (T1 + 1.15, -.5))]
+    # o táxi
+    P('whoosh_1', TX - .3, .4, d=.4); soco(TX, .95, .75); P('lataria_2', TX, .90, d=1.8, sai=1.1); P('lataria_3', TX + .04, .55, .2, d=1.6, sai=1, fx=af(.8)); P('vidro_1', TX + .02, .62, -.2, d=1.8, sai=1.1); P('chama_1', TX + .03, .45, d=1.3, sai=.8); por(C.X, grave(1.5, 86, 28, 2.0), TX, .8); gar('gemido_3', TX + .08, .40, d=.6, r=.86)
+    # a janela: tudo do lado de fora do vidro
+    [gar('respira_%d' % (1 + i % 3), JA + .35 + 1.15 * i, .24, d=1.0, r=1.42, p=-.15) for i in range(2)]; [por(C.X, grave(.3, 60, 38, 10), t, .22) for t in np.arange(JA + .5, SO - .3, .72)]; P('vibra_1', JA + .1, .07, d=1.2, sai=.8, fx=lp(500))
+    # sobe
+    P('whoosh_2', SO - .25, .55, d=1.2, ent=.2, sai=.6, fx=af(.85)); [P('pano_%d' % (1 + i % 3), t, .20, (-1) ** i * .3, d=.8, fx=af(1.15)) for i, t in enumerate(np.arange(SO + .2, AL + .8, .62))]; [gar('engasga_%d' % (1 + i % 3), t, .26, a=.5 * (i % 2), d=.8, r=.88) for i, t in enumerate((SO + .7, SO + 2.2, SO + 3.6))]; [P('chute_%d' % (1 + i % 3), t, .16, d=.3, fx=af(.9)) for i, t in enumerate((SO + 1.1, SO + 1.9, SO + 2.9))]
+    # parado no alto: o motor segura, o pano, ele sem ar
+    P('desliga_1', AL + .3, .10, d=1.2, sai=.8, fx=af(.7, lp(1800))); [P('lona_%d' % (1 + i % 3), t, .09, d=.5, fx=af(1.2)) for i, t in enumerate(np.arange(AL + 1.0, GA, 2.1))]; [gar('engasga_%d' % (1 + i % 3), t, .20, a=.6 * (i % 2), d=.8, r=.9) for i, t in enumerate((AL + 1.3, DE + .7, f(1) + .35))]; gar('arfa_2', e(2) - .75, .22, d=.6, r=.86); longe([(AL + 1.5, -.5), (DE + 1.1, .5), (f(2) + .5, .3)])
+    P('sub_1', DE - .3, .30, d=2.6, ent=.6, sai=1.2)
+    # as lâminas, o corte
+    garras(GA, .72); por(C.X, grave(.6, 90, 46, 6), GA, .4); P('whoosh_1', GO - .20, .55, d=.45, sai=.2, fx=af(1.15)); P('corte_1', GO, .72, d=.6); P('raspa_1', GO + .02, .55, d=.7, fx=af(1.1)); lam(GO + .03, .6); P('lataria_1', GO + .05, .55, d=1.0, sai=.6); P('faisca_1', GO + .05, .42, d=1.0); gar('berro_1', GO + .06, .40, d=.8, r=1.06); por(C.X, grave(1.3, 88, 30, 2.4), GO, .7); P('espadac_2', SOL + .22, .6, .1, d=.6, fx=af(.85)); P('zap_1', SOL + .3, .3, d=.5)
+    # cai rodando
+    A('ventania_1', SOL, FIM - SOL, .60, ent=.3, sai=.05, fx=af([.85, 1.3])); [P('whoosh_1', SOL + .35 + .46 * i, .34, (-1) ** i * .5, d=.5, sai=.25, fx=af(.85 + .04 * (i % 4))) for i in range(11)]; [P('pano_%d' % (1 + i % 3), SOL + .3 + .7 * i, .22, d=.7, fx=af(1.2)) for i in range(7)]; [P('raspa_%d' % (1 + i % 3), SOL + 1.5 + .8 * i, .22, d=.6, ent=.05, sai=.2, fx=af(1.2)) for i in range(3)]; gar('forca_1', SOL + 1.7, .28, d=.9, r=1.05); gar('forca_2', SOL + 3.0, .28, d=.8, r=.86); A('sirenebr_2', CA, FIM - CA, .07, a=2, ent=1.2, sai=.05, fx=lp(1800)); A('fogo_1', CA, FIM - CA, .16, ent=1.4, sai=.05)
+    # música: nada até a mão fechar; corre na rua; cala na janela; nota parada no alto; volta no corte
+    C.golpe(T1, .55); motorc(T1 + .12, TX, 150, (0, 0, 3, 1), 62, 82, True); C.golpe(TX, .6, gongo='gongHit_f'); nota('piano', JA + .9, 5, 57, 30); nota('cello', JA + .9, 2.6, 45, 34)
+    motorc(SO, AL - .2, 150, (0, 0, 3, 1, 5, 6), 58, 80, True); [nota('trompa', SO + 2.1 * i, 2.0, n, 74 + 5 * i) for i, n in enumerate((50, 53))]; C.cama(AL, GA - AL, (26, 38), 46, 1.0); nota('violT', DE - .2, 5.0, 81, 34); [nota('cello', e(1) + 2.3 * i, 2.5, n, 44) for i, n in enumerate((50, 46, 45))]; C.cresc(GO, 1.4, .36)
+    C.golpe(GO, .65, gongo='gongHit_f'); acorde(GO, 1.8, 38, 90); motorc(GO + .5, FIM - .05, 158, (0, 0, 3, 1, 5, 6), 66, 92, True); [nota('trompa', GO + 1.6 + 1.5 * i, 1.4, n, 78 + 4 * i) for i, n in enumerate((53, 57, 58))]
+    J = [(0, 0), (JA - .02, 0), (JA + .03, 1), (SO - .10, 1), (SO, 0), (FIM, 0)]; fm = lambda m, x: (m, abafa(abafa(x, [(0, .92), (T1 - .03, .85), (T1, 0), (FIM, 0)], 520), J, 900))
+    sala = {i: (SALA, .02) for i in C.F}
+
 def p16a():       # a armadilha e a parede
     global fm, sala; from som_voo import motor; Q_ = [(q['t'], q['t'] + q['d']) for q in C.F.values()]; print('rasantes', motor(C, R_, 'p16a', 1.0, Q_))
     A('ventania_1', 0, FIM, .16, ent=.1, sai=.1, fx=lp(1800)); A('vento_2', 5, JAN - 5, .10, ent=2, sai=.4); A('cidade_1', 6, JAN - 6, .035, ent=2, sai=1, fx=lp(700)); A('sirenebr_2', 6, JAN - 6, .022, a=6, ent=3, sai=1, fx=lp(700))
