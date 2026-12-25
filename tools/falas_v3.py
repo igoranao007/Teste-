@@ -40,6 +40,7 @@ V3 = [
  ('c14_28', 'quazin', 'Prometo.', 'Prometo. Eu prometo.', 'low, heavy, sincere'),
  # 15 · o pai
  ('c15_19', 'quazin', 'Moço! Ô, moço!', None, 'calling out loud, hoarse'),
+ ('c15_45', 'quazin', 'Moço do crachá!', 'Ô, moço! Moço do crachá!', 'calling out loud, hoarse, worried'),
  ('c15_20', 'quazin', 'Moço.', 'Moço. Ô, moço.', 'soft, careful'),
  ('c15_21', 'pai', 'Ele tá aqui embaixo. Me ajuda. Ele tá aqui embaixo.', None, 'desperate, out of breath, crying'),
  ('c15_22', 'quazin', 'Moço, para. Ele não tá aí.', None, 'soft, firm'),
