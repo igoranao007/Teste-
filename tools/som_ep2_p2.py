@@ -2,7 +2,7 @@
 Os tempos vêm da imagem (material/ep2/marcas_<cena>.json, feito por tools/marcas.mjs; voo_<cena>.json por tools/voo_tab.mjs) e das falas (material/ep2/<cena>.json)."""
 import sys, os, json; from somcena import *
 CEN = sys.argv[1]; C = Cena(CEN, sys.argv[2], sys.argv[3], sys.argv[5:]); C.id = CEN[:3]; e, f, P, A, nota, FIM = C.e, C.f, C.P, C.A, C.nota, C.dur
-_m = f'{R_}/material/ep2/marcas_{CEN}.json'; Mk = json.load(open(_m)) if os.path.exists(_m) else {}; globals().update({k: v for k, v in Mk.items() if k != 'cortes'})
+CR0 = []; _m = f'{R_}/material/ep2/marcas_{CEN}.json'; Mk = json.load(open(_m)) if os.path.exists(_m) else {}; globals().update({k: v for k, v in Mk.items() if k != 'cortes'})
 lp = lambda q: (lambda y: filt(y, 'low', q, 2)); hp = lambda q: (lambda y: filt(y, 'high', q, 2)); af = lambda r, k=None: (lambda y: (k or (lambda z: z))(vari(y, r))); eco = lambda k=.4, i=SALA, q=None: (lambda y: rev(filt(y, 'low', q) if q else y, i, k)); tem = lambda n: any(os.path.exists(f'{d}/{n}.mp3') for d in C.pastas)
 t_ = lambda x: np.arange(len(x)) / SR
 def env(x, pts): return x * np.interp(t_(x), [p[0] for p in pts], [p[1] for p in pts])[:, None]
@@ -129,6 +129,50 @@ def r02():        # O PAI: a luta vai sumindo lá em cima e a cena fica com quas
     [nota('cello', POE2 + .4 + 3.4 * i, 3.7, n, 38) for i, n in enumerate((45, 41, 43, 40, 45))]
     [nota('piano', MIS + 4.0 + t, 6, n, 36) for t, n in ((0, 62), (2.0, 65), (4.0, 69), (6.4, 74), (8.8, 72), (11.0, 69))]; C.cama(MIS + 3.4, FIM - MIS - 3.6, (33, 45, 52), 38, .9); nota('cello', MIS + 4.6, 5, 57, 42); nota('cello', MIS + 9.6, 6, 53, 42)
     sala = {'r02_01': (SALA, .16), 'r02_03': (SALA, .16)}
+
+def r03():        # A PAREDE: cai rodando, rasga a fachada, pende em silêncio, sobe com o tiro atrás, o prédio tomba
+    global fm, sala; from som_voo import motor; print('rasantes', motor(C, R_, 'r03', 1.0, []))
+    A('cidade_1', 0, FIM, .035, ent=.2, sai=.3, fx=lp(700)); A('sirenebr_2', 0, FIM, .022, a=6, ent=1, sai=.5, fx=lp(700)); A('ventania_1', 0, RAS + .4, .56, ent=.05, sai=.8, fx=af([1.25, 1.0])); A('ventania_1', HG - .5, CLB - HG + 1, .22, ent=.6, sai=.6, fx=lp(1700)); A('vento_2', HG, CLB - HG, .12, ent=.5, sai=.6)
+    # a queda: rodando, o gemido dos dois, o motor engasga e volta
+    [P('whoosh_1', .30 + .46 * i, .32, (-1) ** i * .5, d=.5, sai=.25, fx=af(.85 + .04 * (i % 4))) for i in range(6)]; [P('pano_%d' % (1 + i % 3), .2 + .6 * i, .22, d=.7, fx=af(1.2)) for i in range(9)]; gar('forca_1', .7, .26, d=.9, r=1.05); gar('forca_2', 1.9, .28, d=.8, r=.86); P('desliga_1', 1.4, .22, d=1.3, sai=.8, fx=af(.8, lp(2600))); P('liga_1' if tem('liga_1') else 'foguete_1', 2.7, .42, d=1.4, sai=.8, fx=af(1.2)); gar('berro_1', 3.35, .34, d=.8, r=1.04)
+    # a rua a um palmo: a asa risca o asfalto, lata, fio
+    P('sub_1', 3.5, .40, d=1.6, ent=.3, sai=.8); P('faisca_1', 3.95, .50, d=1.0); [P('raspa_%d' % (1 + i % 3), 3.95 + .13 * i, .42, (-1) ** i * .2, d=.4, ent=.02, sai=.15, fx=af(1.15 - .03 * i)) for i in range(5)]; P('whoosh_2', 4.55, .62, .3, d=1.2, ent=.15, sai=.7, fx=af(.85)); P('ventania_2', 4.8, .42, -.3, d=1.8, ent=.1, sai=1.2); por(C.X, grave(1.2, 80, 34, 2.0), 4.6, .5); P('metal_3', 5.5, .20, .4, d=.8, sai=.5)
+    # raspando: vidro por vidro, um baque por coluna
+    A('raspa_1' if False else 'desabe_1', RAS + .55, TR - RAS - .5, .22, ent=.1, sai=.15, fx=lp(2600))
+    for i, t in enumerate(np.arange(RAS + .62, TR - .05, .235)): P('vidro_%d' % (1 + i % 3), t, .30 + .10 * (i % 2), (-1) ** i * .3, a=0, d=.9, sai=.6, fx=af(1.0 + .05 * (i % 4))); P('raspa_%d' % (1 + i % 3), t + .06, .36, d=.32, ent=.02, sai=.12, fx=af(.72 + .04 * (i % 3)))
+    for i, t in enumerate(np.arange(RAS + .8, TR - .1, .41)): soco(t, .38, .72); P('impacto_2', t, .22, d=.8, sai=.5); P('faisca_%d' % (1 + i % 3), t, .22, d=.6)
+    gar('gemido_3', RAS + 1.2, .32, d=.6, r=.9); gar('forca_2', RAS + 2.3, .30, d=.8, r=.88)
+    # crava: aço no concreto, desce rasgando, freia
+    lam(TR + .02, .85, 0, .85); soco(TR + .03, .7, .7); P('impacto_1' if tem('impacto_1') else 'impacto_2', TR + .04, .6); por(C.X, grave(1.2, 90, 30, 2.4), TR + .02, .8); lam(TR + .22, .7, .1, .95)
+    for i, t in enumerate(np.arange(TR + .55, HG - .15, .16)): g = .62 * (1 - .55 * i / 15); P('raspa_1', t, g, (-1) ** i * .15, a=.05 * (i % 3), d=.34, ent=.03, sai=.12, fx=af(1.25 - .035 * i)); P('faisca_%d' % (1 + i % 3), t, g * .55, d=.4)
+    A('desabe_1', TR + .5, HG - TR - .4, .30, ent=.15, sai=.6, fx=af([1.1, .8])); gar('berro_1', TR + .9, .26, d=.8, r=.86); P('impacto_2', HG - .12, .40); P('pedra_1', HG, .32, fx=af(.8))
+    # uma lâmina escapa. Vazio: vento, ele sem ar, cascalho que demora a bater lá embaixo
+    P('raspa_2', HG + .34, .34, .1, d=.4, fx=af(1.3)); P('metal_3', HG + .42, .22, .1, d=.8, sai=.6, fx=af(1.3)); gar('engasga_2', HG + .5, .24, d=.7, r=.86); [P('pedra_1', HG + .55 + .3 * i, .14 - .02 * i, .1, d=.5, sai=.35, fx=af(1.5 + .1 * i, lp(2600))) for i in range(4)]; P('pedra_1', HG + 3.1, .05, d=.5, fx=af(1.3, eco(.6, SALAO, 900)))
+    [gar('respira_%d' % (1 + i % 3), t, g, d=1.3, r=.80) for i, (t, g) in enumerate(((HG + 1.0, .24), (HG + 2.3, .24), (HG + 3.7, .20), (HG + 5.0, .20), (HG + 6.2, .16)))]; P('metal_3', HG + 2.0, .05, d=1.2, sai=.9, fx=af(.55, lp(1200))); P('raspa_2', HG + 5.0, .18, d=.4, fx=lp(2000)); P('raspa_3', HG + 5.5, .16, d=.4, fx=lp(2000)); lam(HG + 5.55, .30, .1, 1.0)
+    # os mísseis caindo longe: o som chega depois
+    longe([(HG + 4.1 + .9, .5), (CLB + 2.8 + .6, -.5), (1.9 + .5, -.4), (4.25 + .3, .4), (JU + 1.3 + .8, .4), (JU + 3.8 + .8, -.4)], 620, .30)
+    # sobe: garra, garra, garra; a metralhadora um andar atrás
+    for i, t in enumerate(CR0): lam(t, .42, (-1) ** i * .2, 1.0 + .05 * (i % 3)); P('pedra_1', t + .03, .16, (-1) ** i * .2, d=.4, sai=.25, fx=af(1.3))
+    for i, t in enumerate(np.arange(CLB + .82, MI - .15, .115)): P('tiro_1' if tem('tiro_1') else 'expl_l_1', t, .30, .25, d=.28, sai=.2, fx=af(1.15 + .06 * (i % 3))); por(C.X, grave(.10, 150, 70, 26), t, .22); (i % 3 == 0) and P('vidro_%d' % (1 + i // 3 % 3), t + .08, .30, (-1) ** i * .3, d=.9, sai=.6, fx=af(1.05)); (i % 2) and P('pedra_1', t + .08, .20, -.2, d=.4, sai=.25, fx=af(1.1 + .05 * (i % 4)))
+    [gar('forca_%d' % (1 + i % 2), t, .20, d=.6, r=.88) for i, t in enumerate((CLB + 1.2, CLB + 2.9, CLB + 4.6))]
+    # O MÍSSIL: assobio que rasga, um buraco de silêncio, o estouro
+    P('foguete_2', MI - 1.3, .62, .5, a=.2, d=1.35, ent=.9, sai=.02, fx=af([1.0, 1.8])); P('aviao_2', MI - 1.0, .34, .3, d=1.0, ent=.7, sai=.02, fx=af([1.4, 2.2], lp(5200))); bomba(MI, 1.0, .25); P('vidro_1', MI + .05, .7, .2, d=2.6, sai=1.6); P('vidro_2', MI + .22, .5, -.3, d=2.4, sai=1.5); gar('gemido_2', MI + .3, .26, d=.5, r=.9)
+    # o prédio geme e tomba
+    A('desabe_1', TO, BAT - TO + .2, .62, ent=1.2, sai=.2, fx=af([.62, .9])); [P('predio_%d' % (1 + i % 3), t, .62, (-1) ** i * .3, d=3.2, ent=.15, sai=1.5, fx=af(.75)) for i, t in enumerate((TO + .15, TO + 1.7, ESC + 1.6))]; [(P('metal_3', t, .30, (-1) ** i * .4, d=1.5, sai=1.0, fx=af(.45 + .05 * (i % 3))), P('impacto_2', t, .30, (-1) ** i * .3, d=.8, fx=af(.7))) for i, t in enumerate((TO + .5, TO + 1.25, TO + 2.1, ESC + .9, ESC + 1.9, ESC + 2.8))]; por(C.X, grave(3.5, 46, 28, .6), TO + .3, .55); por(C.X, grave(3.8, 40, 24, .5), ESC + .4, .75)
+    P('raspa_2', TO + .75, .30, d=.4, fx=af(1.2)); gar('engasga_2', TO + .9, .22, d=.7, r=.86); [lam(t, .45, 0, 1.05) for t in (ESC + .12, ESC + .48, ESC + .84, ESC + 1.18)]
+    # corre em pé na fachada: pé em concreto, pé em vidro, tiro
+    for i, t in enumerate(np.arange(COR + .10, JU - .02, .175)): P('passos_1', t, .52, (-1) ** i * .15, a=[.35, 1.0, 1.65, 2.3][i % 4], d=.3, fx=af(.86)); por(C.X, grave(.14, 110, 60, 20), t, .22); (i % 2 == 0) and P('vidro_luz_%d' % (1 + i // 2 % 3), t + .03, .34, (-1) ** i * .3, d=.7, sai=.5)
+    for i, t in enumerate(np.arange(COR - .38, JU - .25, .10)): P('tiro_1' if tem('tiro_1') else 'expl_l_1', t, .26, .3, d=.26, sai=.18, fx=af(1.1 + .06 * (i % 3))); (i % 4 == 0) and P('vidro_%d' % (1 + i // 4 % 3), t + .08, .30, .2, d=.8, sai=.5)
+    # o pulo: some tudo, só o vento e o pano. O vidro
+    P('whoosh_2', JU - .05, .55, d=1.2, ent=.15, sai=.7, fx=af(.8)); P('pano_1', JU + .1, .34, d=.9); gar('berro_1', JU + .05, .30, d=.8, r=.84); P('vidro_1', PO - .06, .95, d=2.4, sai=1.4); P('vidro_2', PO + .02, .6, .3, d=2.0, sai=1.2); soco(PO + .10, .55, .75); P('madeira_1' if tem('madeira_1') else 'impacto_2', PO + .28, .5, .2, d=.8); P('papel_1' if tem('papel_1') else 'pano_3', PO + .2, .24, d=1.4, sai=.9)
+    # prédio contra prédio
+    batida(BAT, 1.15); bomba(BAT + .03, .95, -.1); P('predio_1', BAT, .8, d=5, sai=3, fx=af(.7)); A('desabe_1', BAT + .2, 4.2, .70, ent=.05, sai=3.4, fx=af([.8, .6])); por(C.X, grave(4.0, 62, 22, .9), BAT, 1.1)
+    A('fogo_1', BAT + 1.5, FIM - BAT - 1.5, .16, ent=1, sai=.05); [P('pedra_1', BAT + 2.0 + .7 * i, .16 - .02 * i, (-1) ** i * .4, d=.6, sai=.4, fx=af(.9 + .1 * (i % 3), eco(.4))) for i in range(4)]
+    # música: corre, cala na parede, volta com o tiro, segura a respiração no pulo
+    motorc(0, RAS, 158, (0, 0, 3, 1, 5, 6), 66, 92, True); C.cresc(RAS + .6, 1.2, .3); motorc(RAS + .6, TR, 164, (0, 0, 1, 0, 3, 1), 70, 96, True); C.golpe(TR + .03, .65, gongo='gongHit_f'); acorde(TR + .03, 2.4, 38, 88); nota('cello', HG + 1.0, 4.0, 38, 40); nota('violT', HG + 1.4, 5.6, 81, 32); [nota('piano', t, 5, n, 32) for t, n in ((HG + 3.3, 69), (HG + 4.5, 65))]; C.cama(HG + .8, CLB - HG - 1, (26, 38), 38, .8)
+    C.cresc(CLB + .8, 1.3, .30); motorc(CLB + .8, MI - .35, 160, (0, 0, 3, 1, 5, 6, 3, 1), 66, 96, True); [nota('trompa', CLB + 1.6 + 1.5 * i, 1.4, n, 78 + 4 * i) for i, n in enumerate((50, 53, 57))]; C.golpe(MI, .9, gongo='gongHit_f'); acorde(TO + .1, 3.0, 36, 92); C.cresc(COR, 1.5, .40)
+    motorc(COR, JU - .02, 172, (0, 0, 3, 1, 5, 6, 8, 7), 80, 108, True); [nota('trompa', COR + .62 * i, .6, n, 92) for i, n in enumerate((57, 60, 62, 65))]; C.golpe(PO, .5); C.golpe(BAT, 1.0, gongo='gongHit_f'); acorde(BAT, 3.4, 38, 96); nota('cello', BAT + 1.6, 3.2, 38, 44); nota('violT', BAT + 2.0, FIM - BAT - 2.0, 80, 34)
+    J = [(0, 0), (HG + .5, 0), (HG + 1.2, .35), (CLB - .4, .35), (CLB + .2, 0), (MI - .16, 0), (MI - .10, 1), (MI - .005, 1), (MI, 0), (JU, 0), (JU + .12, .75), (PO - .07, .75), (PO - .05, 0), (FIM, 0)]; fm = lambda m, x: (env(m, [(0, .9), (MI, .9), (MI + .1, .72), (FIM, .72)]), env(abafa(x, J, 900), [(0, .82), (TR, .82), (HG, 1), (MI - .02, .9), (MI, .74), (BAT, .70), (FIM, .8)])); sala = {}
 
 def p16a():       # a armadilha e a parede
     global fm, sala; from som_voo import motor; Q_ = [(q['t'], q['t'] + q['d']) for q in C.F.values()]; print('rasantes', motor(C, R_, 'p16a', 1.0, Q_))

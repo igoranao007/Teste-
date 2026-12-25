@@ -8,7 +8,7 @@ const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp
 window.SETUP = async () => {
   const K = await CN.abrir('r03', PR.LUZ16), { cena, S, vx } = K; S.camera.far = 1500; S.camera.near = .05; S.camera.updateProjectionMatrix();
   // ═══ marcas ═══
-  const RAS = 6.0, TR = 9.55, HG = TR + 3.0, CLB = HG + 7.6, MI = CLB + 6.0, TO = MI + .20, ESC = TO + 2.0, COR = ESC + 1.45, JU = COR + 2.45, PO = JU + 1.05, BAT = JU + 1.40, FIM = K.dur; K.M = { RAS, TR, HG, CLB, MI, TO, ESC, COR, JU, PO, BAT, FIM }; Object.assign(window, { __M: K.M });
+  const RAS = 6.0, TR = 9.55, HG = TR + 3.0, CLB = HG + 7.6, MI = CLB + 6.0, TO = MI + .20, ESC = TO + 2.0, COR = ESC + 1.45, JU = COR + 2.45, PO = JU + 1.05, BAT = JU + 1.40, FIM = K.dur; K.M = { RAS, TR, HG, CLB, MI, TO, ESC, COR, JU, PO, BAT, FIM }; 
   const NC = 11, NB = 9, NA = 23, A = PR.ALT, YB = NB * A, ZP = -16, ZB = -58, XQ = -4.5, YH = 42, X0 = -NC * 1.5, W3 = 3, HT = NA * A;
   // ═══ o prédio tomba pra trás: de "em pé" (coordenada de prédio em pé) pro mundo ═══
   const TET = [[TO, 0], [TO + .22, .035], [TO + .6, .12], [TO + 1.2, .235], [ESC, .28], [ESC + .7, .40], [COR, .60], [COR + 1.0, .80], [JU, 1.075], [JU + .7, 1.24], [BAT, 1.395], [BAT + .25, 1.41], [BAT + 3, 1.44], [FIM + 2, 1.47]], teta = t => { if (t <= TO) return 0; let i = 0; while (i < TET.length - 2 && t >= TET[i + 1][0]) i++; const a = TET[i], b = TET[i + 1], u = cl((t - a[0]) / (b[0] - a[0])); return L(a[1], b[1], u) + .004 * sen(t * 34) * (t < BAT ? 1 : 0) * s(TO, TO + .1, t); };
@@ -100,6 +100,7 @@ window.SETUP = async () => {
   const CA = PR.estilhacos(cena, 900), FA = FX.faiscas(cena, 620), VDR = ['#b8ccdc', '#8aa0b4', '#e0ecf4', '#6a7e94'], TIJ = ['#8a5648', '#6a4438', '#a87058', '#5a4a46'], LC = [], LF = [];
   for (let t = RAS + .62; t < TR; t += .11) { const q = voo(t); LC.push({ t, p: [q.x + .5, q.y - .7, .2], n: 26, v: 6, dir: [.5, -.2, .9], cor: VDR, tam: .15, area: [1.2, 1.2], dur: 2.4 }); if (Math.round(t * 100) % 2) LC.push({ t, p: [q.x + .4, q.y - .6, .2], n: 9, v: 5, dir: [.4, 0, 1], cor: TIJ, tam: .16, solido: 1, dur: 2.4 }); LF.push({ t, p: [q.x - .1, q.y - .1, .18], n: 16, v: 6, cor: '#ffc070', dur: .5, dir: [.5, -.6, .4], chao: -9 }); }
   for (let t = TR + .15; t < HG - .1; t += .07) { LF.push({ t, p: [XQ - .30, yR(t), .12], n: 10, v: 4.6, cor: '#ffb050', dur: .55, dir: [-.2, .8, .5], chao: -9 }, { t, p: [XQ + .32, yR(t) + .12, .12], n: 10, v: 4.6, cor: '#ffb050', dur: .55, dir: [.2, .8, .5], chao: -9 }); if (Math.floor(t * 14) % 3 === 0) LC.push({ t, p: [XQ, yR(t), .15], n: 7, v: 3, dir: [0, .2, 1], cor: ['#8a8280', '#6a6260'], tam: .10, solido: 1, dur: 2.2 }); }
+  K.M.CR0 = PW.batidas(0, F1 - .2).map(([g]) => +tFi(g).toFixed(3));
   PW.batidas(0, F1 - .2).forEach(([g, q]) => { const [x, y] = cam(g), t = tFi(g); LF.push({ t, p: [x + (q === 'L' ? -.24 : .24), y + 1.60, .10], n: 12, v: 3.2, cor: '#ffb050', dur: .5, chao: -9 }); LC.push({ t, p: [x + (q === 'L' ? -.24 : .24), y + 1.6, .12], n: 5, v: 2.4, dir: [0, .1, 1], cor: ['#8a8280', '#6a6260'], tam: .09, solido: 1, dur: 1.8 }); });
   TIR.forEach((q, i) => { const p = mw(q.t, q.x, q.y, .12).toArray(); LF.push({ t: q.t, p, n: 9, v: 6, cor: '#ffd070', dur: .4, chao: -9 }); if (i % 2) LC.push({ t: q.t, p, n: 12, v: 5, dir: [0, .3, 1], cor: i % 4 === 1 ? VDR : TIJ, tam: .13, solido: i % 4 === 1 ? 0 : 1, dur: 2 }); });
   LC.push({ t: MI, p: [9.5, YB + .5, .4], n: 120, v: 17, dir: [-.2, .35, 1.0], cor: TIJ, tam: .50, solido: 1, dur: 4, area: [6, 5] }, { t: MI + .04, p: [6, YB + 3, .4], n: 90, v: 11, dir: [0, .1, 1], cor: VDR, tam: .24, area: [18, 10], dur: 3.4 }, { t: TO + 1.0, p: [0, YB, -.2], n: 80, v: 5, dir: [0, -.1, .8], cor: TIJ, tam: .40, solido: 1, dur: 4, area: [32, 1], espalha: 2.2 }, { t: BAT, p: [0, 51, ZB + .6], n: 110, v: 10, dir: [0, .5, 1], cor: TIJ, tam: .50, solido: 1, dur: 4, area: [30, 3] }, { t: BAT + .03, p: [0, 53, ZB + .6], n: 70, v: 8, dir: [0, .4, 1], cor: VDR, tam: .26, area: [28, 8], dur: 3 }, { t: JU + .92, p: [0, 62.4, ZB + .1], n: 100, v: 7, dir: [0, .1, -.4], cor: VDR, tam: .17, area: [1.7, 1.6], dur: 2.6 });
@@ -147,7 +148,7 @@ window.SETUP = async () => {
     [ESC + .55, (u, t) => { const y = t < COR ? cam(fiT(t))[1] : yCor(t); return W(lo(t, 2.1, y - 2.0, 2.3), lo(t, -1.5, y + 1.0, .5), 56); }],
     [COR + .35, (u, t) => W(lo(t, -4.9, yCor(t) + 1.6, 2.2), lo(t, -1.4, yCor(t) + .35, .8), 52)],
     [COR + 1.25, (u, t) => { const y = yCor(t); return W(lo(t, -1.1, y - 4.6, 3.1), lo(t, -1.3, y + 5, 1.0), 60); }],
-    [JU - .04, (u, t) => W([5.4, 60.0, -53.2], lisa(q => q < JU ? lo(q, -1.3, yCor(q), 1.0) : salto(Math.min(q, PO)), t, .10), 58)],
+    [JU - .04, (u, t) => W([5.4, 60.0, -53.2], lisa(q => q < JU ? lo(q, -1.3, yCor(q), 1.0) : salto(Math.min(q, PO)), t, .10), 41)],
     [PO - .42, (u, t) => W([-.75, 61.75, ZB - 3.3], [.10, 62.55, ZB], 62)],
     [PO + .30, (u, t) => W([50, 60, -22], [2, 50, -44], 50)],
     [BAT + 1.7, (u, t) => W([-9.5, 59.2, -43], lisa(nv, t).lerp(v3(0, 60, -52), .40), 52)],
