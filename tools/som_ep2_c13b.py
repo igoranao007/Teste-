@@ -35,4 +35,6 @@ C.golpe(DOM, .40); C.cama(DOM, BOT - DOM, (28, 35), 56, 1.1); [nota('trompa', DO
 nota('piano', e(54) - .9, 5, 79, 40); nota('piano', f(54) + .4, 5, 75, 38); C.cama(f(54), RUN - f(54), (26, 33), 60, 1.1); nota('violT', VIRA - .5, RUN - VIRA + .4, 80, 58)
 [nota('celloS', RUN + .28 * i, .26, (38, 38, 41, 38, 38, 44, 43, 41)[i % 8], 76 + min(18, i // 2)) for i in range(int((VIG - RUN) / .28))]; C.cama(RUN, VIG - RUN, (26, 38), 78, 1.3); [P('tambor_%d' % (1 + i % 3), RUN + .56 * i, .30, d=.8) for i in range(int((VIG - RUN) / .56))]; [nota('trompa', PEG + 1.6 * i, 1.7, n, 74 + 3 * i) for i, n in enumerate([45, 48, 50, 53, 55])]; C.cama(VIG, B3 - VIG, (24, 36), 82, 1.4); nota('viol', VIG + .5, B3 - VIG - .5, 81, 74); nota('violT', VIG + .5, B3 - VIG - .5, 82, 66); C.cresc(B3, 2.4, .4)
 t_ = lambda x: np.arange(len(x)) / SR; W = lambda x: x * np.interp(t_(x), [0, MN - .02, MN + .02, R0 + 1.4, R0 + 2.0, B3 + 1.2, B3 + 2.6, 1e4], [1, 1, 0, 0, 1, 1, .12, .10])[:, None]
-C.fecha(sys.argv[3], GM=.8, GE=.95, sala={'c13_51': (SALAO, .06), 'c13_52': (SALAO, .06), 'c13_53': (SALAO, .08), 'c13_54': (SALAO, .06), 'c13_55': (SALAO, .06)}, fm=lambda m, x: (W(m), W(x)))
+#   na meia-noite sobra só um vento baixinho: silêncio total parece erro de áudio
+VT = np.zeros_like(C.X); por(VT, lp(900)(C.som('ventania_1', a=2, d=R0 + 3.0 - MN, ent=.15, sai=1.2)), MN - .15, .11)
+C.fecha(sys.argv[3], GM=.8, GE=.95, sala={'c13_51': (SALAO, .06), 'c13_52': (SALAO, .06), 'c13_53': (SALAO, .08), 'c13_54': (SALAO, .06), 'c13_55': (SALAO, .06)}, fm=lambda m, x: (W(m), W(x) + VT))
