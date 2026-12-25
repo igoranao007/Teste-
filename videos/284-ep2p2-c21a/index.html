@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 2 · CENA 21 A · 24 DE JULHO DE 1993. O Dom desce sozinho uma rua de casas quietas. O poste apaga quando ele passa, a flor murcha. Toca a campainha três vezes, ninguém ouve. A luz da varanda falha, sobram os dois olhos vermelhos, e some: TELA PRETA (teletransporte, pedido do diretor em 25/12). O próximo corte é o FINAL DO EP1 (entrega/ep1/71-casa-phantom_v6.mp4, 23,0 a 45,0 s). -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:36}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}
+.tit{display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:800;color:#e8dcc4;font-size:64px;letter-spacing:.2em;text-shadow:4px 4px 0 #000;z-index:9}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as VV from '../../lib/vivo.js'; import * as FX from '../../lib/fxcena.js'; import * as PG from '../../lib/pega.js'; import * as CP from '../../lib/casaphantom3.js'; import * as F from '../../lib/filme.js';
+const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, PI = Math.PI, L = P.lerp, cl = P.clamp, sen = Math.sin, ch = VV.chaves, s2 = x => { x = cl(x); return x * x * (3 - 2 * x); };
+window.SETUP = async () => { const K = await CN.abrir('p21a', { fundo: '#070a18', nevoa: { cor: '#0a0f22', perto: 16, longe: 70 }, luz: { keyDir: [-.5, .7, .5], keyCor: '#3a4a7a', fillDir: [.4, .3, -.8], fillCor: '#232c4a', amb: '#262e48' } }), { cena, S, dur, vx } = K;
+  // ═══ marcas ═══
+  const RUA = 4.0, PORTAO = 18.6, DEG = 24.4, S1 = 26.0, S2 = 29.2, S3 = 32.2, APAGA = 33.7, SOME = 34.6; K.M = { S1, S2, S3, APAGA, SOME };
+  const R = await CP.fora(cena), sala = new THREE.Group(); cena.add(sala); const Q = await CP.montar(S, { pai: sala }), BU = CP.buraco(sala, Q.blocos, { assenta: .75 }), PX = R.PXx; Q.gira.rotation.y = 0;
+  const tit = F.camada(''); tit.className = 'layer tit';
+  await K.ator('dom', { acessorios: true, aura: true, rota: [[0, 15.4, 9.7, -H2], [RUA - .6, 15.4, 9.7, -H2], [PORTAO, PX, 9.7, -H2, 'linear'], [PORTAO + .1, PX, 9.6, -H2, 'linear'], [DEG, PX - .14, 2.66, PI, 'chega'], [dur, PX - .14, 2.66, PI]] }); const D = K.el.dom;
+  const po = FX.poeira(cena, { n: 70, caixa: [-7, .2, 2.4, 9, 3.2, 11], cor: '#8a90a8', tam: .012, sobe: .02 });
+  const toca = t => Math.max(...[[S1, .30], [S2, .30], [S3, .95]].map(([a, d]) => s(a - .05, a + .04, t) * (1 - s(a + d, a + d + .10, t)))), dedoK = t => Math.max(...[[S1, .30], [S2, .30], [S3, .95]].map(([a, d]) => s2((t - a + .95) / .85) * (1 - s2((t - a - d - .1) / .9))));
+  const luzV = t => t < APAGA ? 1 : t > SOME ? 0 : Math.max(0, (sen(t * 71) * sen(t * 29) > -.15 ? 1 : .12) * (1 - .55 * s(APAGA, SOME, t)));   // a lâmpada da varanda falha até apagar
+  K.cada = t => { const dp = K.pos('dom', t); const n = Math.floor(cl((t - .6) / 1.7) * 19); tit.textContent = t > .5 && t < RUA ? '24 DE JULHO DE 1993'.slice(0, n) : ''; tit.style.opacity = 1 - s(RUA - .5, RUA - .1, t);
+    // o carro passa e o farol desenha o Dom
+    const cx = -26 + 11.5 * (t - RUA + .6); R.CARRO.visible = cx < 60; R.CARRO.position.set(cx, -.09 + .01 * sen(t * 23), 12.8); R.CARRO.rotation.y = H2;
+    const bat = Math.max(0, sen(t * PI * 2 * 1.9)) ** 6; R.JAN.uniforms.uCor.value.set('#c88a48').multiplyScalar(.80 + .28 * bat);
+    R.em(t, { cam: S.camera, sino: toca(t), poste: (i, t) => { if (i === 0) { const u = t - (RUA - .6 + (15.4 - 8.6) / 18.7 * (PORTAO - RUA + .6)); return u < 0 ? 1 : u < .9 ? (sen(u * 60) > -.2 ? .9 : .1) * (1 - u * .3) : 0; } return i === 2 ? .9 + .1 * sen(t * 13) : 1; },
+      murcha: (x, z, i) => { const c = [-4.5, -2.35].includes(x) ? s(DEG - .8 + (x > -3 ? .5 : 0), DEG + 2.4, t) : 0; return c; } });
+    BU.racha(0); BU.em(-9, S.camera); const vela = luzV(t); R.LAMP.uniforms.uCor.value.set('#ffd890').multiplyScalar(vela); if (t > APAGA) R.JAN.uniforms.uCor.value.multiplyScalar(vela);
+    K.vive('dom', t, { curva: .02, ar: 1.2, queixo: .02, foco: [[0, () => v3(dp.x - 6, 1.5, dp.z)], [PORTAO - .8, () => v3(PX, 1.4, 2.2), .7], [S1 - 1.1, () => R.SINO.clone(), .5], [S1 + .9, () => v3(PX, 1.6, 2.2), .6], [S2 - .9, () => R.SINO.clone(), .4], [S2 + .8, () => v3(PX, 1.6, 2.2), .5], [S3 - .8, () => R.SINO.clone(), .5], [S3 + 1.15, () => v3(PX + 1.4, 1.62, 3.6), .5]], maoL: [], maoR: [],
+      pos: E => { const C = E.C, k = dedoK(t); if (k > 0) PG.dedo(C, 'L', R.SINO.clone().add(v3(0, 0, .012 + .05 * (1 - s2((t - (t < S2 - 1.5 ? S1 : t < S3 - 1.5 ? S2 : S3) + .22) / .18)) * (toca(t) > 0 || k > .9 ? 1 : 1) * (toca(t) > .05 ? 0 : 1))), { mundo: true, dedos: [-.45, .08, -.88], indice: [.2, .9, .1], polo: [-1, -.7, .3], fecha: 'aponta' }, k);
+      } });
+    K.aura('dom', t, .10 * (1 - s(APAGA, SOME, t)), t < RUA + 6 ? .7 : 1); D.AU.halo.visible = D.AU.faiscas.visible = false;
+    po.em(t, S.camera, .5); };
+  K.base = t => { const p = K.pos('dom', t), cx = R.CARRO.position.x, pi = R.PO.map((q, i) => ({ pos: q.p.toArray(), cor: '#ffb860', raio: 7.5, int: 1.35 * (i === 0 ? (t < 9.6 ? 1 : 0) : 1) })), A = [...pi.slice(0, 3), { pos: [PX + .78, 2.0, 2.45], cor: '#ffc878', raio: 3.4, int: 1.2 }]; if (cx < 40 && t < 11) A.push({ pos: [cx + 6.5, .8, 12.2], cor: '#fff0c8', raio: 8, int: 1.6 }); if (t > APAGA) { const q = luzV(t); A.forEach(l => { l.int *= q; }); } return A; }; K.intLuz = .5; K.corLuz = '#ffd8a8';
+  const fx = K.fixo, dp = t => K.pos('dom', t);
+  K.planos = [[0, () => fx([0, 60, 0], [0, 80, 1], 40)],
+    [RUA, (u, t) => fx([-3.2 + .10 * u, 1.05, 17.6], [6.4 - .25 * u, 1.7, 9.0], 44)],                                     // a rua; o farol passa e desenha ele
+    [10.4, (u, t) => { const p = dp(t); return fx([p.x - 3.1, 1.25, 12.2], [p.x + .5, 1.62, 9.4], 40); }],                  // anda com ele; o poste apaga atrás
+    [15.2, (u, t) => fx([PX - 2.9, .75, 5.6 - .05 * u], [PX + 1.4, 1.25, 9.8], 46)],                                       // entra no portão
+    [20.6, (u, t) => fx([PX - .95, 1.45, 2.75], [PX + .55, 1.35, 8.0], 48)],                                               // visto da varanda
+    [S1 - 1.25, (u, t) => fx([-4.52, 1.40, 2.66], [-3.92, 1.25, 2.24], 42)],                                               // o dedo na campainha
+    [S1 + .95, (u, t) => fx([PX + 1.9, 1.70, 4.5 - .05 * u], [PX - .1, 1.45, 2.4], 40)],
+    [S2 - .75, (u, t) => fx([PX + 2.6 + .04 * u, 1.35, 7.4 - .05 * u], [PX + 1.0, 1.55, 2.2], 42)],                         // de longe: ele, a porta, a casa toda acesa
+    [S3 - .75, (u, t) => fx([-4.50, 1.33, 2.62], [-3.92, 1.25, 2.24], 40)],
+    [S3 + 1.2, (u, t) => fx([PX + 1.50, 1.60, 3.75], [PX - .10, 1.62, 2.6], 36)]                                           // ele vira o rosto; a lâmpada falha; sobram os olhos; preto
+  ].sort((a, b) => a[0] - b[0]);
+  K.depois = t => { FX.vinheta(vx, .45, '2,3,8'); if (t < RUA) { vx.fillStyle = '#000'; vx.fillRect(0, 0, 480, 270); } const kp = s(APAGA + .25, SOME, t); if (kp > 0) { vx.fillStyle = `rgba(0,0,0,${t > SOME + .12 ? 1 : .80 * kp})`; vx.fillRect(0, 0, 480, 270); } }; window.__K = K; K.X = { R, Q, D };
+};
+</script></body></html>

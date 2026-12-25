@@ -70,3 +70,7 @@ Seria legal na luta do oliveira o Oliveira carrega o quazin pra derrubar os pré
 
 
 DESENVOLVIMENTO PRA KRL, NÃO COMETA ERROS
+
+---
+**Mudança do diretor (25/12, cena 21, Phantom × Dom):** "A do Phantom não gostei de mostrar a cena / No máximo tocar a campanha e depois o dom teletransporta com a tela preta / E não mostra ele parado pré destruir a parede / E sim corta cena com a final que teve no ep1"
+→ 21A: 24 DE JULHO DE 1993, o Dom chega, toca a campainha, TELA PRETA (teletransporte), corta pro FINAL DO EP1 (a parede explode, "Phantom... podemos conversar?"). Sem o Dom parado na frente da parede e sem a versão nova da explosão. Depois segue 21B (a bala).
