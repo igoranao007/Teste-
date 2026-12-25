@@ -101,6 +101,35 @@ def r01():        # REFEITA: o agarrão. Vem abafado do fim da Parte 1, o mundo 
     J = [(0, 0), (JA - .02, 0), (JA + .03, 1), (SO - .10, 1), (SO, 0), (FIM, 0)]; fm = lambda m, x: (m, abafa(abafa(x, [(0, .92), (T1 - .03, .85), (T1, 0), (FIM, 0)], 520), J, 900))
     sala = {i: (SALA, .02) for i in C.F}
 
+def r02():        # O PAI: a luta vai sumindo lá em cima e a cena fica com quase nada: passo manco, pano, respiração. Música só depois da fala
+    global sala; cidade(0, None, .17, .032, .3, .05); A('fogo_1', P1 - .7, SAI - P1, .02, ent=.3)
+    A('jato_1', 0, 5.4, .16, .1, ent=.1, sai=4.6, fx=af([.95, .62], lp(1500))); [P('whoosh_1', t, g, p_, d=.5, sai=.25, fx=af(.8, lp(1700))) for t, g, p_ in ((.5, .16, .3), (1.7, .11, .1), (2.8, .06, .3))]; P('expl_l_1', 4.5, .10, .4, d=3, ent=.02, sai=2, fx=lp(520))      # os dois lá no alto, cada vez mais longe
+    # na janela da farmácia: a lâmpada, a mão dela na porta
+    A('zumbido_2', P1 - .7, SAI - P1 + 2.4, .055, ent=.4, sai=1.2, fx=lp(1200)); [P('zap_1', t, .04, .4, d=.2, fx=lp(3000)) for t in (P1 + 2.6, P2 + 1.7)]; gar('respira_3', P1 - 1.1, .10, d=.9, r=1.42); gar('respira_2', P2 - 1.5, .11, d=1.1, r=1.45); P('raspa_2', P2 - .3, .08, -.1, d=.35, fx=af(1.3, lp(2000)))
+    P('pano_1', SAI + .2, .20, d=.7); P('pano_3', SAI + .7, .16, .1, d=.6); P('passos_2', SAI + .95, .16, a=1.0, d=.25, fx=af(1.18, lp(2800)))
+    # manca: um pé pesa, o outro arrasta. Atravessa a rua inteira
+    for i, t in enumerate(np.arange(SAI + 1.4, PARA - .1, .74)): g = .23 if SAI + 5.8 < t < SAI + 8.8 else .16; P('passos_2', t, g, -.05, a=[.35, 1.0, 1.65][i % 3], d=.28, fx=af(1.18, lp(2800))); P('raspa_2', t + .30, g * .45, .05, d=.28, ent=.05, sai=.12, fx=af(1.2, lp(2200))); P('pedra_1', t + .03, g * .28, d=.3, sai=.2, fx=af(1.8, lp(3200)))
+    pas(SAI + 3.6, PARA + .2, .07, .62, .98, .35); [gar('respira_%d' % (1 + i % 3), t, .10, d=1.0, r=1.45) for i, t in enumerate((SAI + 6.4, SAI + 9.0, PARA + .5, PARA + 2.2))]; gar('respira_1', PARA + 1.3, .09, d=1.4, r=1.15, p=.35)
+    longe([(PARA - 5.2 + .7, -.4), (B3 + 1.6, .4)], 480, .15)
+    for i, t in enumerate(np.arange(VAI + .1, CHE - .1, .66)): P('passos_2', t, .17, a=[.35, 1.0, 1.65][i % 3], d=.28, fx=af(1.18, lp(2600)))
+    P('peito_1', SEN + .55, .14, d=.3, fx=af(1.25)); P('peito_1', SEN + .9, .11, d=.3, fx=af(1.35)); P('raspa_2', SEN + .7, .08, d=.5, fx=lp(1800)); P('gosma_1' if tem('gosma_1') else 'gosma_3', SEN + .85, .07, d=.5, fx=af(1.1, lp(2400)))
+    # o balanço: pano molhado, a cabeça que rola
+    for t, g in ((B1, .20), (B1 + .62, .22), (B2 + .55, .17), (B3, .11)): P('pano_2', t, g, d=.5, fx=af(1.05)); P('pano_3', t + .22, g * .6, d=.4); P('raspa_2', t + .28, g * .30, .1, d=.3, fx=af(.9, lp(1600)))
+    gar('respira_2', F1 - 1.0, .13, d=.8, r=1.45); gar('respira_3', F2 + .6, .13, d=1.3, r=1.42); gar('respira_1', F2 + 2.6, .12, d=1.3, r=1.4)
+    # a mão: pega, põe, escorrega, bate no chão; pega de novo
+    for a, b in ((PEG, POE), (PEG2, POE2)): P('pano_1', a, .15, d=.7, fx=af(1.1)); P('pano_3', b - .5, .10, d=.6); P('pano_2', b + .1, .07, d=.4, fx=af(1.3))
+    P('pano_1', CAI, .12, d=.4, fx=af(1.25)); P('peito_1', CAI + .42, .24, d=.35, fx=af(.95)); P('passos_2', CAI + .43, .10, a=1.0, d=.2, fx=af(1.3, lp(1800))); P('peito_1', CAI + .60, .08, d=.2, fx=af(1.2)); gar('respira_2', CAI + 1.1, .15, d=1.1, r=1.45); [gar('respira_%d' % (1 + i % 3), t, .10, d=1.2, r=1.42) for i, t in enumerate((POE + .9, POE2 + 1.0, POE2 + 3.2, COB + 1.0, COB + 4.0))]
+    # ela vem, tira a adaga (sem mostrar), cobre
+    pas(TVAI + .3, TIR - .6, .11, .66, .96, .25); P('pano_1', TIR + .1, .16, .1, d=.8); P('raspa_2', TIR + 1.4, .05, .1, d=.4, fx=af(.8, lp(1400))); P('gosma_3', TIR + 1.5, .05, .1, d=.4, fx=lp(1400)); P('metal_3', TIR + 3.0, .09, .2, d=.7, sai=.5, fx=af(1.5, lp(4200))); P('lona_1', COB + 1.4, .16, .1, d=.7, fx=af(1.1)); P('lencol_1' if tem('lencol_1') else 'pano_1', COB + 2.5, .24, d=1.6); P('lencol_2' if tem('lencol_2') else 'pano_2', COB + 3.9, .18, d=1.4); P('peito_1', ABR + 1.1, .12, .1, d=.3); P('pano_1', ABR + 1.3, .17, d=.9); P('pano_3', ABR + 2.0, .12, d=.7); gar('respira_3', ABR + 2.6, .10, d=1.4, r=1.15, p=.2)
+    # o míssil longe: o clarão primeiro, o som depois; e a cidade continua
+    longe([(MIS + 1.9 + 1.0, -.45), (MIS + 10.5, .4)], 460, .22); A('jato_1', FIM - 6.6, 6.4, .055, .2, ent=2.4, sai=.8, fx=af([.62, .9], lp(1100)))
+    # música: nada até ele falar com o pai. Piano sozinho, o violoncelo entra quando a mão fica
+    nota('cello', SAI + 3.4, 5.0, 38, 32); C.cama(SAI + 5.4, PARA - SAI - 3, (26, 38), 28, .6)
+    [nota('piano', t, 6, n, v) for t, n, v in ((F2 + 1.0, 69, 34), (F2 + 3.0, 65, 32), (POE + .2, 74, 34), (CAI + .7, 57, 30), (CAI + 2.0, 62, 30), (POE2 + .2, 69, 38), (POE2 + 2.0, 67, 34), (POE2 + 3.8, 65, 34), (TIR + 2.6, 62, 32), (COB + 2.0, 64, 34), (COB + 4.0, 60, 32), (ABR + .4, 69, 38), (ABR + 2.4, 65, 34))]
+    [nota('cello', POE2 + .4 + 3.4 * i, 3.7, n, 38) for i, n in enumerate((45, 41, 43, 40, 45))]
+    [nota('piano', MIS + 4.0 + t, 6, n, 36) for t, n in ((0, 62), (2.0, 65), (4.0, 69), (6.4, 74), (8.8, 72), (11.0, 69))]; C.cama(MIS + 3.4, FIM - MIS - 3.6, (33, 45, 52), 38, .9); nota('cello', MIS + 4.6, 5, 57, 42); nota('cello', MIS + 9.6, 6, 53, 42)
+    sala = {'r02_01': (SALA, .16), 'r02_03': (SALA, .16)}
+
 def p16a():       # a armadilha e a parede
     global fm, sala; from som_voo import motor; Q_ = [(q['t'], q['t'] + q['d']) for q in C.F.values()]; print('rasantes', motor(C, R_, 'p16a', 1.0, Q_))
     A('ventania_1', 0, FIM, .16, ent=.1, sai=.1, fx=lp(1800)); A('vento_2', 5, JAN - 5, .10, ent=2, sai=.4); A('cidade_1', 6, JAN - 6, .035, ent=2, sai=1, fx=lp(700)); A('sirenebr_2', 6, JAN - 6, .022, a=6, ent=3, sai=1, fx=lp(700))
