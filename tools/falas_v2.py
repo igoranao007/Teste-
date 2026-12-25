@@ -90,5 +90,5 @@ V2 = [
  ('c15_17', 'quazin', 'Eu prometi pro filho dele.', None, 'quiet, firm, determined'),
 ]
 # v3 (Bloco 3 com desenvolvimento): entram por cima das de mesmo nome
-from falas_v3 import V3
+from falas_v3 import V3; from falas_v3b import V3B; V3 = V3 + V3B
 V2 = [v for v in V2 if v[0] not in {x[0] for x in V3}] + V3
