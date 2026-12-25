@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 2 · conferência dos modelos (Corsa com asa, Phantom amarelo com katanas). t inteiro = vista -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:40}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as E4 from '../../lib/elenco4.js'; import * as VV from '../../lib/vivo.js'; import * as EQ from '../../lib/equip2.js';
+const { THREE } = P, { v3 } = E2;
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 36, cam: [0, 1.4, 5], alvo: [0, 1, 0], fundo: '#59626c', nevoa: { cor: '#59626c', perto: 30, longe: 60 }, luz: { keyDir: [.4, .8, .7], keyCor: '#c8c0b0', fillDir: [-.8, .3, -.5], fillCor: '#5a6a80', amb: '#606468' } });
+  const C = await E4.ator('corsa'), F = await E4.ator('phantom_amarelo'); C.obj.position.x = -.9; F.obj.position.x = .9; S.scene.add(C.obj, F.obj);
+  C.obj.position.x = 0; F.obj.position.x = 0; for (const A of [C, F]) { (A.pose ?? A.clip).call(A, 'm_idle_neutral', 0); A.obj.updateMatrixWorld(true); }
+  const AS = EQ.asas(C), TJ = EQ.trajeCorsa(C, AS), KT = EQ.katanas(F), pa = P.caixa(6, 3, .1, P.mat({ mapa: E2.TX.painel('#5a5f66', '#2a2d31', '#7a8088') }), { pos: [0, 1.5, -2.4], sx: 8, sy: 5 }); S.scene.add(pa); const IN = EQ.invisivel(F, [KT.R.L.k, KT.R.R.k]);
+  // vistas: [quem, ângulo, dist, altura, k da asa / altura do sumiço]
+  const VS = [['c', 3.14, 4.6, 1.5, 0], ['c', 3.14, 4.6, 1.5, .35], ['c', 3.14, 4.6, 1.5, .65], ['c', 3.14, 4.8, 1.5, 1], ['c', 0, 4.8, 1.5, 1], ['c', .7, 1.0, 1.62, 1], ['f', 3.14, 2.6, 1.4, 9], ['f', .5, 3.2, 1.3, 9], ['f', 0, 3.4, 1.3, -1], ['f', 0, 3.4, 1.3, .9], ['f', 2.6, 1.3, 1.5, 9], ['c', 2.5, 1.8, 1.4, 0], ['c', 0, 1.0, 1.62, 0], ['c', 1.57, 3, 1.4, 1], ['c', 2.3, 3.2, 1.6, .5], ['c', 3.14, 1.8, 1.4, .15]];
+  S.update = t => { const [q, a, d, h, k] = VS[Math.floor(t) % VS.length]; pa.visible = q === 'f' && Math.cos(a) > 0; C.obj.visible = q === 'c'; F.obj.visible = q === 'f'; KT.R.L.k.visible = KT.R.R.k.visible = q === 'f'; AS.em(k, t, { gas: k >= 1 ? 1 : 0 }); if (q === 'f') IN.em(k, 1, t); S.camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); S.camera.lookAt(0, d < 1.2 ? 1.55 : q === 'c' ? 1.35 : 1.15, 0); S.camera.updateMatrixWorld(true); }; return S; };
+</script></body></html>
