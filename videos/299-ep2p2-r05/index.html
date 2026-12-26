@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 2 REFEITA · R05 · EM CIMA DA CIDADE. Os dois caem da janela; o planador pega o Luan; o Quazin fica pendurado por uma lâmina: sacada, antena, letreiro. O Luan voa no meio dos mísseis. Bola de fogo. Silêncio. A lâmina volta pela borda. Ele deixa a adaga entrar no ombro pra alcançar a turbina. Caixa d'água. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:76}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as FX from '../../lib/fxcena.js'; import * as PR from '../../lib/predio2.js'; import * as VO from '../../lib/voo.js'; import * as PW from '../../lib/parede.js'; import * as PN from '../../lib/planador.js'; import * as TE from '../../lib/terraco.js'; import * as GU from '../../lib/guerra.js'; import * as LV from '../../lib/levita.js'; import * as LA from '../../lib/luta_ar.js'; import * as BNO from '../../lib/barloth_noite.js'; import * as RU from '../../lib/ruina.js'; import * as VV from '../../lib/vivo.js'; import * as TR_ from '../../lib/terraco_r.js'; import { adaga } from '../../lib/adaga.js'; import { cena5 } from './cena.js';
+const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp, PI = Math.PI, sen = Math.sin, s2 = PW.s2, SG = [['L', 1], ['R', -1]], QE = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ')), cl = P.clamp, vt = VV.vento;
+window.SETUP = () => cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO, RU, VV, TR_, adaga });
+</script></body></html>
