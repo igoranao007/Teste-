@@ -39,7 +39,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
   const ZL = -112.4, HLT = 3.5, YL = YB + 1.35, LT = [...'BEM-VINDO'].map((c, i) => { const G = new THREE.Group(), x = -128 + (i - 4) * 3.15 + .35; G.position.set(x - 1.25, YL, ZL); const on = P.mat({ cor: '#ff3a24', semLuz: true, semNevoa: true }), peca = []; for (const [a, b, d, e] of TRA[c]) { const A = v3(a * 2.9, b * HLT, 0), B = v3(d * 2.9, e * HLT, 0), l = A.distanceTo(B), an = Math.atan2(B.y - A.y, B.x - A.x), g = new THREE.Group(); g.position.copy(A).lerp(B, .5); g.rotation.z = an; g.add(P.caixa(l + .34, .40, .22, NEOA, { pos: [0, 0, -.12], sx: 3 }), P.caixa(l + .10, .12, .07, on, { pos: [0, 0, .03] })); G.add(g); peca.push({ g, p: g.position.clone(), r: an }); } for (const q of [.3, 2.2]) G.add(P.caixa(.10, YL - YB + 1.6, .10, SUP, { pos: [q, .1 - (YL - YB) / 2, -.45] })); cena.add(G); return { G, on, i, peca, c }; }); cena.add(P.caixa(29.5, .14, .14, SUP, { pos: [-128, YL + .2, ZL - .5] }), P.caixa(29.5, .14, .14, SUP, { pos: [-128, YL + 2.6, ZL - .5] }));
   const letras = t => LT.forEach(q => { const dead = t > LET && (q.i === 4 || q.i === 5 || q.i === 3), pis = t > LET ? (q.i > 5 ? (t < LET + 1.6 ? (hsh(Math.floor(t * 21) + q.i) > .5 ? 1 : .1) : .08) : hsh(Math.floor(t * 17) + q.i) > .25 ? .9 : .3) : (q.i === 1 ? (hsh(Math.floor(t * 13)) > .35 ? .8 : .12) : q.i === 7 ? .15 : 1); q.on.uniforms.uCor.value.set('#ff3a24').multiplyScalar(dead ? .05 : pis * (.92 + .08 * sen(t * 40 + q.i))); q.peca.forEach((p, j) => { const u = t - LET - .02 * j; if (q.i === 4 && u > 0) { const h = k => hsh(j * 5 + k * 3 + 2); p.g.position.set(p.p.x + (h(1) - .5) * 5 * u, p.p.y + 3 * h(2) * u - 4.9 * u * u, -(7 + 5 * h(3)) * u); p.g.rotation.set(u * 7 * h(4), u * 5 * (h(5) - .5), p.r + u * 6 * (h(6) - .5)); } else if (q.i === 5 && u > .25) { const v = u - .25; p.g.position.set(p.p.x, p.p.y - 3 * v * v, p.p.z + 1.2 * v * v); p.g.rotation.set(.9 * v * v, 0, p.r); } else { p.g.position.copy(p.p); p.g.rotation.set(0, 0, p.r); } }); });
   // ═══ a cidade destruída (a mesma) ═══
-  await RU.fogoReal(); RU.ceu(cena, ['#8a2c18', '#621a14', '#3e1218', '#241018'], 1000).position.set(-60, -60, -70); const perto = (x, z, a, b, r) => Math.hypot(x - a, z - b) < r; const BN = await BNO.barloth(cena, { centro: [-60, -70], raio: 372, semente: 21, y: -.1, focos: 46, altura: (x, z, r) => z > -6 && z < 40 && x > -150 ? 14 + 30 * r : (x > -146 && x < -112 && z > -152) ? 10 + 20 * r : perto(x, z, TP[0], TP[2], 62) ? 10 + 26 * r : 12 + 40 * r * r + (r > .86 ? 26 : 0),
+  await RU.fogoReal(); RU.ceu(cena, ['#8a2c18', '#621a14', '#3e1218', '#241018'], 1000).position.set(-60, -60, -70); const perto = (x, z, a, b, r) => Math.hypot(x - a, z - b) < r; BNO.horizonte(cena, { centro: [-60, -70], raio: 372, y: -.1 }); const BN = await BNO.barloth(cena, { centro: [-60, -70], raio: 372, semente: 21, y: -.1, focos: 46, altura: (x, z, r) => z > -6 && z < 40 && x > -150 ? 14 + 30 * r : (x > -146 && x < -112 && z > -152) ? 10 + 20 * r : perto(x, z, TP[0], TP[2], 62) ? 10 + 26 * r : 12 + 40 * r * r + (r > .86 ? 26 : 0),
     fora: (x, z) => (z > -9 && z < 19 && x > -152 && x < 90) || (x > -22 && x < 22 && z > -30 && z < 2) || (x > -96 && x < -28 && z > -28 && z < 2) || (x > -152 && x < -108 && z > -76 && z < -16) || (x > -154 && x < -102 && z > -140 && z < -104) || (x > -142 && x < -118 && z > -104 && z < -76) || (Math.abs(x - TP[0]) < 20 && Math.abs(z - TP[2]) < 20) });
   const asf = P.textura(64, 64, (x, w, h, r) => { x.fillStyle = '#3a3434'; x.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const v = 40 + r() * 34 | 0; x.fillStyle = `rgb(${v + 6},${v},${v})`; x.fillRect(r() * 64 | 0, r() * 64 | 0, 1, 1); } }, { niveis: 0 }); cena.add(P.malha(new THREE.PlaneGeometry(260, 18, 90, 8), P.mat({ mapa: asf, rep: [60, 5], cor: '#a08c86' }), { pos: [-40, .02, 9.5], rot: [-H2, 0, 0] })); for (let i = 0; i < 40; i++) cena.add(P.caixa(2.6, .02, .16, P.mat({ cor: '#a89888' }), { pos: [-165 + i * 6, .05, 9.5] })); for (let i = 0; i < 60; i++) { const w = .4 + 1.6 * hsh(i * 3) ** 2; cena.add(P.caixa(w * 1.3, w * .8, w, P.mat({ cor: '#4a3c38' }), { pos: [-150 + 220 * hsh(i), w * .3, 1 + 17 * hsh(i * 7)], rot: [hsh(i) * 2, i, hsh(i * 5)] })); }
   const FOR = GU.focos(cena, [[-3, 40, .2, 1.6], [7, 60, .2, 1.4], [-47, 34, .2, 1.8], [-74, 10, .2, 1.8], [-30, .3, 12, 2.0], [-66, .3, 13, 2.2], [10, .3, 11, 2.2], [-124, 32, -25.8, 1.9], [-139, YT + .1, -47, 1.5], [-118, YB + .2, -119, 2.0], [-135, 30, -113, 1.8]].map(([x, y, z, tam]) => ({ pos: [x, y, z], tam, alt: 34, larg: tam * 1.5, n: 14, raio: 15, int: 1 })), { corFumaca: '#33241f' });
@@ -139,15 +139,15 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [0, (u, t) => W([1.6, caiY(t) + 5.4 - .5 * u, 6.2], [.5, caiY(t) - 4, 4.0], 58, { rol: .10 * sen(u * 2) })],
     [1.0, (u, t) => W([-3.6, caiY(t) - 1.8, 9.4], [.6, caiY(t) + .4, 3.6], 50, { rol: -.08 })],
     [1.75, (u, t) => W([-7.5, 24.5, 10.5], nv(t).lerp(v3(.5, 23, 4.5), .35), 56, { abalo: VO.solavanco(DIN, t, [-7.5, 24.5, 10.5], 1.4) })],
-    [SC - .30, (u, t) => W(yaw(t, 2.6, .4, 3.6, 0), nv(t).add(v3(0, .1, 0)), 56)],
+    [SC - .30, (u, t) => W(yaw(t, 3.0, .1, 4.0, 0), nv(t).add(v3(0, .1, 0)).lerp(os(Q, 'spine.003'), .5 * s(EN - .12, EN + .15, t)), 58)],
     [SC + .95, (u, t) => W(yaw(t, -2.6, -1.5, -2.2, .04), os(Q, 'spine.003').lerp(nv(t), .4), 54)],
-    [4.35, (u, t) => W(g3(-1.55, .15, 2.3), g3(-.35, .55, .1), 52)],
+    [4.35, (u, t) => W(g3(-2.1, .25, 3.0), g3(-.25, .50, .1), 56)],
     [5.55, (u, t) => W(yaw(t, 3.4, 1.1, 5.4), nv(t).add(v3(.3, -.2, -.5)), 52)],
     [VA[0] - .35, (u, t) => W(yaw(t, 4.0, -.2, 1.4, .02), os(Q, 'spine.003').lerp(nv(t), .35), 50)],
     [VA[1] - .22, (u, t) => W(yaw(t, .4, -.9, 2.6, .03), os(Q, 'spine.003'), 60)],
     [VA[2] - .15, (u, t) => W([-73, 13.6, 12.5], lisa(nv, t, .16).add(v3(0, -.5, 0)), 40)],
     [VA[3] + .45, (u, t) => W(yaw(t, 1.6, 1.9, -4.8), nv(t + .22).add(v3(0, .2, 0)), 62, { rol: -.3 * DIN(t).rol })],
-    [10.35, (u, t) => W([-125.2, YT + .55, -52], lisa(nv, t, .12).add(v3(0, -.3, 0)), 46)],
+    [10.35, (u, t) => W([-125.2, YT + .55, -52], lisa(nv, t, .12).add(v3(0, -.3, 0)), L(20, 44, s(.1, 1.3, u)))],
     [TEL[0] + .35, (u, t) => W(yaw(t, -3.0, -1.0, 1.6, .02), os(Q, 'spine.002'), 54)],
     [AN[1] - .22, (u, t) => W(yaw(t, -1.6, -.3, -3.6, .02), os(Q, 'spine.004').add(v3(0, -.1, -3)), 58)],
     [AN[2] - .12, (u, t) => W(yaw(t, 2.8, .7, -4.4, .02), nv(t + .5), 58)],
@@ -173,7 +173,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [B2 - .5, (u, t) => W(g3(1.5, .95, -1.8), g3(.05, .18, -.42), 48)],
     [SOBE + .15, (u, t) => W(g3(-.72, 1.75, 1.25), g3(.02, .62 + .35 * s2(u / 1.5), -.75), 46)],
     [VIRA - .55, (u, t) => W(g3(1.7, 1.15, -1.9), g3(0, 1.05, .10), 46)],
-    [K.e(1) - .35, (u, t) => W(g3(-.40, 1.22, -1.55), g3(.04, 1.36, .20), 40)],
+    [K.e(1) - .35, (u, t) => W(g3(-1.30, 1.50, -1.05), g3(.02, 1.30, .02), 40)],
     [G1 + .28, (u, t) => W(g3(-2.4, 1.15, .15 - .06 * u), g3(0, .85, -.22), 48)],
     [G2 + .42, (u, t) => W(g3(1.85, 1.35, .95), g3(0, .95, -.30), 48)],
     [G3 + .75, (u, t) => W(g3(-.85, 1.65, .95), g3(.05, 1.02, -.58), 42)],

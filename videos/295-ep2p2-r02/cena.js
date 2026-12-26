@@ -64,7 +64,7 @@ window.SETUP = async () => {
   const sentJ = q => { const o = sentM(q); return { ...o, ry: Math.atan2(FD.x - o.x, FD.z - o.z), frente: .20 }; };
   G2.position.copy(GPE); G2.rotation.set(0, .4, 0);
   K.cada = t => { VELHA.visible = false; const jan = t < SAI - 1.2; M0.sent = sentJ; R.em(t, { bar: true, farmacia: true, tQueda: -40, ...(jan ? { foco: [[0, () => os(PA)]], olhaRua: 1, focoT: t < P1 - .4 || t > P1 + .9 ? [[0, P3(120, 60, 24), .1], [P1 - .4, () => os(M0), .4]] : [[0, () => os(M0)]] } : {}) }); if (jan) K.senta('menino', t, { curva: .20 + .05 * s(P1 - .3, P1, t), vira: .06 * sen(t * 1.1), queixo: .02 - .05 * s(P2 - .2, P2 + .2, t), ar: 3.4, boca: Math.max(K.J.v('menino', t), .12), foco: [[0, () => os(PA)]], maoL: [], maoR: [], pos: E => { const C = E.C, q = no(-1.58, 1.085, .02), q2 = no(-1.96, 1.085, .02), fo = no(0, 0, 1).sub(no(0, 0, 0)), la = no(1, 0, 0).sub(no(0, 0, 0)), ap = s(P2 - .3, P2 + .2, t); C.mao('L', q, { mundo: true, dedos: [fo.x, -.35, fo.z], indice: [-la.x, 0, -la.z], polo: [1, -.4, -.6], fecha: .35 + .3 * ap }, 1); C.mao('R', q2, { mundo: true, dedos: [fo.x, -.35, fo.z], indice: [la.x, 0, la.z], polo: [-1, -.4, -.6], fecha: .35 + .3 * ap }, 1); } }); M0.sent = null; jaz(t); vara(FINJ); adaga(t);
-    if (jan) moca(t); if (!jan) { menino(t); const mp = maoPai(t); if (mp) { jaz(t, mp, mp.k); menino(t); } maosM(t); moca(t); if (t > ABR) moca(t); } { const { n, u, x } = eixo(); PV.CR.visible = true; const kc = pn.g.visible ? s(COB + 4.2, COB + 4.6, t) : 0; PV.CR.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, u, n)); PV.CR.position.copy(os(PA, 'spine.002')).addScaledVector(n, .165 + .004 * kc).addScaledVector(x, -.03); } faixa.visible = mancha.visible = !jan; FE.visible = FE2.visible = !(pn.g.visible && kP(t) > .42);
+    if (jan) moca(t); if (!jan) { menino(t); const mp = maoPai(t); if (mp) { jaz(t, mp, mp.k); menino(t); } maosM(t); moca(t); if (t > ABR) moca(t); } PV.em(t, { camisa: true, solto: true, laco: .15, alto: pn.g.visible ? .004 * s(COB + 4.2, COB + 4.6, t) : 0 }); faixa.visible = mancha.visible = !jan; FE.visible = FE2.visible = !(pn.g.visible && kP(t) > .42);
     luzV(t); K.cl = claro(t); };
   const po = FX.poeira(cena, { n: 90, caixa: [32, -.1, 19.5, 40, 1.6, 25], cor: '#9a7a62', tam: .012, sobe: .3 }), BZ = FX.poeira(cena, { n: 90, caixa: [40, .2, 16, 52, 7, 27], cor: '#ff8a3a', tam: .022, sobe: .5 }), CI = FX.poeira(cena, { n: 150, caixa: [31, .0, 18, 47, 5, 27], cor: '#b8a498', tam: .016, sobe: -.22 });
   K.base = t => { po.em(t, S.camera, .4); CI.em(t, S.camera, .55); BZ.em(t, S.camera, 1.2); const LM = [...EXV.atualizar(t), ...MSV.atualizar(t)].sort((a, b) => b.int - a.int).slice(0, 1); return [...LM, ...(K.cl > .05 ? [{ pos: [30, 6, 14], cor: '#ff9a50', raio: 26, int: .9 * K.cl }] : []), ...R.luz(t, S.camera)]; }; K.intLuz = .6; K.corLuz = '#ffc8a0';
@@ -75,5 +75,5 @@ window.SETUP = async () => {
   K.minPlano = .7; K.planos = [
 /*PLANOS*/
   ];
-  K.depois = t => { FX.vinheta(vx, .45, '8,2,2'); K.preto(1 - s(0, .4, t)); };
+  K.depois = t => { FX.vinheta(vx, .45, '8,2,2'); };
 };
