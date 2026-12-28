@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- TESTE · o equipamento novo do Corsa: um ângulo por segundo -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:16}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as E4 from '../../lib/elenco4.js'; const { THREE } = P, { v3 } = E2;
+const C2 = await import('../../lib/corsa2.js').catch(e => (console.error('SEM corsa2', e.message), null));
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 34, cam: [0, 1.4, 5], alvo: [0, 1, 0], fundo: '#141b1c', nevoa: { cor: '#141b1c', perto: 7, longe: 18 }, luz: { keyDir: [.5, .8, .7], keyCor: '#e8ecf0', fillDir: [-.8, .2, .3], fillCor: '#34505c', amb: '#4a545c' } });
+  const A = await E4.ator('corsa'); S.scene.add(A.obj); A.pose('m_idle_neutral', 0); A.obj.updateMatrixWorld(true); S.scene.add(P.caixa(10, .1, 8, P.mat({ cor: '#20282a' }), { pos: [0, -.05, 0], sx: 8, sz: 8 }));
+  const R = C2 ? C2.corsa2(A, S) : null; window.__A = A; window.__R = R;
+  // [ângulo, distância, altura da câmera, altura do alvo, abertura da asa, escudo, gás]
+  const V = [[.0, 1.0, 1.75, 1.66, 0], [.7, 1.0, 1.75, 1.66, 0], [1.57, 1.0, 1.75, 1.66, 0], [.4, 3.0, 1.4, 1.0, 0], [3.14, 2.6, 1.5, 1.15, 0], [2.4, 2.6, 1.6, 1.2, 0], [.3, 5.4, 1.5, 1.35, 1], [3.14, 5.4, 1.6, 1.35, 1, 0, .8], [2.5, 4.4, 1.9, 1.35, .5], [.15, 2.0, 1.7, 1.6, 0, .35], [.15, 2.0, 1.7, 1.6, 0, .7], [.15, 2.0, 1.7, 1.6, 0, 1], [.9, 2.6, 1.7, 1.5, 0, 1], [.2, 1.0, 1.55, 1.1, 0, 0, 0, 1], [0, 1.6, 1.4, 1.25, 0], [.45, .85, 1.62, 1.6, 0, .62]];
+  S.update = t => { const [a, d, h, y, k = 0, es = 0, gas = 0, m = 0] = V[Math.min(V.length - 1, Math.floor(t))]; A.pose('m_idle_neutral', 0); A.obj.updateMatrixWorld(true); R?.em(k, t, { escudo: { L: es }, gas }); if (R?.maca) { R.maca.g.visible = !!m; R.maca.g.position.set(.25, 1.0, .5); R.maca.g.rotation.set(.3, t % 1, .5); R.maca.em(1, t); } const alvo = v3(0, y, 0); S.camera.position.set(Math.sin(a) * d, h, Math.cos(a) * d); if (m) { alvo.set(.13, 1.42, .55); S.camera.position.add(alvo).setY(h); } S.camera.near = .03; S.camera.updateProjectionMatrix(); S.camera.lookAt(alvo); S.camera.updateMatrixWorld(true); }; return S; };
+</script></body></html>

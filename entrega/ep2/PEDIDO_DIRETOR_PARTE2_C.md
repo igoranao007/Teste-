@@ -14,7 +14,7 @@
 - [x] R10: braço esquerdo do Luan (apertando o curativo da barriga); braços do Pedro segurando a câmera
 - [x] `tools/confere_bracos.mjs`: mede braço dentro do tronco; rodar em toda cena antes de renderizar
 - [x] Oliveira: olho SEMPRE amarelo, em toda cena da Parte 2 (R05, R07, R07 B, R08, R09, R10)
-- [ ] Corsa: asas, equipamento e a arma com modelo novo
+- [x] Corsa: asas, equipamento e a arma com modelo novo (`lib/corsa2.js`, folha na página 314)
 - [ ] R13: Metalis olha pro Nicolas quando fala com ele
 - [ ] R13: Phantom fala com o Metalis limpando as lâminas e guardando nas costas
 - [ ] R13, fim: risada do Metalis, corta no rosto do Corsa, UMA asa cresce devagar e cobre o rosto; os dois no mesmo lugar, um de frente pro outro
