@@ -3,6 +3,7 @@ import sys, os, time, torch, soundfile as sf
 sys.path.insert(0, os.path.dirname(__file__)); from falas_v2 import V2; from falas_ep2_p1 import dito
 MOTOR, EL, D, N, PRE = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]; torch.set_num_threads(int(sys.argv[6]) if len(sys.argv) > 6 else 3); os.makedirs(D, exist_ok=True)
 CB = {'igor', 'dom'}; F = [f for f in V2 if (PRE == 'tudo' or f[0].startswith(tuple(PRE.split(',')))) and (f[1] in CB) == (MOTOR == 'cb') and (MOTOR == 'cb' or os.path.exists(f'{EL}/{f[1]}.wav'))]
+_o = PRE.split(','); F.sort(key=lambda f: next((i for i, x in enumerate(_o) if f[0].startswith(x)), 999))   # grava na ordem pedida
 if MOTOR == 'cb':
     import perth
     if perth.PerthImplicitWatermarker is None: perth.PerthImplicitWatermarker = perth.DummyWatermarker

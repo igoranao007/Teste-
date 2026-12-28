@@ -5,15 +5,16 @@
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as FX from '../../lib/fxcena.js'; import * as PR from '../../lib/predio2.js'; import * as PW from '../../lib/parede.js'; import * as PG from '../../lib/pega.js'; import * as TE from '../../lib/terraco.js'; import * as LV from '../../lib/levita.js'; import * as MC from '../../lib/mocap.js'; import * as ES from '../../lib/escritorio.js'; import * as PAI from '../../lib/pai.js'; import * as BW from '../../lib/bar_wilson.js'; import * as RU from '../../lib/ruina.js'; import { adaga } from '../../lib/adaga.js';
+import { ferido } from '../../lib/ferido.js';
 const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp, PI = Math.PI, sen = Math.sin, cl = P.clamp, SG = [['L', 1], ['R', -1]];
 window.SETUP = async () => {
   const GAS = '#4f7350', K = await CN.abrir('r04i', { fundo: GAS, nevoa: { cor: GAS, perto: .8, longe: 7.2 }, luz: { keyDir: [.2, .9, -.35], keyCor: '#7fae84', fillDir: [-.5, .2, .6], fillCor: '#33463a', amb: '#28382c' } }), { cena, S, vx } = K, e = n => K.J.em('r04_0' + n), f = n => K.J.fim('r04_0' + n); S.camera.near = .05; S.camera.updateProjectionMatrix();
   // ═══ marcas ═══
-  const VU = 6.3, G1 = 8.35, CHE = e(3) + 1.2, PAR = e(4) - .5, DIS = f(4) + 2.7, COR = DIS + 3.6, PARA = COR + 5.6, VIRA = f(6) + 2.5, CHU = VIRA + .95, ERG = CHU + 2.3, MIS = ERG + 1.9, APA = f(7) + 1.3, PI1 = APA + 1.5, PISA = APA + 3.5, ACE = f(8) + .55, AT1 = ACE + .62, AT2 = AT1 + 1.45;
+  const VU = 6.3, G1 = 8.35, CHE = e(3) + 1.2, PAR = e(4) - .5, DIS = f(4) + 2.7, COR = DIS + 3.6, PARA = COR + 5.6, VIRA = f(6) + 2.5, CHU = VIRA + .95, ERG = CHU + 2.3, MIS = ERG + 1.9, APA = f(7) + 1.3, PI1 = APA + 1.5, PISA = PI1 + 3.15, ACE = f(8) + .55, AT1 = ACE + .62, AT2 = AT1 + 1.45;
   // ═══ lugar: a mesma sala, engolida pelo gás ═══
   const EC = ES.escritorio(cena, {}); EC.CAD.position.set(3.7, 0, -3.9); const CA = PR.estilhacos(cena, 260), FA = FX.faiscas(cena, 260), PO = FX.poeira(cena, { n: 90, caixa: [-4, .1, -9, 4.5, 2.6, -3], cor: '#a8c8a0' });
   const nuv = (cor, op, ord = 3) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: RU.nuvemTex(), transparent: true, depthWrite: false, fog: false, color: new THREE.Color(cor), opacity: op })); m.renderOrder = ord; m.visible = false; cena.add(m); return m; };
-  const NG = 58, GS = Array.from({ length: NG }, (_, i) => nuv(i % 3 ? '#54784e' : '#7ca06c', 0)), limpa = t => s(AT1, AT2 + 1.4, t), gas = t => GS.forEach((m, i) => { const h = k => hsh(i * 5.3 + k * 11.1), en = s(-1, 3.5, t); m.visible = true; const q = v3(-5.5 + 11 * h(1) + .9 * sen(t * .22 + i), .1 + 1.7 * h(2) * h(2) + .35 * h(6), -9.6 + 7.4 * h(3) + .7 * sen(t * .19 + i * 2)); m.position.copy(q); m.scale.setScalar(1.1 + 2.4 * h(5)); m.material.rotation = h(1) * 6 + t * .07 * (h(2) - .5); m.material.opacity = .26 * en * (1 - .5 * limpa(t)) * s(.7, 2.4, S.camera.position.distanceTo(q)); });
+  const NG = 58, GS = Array.from({ length: NG }, (_, i) => nuv(i % 3 ? '#54784e' : '#7ca06c', 0)), limpa = t => s(AT1, AT2 + 1.4, t), corpos = () => [K.el.quazin, K.el.luan, K.el.pai, K.el.pai2, K.el.pai3].filter(E => E?.obj.visible).map(E => E.C.W('spine.003')), gas = (t, CP = corpos()) => GS.forEach((m, i) => { const h = k => hsh(i * 5.3 + k * 11.1), en = s(-1, 3.5, t); m.visible = true; const q = v3(-5.5 + 11 * h(1) + .9 * sen(t * .22 + i), .1 + 1.7 * h(2) * h(2) + .35 * h(6), -9.6 + 7.4 * h(3) + .7 * sen(t * .19 + i * 2)); m.position.copy(q); m.scale.setScalar(1.1 + 2.4 * h(5)); m.material.rotation = h(1) * 6 + t * .07 * (h(2) - .5); m.material.opacity = .26 * en * (1 - .5 * limpa(t)) * s(.7, 2.4, S.camera.position.distanceTo(q)) * FX.foraDoCorpo(m, S.camera, CP); });
   // sopro: o corpo vira fumaça. { t, p:()=>[x,z], dir }  — tapa o corpo inteiro, estoura e some
   const SOP = [], NS = 26, SS = Array.from({ length: NS * 4 }, (_, i) => nuv(i % 2 ? '#8db080' : '#a9c89c', 0, 5)), sopros = t => { SS.forEach(m => m.visible = false); let c = 0; for (const w of SOP) { const u = t - w.t; if (u < -.34 || u > 2.4) continue; const base = c++ * NS; if (base >= SS.length) break; for (let i = 0; i < NS; i++) { const m = SS[base + i], h = k => hsh(i * 3.9 + k * 7.7 + w.t), y = .12 + 1.72 * (i / NS), ab = s(-.34, 0, u), ex = 1 - Math.exp(-Math.max(0, u) * 2.4), a = h(1) * 6.28; m.visible = true; m.position.set(w.p[0] + (h(2) - .5) * .28 + Math.cos(a) * ex * .7 * h(3) + (w.dir?.[0] ?? 0) * ex, y + ex * .35 * h(4), w.p[1] + (h(5) - .5) * .28 + sen(a) * ex * .7 * h(3) + (w.dir?.[1] ?? 0) * ex); m.scale.setScalar(L(.18, .72, ab) + ex * 1.3); m.material.rotation = a + u * (h(6) - .5); m.material.opacity = .92 * ab * (1 - s(.05, 2.1, u)); } } };
   const HAL = (() => { const tx = P.textura(64, 64, (x, w) => { const q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.25, '#a8a8a8'); q.addColorStop(.6, '#383838'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, w, w); }, { niveis: 0 }); const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: new THREE.Color('#9fe0a8'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); m.renderOrder = 1; cena.add(m); return m; })();
@@ -28,6 +29,7 @@ window.SETUP = async () => {
   const KZ = await TE.quazin(cena, { limpo: true, G: Q.A, brilho: .115, brilhoZ: .165 }); KZ.Q.obj.visible = false; KZ.mask.visible = false; KZ.olhos(1); ['L', 'R'].forEach(q => { KZ.pena(q).parent.visible = true; });
   const GLO = Q.A.osso('spine.005').children.filter(m => m.isMesh && m.geometry.type === 'PlaneGeometry'), pisca = t => 1 - s(APA, APA + .35, t) * (1 - s(ACE, ACE + .10, t)), olhoVira = t => { const F = v3(0, 0, 1).applyQuaternion(KZ.qG.clone().invert()).applyQuaternion(Q.A.osso('spine.005').getWorldQuaternion(new THREE.Quaternion())), c = S.camera.position.clone().sub(Q.C.W('spine.005')).normalize(), k = s(.45, .80, F.dot(c)) * pisca(t) * (1 + 1.2 * Math.exp(-Math.max(0, t - ACE) * 2.5) * (t > ACE ? 1 : 0)); GLO.forEach(m => { m.visible = k > .02; m.material.uniforms.uCor.value.setScalar(k); }); };
   { Q.A.pose('m_idle_neutral', 0); Q.obj.updateMatrixWorld(true); for (const [x, y, w, n] of [[-.06, 1.24, .34, 31], [.10, 1.02, .28, 12]]) E2.decalque(Q.A, 'body', [Q.obj.position.x + x, y], w, w, E2.TX_SANGUE('respingo', n), Q.obj.position.z - .02); }
+  const FER = ferido(K);
   const AD = adaga(cena), AE = adaga(cena), B = await MC.banco(), os = (E, n = 'spine.005') => E.C.W(n);
   // ═══ o Quazin: trechos de atuação e de captura, sempre emendados ═══
   const suspiro = t => .5 + .5 * sen(t * 2.2), tosse = t => s(.2, .7, t) * (1 - s(4.2, 5.2, t)) * Math.max(0, sen(t * 5.6)) ** 3;
@@ -60,7 +62,7 @@ window.SETUP = async () => {
   // ═══ quadro ═══
   K.cada = t => { if (!LF) listas(); if (t < PARA - 1) { pais(t); quazin(t); } else { quazin(t); pais(t); if (t > PARA && t < CHU) quazin(t); } luan(t); const la = (a, b) => s(a, a + .16, t) * (1 - s(b, b + .35, t)), k = Math.max(la(VU + .75, e(2) + .5), la(COR + .95, f(6) + .9), s(ACE - .02, ACE + .12, t)); KZ.lamina(k, k); K.solta('quazin', t); KZ.olhos(Math.max(.0, pisca(t)));
     VID.forEach((m, i) => { m.visible = t > ERG; const lado = i % 2, [x, z] = lado ? roda(PI, RP1) : roda(AN[0], RP0), h = q => hsh(i * 7 + q), u = lado ? t - PISA : -1, y = u > 0 ? Math.max(0, 1.3 * h(1) * u - 4.9 * u * u) : 0; m.position.set(x + (h(2) - .5) * .34 + (u > 0 ? (h(3) - .5) * .5 * Math.min(u, .25) : 0), .003 + y, z + (h(4) - .5) * .34 + (u > 0 ? (h(5) - .5) * .5 * Math.min(u, .25) : 0)); m.rotation.set(y * 30, h(6) * 6, y * 22); });
-    gas(t); sopros(t); CA.em(t, LC.filter(q => t >= q.t), S.camera.position); PO.em(t, S.camera); };
+    FER.em(t); gas(t); sopros(t); CA.em(t, LC.filter(q => t >= q.t), S.camera.position); PO.em(t, S.camera); };
   K.base = t => { olhoVira(t); const X = EC.em(t, { vento: .30, cam: S.camera.position }); FA.em(t, LF ? LF.filter(q => t >= q.t && t < q.t + 1.4) : [], S.camera); const fl = t > MIS ? Math.exp(-(t - MIS) * 1.5) : 0, lp = limpa(t), sus = s(DIS, DIS + .4, t) * (1 - s(COR + .2, COR + 1, t));
     const c = new THREE.Color(GAS).lerp(new THREE.Color('#2c3a2e'), .55 * sus + .35 * s(APA, APA + .5, t) * (1 - s(ACE, ACE + .1, t))).lerp(new THREE.Color('#d8702c'), .75 * fl).lerp(new THREE.Color('#5a3a28'), .6 * lp); P.nevoa({ cor: '#' + c.getHexString(), perto: .8, longe: L(L(7.4, 9.5, sus), 13, lp) }); S.scene.background = c.clone(); S.renderer?.setClearColor?.(c);
     // contraluz atrás do pai
@@ -94,10 +96,10 @@ window.SETUP = async () => {
     [e(7) - .5, (u, t) => { const g = -2.35 + .30 * u, r = 2.55; return W([FIC[0] + sen(g) * r * .82, .95, FIC[1] + Math.cos(g) * r], [FIC[0], .92, FIC[1]], 50); }],
     [APA - .35, (u, t) => W([.55 + .04 * u, .92, -6.45], [1.52, .88, Z0], 32)],
     [PI1, (u, t) => { const [x, z] = roda(AN[0], RP0); return W([x - .75, .16, z + .75], [x, .07, z], 34); }],
-    [PI1 + 1.15, (u, t) => W([.62 + .03 * u, .98, -5.5], [1.52, .90, Z0], 28)],
-    [PISA - .35, (u, t) => { const [x, z] = roda(PI, RP1); return W([x + .30, .15, z - .95], [x, .08, z], 34); }],
-    [PISA + .75, (u, t) => W([.42, .86, -6.15], [1.52, .90, Z0], 27)],
-    [ACE + .30, (u, t) => W([1.2, 1.0, -8.6], [.55 - .4 * u, 1.05, Z0], 46)],
+    [PI1 + 1.60, (u, t) => W([.62 + .03 * u, .98, -5.5], [1.52, .90, Z0], 28)],
+    [PISA - .55, (u, t) => { const [x, z] = roda(PI, RP1); return W([x + .30, .15, z - .95], [x, .08, z], 34); }],
+    [PISA + 1.10, (u, t) => W([.42, .86, -6.15], [1.52, .90, Z0], 27)],
+    [ACE + .16, (u, t) => W([1.2, 1.0, -8.6], [.55 - .4 * u, 1.05, Z0], 46)],
     [AT1 + .62, (u, t) => W([1.75, 1.35, -7.3], [-.8 - .5 * u, 1.05, Z0], 46)],
     [AT2 + .35, (u, t) => W([-5.3, .55, -6.9], [-1.6, .95, Z0], 50)]];
   K.depois = t => { FX.vinheta(vx, .42 + .25 * s(APA, APA + .5, t) * (1 - s(ACE, ACE + .1, t)), '4,10,5'); };

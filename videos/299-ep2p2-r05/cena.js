@@ -50,6 +50,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
   { Q.A.pose('m_idle_neutral', 0); Q.obj.updateMatrixWorld(true); for (const [x, y, w, n] of [[-.06, 1.24, .34, 31], [.10, 1.02, .28, 12], [-.14, 1.36, .22, 5]]) E2.decalque(Q.A, 'body', [x, y], w, w, E2.TX_SANGUE('respingo', n), -.02); for (const [l] of SG) { const h = Q.C.W('f_middle.01.' + l); E2.decalque(Q.A, 'arms', [h.x, h.y], .15, .17, E2.TX_SANGUE('respingo', l === 'L' ? 3 : 7), -.6); } }
   const FERO = (() => { const h = Q.C.W('upper_arm.L'); return [E2.decalque(Q.A, 'body', [h.x - .05, h.y - .02], .24, .34, E2.TX_SANGUE('escorrido', 5), -.1)]; })();
   { LU.A.pose('m_idle_neutral', 0); LU.obj.updateMatrixWorld(true); const h = LU.C.W('forearm.R'), n = LU.A.malhas.map(m => m.name).find(n => /arm|body001|jaq|body/i.test(n)); try { E2.decalque(LU.A, n, [h.x, h.y], .16, .20, E2.TX_SANGUE('escorrido', 5), -.5); } catch (_) {} }
+  const LUVA = spr('#4aff70', .42); LUVA.visible = false;
   const V = await PN.planador(cena, { tech: true }), RV = VO.rastro(cena, { chao: .05 }), g3 = (x, y, z) => V.g.localToWorld(v3(x, y, z)), dq = (x, y, z) => v3(x, y, z).applyQuaternion(V.g.quaternion), noPlano = E => { E.obj.position.applyMatrix4(V.g.matrixWorld); E.obj.quaternion.premultiply(V.g.getWorldQuaternion(new THREE.Quaternion())); E.obj.updateMatrixWorld(true); };
   // ═══ a queda da janela (antes do planador) ═══
   const caiY = t => 57.4 - 3.2 * t - 3.95 * t * t, caiL = t => v3(.9 - .10 * t, caiY(t) + .5, 4.3 + .28 * t), caiQ = t => v3(.0 + .24 * t, caiY(t) - .35 - .18 * t, 3.7 + .16 * t);
@@ -88,7 +89,9 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     C.mao('R', p, { mundo: true, dedos: v3(-.6, -.1, 0).addScaledVector(d, .2).toArray(), indice: d.toArray(), polo: [.7, -.3, .5], fecha: .95 }, s(VIRA - .5, VIRA + .1, t)); const pe = t > OLHA + 2.0 ? s(QD - .2, QD + .4, t) : 0; let pl = C.W('upper_arm.L').add(v3(-.22, -.12 + .1 * ta, -.26)); pl.lerp(p.clone().add(v3(-.10, .05, .06)), Math.max(a4, k4) * (1 - ol)); pl.lerp(v3(-.42, .30, .20), pe); C.mao('L', pl, { mundo: true, dedos: v3(.3, -.2, -.9).lerp(v3(-.2, -.8, .5), pe).toArray(), indice: [.5, .7, .1], polo: [-.8, -.5, .4], fecha: L(.6, .8, pe) }, s(VIRA + .1, VIRA + .6, t));
     C.respira(t, { forca: 3.6, f: .8 }); }; let __omb = null;
   const luan = t => { const q = voo(t); V.em(t, q); const fala = K.J.v('luan', t);
-    if (t < SC + .30) { const k = s(SC - .9, SC - .05, t); if (t < SC) { PW.solto(LU, t, { k: .85, w: 4.8, curva: .12 }); PW.rigido(LU, caiL(t), QE(L(.75, .05, k), L(2.4, -H2, k), L(.45, 0, k) + .15 * sen(t * 2.4) * (1 - k))); } if (t > SC - .14) { const f0 = LV.foto(LU); pil(t, q); if (t < SC) { const d = LU.C.W('spine'); LV.mistura(LU, f0, 1 - s(SC - .14, SC + .16, t)); void d; } else { LV.mistura(LU, f0, 0); if (t < SC + .30 && ultimo) LV.mistura(LU, ultimo(t), 1 - s(SC - .14, SC + .16, t)); } } }
+    // caindo, ele fecha a luva: a luz verde acende na mão, o planador responde lá embaixo
+    { const on = s(1.12, 1.20, t) * (1 - s(2.2, 2.6, t)); LUVA.visible = on > .01; LUVA.material.opacity = on * (.75 + .25 * Math.sign(sen(t * 26))); }
+    if (t < SC + .30) { const k = s(SC - .9, SC - .05, t); if (t < SC) { const cha = s(.70, 1.05, t) * (1 - s(1.7, 2.1, t)); PW.solto(LU, t, { k: .85, w: 4.8, curva: .12, ...(cha > 0 ? { maoL: [L(.34, .04, cha), L(.15, .02, cha), L(.20, .34, cha)], fecha: L(.4, .95, cha) } : {}) }); PW.rigido(LU, caiL(t), QE(L(.75, .05, k), L(2.4, -H2, k), L(.45, 0, k) + .15 * sen(t * 2.4) * (1 - k))); LUVA.position.copy(LU.C.W('hand.L')); } if (t > SC - .14) { const f0 = LV.foto(LU); pil(t, q); if (t < SC) { const d = LU.C.W('spine'); LV.mistura(LU, f0, 1 - s(SC - .14, SC + .16, t)); void d; } else { LV.mistura(LU, f0, 0); if (t < SC + .30 && ultimo) LV.mistura(LU, ultimo(t), 1 - s(SC - .14, SC + .16, t)); } } }
     else if (t < VIRA) pil(t, q); else if (t < TQ) { if (t < VIRA + .30) { pil(t, q); const f0 = LV.foto(LU); contra(t); noPlano(LU); LV.mistura(LU, f0, 1 - s(VIRA, VIRA + .30, t)); } else { contra(t); noPlano(LU); } } else joga(LU, t, 0);
     AD.visible = t > VIRA - .3; if (AD.visible) { if (t < TQ + .05) AD.punho(LU.C, 'R'); else { const u = t - TQ, y = Math.max(.02, 2.6 + 1.2 * u - 4.9 * u * u); AD.position.copy(tp(-3.4 + 2.0 * (1 - Math.exp(-u * 1.6)), y, -5.5 + 5.2 * (1 - Math.exp(-u * 1.6)))); AD.rotation.set(H2, 0, 7 * (1 - Math.exp(-u * 1.8))); AD.updateMatrixWorld(true); } }
     K.solta('luan', t, { boca: Math.max(fala, t < SC ? .5 : 0, bump(t, FB, FB + .1, SAIU, SAIU + 1) * .8, bump(t, RI, RI + .2, RI + 2.6, RI + 3.2) * (.45 + .4 * Math.abs(sen(t * 13))), t > KL && t < TU ? .15 : 0, t > OLHA && t < QD ? .25 : 0, t > QD && t < TQ ? .85 : 0), ...(t > OLHA && t < QD ? { pisca: 0 } : {}) }); };
@@ -137,7 +140,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
   const nv = t => { const q = voo(t); return v3(q.x, q.y, q.z); }, lisa = (fn, t, d = .28) => { const a = v3(); for (let i = -2; i <= 2; i++) a.add(fn(t + i * d / 2)); return a.multiplyScalar(.2); }, yaw = (t, x, y, z, a = .08) => { const q = voo(t - a), f = v3(sen(q.ry), 0, Math.cos(q.ry)), l = v3(f.z, 0, -f.x); return v3(q.x, q.y, q.z).addScaledVector(l, x).addScaledVector(f, z).add(v3(0, y, 0)); };
   K.planos = [
     [0, (u, t) => W([1.6, caiY(t) + 5.4 - .5 * u, 6.2], [.5, caiY(t) - 4, 4.0], 58, { rol: .10 * sen(u * 2) })],
-    [1.0, (u, t) => W([-3.6, caiY(t) - 1.8, 9.4], [.6, caiY(t) + .4, 3.6], 50, { rol: -.08 })],
+    [.85, (u, t) => W(caiL(t).add(v3(-1.15, .25, 1.25)).toArray(), caiL(t).add(v3(0, .02, 0)).toArray(), 46, { rol: -.10 + .05 * u })],
     [1.75, (u, t) => W([-7.5, 24.5, 10.5], nv(t).lerp(v3(.5, 23, 4.5), .35), 56, { abalo: VO.solavanco(DIN, t, [-7.5, 24.5, 10.5], 1.4) })],
     [SC - .30, (u, t) => W(yaw(t, 3.0, .1, 4.0, 0), nv(t).add(v3(0, .1, 0)).lerp(os(Q, 'spine.003'), .5 * s(EN - .12, EN + .15, t)), 58)],
     [SC + .95, (u, t) => W(yaw(t, -2.6, -1.5, -2.2, .04), os(Q, 'spine.003').lerp(nv(t), .4), 54)],
@@ -148,9 +151,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [VA[2] - .15, (u, t) => W([-73, 13.6, 12.5], lisa(nv, t, .16).add(v3(0, -.5, 0)), 40)],
     [VA[3] + .45, (u, t) => W(yaw(t, 1.6, 1.9, -4.8), nv(t + .22).add(v3(0, .2, 0)), 62, { rol: -.3 * DIN(t).rol })],
     [10.35, (u, t) => W([-125.2, YT + .55, -52], lisa(nv, t, .12).add(v3(0, -.3, 0)), L(20, 44, s(.1, 1.3, u)))],
-    [TEL[0] + .35, (u, t) => W(yaw(t, -3.0, -1.0, 1.6, .02), os(Q, 'spine.002'), 54)],
     [AN[1] - .22, (u, t) => W(yaw(t, -1.6, -.3, -3.6, .02), os(Q, 'spine.004').add(v3(0, -.1, -3)), 58)],
-    [AN[2] - .12, (u, t) => W(yaw(t, 2.8, .7, -4.4, .02), nv(t + .5), 58)],
     [14.15, (u, t) => W(yaw(t, 1.2, 1.7, -4.0), v3(-128, 48.4, -112), 56)],
     [LET - .62, (u, t) => W([-121.6, 51.2, -119.8], [-127.6, 49.2, -110], 50)],
     [LET + .60, (u, t) => W([-139, 54, -96], [-126, 50.5 + 2 * u, -118 - 6 * u], 50)],
@@ -173,7 +174,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [B2 - .5, (u, t) => W(g3(1.5, .95, -1.8), g3(.05, .18, -.42), 48)],
     [SOBE + .15, (u, t) => W(g3(-.72, 1.75, 1.25), g3(.02, .62 + .35 * s2(u / 1.5), -.75), 46)],
     [VIRA - .55, (u, t) => W(g3(1.7, 1.15, -1.9), g3(0, 1.05, .10), 46)],
-    [K.e(1) - .35, (u, t) => W(g3(-1.30, 1.50, -1.05), g3(.02, 1.30, .02), 40)],
+    [K.J.em('r05_01') - .35, (u, t) => W(g3(-1.30, 1.50, -1.05), g3(.02, 1.30, .02), 40)],
     [G1 + .28, (u, t) => W(g3(-2.4, 1.15, .15 - .06 * u), g3(0, .85, -.22), 48)],
     [G2 + .42, (u, t) => W(g3(1.85, 1.35, .95), g3(0, .95, -.30), 48)],
     [G3 + .75, (u, t) => W(g3(-1.75, 1.20, .10 - .05 * u), g3(.02, 1.02, -.22), 46)],
