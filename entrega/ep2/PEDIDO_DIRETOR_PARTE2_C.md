@@ -32,3 +32,7 @@
 > "Tipo assim pai se liga nas cores, efeitos visuais e jeito que ele vai se defender" (com imagem de referência)
 O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerda esticada), asa ESQUERDA na diagonal, do alto da cabeça até o joelho, virada pro golpe; rosto à vista dentro do capuz; maça baixa na direita; clarão amarelo-branco batendo na asa, riscos de luz, pedra voando; tudo verde-escuro com contorno verde claro; câmera de baixo, torta.
 - [ ] Pose, asa-escudo na diagonal e impacto iguais à referência (R13, último plano)
+> "Sei lá / Essa asa tá estranho e duro"
+- [ ] Refazer a asa: arco curvo (sem quina), penas em leque com sobreposição, abrindo em onda, com atraso e balanço, e cedendo quando leva o golpe
+> "Essa cena final aí não gostei não / Antiga era melhor pq é mais suspense do que está por vir"
+- [ ] Final da cabana volta a ser o antigo: SEM golpe, SEM clarão. Corta antes do ataque chegar
