@@ -143,7 +143,9 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [.85, (u, t) => W(LU.C.W('spine.005').add(LU.C.dir(1.15, .02, .95)).toArray(), LU.C.W('spine.004').lerp(LU.C.W('hand.L'), .45).toArray(), 48, { rol: -.14 + .06 * u })],
     [1.75, (u, t) => W([-7.5, 24.5, 10.5], nv(t).lerp(v3(.5, 23, 4.5), .35), 56, { abalo: VO.solavanco(DIN, t, [-7.5, 24.5, 10.5], 1.4) })],
     [SC - .30, (u, t) => W(yaw(t, 3.0, .1, 4.0, 0), nv(t).add(v3(0, .1, 0)).lerp(os(Q, 'spine.003'), .5 * s(EN - .12, EN + .15, t)), 58)],
-    [SC + .95, (u, t) => W(yaw(t, -2.6, -1.5, -2.2, .04), os(Q, 'spine.003').lerp(nv(t), .4), 54)],
+    // a lâmina crava embaixo da asa e o tranco puxa o braço
+    [EN + .02, (u, t) => { const m = os(Q, 'hand.R').lerp(os(Q, 'hand.L'), .5), c = os(Q, 'spine.004'); return W(yaw(t, -1.25, -.45, 1.55, .02), m.lerp(c, .45), 58); }],
+    [SC + 1.35, (u, t) => W(yaw(t, -2.6, -1.5, -2.2, .04), os(Q, 'spine.003').lerp(nv(t), .4), 54)],
     [4.35, (u, t) => W(g3(-2.1, .25, 3.0), g3(-.25, .50, .1), 56)],
     [5.55, (u, t) => W(yaw(t, 3.4, 1.1, 5.4), nv(t).add(v3(.3, -.2, -.5)), 52)],
     [VA[0] - .35, (u, t) => W(yaw(t, 4.0, -.2, 1.4, .02), os(Q, 'spine.003').lerp(nv(t), .35), 50)],

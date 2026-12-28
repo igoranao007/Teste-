@@ -27,7 +27,7 @@ P2 = [
  ('r02_04', 'menino', 'Pai, já passou do doze. Tu falou que voltava no doze.', None, 'quiet, voice trembling, trying not to cry'),
  ('r07_02', 'quazin', 'Que lado, cara? Eu vim trabalhar de galo.', None, 'exhausted, bitter half laugh, out of breath, honest'),
  ('r07_03', 'oliveira', 'Você está no lado errado, Quazin. Você ainda tem chance de ficar vivo.', None, 'ÁUDIO DO TRAILER (t3/falas/o1.wav): não regravar'),
- ('r07_04', 'luan', 'Ele ainda tá em pé.', None, 'in pain, stubborn, breathing hard'),
+ ('r07_04', 'luan', 'Ele ainda aguenta.', None, 'in pain, stubborn, breathing hard'),
  ('r07_05', 'oliveira', 'Você, não.', None, 'dry, calm, final'),
  ('r10_01', 'oliveira', 'Cortaram de dentro da Barloth Research, um minuto depois das dez. A gravação ficou presa lá. Voltou a luz, ela tocou sozinha.', None, 'serious, factual, tired'),
  ('r10_02', 'oliveira', 'Dava pra ter esperado até as cinco, senhor.', None, 'low, heavy, accusing without shouting'),

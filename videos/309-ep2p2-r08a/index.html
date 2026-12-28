@@ -15,6 +15,7 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
   const meio = (a, b, k = .5) => a.clone().lerp(b, k), cenaN = n => CENAS.find(c => c.nome === n), cT = cenaN('corrida'), cR = cenaN('raio'), cD = cenaN('dominio');
   cT.tiros.forEach(([t0, , al], j) => { const t = cT.a0 + t0 + .11; F.faiscas.push({ t, p: al, n: 14, v: 5, d: [-.3, 1, 0] }); F.poeira.push({ t, p: [al[0], 0, al[2]], tam: .9, n: 6, dur: 1.4 }); F.cacos.push({ t, p: al, n: 7, v: 4 }); F.rachas.push({ t, p: [al[0], 0, al[2]], tam: .9 }); F.explosoes.push({ t, p: [al[0], .15, al[2]], tam: .45 }); TR.push([real(cT, t0 + .11), .8]); });
   const A = await LU.arena(S, { ...F, luzExp: .3, casa: false, misseis: [] }), { K, CQ, CO } = A, X2 = LT.tec(A), TEL = await TH_.telhado(A, S, { misseis: [[-54, -22, -70, 3, 15], [70, -20, -80, 14, 15], [-34, -22, -120, 24, 15], [52, -24, -110, 36, 15]] }), VOZ = await FL.voz('r08', 0), B = await MC.banco();
+  E2.decalque(K.G, 'galo_mascara', [K.hG.x - .052, K.hG.y + .03], .13, .26, E2.TX_SANGUE('escorrido', 21), K.hG.z + .02, .003);   // a máscara chega suja do olho furado (igual ao R07)
   const FX = LF.fx(A, G), OB = A.Ol.obj, QB = K.G.obj, W = (C, n) => C.W(n), H2 = Math.PI / 2;
   // ── os dois corpos por cena
   const D = CENAS.map(c => { const N = c.nome, d = MC.duelo(CQ, c.Q, { semente: 2, fim: c.am + .3, ...c.oQ }, CO, c.O, { semente: 7, fim: c.am + .3, raio: .16, ...c.oO }, B);
