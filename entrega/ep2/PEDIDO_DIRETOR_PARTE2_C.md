@@ -26,3 +26,6 @@
 - [x] Capacete e óculos fora; binóculo de visão noturna com detalhe (dois tubos, anel de foco, ponte, tira)
 - [x] Verde predominante: asas, armadura, farda, luz e maça
 - [x] Asa de escudo cobre da metade do corpo até a cabeça
+> "Não ficou legal com binóculos não / Coloca um capuz que nem o pano pô tipo do Doom da Marvel / No caso pra se proteger era só uma asa pra ver como fica com pose de herói"
+- [x] Binóculo fora. Capuz de pano verde com sombra dentro, pano no ombro e dois fechos
+- [x] Uma asa só na frente (a outra recolhida), base aberta, maça baixa na mão: pose de herói (página 314, 16 a 22 s)
