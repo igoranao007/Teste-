@@ -11,7 +11,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     TRV = PW.trilho(CAM), DIN = VO.dinamica(t => TRV.em(Math.min(t, TQ)), -1, TQ - .06);
   const POUSO = [[TQ, -4.2, 4.0, -7.6], [TQ + .28, -3.2, 2.1, -5.6], [CH, -2.3, .42, -4.0], [CH + .35, -1.5, .60, -2.7], [CH + .75, -.95, .30, -1.75], [CH + 1.5, -.70, .27, -1.35], [FIM + 9, -.70, .27, -1.35]], PSO = PW.trilho(POUSO);
   const TRANC = [[EN, 1.0], ...VA.map(q => [q, .30]), ...AN.map(q => [q, .16]), [LET, .45], ...CR.map(q => [q, .16]), [FB, 1.5], [BLD, .30], [B2, .26], [G1 + .02, .35], [KL, .30], [TU, .6]];
-  const voo = t => { if (t >= TQ) { const p = PSO.em(t), u = t - TQ, q0 = voo(TQ - .001), r = v3(p.x, p.y, p.z).add(v3(...TP)), k = s(0, 1.35, u), ba = Math.exp(-u * 2.4); return { x: r.x, y: r.y, z: r.z, ry: L(q0.ry, .55, k) + .5 * ba * sen(u * 6), arf: L(q0.arf, .13, s(0, .9, u)) + .5 * ba * sen(u * 9), rol: L(q0.rol, .36, s(0, 1.0, u)) + .5 * ba * sen(u * 7 + 1), gas: u < .3 ? .4 : 0, vel: 12 * Math.exp(-u * 2.2) }; }
+  const voo = t => { if (t >= TQ) { const p = PSO.em(t), u = t - TQ, q0 = voo(TQ - .001), r = v3(p.x, p.y, p.z).add(v3(...TP)), k = s(0, 1.35, u), ba = Math.exp(-u * 2.4); return { x: r.x, y: r.y, z: r.z, ry: L(q0.ry, .55, k) + .5 * ba * sen(u * 6), arf: L(q0.arf, .13, s(0, .9, u)) + .5 * ba * sen(u * 9), rol: L(q0.rol, .36, s(0, 1.0, u)) + .5 * ba * sen(u * 7 + 1), gas: u < .3 ? .4 : 0, vel: 12 * Math.exp(-u * 2.2), af: 0 }; }
     const q = { ...DIN(Math.min(t, TQ - .07)) }; const sac = bump(t, 5.6, 6.2, 8.5, 9.1), tel = bump(t, 11.0, 11.5, 13.6, 14.3), alto = s(33, 35, t) * (1 - s(TU, TU + .4, t)); q.rol = cl(q.rol, -1.1, 1.1); q.arf = cl(q.arf, -.75, .6);
     q.rol = L(q.rol, .10 + .05 * sen(t * 5), sac); q.arf = L(q.arf, .04, Math.max(sac, tel * .8)); q.rol = L(q.rol, .06 * sen(t * 4), tel); q.rol *= 1 - .45 * alto; if (alto > 0) { q.rol += alto * (.045 * sen(t * 1.1) + .02 * sen(t * 2.7)); q.y += alto * .12 * sen(t * .9); }
     const lut = bump(t, G1 - .4, G1, KL + .2, KL + 1.2); q.rol += lut * (.10 * sen(t * 2.3) + .05 * sen(t * 5.1)); q.arf += lut * .05 * sen(t * 1.9);
@@ -166,9 +166,9 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [FB + .85, (u, t) => W(yaw(t, 1.3, 1.3, 2.9), nv(t).add(v3(0, .7, 0)), 54)],
     [31.75, (u, t) => W(nv(32.9).add(v3(-8.5, 1.8, 4.2)), lisa(nv, t, .3).add(v3(0, .5, 0)), 44)],
     [34.0, (u, t) => W(g3(1.35, 1.65 + .02 * u, 2.05), g3(-.08, 1.20, .02), 38)],
-    [36.5, (u, t) => W(yaw(t, -1.0 + .04 * u, 2.3, 2.5, .2), nv(t).add(v3(0, .2, 0)).lerp(nv(t - 3.2).add(v3(0, -3, 0)), .16), 58)],
+    [36.5, (u, t) => W(yaw(t, -1.0 + .04 * u, 2.3, 2.5, .2), nv(t).add(v3(0, .75, 0)), 58)],
     [RI + .15, (u, t) => W(g3(.95, 1.62, 1.55), g3(-.10, 1.42, -.05), 34)],
-    [40.4, (u, t) => W(nv(t).add(v3(16 + 1.5 * u, 5 + .5 * u, 17)), nv(t).add(v3(0, -1.5, 0)), 46)],
+    [40.4, (u, t) => W(nv(t).add(v3(7.5 + .9 * u, 2.6 + .3 * u, 8.5)), nv(t).add(v3(0, .2, 0)), 46)],
     [BLD - .85, (u, t) => W(g3(-1.05, .34, -1.45 + .02 * u), g3(-.30, .30, .10), 50)],
     [B2 - .5, (u, t) => W(g3(1.5, .95, -1.8), g3(.05, .18, -.42), 48)],
     [SOBE + .15, (u, t) => W(g3(-.72, 1.75, 1.25), g3(.02, .62 + .35 * s2(u / 1.5), -.75), 46)],
@@ -176,9 +176,9 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [K.e(1) - .35, (u, t) => W(g3(-1.30, 1.50, -1.05), g3(.02, 1.30, .02), 40)],
     [G1 + .28, (u, t) => W(g3(-2.4, 1.15, .15 - .06 * u), g3(0, .85, -.22), 48)],
     [G2 + .42, (u, t) => W(g3(1.85, 1.35, .95), g3(0, .95, -.30), 48)],
-    [G3 + .75, (u, t) => W(g3(-.85, 1.65, .95), g3(.05, 1.02, -.58), 42)],
+    [G3 + .75, (u, t) => W(g3(-1.75, 1.20, .10 - .05 * u), g3(.02, 1.02, -.22), 46)],
     [KL - .95, (u, t) => W(g3(2.1 - .10 * u, .95, -.55), g3(.02, 1.18, -.12), 46)],
-    [KL + .55, (u, t) => W(g3(.72, 1.42, -1.35), g3(.06, 1.42, .10), 34)],
+    [KL + .55, (u, t) => W(g3(1.35, 1.35, .75), g3(.02, 1.16, -.20), 42)],
     [KL + 1.75, (u, t) => W(g3(-.62, 1.40, .72), g3(.06, 1.14, -.58), 34)],
     [TU - .5, (u, t) => W(g3(-1.45, .45, -1.25), g3(-.12, .38, -.42), 46)],
     [OLHA - .05, (u, t) => W(g3(-1.05, .22, -1.65), g3(.0, .82, .0), 50)],
