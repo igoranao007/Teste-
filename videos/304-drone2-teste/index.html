@@ -1,0 +1,10 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><script>VIDEO={w:1920,h:1080,fps:30,dur:8}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as CN from '../../lib/cena.js'; import * as PR from '../../lib/predio2.js'; import * as TR_ from '../../lib/terraco_r.js'; import { drone } from '../../lib/drone2.js';
+const { THREE } = P, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+window.SETUP = async () => { const K = await CN.abrir('r06', PR.LUZ16), { cena, S } = K; const { BN, TR } = await TR_.lugar(cena, S, { TQ: -6 }), D = drone(cena), E = drone(cena);
+  K.cada = t => { D.em(t, { p: v3(0, 1.2, 0), alt: .9, ry: .5 + t * .8, abre: .5 + .5 * Math.sin(t * 1.5), olha: v3(2, 0, 3), farol: 1 }); E.em(t, { p: v3(-2.6 + .9 * Math.sin(t * 1.3), 2.0, -2.5), alt: .7, ry: 1.0, rol: .25, abre: 1, olha: v3(0, 1, 2), farol: 1, alerta: 1 }); };
+  K.base = t => { BN.em(t, S.camera); TR.em(t); return [{ pos: [1.5, 3, 2.5], cor: '#ffb488', raio: 7, int: 1.6 }, { pos: [-3, 3, -1], cor: '#ff7a3a', raio: 6, int: 1.2 }]; }; K.intLuz = 1.1; K.corLuz = '#ffc8a0';
+  K.planos = [[0, (u, t) => K.fixo([1.5, 1.7, 2.3], [-.1, 1.85, 0], 44, {})]]; };
+</script></body></html>
