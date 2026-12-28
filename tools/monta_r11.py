@@ -1,0 +1,37 @@
+"""R11 · FITA PRO GAUL (dois anos depois): a mesa do Igor da cena 20 C (283), do cartão até ele ouvir o que sobrou na fita. gera 313.
+As imagens da guerra (M.A1 a M.A9) entram na montagem, por cima, com cara de fita gasta (tools/fita_gasta.py)."""
+import re, json, os
+R='/home/user/Teste-/'; s=open(R+'videos/283-ep2p2-c20c/index.html').read()
+def t(a,b,n=1):
+    global s; assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)
+s=re.sub(r'<!-- .*? -->','<!-- EP2 · PARTE 2 REFEITA · R11 · FITA PRO GAUL. Gerado por tools/monta_r11.py a partir da 283: não editar aqui -->',s,count=1,flags=re.S)
+t("CN.abrir('p20c', FG.LUZ)","CN.abrir('q11', { ...FG.LUZ, luz: { keyDir: [.3, .8, .3], keyCor: '#28303e', fillDir: [-.4, .3, .6], fillCor: '#1c2a44', amb: '#1a202c' } })")
+i=s.index("  const QUASE = f(14)"); j=s.index("\n",i)
+s=s[:i]+"""  const CARD = 3.2, REC1 = 14.6, A1 = e(12) - .35, A9 = f(13) + .7, QUASE = f(14) + 1.5, DESISTE = QUASE + 3.6, PAR1 = f(3) + 4.0, REW = PAR1 + 3.0, PAR2 = REW + 4.0, REC = PAR2 + 1.9, PAR3 = REC + 7.6, REW2 = PAR3 + 1.8, PAR4 = REW2 + 1.3, PLAY = e(15) - 1.0, ESC = 9e6, FIM_E = 9e6 + 5, PILHA = 9e6 + 9, POE = 9e6 + 12, APAGA = 9e6 + 20; K.M = { CARD, REC1, A1, A9, QUASE, DESISTE, PAR1, REW, PAR2, REC, PAR3, REW2, PAR4, PLAY, FIM: dur };
+  K.J.D.falas.p20_15.q = 'fita';"""+s[j:]
+t("{ curva: .20, frente: .30, abre: .15 }","{ curva: .20, frente: .30, abre: .15 }") if s.count("{ curva: .20, frente: .30, abre: .15 }")==1 else None
+t("W.pilha(NP);","""W.pilha(NP);
+  // o calendário: julho de 1993, riscado até o dia 23
+  { const D = E2.tela(.46, .60, 138, 180); D.des((x, w, h) => { x.fillStyle = '#d6d0be'; x.fillRect(0, 0, w, h); x.fillStyle = '#26344e'; x.fillRect(0, 0, w, 58); x.textAlign = 'center'; x.fillStyle = '#e8e2d0'; x.font = '900 26px Inter, sans-serif'; x.fillText('JULHO', w / 2, 27); x.font = '900 24px Inter, sans-serif'; x.fillText('1993', w / 2, 51); const X = i => 12 + i * 19; x.font = '700 9px Inter, sans-serif'; ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].forEach((q, i) => { x.fillStyle = i ? '#4a463c' : '#a8241a'; x.fillText(q, X(i), 72); }); for (let d = 1; d <= 31; d++) { const k = d + 3, a = X(k % 7), b = 90 + Math.floor(k / 7) * 18; x.fillStyle = k % 7 ? '#2a2620' : '#a8241a'; x.font = '900 11px Inter, sans-serif'; x.fillText(d, a, b); if (d < 24) { x.strokeStyle = '#1c2c6a'; x.lineWidth = 1.6; const r = (hsh(d) - .5) * 3; x.beginPath(); x.moveTo(a - 6, b - 9 + r); x.lineTo(a + 6, b + r); x.moveTo(a + 6, b - 9 - r); x.lineTo(a - 6, b + 1); x.stroke(); } } x.fillStyle = 'rgba(70,60,40,.16)'; x.fillRect(0, h - 26, w, 26); x.fillRect(w - 18, 0, 18, h); }); D.position.set(-.92, 1.50, -1.735); D.rotation.z = .02; cena.add(D, P.caixa(.03, .03, .01, P.mat({ cor: '#8a8e94' }), { pos: [-.92, 1.80, -1.73] })); }""")
+t("const TE = [[PAR1, 4],","const TE = [[REC1, 0], [PAR1, 4],"); t("[PAR3, 4]], des","[PAR3, 4], [REW2, 2], [PAR4, 4], [PLAY, 1]], des")
+t("const giro = t => 3.1 * (Math.min(t, PAR1) + 40)","const giro = t => 3.1 * (Math.max(0, Math.min(t, PAR1) - REC1) + 40) - 40 * Math.max(0, Math.min(t, PAR4) - REW2) + 3.1 * Math.max(0, t - PLAY)")
+t("const grava = t < PAR1 ||","const grava = t > REC1 && t < PAR1 ||"); t("r0 = 1 - s(PAR1 - .02, PAR1 + .06, t);","r0 = 0;"); t("Math.max(r0, ab(0))]" if "Math.max(r0, ab(0))]" in s else "[Math.max(r0, ab(0)), Math.max(r0, ab(0)), ab(2)","[ab(0), Math.max(ab(0), ab(1)), ab(2)")
+# o olhar: antes de gravar ele demora; depois da última fala só fica ouvindo
+t("foco: [[0, FR], [e(13) + 2.0, () => v3(-.6, 1.0, 2.0), .8], [f(13) + .1, G0, .6], [e(14) + 1.5, FR, .8],","foco: [[0, () => v3(-.45, T + .10, .5)], [CARD + 6.6, G0, 1.0], [REC1 - 1.2, () => W.GR.tecla(0), .5], [REC1 + 1.0, G0, .7], [e(10) + .9, FR, .9], [f(10) + .3, G0, .6], [e(11) + 1.0, () => v3(-.6, 1.0, 2.0), .8], [f(11) + .5, G0, .7], [A9 - .5, G0, .3], [e(14) + 1.5, FR, .8],")
+t("[ESC - .8, () => v3(.22, T + .10, .16), .6],","[PLAY + .6, G0, .7], [e(15) + 1.2, () => v3(.10, T + .12, .7), 1.2], [ESC - .8, () => v3(.22, T + .10, .16), .6],")
+t("[e(13) + .1, { w: () => v3(.22, T + .10, .08), d: [-.4, .25, .8], i: [-.5, .8, 0], f: .25 }, .6], [f(13) - .1, des, .7]","[e(11) - .2, { w: () => v3(.22, T + .10, .08), d: [-.4, .25, .8], i: [-.5, .8, 0], f: .25 }, .6], [f(11) + .1, des, .7]")
+t("curva: .20 + .05 * peso","curva: .25 + .05 * peso + .05 * s(e(15), e(15) + 2.4, t)"); t("ar: 1.9 + .8 * peso","ar: 2.1 + .8 * peso")
+# a luz: frio e azul; a luminária fica acesa mas fraca
+t("{ pos: [.42, T + .46, .28], cor: '#ffb866', raio: 1.9, int: 1.55 * lz }","{ pos: [.42, T + .46, .28], cor: '#ffc890', raio: 1.15, int: .80 * lz }"); t("{ pos: [.1, 1.5, 1.4], cor: '#6a7ca8', raio: 2.8, int: .5 - .1 * (1 - lz) }","{ pos: [.1, 1.7, 1.3], cor: '#7c9ce0', raio: 3.4, int: 1.15 }"); t("cor: '#7aa0c8', raio: L(2.6, 1.7, lz)","cor: '#6a9ae0', raio: L(2.6, 2.4, lz)"); t("{ pos: [-.5, 1.9, -1.0], cor: '#c89060', raio: 2.2, int: .5 * lz }","{ pos: [-.7, 2.0, -1.0], cor: '#6c88c8', raio: 2.4, int: .75 }"); t("K.corLuz = '#ffd8b0'","K.corLuz = '#b4c8f0'"); t("cor: '#ffc080', raio: 1.6, int: .7","cor: '#a8c0ec', raio: 1.6, int: .55"); t("cor: '#ffc890', raio: 1.2, int: .6","cor: '#c4d0ec', raio: 1.2, int: .5")
+# câmera
+i=s.index("  K.planos = ["); j=s.index("  K.depois = t =>",i)
+s=s[:i]+"""  K.planos = [[0, (u, t) => fx([-.80 + .012 * u, 1.55, -.92 - .012 * u], [-.92, 1.47, -1.74], 40)], [CARD + 4.0, (u, t) => fx([-.86 + .02 * u, T + .16, .80 - .015 * u], [-.20, T + .20, -.42], 40)], [CARD + 8.2, (u, t) => fx([.35 - .012 * u, T + .60, 2.15 - .03 * u], [-.05, T + .26, -.4], 44)], [REC1 - 1.1, maq()], [REC1 + 1.5, rosto(-.50, .0, .92, 38)], [e(11) - .7, (u, t) => fx([-.95 + .03 * u, T + .32, 1.12], [-.10, T + .24, -.15], 40)],
+    [A1, () => fx([0, 5, 0], [0, 6, 0], 40)], [A9, rosto(.34, -.02, .92, 37)], [QUASE - .55, maq({ x: .36, y: .24, z: .34 })], [DESISTE - .35, rosto(-.30, -.04, .98, 38)], [e(3) - 1.2, rosto(.18, -.02, 1.02, 38, { a: .016 })], [e(3) + 4.9, rosto(-.72, .03, .72, 37)], [e(3) + 9.3, rosto(.24, -.05, .84, 36, { a: .008 })],
+    [PAR1 - .7, maq()], [PAR1 + 1.0, rosto(-.42, -.03, .90, 37, { a: .012 })], [REW - .55, maq({ x: -.10, y: .20, z: -.02, ax: .12, az: .13, fov: 38 })], [PAR2 + .5, rosto(.40, .02, .92, 38)], [REC - .75, maq({ x: .42, y: .26, z: .30 })], [REC + 1.4, (u, t) => fx([-1.10 + .03 * u, T + .34, 1.50 - .04 * u], [-.02, T + .20, -.2], 42)], [PAR3 - .8, maq()],
+    [PLAY + .55, rosto(-.20, -.04, .95, 37, { a: .020 })]];
+"""+s[j:]
+# cartão
+t("K.depois = t => { FX.vinheta(vx, .45, '6,4,4'); };","""K.depois = t => { FX.vinheta(vx, .45, '4,5,8'); if (t < CARD + .9) K.preto(1 - s(CARD, CARD + .9, t)); if (t < CARD) { const k = Math.min(s(.35, .9, t), 1 - s(CARD - .5, CARD - .1, t)); vx.save(); vx.globalAlpha = k * (.9 + .1 * hsh(Math.floor(t * 15))); vx.fillStyle = '#e6e0d0'; vx.textAlign = 'center'; vx.font = '900 25px Inter, sans-serif'; vx.fillText('DOIS ANOS DEPOIS', 240 + (hsh(Math.floor(t * 12)) > .9 ? 1.5 : 0), 143); vx.restore(); } if (t > A1 && t < A9) K.preto(1); };""")
+t("window.SETUP = async () => { const K","window.SETUP = async () => { await document.fonts.load('900 25px Inter').catch(() => 0); await document.fonts.load('700 9px Inter').catch(() => 0); const K")
+d=json.load(open(R+'material/ep2/q11.json'))['dur']; s,n=re.subn(r'dur:66\.9\b',f'dur:{d}',s); assert n
+os.makedirs(R+'videos/313-ep2p2-r11',exist_ok=True); open(R+'videos/313-ep2p2-r11/index.html','w').write(s)

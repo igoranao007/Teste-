@@ -1,24 +1,20 @@
-# PEDIDO DO DIRETOR · PARTE 2 · C (28/12)
+# Pedido do diretor, 28/12 (palavras dele)
 
-Palavras dele:
-- "Não gostei muito da cena do Luan com Quazin na faca, parece brega. Deveria refazer."
-- "A luta do Luan vs Quazin tem que ser uns 2:00 ou mais de porradaria, e ferimento do olho na luta né"
-- "Sobre as falas do Oliveira tem que refazer pois não faz sentido. Primeiro que ele fala que Quazin tá no lado errado e depois ele fica sentimentalista dizendo que não quer fazer isso?"
-- "Outras cenas de luta não faz sentido, por exemplo o Oliveira levar o Quazin em outros lugares e aí no fim da luta ele levar no mesmo lugar, não tem lógica"
-- "Tenha o design dos drones melhor"
-- O Phantom é quase como se fosse Deadpool. Falas naturais, com característica, sem repetir, menos IA.
-- Um agente responsável por desenvolvimento e corte brusco (o Diretor).
+> Cadê os agentes estão trabalhando / Ainda vejo bugs sinceramente / Luan não perdeu o braço / Braço do Pedro sumiu
 
-O que isso vira:
-1. R06 refeita do zero: 2 minutos ou mais de briga; o olho é ferido NO MEIO dela; a luta continua depois.
-2. Oliveira convicto do começo ao fim. A rachadura só depois que a farmácia apaga.
-3. Quem é levado pra longe termina longe: a luta aprovada acontece num lugar novo.
-4. Drone novo.
+> Inclusive os olhos do Olivera sempre é amarelo
+> Inclusive um modelo melhor pra asas do Corsa e tals no equipamento dele / Até naquela arma
+> Na nova cena da final: Quando o metalis rir, aparece a cena focando no Corsa na cara fazendo uma das asas crescendo devagar pra proteger o rosto dele pronto pra se defender do ataque
+> Inclusive eles não estão perto nem faz sentido
+> Uma melhora é o metalis que quando fala com Nicolas ele fica olha pro nada no lado esquerdo ou direto nem faz sentido
+> Seria legal quando Phantom tivesse limpando as lâminas e colocado em suas costas ele fala ao msm tempo com metalis
+> Agr cozinha mano eu confio em vc
 
-## Resposta do diretor sobre a cabana (28/12, palavras dele)
-> Nicolas não tem 14 anos
-> Ele é maior de idade
-> Todos são
-> Tem que mostrar a lâmina sim
-
-**Vale:** Nicolas é adulto (a ficha do EP1 tem que ser corrigida). Na R13 a lâmina aparece, ele é perfurado, sangra e agoniza. O plano do Coreógrafo de "golpe fora de quadro" está cancelado.
+## O que fazer
+- [x] R10: braço esquerdo do Luan (apertando o curativo da barriga); braços do Pedro segurando a câmera
+- [x] `tools/confere_bracos.mjs`: mede braço dentro do tronco; rodar em toda cena antes de renderizar
+- [x] Oliveira: olho SEMPRE amarelo, em toda cena da Parte 2 (R05, R07, R07 B, R08, R09, R10)
+- [ ] Corsa: asas, equipamento e a arma com modelo novo
+- [ ] R13: Metalis olha pro Nicolas quando fala com ele
+- [ ] R13: Phantom fala com o Metalis limpando as lâminas e guardando nas costas
+- [ ] R13, fim: risada do Metalis, corta no rosto do Corsa, UMA asa cresce devagar e cobre o rosto; os dois no mesmo lugar, um de frente pro outro
