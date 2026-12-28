@@ -67,8 +67,8 @@ export const Filme4: React.FC = () => {
         ))}
       </Series>
       <Sequence>
-        <Ficha ini={INI["41"] + 10.3} fim={INI["41"] + 16.8} texto={"FICHA\n──────────────\nNOME: ADRYAN\nIDADE: 17 ANOS\nETNIA: PARDO\nFUNÇÃO: AGENTE TDA\nSTATUS: EM MISSÃO"} />
-        <Ficha ini={INI["42"] + 1.0} fim={INI["42"] + 8.6} texto={"FICHA\n──────────────\nNOME: NICOLAS\nIDADE: 14 ANOS\nFUNÇÃO: NÃO INFORMADA\nSTATUS: EM MISSÃO"} />
+        <Ficha ini={INI["41"] + 10.3} fim={INI["41"] + 16.8} texto={"FICHA\n──────────────\nNOME: ADRYAN\nIDADE: 19 ANOS\nETNIA: PARDO\nFUNÇÃO: AGENTE TDA\nSTATUS: EM MISSÃO"} />
+        <Ficha ini={INI["42"] + 1.0} fim={INI["42"] + 8.6} texto={"FICHA\n──────────────\nNOME: NICOLAS\nIDADE: 18 ANOS\nFUNÇÃO: NÃO INFORMADA\nSTATUS: EM MISSÃO"} />
         <Titulo /><Legendas />
       </Sequence>
       <Audio src={staticFile("trilha4.wav")} />

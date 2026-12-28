@@ -91,7 +91,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
   const luan = t => { const q = voo(t); V.em(t, q); const fala = K.J.v('luan', t);
     // caindo, ele fecha a luva: a luz verde acende na mão, o planador responde lá embaixo
     { const on = s(1.12, 1.20, t) * (1 - s(2.2, 2.6, t)); LUVA.visible = on > .01; LUVA.material.opacity = on * (.75 + .25 * Math.sign(sen(t * 26))); }
-    if (t < SC + .30) { const k = s(SC - .9, SC - .05, t); if (t < SC) { const cha = s(.70, 1.05, t) * (1 - s(1.7, 2.1, t)); PW.solto(LU, t, { k: .85, w: 4.8, curva: .12, ...(cha > 0 ? { maoL: [L(.34, .04, cha), L(.15, .02, cha), L(.20, .34, cha)], fecha: L(.4, .95, cha) } : {}) }); PW.rigido(LU, caiL(t), QE(L(.75, .05, k), L(2.4, -H2, k), L(.45, 0, k) + .15 * sen(t * 2.4) * (1 - k))); LUVA.position.copy(LU.C.W('hand.L')); } if (t > SC - .14) { const f0 = LV.foto(LU); pil(t, q); if (t < SC) { const d = LU.C.W('spine'); LV.mistura(LU, f0, 1 - s(SC - .14, SC + .16, t)); void d; } else { LV.mistura(LU, f0, 0); if (t < SC + .30 && ultimo) LV.mistura(LU, ultimo(t), 1 - s(SC - .14, SC + .16, t)); } } }
+    if (t < SC + .30) { const k = s(SC - .9, SC - .05, t); if (t < SC) { const cha = s(.70, 1.05, t) * (1 - s(1.7, 2.1, t)); PW.solto(LU, t, { k: .85, w: 4.8, curva: .12, ...(cha > 0 ? { maoL: [L(.34, .04, cha), L(.15, .02, cha), L(.20, .34, cha)], fecha: L(.4, .95, cha) } : {}) }); PW.rigido(LU, caiL(t), QE(L(.75, .05, k), L(2.4, -H2, k), L(.45, 0, k) + .15 * sen(t * 2.4) * (1 - k))); LUVA.position.copy(LU.C.W('hand.L').lerp(S.camera.position, .10)); LUVA.scale.setScalar(.62); } if (t > SC - .14) { const f0 = LV.foto(LU); pil(t, q); if (t < SC) { const d = LU.C.W('spine'); LV.mistura(LU, f0, 1 - s(SC - .14, SC + .16, t)); void d; } else { LV.mistura(LU, f0, 0); if (t < SC + .30 && ultimo) LV.mistura(LU, ultimo(t), 1 - s(SC - .14, SC + .16, t)); } } }
     else if (t < VIRA) pil(t, q); else if (t < TQ) { if (t < VIRA + .30) { pil(t, q); const f0 = LV.foto(LU); contra(t); noPlano(LU); LV.mistura(LU, f0, 1 - s(VIRA, VIRA + .30, t)); } else { contra(t); noPlano(LU); } } else joga(LU, t, 0);
     AD.visible = t > VIRA - .3; if (AD.visible) { if (t < TQ + .05) AD.punho(LU.C, 'R'); else { const u = t - TQ, y = Math.max(.02, 2.6 + 1.2 * u - 4.9 * u * u); AD.position.copy(tp(-3.4 + 2.0 * (1 - Math.exp(-u * 1.6)), y, -5.5 + 5.2 * (1 - Math.exp(-u * 1.6)))); AD.rotation.set(H2, 0, 7 * (1 - Math.exp(-u * 1.8))); AD.updateMatrixWorld(true); } }
     K.solta('luan', t, { boca: Math.max(fala, t < SC ? .5 : 0, bump(t, FB, FB + .1, SAIU, SAIU + 1) * .8, bump(t, RI, RI + .2, RI + 2.6, RI + 3.2) * (.45 + .4 * Math.abs(sen(t * 13))), t > KL && t < TU ? .15 : 0, t > OLHA && t < QD ? .25 : 0, t > QD && t < TQ ? .85 : 0), ...(t > OLHA && t < QD ? { pisca: 0 } : {}) }); };
@@ -104,7 +104,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
   const TOM = [{ E: LU, de: null, v: [1.2, 1.5, 6.4], fim: [-2.7, 2.6], ry: 2.5, para: 1.5, gira: 1 }, { E: Q, de: null, v: [3.4, 2.4, 4.4], fim: [.35, -.15], ry: -.5, para: 1.25, gira: -1 }];
   function joga(E, t, i) { const o = TOM[i], C = E.C, u = t - TQ, k = cl(u / .62), e = s2((u - .62) / o.para), a = i ? v3(-3.9, 4.5, -7.4) : v3(-4.3, 5.0, -7.2), b = v3(o.fim[0] - o.v[0] * .28, .30, o.fim[1] - o.v[2] * .28), f = v3(o.fim[0], .15, o.fim[1]), p = u < .62 ? a.clone().lerp(b, k).setY(L(a.y, b.y, k) + 1.1 * 4 * k * (1 - k)) : b.clone().lerp(f, 1 - (1 - e) ** 2); if (u > .62) p.y = L(.30, .15, e) + .16 * Math.max(0, sen((u - .62) * 7)) * Math.exp(-(u - .62) * 4);
     PW.solto(E, t, { k: .9 * (1 - s(.3, 1.6, u)), w: 7, curva: L(.35, .02, s(.5, 1.6, u)), junta: .5 * (1 - s(.5, 1.5, u)), cab: L(.3, i ? .10 : .05, s(.8, 1.7, u)), maoL: [L(.36, .42, e), L(.1, -.30, e), L(.3, -.02, e)], maoR: [L(.36, .30, e), L(.2, i ? -.42 : .16, e), L(.2, .0, e)], fecha: .4 }); const rol = o.gira * 2 * PI * (1 - Math.pow(1 - cl(u / (.62 + o.para)), 1.6)); PW.rigido(E, tp(p.x, p.y, p.z), QE(0, o.ry, 0).multiply(QE(-H2 + .25 * (1 - e) * sen(u * 9), 0, 0)).multiply(QE(0, rol, 0)));
-    let m = 9; for (const n of ['spine', 'spine.003', 'spine.005', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'forearm.L', 'forearm.R']) m = Math.min(m, C.W(n).y - (n === 'spine.005' ? .10 : n.startsWith('spine') ? .12 : .05)); if (m < TP[1]) { E.obj.position.y += TP[1] - m; E.obj.updateMatrixWorld(true); }
+    let m = Infinity; for (const n of ['spine', 'spine.003', 'spine.005', 'hand.L', 'hand.R', 'foot.L', 'foot.R', 'forearm.L', 'forearm.R']) m = Math.min(m, C.W(n).y - (n === 'spine.005' ? .10 : n.startsWith('spine') ? .12 : .05)); if (m < TP[1]) { E.obj.position.y += TP[1] - m; E.obj.updateMatrixWorld(true); }
     if (u < .28) { const f0 = LV.foto(E); if (i) { naBorda(TQ); } else { contra(TQ); noPlano(LU); } LV.mistura(E, f0, s(0, .28, u)); } }
   const some = t => t > FB + .75 && t < BLD - .55; const quazin = t => { Q.obj.visible = !some(t); BRA.forEach(b => { b.visible = !some(t); }); FERO.forEach(m => { m.visible = t > KL + .05; }); if (some(t)) return;
     if (t < EN) { const k = s(EN - .7, EN - .02, t); PW.solto(Q, t, { k: 1 - .4 * k, w: 6, curva: L(.12, -.12, k), maoL: [L(.32, .02, k), L(.15, .60, k), .16], fecha: .8 }); PW.rigido(Q, caiQ(t), QE(L(-.75, -.05, k), L(-.8, -H2, k), .35 * sen(t * 2.6) * (1 - k))); if (t > EN - .16) { const f0 = LV.foto(Q); naAsa(EN); LV.mistura(Q, f0, 1 - s(EN - .16, EN + .10, t)); } }
@@ -140,7 +140,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
   const nv = t => { const q = voo(t); return v3(q.x, q.y, q.z); }, lisa = (fn, t, d = .28) => { const a = v3(); for (let i = -2; i <= 2; i++) a.add(fn(t + i * d / 2)); return a.multiplyScalar(.2); }, yaw = (t, x, y, z, a = .08) => { const q = voo(t - a), f = v3(sen(q.ry), 0, Math.cos(q.ry)), l = v3(f.z, 0, -f.x); return v3(q.x, q.y, q.z).addScaledVector(l, x).addScaledVector(f, z).add(v3(0, y, 0)); };
   K.planos = [
     [0, (u, t) => W([1.6, caiY(t) + 5.4 - .5 * u, 6.2], [.5, caiY(t) - 4, 4.0], 58, { rol: .10 * sen(u * 2) })],
-    [.85, (u, t) => W(caiL(t).add(v3(-1.15, .25, 1.25)).toArray(), caiL(t).add(v3(0, .02, 0)).toArray(), 46, { rol: -.10 + .05 * u })],
+    [.85, (u, t) => W(LU.C.W('spine.005').add(LU.C.dir(1.15, .02, .95)).toArray(), LU.C.W('spine.004').lerp(LU.C.W('hand.L'), .45).toArray(), 48, { rol: -.14 + .06 * u })],
     [1.75, (u, t) => W([-7.5, 24.5, 10.5], nv(t).lerp(v3(.5, 23, 4.5), .35), 56, { abalo: VO.solavanco(DIN, t, [-7.5, 24.5, 10.5], 1.4) })],
     [SC - .30, (u, t) => W(yaw(t, 3.0, .1, 4.0, 0), nv(t).add(v3(0, .1, 0)).lerp(os(Q, 'spine.003'), .5 * s(EN - .12, EN + .15, t)), 58)],
     [SC + .95, (u, t) => W(yaw(t, -2.6, -1.5, -2.2, .04), os(Q, 'spine.003').lerp(nv(t), .4), 54)],
@@ -171,7 +171,7 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [RI + .15, (u, t) => W(g3(.95, 1.62, 1.55), g3(-.10, 1.42, -.05), 34)],
     [40.4, (u, t) => W(nv(t).add(v3(7.5 + .9 * u, 2.6 + .3 * u, 8.5)), nv(t).add(v3(0, .2, 0)), 46)],
     [BLD - .85, (u, t) => W(g3(-1.05, .34, -1.45 + .02 * u), g3(-.30, .30, .10), 50)],
-    [B2 - .5, (u, t) => W(g3(1.5, .95, -1.8), g3(.05, .18, -.42), 48)],
+    [B2 - .5, (u, t) => W(g3(1.9, 1.15, -1.9), g3(.05, .62, -.32), 54)],
     [SOBE + .15, (u, t) => W(g3(-.72, 1.75, 1.25), g3(.02, .62 + .35 * s2(u / 1.5), -.75), 46)],
     [VIRA - .55, (u, t) => W(g3(1.7, 1.15, -1.9), g3(0, 1.05, .10), 46)],
     [K.J.em('r05_01') - .35, (u, t) => W(g3(-1.30, 1.50, -1.05), g3(.02, 1.30, .02), 40)],
@@ -190,6 +190,6 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [TQ - 1.65, (u, t) => W(yaw(t, .9, 2.2, -4.6, .05), tp(-4.0, 1.5, -5.5), 60)],
     [TQ - .55, (u, t) => W(tp(2.9, .9, 1.6), tp(-3.9, 3.2 - .8 * s(.5, 1, u), -6.6), 58)],
     [CH + .45, (u, t) => W(tp(3.1, .42, 2.9), tp(-1.0, .55, -1.4), 56)],
-    [CH + 2.4, (u, t) => W(tp(-4.6, 2.9 + .10 * u, 5.6), tp(-.8, .2, -.9), 50)]];
+    [CH + 2.4, (u, t) => W(tp(-5.2, 3.0 + .08 * u, 7.3), tp(-1.2, .25, .4), 46)]];
   K.depois = t => { const kv = s(16, 30, voo(t).vel) * (S.camera.position.distanceTo(V.g.position) < 9 ? 1 : 0); VO.riscos(vx, t, kv); FX.vinheta(vx, .40, '8,2,2'); if (t > FB) K.preto(.75 * Math.exp(-(t - FB) * 5), '255,200,130'); if (t > TQ) K.preto(.25 * Math.exp(-(t - TQ) * 7), '200,220,235'); };
 }

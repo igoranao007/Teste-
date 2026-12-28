@@ -14,3 +14,11 @@ O que isso vira:
 2. Oliveira convicto do começo ao fim. A rachadura só depois que a farmácia apaga.
 3. Quem é levado pra longe termina longe: a luta aprovada acontece num lugar novo.
 4. Drone novo.
+
+## Resposta do diretor sobre a cabana (28/12, palavras dele)
+> Nicolas não tem 14 anos
+> Ele é maior de idade
+> Todos são
+> Tem que mostrar a lâmina sim
+
+**Vale:** Nicolas é adulto (a ficha do EP1 tem que ser corrigida). Na R13 a lâmina aparece, ele é perfurado, sangra e agoniza. O plano do Coreógrafo de "golpe fora de quadro" está cancelado.

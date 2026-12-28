@@ -4,7 +4,7 @@
 
 1. **Bloco novo da Parte 2 (cenas 1 a 4, 5:24): NÃO MANDAR AINDA.** Está muito melhor que a versão reclamada, nenhuma cena precisa ser refeita, mas tem bug que aparece.
 2. **Os mais graves:** dois "piscos" de quadro sobrando nas emendas (2:58 e 3:32), o Davi some do balcão (0:43), a adaga sobe sozinha (1:35), o Quazin troca de pose de um quadro pro outro na briga (4:45) e a lâmina entra no Luan sem ele sentir (4:48).
-3. **Parte 1 v4:** @@P1@@
+3. **Parte 1 v4:** varri os 48:37 inteiros. Não achei cena quebrada. Tem 5 bugs reais curtos, quase todos de 1 a 5 quadros, e um erro de legenda ("TORC1", "TORC2", "TORC3" na tela). Mexer aí só com o teu ok.
 
 "Vi" = confirmei nos quadros vizinhos. "Suspeito" = não consegui fechar.
 
@@ -57,4 +57,59 @@ Tem começo, meio e fim, e os dois se levantam sem bug (4:40 a 4:42 e 5:04 a 5:0
 - O fim: vidro quebra, eles caem, 0,3 s sem ninguém e acaba seco. Serve de gancho se a próxima cena colar; se mandar o bloco sozinho, pôr um fade.
 
 ---
-@@VOZ@@
+## VOZES — Parte 2
+Eu não ouço o áudio. Tudo aqui é **só medição** (transcrição, comparação de timbre, altura e volume). Onde digo "ouvir", alguém precisa conferir de ouvido.
+
+- **Inglês:** nenhuma fala saiu em inglês.
+- **Quazin:** timbre estável de uma fala pra outra. Ouvir "Tu contou pra tua mãe? O que tu fez hoje?" (5:12.7) e "Ele tá bem. Ele tá te esperando." (3:55): a segunda metade muda de tom mais que o normal dele.
+- **Quazin, "Moço?" (3:48.5): a mais suspeita.** O áudio tem mais coisa que a legenda, algo como "Moço... é tu, moço?", e a voz começa bem fina e termina grossa. Ouvir e talvez regravar.
+- **Luan:** estável. Ouvir "Bate. Tu não vai bater nele de novo, vai?" (4:25.2): é a que mais muda entre a primeira e a segunda metade. Pode ser só a interpretação.
+- **Pai:** as duas falas batem com a mesma voz. "Tu prometeu." (4:10.8) foi mal reconhecida, pode ser o eco. Ouvir.
+- **Davi:** "Pai, eu achei a farmácia..." claríssima. Os dois "Pai?" (0:37 e 0:42) estão altos o bastante, mas são tão curtos que a transcrição não pegou.
+- **Quazin, "Ele não tá aqui." (4:34):** enrolada na gravação limpa. Ouvir.
+- **Volume:** as duas falas do agarrão (0:18.9 e 0:22.9) estão só uns 4 dB acima do barulho, e a da trava (5:12.7) uns 5 dB. Abaixar o fundo nesses pontos.
+- **Legenda errada, 3:42.6:** está "Cadê ele?", mas o áudio fala "Cadê ele? Cadê o Davi?". Completar.
+- **Legenda incompleta, 3:48.5:** está só "Moço?". Completar depois de ouvir.
+
+---
+
+## PARTE 1 v4 (48:37) — bugs reais
+Conferidos quadro a quadro. **Qualquer mudança aqui depende do teu ok.**
+
+1. **Legenda com nome de código (vi):** aparece "TORC1", "TORC2" e "TORC3" no lugar de "TORCEDOR". Em 30:22, 30:26, 31:48, 37:31 e 38:22. Causa: `tools/somcena.py` linha 70 põe o nome interno em maiúscula. É o mais fácil e o que o público mais percebe.
+2. **Quazin segurando o pai, 47:00.2 a 47:02.8 (vi):** a cabeça do Quazin pula entre duas posições de um quadro pro outro, vai e volta. De novo em 47:12.5, e a cabeça do pai em 47:16.0. É a cena mais emocional, vale consertar primeiro. Cena c15d (`videos/296-ep2p1-c15d-cerco`).
+3. **Mão do pai no ombro, 43:58.8 a 44:01.5 (vi):** a mão com sangue treme entre duas posições várias vezes. Cena c15a (`videos/244-ep2p1-c15a`).
+4. **Tela preta de 5 quadros, 25:48.6 (vi):** entre o Oliveira e o Dom na sala do mapa. Parece falha. Cena c11 (`videos/263-ep2p1-c11v3`, por volta de 13,5 s). Outro de 1 quadro só em 24:15.9: tela marrom com duas faixas (`videos/258-ep2p1-c10v3`).
+5. **Pose que pisca (vi):** o pai em 31:10.7 (1 quadro com o rosto virado, e volta), o Davi em 41:51.2 (1 quadro) e a cabeça do Luan em 46:19.2 (vira de lado pra frente em 2 ou 3 quadros).
+
+Detalhes, sem urgência:
+- 13:18: a legenda da repórter fica em cima da faixa "Cientista Gaul segue desaparecido" e as duas se embolam.
+- Em vários cortes do estádio e da rua o primeiro quadro sai mais escuro (ex.: 31:42.8, 33:46.1, 34:07.6). É o mesmo defeito da fumaça da ilusão: luz calculada com a câmera antiga.
+
+Causa provável dos itens 2, 3 e 5: a conta que resolve braço e pescoço tem duas respostas possíveis e troca de uma pra outra. Não abri o código dessas cenas, então isso é **suspeito**.
+
+### Vozes da Parte 1 (só medição, 271 falas)
+- **Inglês ou voz trocada de personagem:** não achei.
+- **Dom está mais baixo que todo mundo**, uns 4 a 6 dB. Isso é de propósito no código (`tools/somcena.py` linha 45, fator .74 só pra ele), mas em algumas falas ele some. Piores: "Não. Não, não, não." (16:10, o efeito cobre a voz), "Semana que vem eu trago o meu" (8:21), "É um boneco" (24:27), "Matei. E não me arrependo" (22:20).
+- **Dom pode estar alternando a voz dentro da frase:** "E as pessoas que tavam lá dentro?" (21:38) e "Aposto que tu nem sabe o nome deles." (20:14). Começam agudas e terminam muito graves. São as duas maiores mudanças do episódio. Ouvir primeiro.
+- **Outras pra ouvir, por mudança de voz:** Luan "Vai lá. Conta pro moleque o que tu prometeu." (47:55) e Dom "Tu falou de dominó, Igor!" (19:46).
+- **Possível fala enrolada:** "Vai se chamar... Expurgo." (27:12, é o nome da operação), "Tu me jogou." (39:24), "Fala. Me esculhambou na frente de todo mundo." (44:29).
+- **Legendas:** o texto bate com o áudio nas falas reconhecidas, tirando os nomes TORC1, 2 e 3.
+
+---
+
+## O que não deu pra conferir
+- **De ouvido, nada.** Não sei dizer se a emoção da voz ficou boa.
+- Na Parte 1 vi 1 quadro a cada 1,5 s, mais os saltos bruscos que uma medição quadro a quadro apontou. Não abri todos os apontados. Bug pequeno que dure menos de 1,5 s e não mude muito a imagem pode ter escapado.
+- Volume das cenas 1 e 2 da Parte 1 (abertura e laboratório): não medi.
+- Boca com a fala (sincronia): não conferi.
+- O timbre foi comparado nas gravações limpas, não na mixagem final. Só volume e legendas foram conferidos no vídeo.
+- Não olhei a Parte 2 antiga, como combinado.
+
+## Ordem que eu seguiria
+1. As duas emendas (2:58 e 3:32) e o escritório vazio (2:37): é só trocar tempo na montagem, sem renderizar. A entrada do gás (3:32) fica à parte.
+2. Davi sumindo (0:43) e adaga sozinha (1:35).
+3. Fumaça e papel no primeiro quadro do corte (3:51 em diante e 4:50.9): um conserto só pros dois.
+4. Teleporte (4:45.9) e lâmina no Luan (4:48.3).
+5. As duas legendas e a fala "Moço?".
+

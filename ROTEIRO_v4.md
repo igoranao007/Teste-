@@ -18,7 +18,7 @@ Ambientação: noite, verde predominante (#39ff6a), amarelo nos faróis e em ele
 - 0:02–0:06 — Sedã preto numa estrada de terra à noite. Câmera lateral acompanhando o veículo.
 - 0:06–0:10 — A câmera se aproxima do para-brisa: Adryan dirigindo, Nicolas no banco do passageiro segurando a maleta.
 - 0:10–0:17 — Ficha de Adryan digitada na tela:
-  - NOME: ADRYAN · IDADE: 17 ANOS · ETNIA: PARDO · FUNÇÃO: AGENTE TDA · STATUS: EM MISSÃO
+  - NOME: ADRYAN · IDADE: 19 ANOS · ETNIA: PARDO · FUNÇÃO: AGENTE TDA · STATUS: EM MISSÃO
 
 **ADRYAN:** "Essa maleta precisa chegar ao destino. Não é uma entrega qualquer. Tem coisa aí dentro que não pode simplesmente cair nas mãos de qualquer pessoa."
 
@@ -26,7 +26,7 @@ Som: motor, pneus na estrada, grilos e música ambiente grave.
 
 ## PLANO 2 — NICOLAS · 0:17–0:26 (9 s)
 - Câmera no banco do passageiro. Nicolas segura a maleta com as duas mãos, calado.
-- Ficha: NOME: NICOLAS · IDADE: 14 ANOS · FUNÇÃO: NÃO INFORMADA · STATUS: EM MISSÃO
+- Ficha: NOME: NICOLAS · IDADE: 18 ANOS · FUNÇÃO: NÃO INFORMADA · STATUS: EM MISSÃO
 
 **ADRYAN:** "E você, Nicolas, não solta essa maleta por nada. Entendeu?"
 
