@@ -195,6 +195,8 @@ P2 = [
  ('p22_01', 'nicolas', 'Eu tô vendo o teu olho, não adianta se esconder! Sai daí devagar, com a mão pra cima!', None, 'scared, shouting, voice shaking'),
  ('p22_02', 'phantom', 'Foi mal, garoto. Não é nada contigo.', None, 'calm, casual, low'),
  ('p22_03', 'phantom', 'Eu vou entrar. Termina isso e vem, Metalis. Não fica de conversa.', None, 'bossy, quick, low'),
+ ('r13_ra', 'metalis', '(ri)', 'Hehehe... hahaha... hahahahahaha! Hahahahahahaha! Ha ha ha ha ha!', 'laughing, macabre laughter that grows from a quiet giggle to a hysterical evil cackle, no words'),
+ ('r13_rb', 'metalis', '(ri)', '[laughing] Ha, ha, ha, ha! Ahahahahaha! Ahahahahahaha!', 'insane loud laughter, unhinged, breathless, no words'),
  ('p22_04', 'metalis', 'Pode ir, pode ir. Eu não demoro.', None, 'friendly, unsettling calm'),
  ('p22_05', 'metalis', 'Oi, meu jovem. Lembra de mim? Lá do posto. Teu amigo me deu isso aqui.', None, 'warm, friendly, creepy'),
  ('p22_06', 'nicolas', 'Metalis... chama o Adryan... por favor...', None, 'weak, in pain, begging'),
