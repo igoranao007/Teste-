@@ -233,6 +233,6 @@ export async function luta(X) { const { P, E2, FX, PW, PG, PN, TE, TR_, GU, LV, 
     [f16 + 3.15, (u, t) => { const h = CL.W('hand.L'), c = CL.W('spine.005'); return W([c.x - .03, c.y + .03, c.z - .17], [h.x, h.y + .04, h.z], 50); }],
     [e17 - .9, (u, t) => W([.62 - .015 * u, 1.34, 5.35], [XL, 1.36, PAR - .27], 32)],
     [K.J.fim('r06_01') + .8, (u, t) => W([.42, 1.02, 1.62 - .03 * u], [.02, 1.08, 0], 36)],
-    [K.dur - 2.6, (u, t) => W([-1.15, .10, 1.45], [-.1, .30, .2], 44)]];
+    [K.dur - 2.6, (u, t) => W([1.10 + .02 * (2.6 - u), .20, 2.35], [.12, .52, .1], 44)]];
   K.depois = t => { FX.vinheta(vx, .40, '6,2,4'); { const u = t - T.MIS; if (u > 0) K.preto(.85 * Math.exp(-u * 3.4), '255,214,170'); } if (t >= T.pov && t < T.pov1) { const g = vx.createLinearGradient(215, 0, 285, 0); g.addColorStop(0, 'rgba(10,0,2,0)'); g.addColorStop(1, 'rgba(6,0,1,1)'); vx.fillStyle = g; vx.fillRect(0, 0, 480, 270); const n = vx.createLinearGradient(0, 0, 0, 1); void n; vx.fillStyle = `rgba(120,6,4,${.12 + .08 * sen(t * 8)})`; vx.fillRect(0, 0, 480, 270); } };
 }
