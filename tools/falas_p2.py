@@ -18,7 +18,7 @@ P2 = [
  ('r08_01', 'oliveira', 'Eu pedi uma semana pra ele. Ele me deu duas horas.', None, 'out of breath, heavy, guilty, low'),
  ('r08_02', 'quazin', 'Tinha gente vendendo milho, cara!', None, 'shouting, hurt, indignant, voice breaking'),
  ('r12_01', 'phantom', 'Conversar? Tu explodiu a minha parede, cara!', None, 'startled, indignant, nervous, fast'),
- ('r12_02', 'dom', 'Eu toquei duas vezes.', None, (.45, .5, .6)),
+ ('r12_02', 'dom', 'Eu bati duas vezes.', None, (.45, .5, .6)),
  ('r12_03', 'phantom', 'Como é que tu fez isso?', None, 'out of breath, scared, low'),
  # ═══ relatório do ROTEIRISTA (28/12): a mãe do Luan, o motivo do Oliveira, o Phantom com boca de Phantom
  ('r05_02', 'quazin', 'Amanhã tu acorda e ela continua morta, cara! E o moleque ficou igual a tu!', None, 'shouting over strong wind, out of breath, furious and hurt'),
@@ -32,7 +32,7 @@ P2 = [
  ('r10_01', 'oliveira', 'Cortaram de dentro da Barloth Research, um minuto depois das dez. A gravação ficou presa lá. Voltou a luz, ela tocou sozinha.', None, 'serious, factual, tired'),
  ('r10_02', 'oliveira', 'Dava pra ter esperado até as cinco, senhor.', None, 'low, heavy, accusing without shouting'),
  ('r10_03', 'oliveira', 'O último caiu numa farmácia, senhor.', None, 'very low, heavy, hiding guilt'),
- ('r12_04', 'phantom', 'Tá quebrada! Eu tô escondido, pra que que eu vou consertar campainha?', None, 'fast, indignant, comedic, talkative'),
+ ('r12_04', 'phantom', 'E eu não atendi! Eu tô escondido, cara. É assim que funciona!', None, 'fast, indignant, comedic, talkative'),
  ('r12_05', 'phantom', 'Opa. No tapete, não.', None, 'playful warning, cocky'),
  ('r12_06', 'phantom', 'Ué.', 'Ué? Ué?', 'confused, comedic, small'),
  ('r12_07', 'phantom', 'Eu juro que eu sei atirar.', None, 'defensive, comedic, embarrassed'),

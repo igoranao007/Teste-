@@ -193,7 +193,7 @@ Termina com o planador caindo rodando, os dois agarrados nele.
 
 *Estrada morta, posto queimado, cidade apagada no horizonte. A câmera passa por tudo isso e entra na mata. Uma cabana velha com luz de TV na janela. **Ele se escondeu do mundo.** Música alta lá dentro.*
 
-*A campainha toca. Toca de novo. Tela preta. O final do EP1, igual.*
+*O Dom bate na porta. Bate de novo. Tela preta. O final do EP1, igual.*
 
 **DOM:** "Phantom... podemos conversar?"
 
@@ -201,7 +201,7 @@ Termina com o planador caindo rodando, os dois agarrados nele.
 
 **PHANTOM:** "Conversar? Tu explodiu a minha parede, cara!" 🆕
 
-**DOM:** "Eu toquei duas vezes." 🆕
+**DOM:** "Eu bati duas vezes." 🆕
 
 *O Dom dá um passo. O Phantom atira.*
 
