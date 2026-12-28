@@ -1,6 +1,6 @@
 """EP2 — base de som das CENAS: vozes no lugar certo, efeitos gravados, música (VSCO 2 CE) e mixagem com a voz mandando; também grava a legenda (.ass) da cena.
 uso (num som_ep2_cXX.py):  from somcena import *;  C = Cena('c02', pasta_falas, vsco, [pastas de sons]);  C.P('gota_2', t, g) · C.A('sala_1', t, d, g) · C.nota('piano', t, d, n, v) · C.fecha('saida.wav')"""
-import os, sys, json, glob, subprocess, numpy as np, soundfile as sf
+import os, sys, json, glob, subprocess, hashlib, numpy as np, soundfile as sf
 from scipy.signal import fftconvolve, butter, sosfilt
 sys.path.insert(0, os.path.dirname(__file__)); from orquestra import Orquestra
 SR = 44100; R_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -18,7 +18,9 @@ def vari(x, r): x = st(x); r = np.interp(np.linspace(0, 1, len(x) * 3), np.linsp
 def borda(x, ent, sai): x = x.copy(); i, o = max(1, int(ent * SR)), max(1, int(min(sai, len(x) / SR * .8) * SR)); i = min(i, len(x)); x[:i] *= np.linspace(0, 1, i)[:, None]; x[-o:] *= np.linspace(1, 0, o)[:, None]; return x
 def grave(d=2.6, f0=92, f1=30, dec=1.7): t = tm(d); f = f1 + (f0 - f1) * np.exp(-t * 7); return np.tanh(1.7 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * dec) * np.minimum(1, t * 500)
 _L = {}
+PROIBIDO = {'6f11fed571f310c5061cba5b9c74beff', '5daf890e75869315efe914e7d9db07b4', 'e21787cbd41bb453eebcc11a1e87d439', '4aec75494a5b95f9f95e059628b59bd5'}      # gravação com gente FALANDO outra língua, barrada pelo CONTEÚDO (o nome do arquivo já enganou uma vez)
 def ler(f):
+    if hashlib.md5(open(f, 'rb').read()).hexdigest() in PROIBIDO: raise SystemExit(f'SOM PROIBIDO (gente falando outra língua): {f}')
     if f not in _L: x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).astype(float); _L[f] = norm(x)
     return _L[f]
 # timbre: (instrumento do VSCO, volume, lado, reverb)

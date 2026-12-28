@@ -66,3 +66,14 @@ O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerd
 - Feito (v4): sem aura e sem contorno; ele cai, arranha o chão, se debate na árvore; relâmpago mostra o corpo se torcendo; silêncio, olho no escuro, risada. Grito em `tools/grito_metalis.py` (gritos de ator, CC0 do freesound).
 - Sobre a v4: "Curti DMS aí sim / Faltou bem mais terror".
 - Feito (v5): Metalis encardido e contra a luz; cabeça chacoalhando rápido demais e parando; olhos amarelos dentro das piscadas pretas; no escuro a cabeça entorta, o olho apaga, some todo som (1,1 s) e vem o susto; risada nasce no preto. Ele continua sem avançar: quem chega perto é a câmera.
+
+## 28/12, depois de assistir a metade 1 da Parte 2 (9:18)
+- "Os agentes não serviriam de nada. A primeira parte da parte 2 tá bugada. Cortou cenas, repetiu cenas, sem desenvolvimento."
+- "Teve sons de inglês e tals, que perdeu a imersão."
+- "Certos momentos ficava parado feito estátua esperando o outro atacar. Tem que melhorar isso. A tarde toda esperando."
+
+## Depois de ver a metade 1 (28/12)
+- "Certos momentos ficava parado feito estátua esperando o outro atacar"
+- "Cara tudo bugado e tals / Tudo msm sem zueira, mal tem desenvolvimento / Se a primeira parte tá assim nem quero imaginar as outras cenas / Nunca faça isso"
+- "Nem só isso como a luta e parte que vc mandou tá 100% bugado"
+- Regra nova: nada sai sem os agentes assistirem ao vídeo MONTADO e o que eles acharem ser corrigido.
