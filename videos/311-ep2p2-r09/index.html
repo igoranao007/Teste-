@@ -19,6 +19,7 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
   const A = await LU.arena(S, { ...F, luzExp: .3, casa: false, misseis: [] }), { K, CQ, CO } = A, X2 = LT.tec(A), TEL = await TH_.telhado(A, S, { misseis: MK.misseis(DUR) }), VOZ = await FL.voz('r09', -DUR), B = await MC.banco();
   E2.decalque(K.G, 'galo_mascara', [K.hG.x - .052, K.hG.y + .03], .13, .26, E2.TX_SANGUE('escorrido', 21), K.hG.z + .02, .003);   // a máscara chega suja do olho furado (igual ao R07)
   const FX = LF.fx(A, G), OB = A.Ol.obj, QB = K.G.obj, W = (C, n) => C.W(n);
+  window.__C = { quazin: { C: CQ, obj: QB }, oliveira: { C: CO, obj: OB } };   // pro conferidor de deslize
   // ── os dois corpos por cena: duelo (distâncias resolvidas) + agarrão + punhos
   const VEL = { vitoria: 1 }; const D = CENAS.map(c => { const d = MC.duelo(CQ, c.Q, { semente: 2, fim: c.am + .3, ...c.oQ }, CO, c.O, { semente: 7, fim: c.am + .3, raio: .16, ...c.oO }, B);
     const braco = (C, q, [x, y, z], k) => { if (k <= 0) return; const o = W(C, 'upper_arm.' + q); MC.puxa(C, q, o.add(C.dir(x, y, z).multiplyScalar(C.braco)), k); };

@@ -3,7 +3,7 @@
 <script>VIDEO={w:1920,h:1080,fps:30,dur:58.3}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
-import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js'; import * as LT from '../../lib/luta_tec.js'; import * as LF from '../../lib/luta_fx.js'; import * as MC from '../../lib/mocap.js'; import * as TH_ from '../../lib/telhado.js'; import * as FL from '../../lib/falas.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
+import * as PSS from '../../lib/passos.js'; import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js'; import * as LT from '../../lib/luta_tec.js'; import * as LF from '../../lib/luta_fx.js'; import * as MC from '../../lib/mocap.js'; import * as TH_ from '../../lib/telhado.js'; import * as FL from '../../lib/falas.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
 const { THREE } = P, { v3, cam, hsh } = E2, s = P.suave, L = P.lerp, ch = VV.chaves, cl = P.clamp, OURO = [1, .72, .2], RUBRO = [1, .42, .26];
 window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TH_.LUZT });
   // ── efeitos de todas as cenas no relógio geral; pontos com nome ('hQ', 'xm'…) são medidos na pose daquele instante
@@ -17,8 +17,9 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
   const A = await LU.arena(S, { ...F, luzExp: .3, casa: false, misseis: [] }), { K, CQ, CO } = A, X2 = LT.tec(A), TEL = await TH_.telhado(A, S, { misseis: [[-54, -22, -70, 3, 15], [70, -20, -80, 14, 15], [-34, -22, -120, 24, 15], [52, -24, -110, 36, 15]] }), VOZ = await FL.voz('r08', 0), B = await MC.banco();
   E2.decalque(K.G, 'galo_mascara', [K.hG.x - .052, K.hG.y + .03], .13, .26, E2.TX_SANGUE('escorrido', 21), K.hG.z + .02, .003);   // a máscara chega suja do olho furado (igual ao R07)
   const FX = LF.fx(A, G), OB = A.Ol.obj, QB = K.G.obj, W = (C, n) => C.W(n), H2 = Math.PI / 2;
+  window.__C = { quazin: { C: CQ, obj: QB }, oliveira: { C: CO, obj: OB } };   // pro conferidor de deslize
   // ── os dois corpos por cena
-  const D = CENAS.map(c => { const N = c.nome, d = MC.duelo(CQ, c.Q, { semente: 2, fim: c.am + .3, ...c.oQ }, CO, c.O, { semente: 7, fim: c.am + .3, raio: .16, ...c.oO }, B);
+  const PASSO = await PSS.abre('r08a'), PAT = { quazin: CQ, oliveira: CO }; const D = CENAS.map(c => { const N = c.nome, d = MC.duelo(CQ, c.Q, { semente: 2, fim: c.am + .3, ...c.oQ }, CO, c.O, { semente: 7, fim: c.am + .3, raio: .16, ...c.oO }, B);
     const braco = (C, q, [x, y, z], k) => { if (k <= 0) return; MC.puxa(C, q, W(C, 'upper_arm.' + q).add(C.dir(x, y, z).multiplyScalar(C.braco)), k); }, dois = (C, l, r, k) => { braco(C, 'L', l, k); braco(C, 'R', r, k); };
     const solta = k => dois(CO, [.36, -.86, .1], [-.36, -.86, .1], k), abre = k => dois(CO, [.62, -.3, .35], [-.62, -.3, .35], k), guardaO = k => dois(CO, [-.10, .30, .62], [.10, .20, .66], k);      // braços dele: pendurados no voo, abertos, cruzados na frente
     const jan = (a, t0, t1, i = .1, f = .15) => s(t0 - i, t0, a) * (1 - s(t1, t1 + f, a));
@@ -35,7 +36,7 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
       if (N === 'final') { braco(CO, 'R', [-.5, .4, -.6], 1 - s(.75, .95, a)); braco(CO, 'L', [.45, -.5, .2], 1 - s(.75, .95, a)); }
       d.cola(a); for (const q of ['L', 'R']) { MC.dedos(CQ, q, .9); MC.dedos(CO, q, N === 'dominio' && a > 4.4 && a < 7.06 ? .5 : N === 'raio' || N === 'encarada' || N === 'levanta' ? .35 : c.garras && a > c.garras[0] && a < c.garras[1] ? .3 : .85); } };
     const xis = (k, f) => { const y = .30 - .16 * f; dois(CQ, [-.2, y, .60], [.2, y - .08, .68], k); };
-    return { c, d, pose }; });
+    PASSO.reg(c.nome, 0, c.am + .1, pose, PAT); return { c, d, pose: a => { pose(a); PASSO.tudo(c.nome, PAT, a); } }; });   // pé cravado e emenda de pose
   // pontos com nome
   for (const [c, t, n, a] of PT) { D.find(d => d.c === c).pose(t); const m = (x, y, k = .5) => x.lerp(y, k), p = n === 'hQ' ? W(CQ, 'spine.005').add(v3(0, .06, 0)) : n === 'pQ' ? W(CQ, 'spine.003') : n === 'hO' ? W(CO, 'spine.005').add(v3(0, .08, 0)) : n === 'pO' ? W(CO, 'spine.003') : n === 'chao' ? W(CQ, 'spine.003').setY(.02) : n === 'xq' ? m(K.ponta('L', .4), K.ponta('R', .4)).add(v3(.1, 0, 0)) : n === 'xb' ? W(CO, 'hand.L').add(v3(-.05, .1, .04)) : n === 'xm' ? m(W(CO, 'hand.L'), W(CO, 'hand.R')).add(v3(.08, .1, 0)) : m(K.ponta('R', .55), W(CO, 'spine.003'), .45); a[0] = p.x; a[1] = p.y; a[2] = p.z; }
   if (location.search.includes('contato')) for (const { c, d } of D) for (const k of d.contatos) { D.find(x => x.c === c).pose(k.t); const p = W(k.C, k.j), q = W(k.D, k.al); console.log('QA', c.nome, k.t, k.j, '→', k.al, 'd', [q.x - p.x, q.y - p.y, q.z - p.z].map(x => x.toFixed(2)).join(' '), 'folga', k.fo); }
@@ -61,7 +62,7 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
     const depois = [], V = (p, al, fv, t2 = tr, r2 = 0) => { C0 = [p, al, fv]; tr = t2; rol = r2; };
     if (c.raspa && a > c.raspa[0] && a < c.raspa[1] && N !== 'raio') for (const q of ['L', 'R']) { const p = K.ponta(q, .97); if (p.y < .35) faiscaChao(p); }
     if (N === 'encarada') { const cg = s(4.75, 5.4, u); jaw = Math.max(0, s(4.9, 5.05, u) * (.85 + .15 * Math.sin(u * 40)) * (1 - s(5.8, 6.2, u))); solto = s(5.25, 6.1, u); depois.push(() => { for (const m of ['hand.L', 'hand.R']) A.luzinha(CO.W(m).add(CO.dir(0, -.06, .1)), .2 + .45 * cg * (.85 + .3 * hsh(f30)), cg); }); if (cg > 0) { for (const m of ['hand.L', 'hand.R']) aura(CO.W(m), .2, cg, 2); lz.push({ pos: [xO.x - .5, 1.7, .6], cor: '#ffd050', raio: 3.2, int: 1.3 * cg }); } olhos *= ch(u, [[0, .25], [2.5, .25], [2.62, 1.9], [2.9, 1.05]]); forca += .7 * cg; lev = cg * .5; if (u > 5.1) { aura(pO, .6, 1, 4); terra(pO, .8); }
-      if (u < 2.35) { V([-.2 + u * .05, .62, 5.2 - u * .12], [-.05, 1.2, 0], 45); }
+      if (u < 2.35) { V([-8.5 + .10 * u, 2.05 - .06 * u, 1.55], [-1.2, 1.0, .1], 46); }
       else if (u < 3.5) { const w = u - 2.35; V([hQ.x + .98 - w * .06, hQ.y - .1, hQ.z + .42], [hQ.x, hQ.y + .07, hQ.z], 34); lz.push({ pos: [hQ.x + .8, hQ.y + .4, 1], cor: '#ff9a60', raio: 2.4, int: .8 }); }
       else if (u < 4.75) { const w = u - 3.5; semO = true; V([hO.x - .5, hO.y + .05, .25], [xQ.x, 1.0, .1], 40 - 9 * s(.75, .95, w), .002); hud = { alvo: v3(xQ.x, .88, xQ.z), alt: 1.75, k: s(0, .85, w), u: w - .1, txt: ['ALVO: QUAZIN', 'ARMA: LÂMINAS x2', 'AMEAÇA: BAIXA', w > .85 ? '>> TRAVADO <<' : ''] }; }      // a visão dele: mira travando
       else { const w = u - 4.75; V([hO.x - 1.9 + w * .1, hO.y - .42, .72 - w * .04], [hO.x + .02, hO.y - .0, hO.z], 47, .002 + .012 * jaw); lz.push({ pos: [hO.x - 1.1, hO.y + .2, .9], cor: '#ffb870', raio: 2.4, int: .8 }); } }
