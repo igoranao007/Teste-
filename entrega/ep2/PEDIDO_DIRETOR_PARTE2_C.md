@@ -36,3 +36,7 @@ O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerd
 - [ ] Refazer a asa: arco curvo (sem quina), penas em leque com sobreposição, abrindo em onda, com atraso e balanço, e cedendo quando leva o golpe
 > "Essa cena final aí não gostei não / Antiga era melhor pq é mais suspense do que está por vir"
 - [ ] Final da cabana volta a ser o antigo: SEM golpe, SEM clarão. Corta antes do ataque chegar
+
+- [x] Asa refeita: curva, penas em leque, mola (não é mais dura)
+- [x] Final da cabana de volta ao suspense da versão antiga: o golpe nunca aparece. Mandado com som em 28/12
+- [x] Cadeira do Corsa com o vídeo que o diretor mandou
