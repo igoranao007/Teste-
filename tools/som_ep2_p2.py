@@ -703,6 +703,12 @@ def q13b():       # O CORSA: arrasta, a moeda, a turbina, aperta o peito, o olho
     C.cama(LEV, ACE - LEV, (26, 33), 40, .9); C.cama(ACE - .1, CALA - ACE, (25, 37), 56, 1.0); nota('violT', ACE + .8, CALA - ACE - .9, 80, 40); nota('violT', RI, CALA - RI - .1, 81, 46); nota('violT', ASA, CALA - ASA - .1, 86, 44); [nota('tuba', ASA + 1.3 * i, 1.2, n, 62) for i, n in enumerate((26, 27, 26, 25))]
     w = lambda x: env(x, [(0, 1), (RAIO + .6, 1), (RAIO + 2.6, .85), (CALA - .02, .95), (CALA + .15, .42), (DISP, .60), (DISP + .28, .9), (RAI, 0), (T0 - .02, 0), (T0, 1), (FIM, 1)]); wm = lambda m: env(m, [(0, 1), (CALA, 1), (CALA + .2, 0), (T0 - .3, 0), (T0 - .02, 1), (FIM, 1)]); globals()['fm'] = lambda m, x: (wm(m), w(x))
 
+def p22k():       # A CADEIRA DO CORSA: o vídeo falando sozinho, a cadeira girando, a janela aberta, a pena
+    A('chuva_1', 0, FIM, .16, .4, ent=.05, sai=.1, fx=lp(4200)); A('ventania_1', 0, FIM, .16, .4, ent=.05, sai=.1, fx=lp(1800)); A('sirene_1', 0, FIM, .045, -.5, ent=.1, sai=.2, fx=lp(900)); A('zumbido_2', 0, 2.85, .05, ent=.05, sai=.1)
+    m = f'{R_}/material/ep2/mort/mort.wav'
+    if os.path.exists(m): x = filt(filt(st(ler(m)), 'high', 380, 2), 'low', 3600, 2)[int(3.15 * SR):]; por(C.X, env(rev(x, SALA, .14), [(0, 0), (1.15, 0), (1.35, 1), (2.84, 1), (2.90, .55), (5.9, .5), (6.3, 0)]) * .62, 0, 1.0, -.15)
+    [P('raspa_2', t, .13 * .93 ** i, -.1, d=.30, ent=.08, sai=.15, fx=af(2.0 - .04 * i, lp(3200))) for i, t in enumerate(np.cumsum([.05] + [.42 + .06 * k for k in range(9)]))]; [P('clunk_1', t, .06, -.1, d=.15, fx=af(2.1)) for t in (.5, 1.4, 2.4, 3.6)]
+    [P('papel_%d' % (1 + i % 3), .2 + .55 * i, .11, .2 * (-1) ** i, d=.6) for i in range(8)]; [P('lona_%d' % (1 + i % 3), .4 + 1.1 * i, .16, .4, d=.7) for i in range(6)]; P('pano_1', 3.5, .10, .2, d=.5); pas(3.55, 4.3, .10, .4, .9, .2); gar('respira_2', 5.2, .12, d=1.1, r=1.0); P('trovao_1', 4.9, .16, .5, d=1.6, sai=.6, fx=lp(500))
 def p23():        # depois dos créditos
     global sala, fv; fala_extra('p23_00', 2.0, 'igor', '...E ninguém sabe onde ele está.'); A('projetor_1', .4, PARA - .4, .07, ent=.3, sai=.02, fx=lp(1700)); A('estatica_1', .4, PARA - .4, .022, ent=.3, sai=.02, fx=lp(2600)); tecla(PARA, .32)
     A('zumbido_2', 0, FIM, .07, ent=1.5, sai=.3, fx=lp(700)); A('sala_3', 0, FIM, .15, ent=1.2, sai=.3, fx=lp(1000)); [P('gota_%d' % (1 + i % 3), t, .09, (-1) ** i * .4, d=.9, fx=eco(.8, SALAO)) for i, t in enumerate(np.arange(1.1, PRETO, 4.3))]
