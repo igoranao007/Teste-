@@ -18,3 +18,11 @@
 - [ ] R13: Metalis olha pro Nicolas quando fala com ele
 - [ ] R13: Phantom fala com o Metalis limpando as lâminas e guardando nas costas
 - [ ] R13, fim: risada do Metalis, corta no rosto do Corsa, UMA asa cresce devagar e cobre o rosto; os dois no mesmo lugar, um de frente pro outro
+
+## 28/12, sobre o Corsa novo (mandado no meio do trabalho)
+> "Que isso na cabeça e no olho mano mano ficou ficou ruim dms"
+> "Botava aquele binóculos com mais detalhes que nem teve na versão antiga / Coloca as cores verdes predominante"
+> "Inclusive na hora de proteger usando uma asa / Entre a metade do corpo pra cabeça"
+- [x] Capacete e óculos fora; binóculo de visão noturna com detalhe (dois tubos, anel de foco, ponte, tira)
+- [x] Verde predominante: asas, armadura, farda, luz e maça
+- [x] Asa de escudo cobre da metade do corpo até a cabeça
