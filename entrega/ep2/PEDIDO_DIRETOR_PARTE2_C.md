@@ -29,3 +29,6 @@
 > "Não ficou legal com binóculos não / Coloca um capuz que nem o pano pô tipo do Doom da Marvel / No caso pra se proteger era só uma asa pra ver como fica com pose de herói"
 - [x] Binóculo fora. Capuz de pano verde com sombra dentro, pano no ombro e dois fechos
 - [x] Uma asa só na frente (a outra recolhida), base aberta, maça baixa na mão: pose de herói (página 314, 16 a 22 s)
+> "Tipo assim pai se liga nas cores, efeitos visuais e jeito que ele vai se defender" (com imagem de referência)
+O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerda esticada), asa ESQUERDA na diagonal, do alto da cabeça até o joelho, virada pro golpe; rosto à vista dentro do capuz; maça baixa na direita; clarão amarelo-branco batendo na asa, riscos de luz, pedra voando; tudo verde-escuro com contorno verde claro; câmera de baixo, torta.
+- [ ] Pose, asa-escudo na diagonal e impacto iguais à referência (R13, último plano)
