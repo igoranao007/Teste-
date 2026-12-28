@@ -40,3 +40,25 @@ O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerd
 - [x] Asa refeita: curva, penas em leque, mola (não é mais dura)
 - [x] Final da cabana de volta ao suspense da versão antiga: o golpe nunca aparece. Mandado com som em 28/12
 - [x] Cadeira do Corsa com o vídeo que o diretor mandou
+
+## 28/12, à tarde
+> "Não gostei muito não irmão / negócio demorado / O riso não é macabro pode pegar na Net / focar na cara do Corsa quando a asa proteger ele / NUNCA Metalis vai avançar / Cadê aquele soco onde o Corsa joga negócio pra impedir o Metalis de matar e o Metalis é arremessado longe / tem que está longe / mandíbula do Sonic exe seria goat"
+- [x] Final refeito e mandado (46 s)
+> "Inclusive não faz muito sentido ter a campainha numa cabana logo após a destruição do país"
+- [x] Dom bate na porta; falas novas ("Eu bati duas vezes." / "E eu não atendi! Eu tô escondido, cara. É assim que funciona!")
+> "Vejo vários bugs aí nas mãos e no braço principalmente no Nicolas / o Corsa no golpe deveria ser mais rápido / quando ele pegar de volta deveria ter umas linhas de energia conectado a mão / Quero uma introdução da música e mudar a cena pra mais épica e suspense ao máximo / Betrayal, Akira Yamaoka, muito inspirado"
+- [ ] Mãos e braços do Nicolas (e conferir Metalis e Corsa) de perto
+- [ ] Golpe mais rápido
+- [ ] Linhas de energia da mão até a maça
+- [ ] Música própria industrial inspirada, com introdução, e a cena montada em cima dela
+> "Inclusive com a música rolando / Como seria o fim dele pra uma cena do Quazin com Ittu? Em silêncio ou corte rápido?"
+- Respondido: os dois. A música cresce, some no auge, preto de 1 s, volta com tudo no título, morre no meio da batida e entra uns 4 s de silêncio até a respiração do Quazin.
+- [ ] Montar assim
+
+## 28/12, tarde: título, transformação do Metalis e mãos
+- "Ficou bom / Só creio que a mandíbula tá feio / Seria legal se fosse assim / Aos poucos o metalis se transforma nisso?" (foto: rosto comprido, olho fundo e preto, boca gigante com uma fileira de dente em cima e outra embaixo, garra) → música e título APROVADOS.
+- "Pq a mão do corsa e dod sempre some / Corrige também / Depois disso bora rederizar logo pra eu assitir o EP2 parte 2"
+- Sobre a máscara de carne: "Tá horrível e feio … Trabalha pesado nisso, ele cresce um pouco mais também / Não faz isso rápido não / Também ele não pode perder a identidade" → REPROVADA.
+- "A parte de baixo do nariz me incomoda muito / Não tem algo pra pesquisar na net e pegar modelos aí / Vc pode modificar / Os braços cresce, as mãos também e aparece unhas / O corpo cresce de forma assustadora e monstruosa"
+- "Deveria ter mais transformação detalhada com disfarce / Tipo tela piscando preto, sangue jorrando e tals / Os dentes acho feio / Ele se treme e uma aura de energia amarela ao redor dele / Pois ele tem uma super velocidade"
+- Feito: corpo do "Glutton Demon" (OpenGameArt, CC0) repintado e crescendo de dentro dele, cabeça do próprio Metalis, apagões curtos entre estágios, sangue, aura e vulto amarelo, dentes finos em duas fileiras.
