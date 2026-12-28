@@ -61,6 +61,7 @@ P2 = [
  ('r14_05', 'quazin', 'Como é que tu sabe o nome dele?!', None, 'hoarse, rage, crying'),
  # ═══ ROTEIRISTA 2: o Oliveira CONVICTO até a farmácia apagar (pedido do diretor) ═══
  ('r06_02', 'quazin', 'Volta aqui!', 'Volta aqui! Volta aqui!', 'through the teeth, straining, furious, short'),
+ ('r06_04', 'luan', 'Volta aqui!', 'Volta aqui! Volta aqui!', 'desperate, hoarse, breathless shout across a rooftop'),
  ('r06_03', 'luan', 'Por que tu não cai?!', None, 'out of breath, scared for the first time, shouting'),
  ('r07_06', 'oliveira', 'Aquelas fábricas iam ligar às seis da manhã. Ia morrer a rua inteira, dormindo, sem saber do quê.', None, 'firm, certain, stating a fact, cold, no pity'),
  ('r07_07', 'quazin', 'E aí tu resolveu matar antes?', None, 'low, disbelief, hurt'),

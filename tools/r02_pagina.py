@@ -4,7 +4,7 @@ s = open(glob.glob('videos/266*/index.html')[0]).read(); L = s.split('\n')
 acha = lambda ini: next(i for i, l in enumerate(L) if l.startswith(ini))
 corpo = '\n'.join(L[acha('  // ═══ o pai'):acha('  // gaze na canela')])          # pai, poça, adaga, vergalhão, manta
 corpo = corpo.replace("const jaz = (t, ju = 0) =>", "const jaz0 = (t, ju = 0) =>").replace("jaz(0, 1); vara(1);", "jaz0(0, 1); vara(1);")
-corpo = corpo.replace("relevo([PA.obj, FE]", "relevo([PA.obj]")
+corpo = corpo.replace("relevo([PA.obj, FE]", "relevo([PA.obj, (() => { const m = new THREE.Mesh(new THREE.ConeGeometry(.10, .30, 10, 1), new THREE.MeshBasicMaterial()); m.position.copy(FE2.position); m.position.y = Math.max(.24, FE2.position.y) - .02; m.updateMatrixWorld(true); return m; })()]")   # o ferro curto faz volume debaixo do pano
 rolo = corpo[corpo.index('const ROLO = new THREE.Group();'):corpo.index('cena.add(ROLO);')]
 corpo = corpo.replace(rolo, "const ROLO = new THREE.Group(); for (let i = 0; i < 4; i++) { const w = .40 - .008 * (i % 2), h = .028, z = .125 - .006 * (i % 2), m = P.mat({ mapa: tx, cor: i % 2 ? '#d8d0c0' : '#f0e8d8' }); ROLO.add(P.caixa(w, h, z * 2, m, { pos: [.004 * (i % 2), -.045 + i * .030, 0], sx: 3, sy: 1, sz: 3 })); const c = P.cilindro(.016, .016, w, m, { pos: [.004 * (i % 2), -.045 + i * .030, (i % 2 ? -1 : 1) * z], seg: 7 }); c.rotation.z = Math.PI / 2; ROLO.add(c); } ")
 faixa = L[acha('  const faixa = P.cilindro')]
