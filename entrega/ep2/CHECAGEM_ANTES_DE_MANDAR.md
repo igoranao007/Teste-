@@ -24,3 +24,10 @@
 - **Rosto conta a emoção:** lágrima no rosto (não no braço) e só a partir da hora certa.
 - **Ver em movimento:** depois de renderizar, folha com 4 quadros por segundo da luta inteira.
 - **Avisar o diretor** quando uma entrega que ele espera ainda está rodando.
+
+## Conferência com ferramenta (toda montagem)
+- `node tools/confere_bracos.mjs <video>`: braço/mão que some ou atravessa.
+- `python3 tools/junta_pedacos.py <video> <som> <saida>`: quadro faltando entre pedaços aparece aqui.
+- Folha de quadros da cena inteira (1 por segundo) aberta e olhada, mais foto de perto das mãos.
+- Preto, congelado e silêncio (`blackdetect`, `freezedetect`, `silencedetect`): só pode aparecer onde foi de propósito.
+- Volume: pico até −1 dB; cena vizinha sem salto grande.

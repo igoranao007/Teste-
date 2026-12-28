@@ -4,7 +4,7 @@
 #   python grito_metalis.py <pasta dos mp3> <saida.wav>   (o tempo 0 do arquivo = ERGUE)
 import subprocess, sys, json, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfiltfilt
-D, SAI = sys.argv[1], sys.argv[2]; SR = 44100; M = json.load(open('/home/user/Teste-/material/ep2/marcas_q13b.json')); E = M['ERGUE']; T = {k: M[k] - E for k in ('ACE', 'CRESCE', 'MUDO', 'ABRE', 'SOBE', 'RI')}
+D, SAI = sys.argv[1], sys.argv[2]; SR = 44100; M = json.load(open('/home/user/Teste-/material/ep2/marcas_q13b.json')); E = M['ERGUE']; T = {k: M[k] - E for k in ('ACE', 'CRESCE', 'MUDO', 'ABRE', 'SOBE', 'APG', 'SUS', 'SUSF', 'RI')}
 def le(i, a, d, r=1.0, tempo=1.0, ent=.012, sai=.06, r2=None):
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{D}/{i}.mp3', '-ac', '1', '-af', f'atrim={a}:{a + d},asetpts=N/SR/TB,atempo={tempo},aresample={SR}', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, stdin=subprocess.DEVNULL).stdout, dtype=np.float32).astype(float)
     v = np.linspace(r, r2 or r, len(x)); p = np.cumsum(v); p = p[p < len(x) - 1]
@@ -33,5 +33,11 @@ x = le('612699', 3.6, 9.0, .80, 1.5); x = corta(x, d - 1.4, .012); poe(x * np.mi
 x = le('233152', .3, 1.7, .55, .7); poe(corta(x, d - 2.1, .012), a + 2.1, .34); x = le('542128', 8.6, 2.6, .55); poe(corta(x, d - 1.9, .012), a + 1.9, .40)
 Y[int(T['MUDO'] * SR):] = 0
 # silêncio. Uma respiração grossa, molhada. Outra, mais perto. E prende
-for t, i, g, r in ((T['MUDO'] + .95, .10, .20, .62), (T['ABRE'] + .55, 2.2, .26, .58), (T['SOBE'] + 1.0, 5.4, .32, .54)): poe(f(le('813270', i, .85, r, .8, .15, .3), 'low', 2400), t, g)
+for t, i, g, r in ((T['MUDO'] + .95, .10, .20, .62), (T['ABRE'] + .55, 2.2, .26, .58), (T['SOBE'] + .75, 5.4, .36, .54)): poe(f(le('813270', i, .85, r, .8, .15, .3), 'low', 2400), t, g)
+# a cabeça chacoalha no escuro: garganta batendo, cresce e APAGA
+n_ = int(.62 * SR); a = int((T['APG'] - .55) * SR); x = f(le('612699', 5.0, 1.2, .55), 'low', 1800)[:n_]; w = np.arange(len(x)) / SR; Y[a:a + len(x)] += x * (.15 + .5 * w / w[-1]) * (np.sin(2 * np.pi * 15 * w) > 0) * .8; Y[int(T['APG'] * SR):int(T['SUS'] * SR)] = 0
+# O SUSTO: tudo de uma vez, corta no meio
+d = T['SUSF'] - T['SUS']; a = T['SUS']
+for i, q, dur, rr, g in (('171819', 14.95, 1.2, 1.12, .9), ('171819', 25.7, 1.6, .60, .8), ('233152', .35, 1.0, .80, .8), ('542128', 9.2, 1.2, .72, .6), ('612699', 4.2, 1.6, .70, .7)): poe(corta(suja(le(i, q, dur, rr, ent=.002), 3.2), d, .006), a, g)
+Y[int(T['SUSF'] * SR):] = 0
 Y = np.tanh(Y * 1.25) * .92; sf.write(SAI, Y, SR); print('grito', round(len(Y) / SR, 2), 'pico', round(abs(Y).max(), 2))
