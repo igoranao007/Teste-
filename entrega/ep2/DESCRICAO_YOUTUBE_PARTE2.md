@@ -4,9 +4,9 @@
 
 **Descrição (copiar e colar):**
 
-Uma promessa feita dentro de uma farmácia, uma luta que só termina no último terraço da cidade, e uma mensagem às seis da manhã que muda Barloth pra sempre. Dois anos depois, alguém toca a campainha errada.
+Uma promessa feita dentro de uma farmácia, uma luta que só termina no último terraço da cidade, e uma mensagem que chega tarde demais. Dois anos depois, alguém bate na porta errada.
 
-THE GREEN PATH, Episódio 2, Parte 2. Fica até depois dos créditos.
+THE GREEN PATH, Episódio 2, Parte 2. Fica até depois do nome da série.
 Série de fã, sem fins lucrativos.
 
 Créditos de modelos e sons:

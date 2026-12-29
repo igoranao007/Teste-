@@ -15,9 +15,9 @@
 - [x] `tools/confere_bracos.mjs`: mede braço dentro do tronco; rodar em toda cena antes de renderizar
 - [x] Oliveira: olho SEMPRE amarelo, em toda cena da Parte 2 (R05, R07, R07 B, R08, R09, R10)
 - [x] Corsa: asas, equipamento e a arma com modelo novo (`lib/corsa2.js`, folha na página 314)
-- [ ] R13: Metalis olha pro Nicolas quando fala com ele
-- [ ] R13: Phantom fala com o Metalis limpando as lâminas e guardando nas costas
-- [ ] R13, fim: risada do Metalis, corta no rosto do Corsa, UMA asa cresce devagar e cobre o rosto; os dois no mesmo lugar, um de frente pro outro
+- [x] R13: Metalis olha pro Nicolas quando fala com ele
+- [x] R13: Phantom fala com o Metalis limpando as lâminas e guardando nas costas
+- [x] R13, fim: risada do Metalis, corta no rosto do Corsa, UMA asa cresce devagar e cobre o rosto; os dois no mesmo lugar, um de frente pro outro
 
 ## 28/12, sobre o Corsa novo (mandado no meio do trabalho)
 > "Que isso na cabeça e no olho mano mano ficou ficou ruim dms"
@@ -31,11 +31,11 @@
 - [x] Uma asa só na frente (a outra recolhida), base aberta, maça baixa na mão: pose de herói (página 314, 16 a 22 s)
 > "Tipo assim pai se liga nas cores, efeitos visuais e jeito que ele vai se defender" (com imagem de referência)
 O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerda esticada), asa ESQUERDA na diagonal, do alto da cabeça até o joelho, virada pro golpe; rosto à vista dentro do capuz; maça baixa na direita; clarão amarelo-branco batendo na asa, riscos de luz, pedra voando; tudo verde-escuro com contorno verde claro; câmera de baixo, torta.
-- [ ] Pose, asa-escudo na diagonal e impacto iguais à referência (R13, último plano)
+- [x] Pose, asa-escudo na diagonal e impacto iguais à referência (R13, último plano)
 > "Sei lá / Essa asa tá estranho e duro"
-- [ ] Refazer a asa: arco curvo (sem quina), penas em leque com sobreposição, abrindo em onda, com atraso e balanço, e cedendo quando leva o golpe
+- [x] Refazer a asa: arco curvo (sem quina), penas em leque com sobreposição, abrindo em onda, com atraso e balanço, e cedendo quando leva o golpe
 > "Essa cena final aí não gostei não / Antiga era melhor pq é mais suspense do que está por vir"
-- [ ] Final da cabana volta a ser o antigo: SEM golpe, SEM clarão. Corta antes do ataque chegar
+- [x] Final da cabana volta a ser o antigo: SEM golpe, SEM clarão. Corta antes do ataque chegar
 
 - [x] Asa refeita: curva, penas em leque, mola (não é mais dura)
 - [x] Final da cabana de volta ao suspense da versão antiga: o golpe nunca aparece. Mandado com som em 28/12
@@ -47,13 +47,13 @@ O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerd
 > "Inclusive não faz muito sentido ter a campainha numa cabana logo após a destruição do país"
 - [x] Dom bate na porta; falas novas ("Eu bati duas vezes." / "E eu não atendi! Eu tô escondido, cara. É assim que funciona!")
 > "Vejo vários bugs aí nas mãos e no braço principalmente no Nicolas / o Corsa no golpe deveria ser mais rápido / quando ele pegar de volta deveria ter umas linhas de energia conectado a mão / Quero uma introdução da música e mudar a cena pra mais épica e suspense ao máximo / Betrayal, Akira Yamaoka, muito inspirado"
-- [ ] Mãos e braços do Nicolas (e conferir Metalis e Corsa) de perto
-- [ ] Golpe mais rápido
-- [ ] Linhas de energia da mão até a maça
-- [ ] Música própria industrial inspirada, com introdução, e a cena montada em cima dela
+- [x] Mãos e braços do Nicolas (e conferir Metalis e Corsa) de perto
+- [x] Golpe mais rápido
+- [x] Linhas de energia da mão até a maça
+- [x] Música própria industrial inspirada, com introdução, e a cena montada em cima dela
 > "Inclusive com a música rolando / Como seria o fim dele pra uma cena do Quazin com Ittu? Em silêncio ou corte rápido?"
 - Respondido: os dois. A música cresce, some no auge, preto de 1 s, volta com tudo no título, morre no meio da batida e entra uns 4 s de silêncio até a respiração do Quazin.
-- [ ] Montar assim
+- [x] Montar assim
 
 ## 28/12, tarde: título, transformação do Metalis e mãos
 - "Ficou bom / Só creio que a mandíbula tá feio / Seria legal se fosse assim / Aos poucos o metalis se transforma nisso?" (foto: rosto comprido, olho fundo e preto, boca gigante com uma fileira de dente em cima e outra embaixo, garra) → música e título APROVADOS.
@@ -77,3 +77,7 @@ O que a imagem mostra: base baixa e larga (joelho direito dobrado, perna esquerd
 - "Cara tudo bugado e tals / Tudo msm sem zueira, mal tem desenvolvimento / Se a primeira parte tá assim nem quero imaginar as outras cenas / Nunca faça isso"
 - "Nem só isso como a luta e parte que vc mandou tá 100% bugado"
 - Regra nova: nada sai sem os agentes assistirem ao vídeo MONTADO e o que eles acharem ser corrigido.
+
+## 29/12, montagem final (v2)
+- "Opa opa vi o negócio da bandeira / Não seria substituído por destruições de outras cidades": bandeiras e fábrica fora da fita do Igor; no lugar, Santa Clarissa, Monte Calvário, Cruz Formosa e Aulton sendo destruídas (imagens do trailer), com explosão no som.
+- Lutas: consertos do relatório do diretor assistente aplicados na montagem (PUBLICO_VIDEO_LUTAS.md e DIRETOR_VIDEO_LUTAS.md).
