@@ -47,7 +47,7 @@ def c04v3():
 
 def c05v3():
     global sala, GE
-    A('vento_1', 0, FIM, .10, ent=1.2, sai=.8, fx=lp(1500)); A('cidade_1', 0, FIM, .055, ent=1.5, sai=.8, fx=lp(1800)); A('mar_1', 0, 14, .05, ent=.8, sai=5, fx=lp(1500)); A('ruabr_1', 6, FIM - 8, .022, ent=3, sai=2, fx=lp(900)); [P('carro_%d' % (1 + i % 3), t, .035, (-1) ** i * .5, d=2.2, ent=.8, sai=1.2, fx=lp(600)) for i, t in enumerate([24.5, 57.0, 94.0, 135.0])]
+    A('vento_1', 0, FIM, .26, ent=1.2, sai=.8, fx=lp(1500)); A('cidade_1', 0, FIM, .16, ent=1.5, sai=.8, fx=lp(1800)); A('mar_1', 0, 14, .16, ent=.8, sai=5, fx=lp(1500)); A('ruabr_1', 6, FIM - 8, .022, ent=3, sai=2, fx=lp(900)); [P('carro_%d' % (1 + i % 3), t, .035, (-1) ** i * .5, d=2.2, ent=.8, sai=1.2, fx=lp(600)) for i, t in enumerate([24.5, 57.0, 94.0, 135.0])]
     for i in range(8): t = Mk[f'J{i}']; P('domino_1', t - .05, .10, a=.45, d=.35, sai=.1); P('tique_1', t + .98, .20, d=.14, fx=af(.62)); P('clunk_2', t + .97, .28, d=.18, sai=.08, fx=af(1.7))
     P('clunk_2', PEGA + 1.0, .10, d=.3, fx=af(1.3)); P('raspa_1', PEGA + .4, .06, d=.5, fx=af(1.3)); P('pano_1', PEGA, .18, d=.8); [P('pano_%d' % (1 + i % 3), t, .08, d=.8) for i, t in enumerate([4.6, e(7) - .3, e(10) - .5, e(14) + 2, e(18) - .2, e(21) - .4, GU - .6, BOL])]
     for i, t in enumerate([PEGA + 2.3, PEGA + 5.0, e(8) + 1.2, RI1 + 5.0, e(11) + .2, e(13) + 1.0]): P('tique_2', t - .5, .07, .1, d=.10, fx=af(1.25)); P('mastiga_1', t + .15, .055, .1, a=.2 + .3 * (i % 3), d=.9, sai=.3, fx=lp(2600))
@@ -56,6 +56,13 @@ def c05v3():
     # guarda as peças, devolve a repetida, bolso
     P('domino_1', GU, .26, a=.4, d=2.2); P('domino_1', GU + 2.0, .22, a=.9, d=1.6); [P('tique_%d' % (1 + i % 3), GU + .5 + .33 * i, .09, -.1, d=.12, fx=af(.62 + .06 * (i % 4))) for i in range(9)]; P('clunk_2', GU + 3.9, .16, d=.25, fx=af(1.3)); P('tique_1', TOMA + .1, .14, d=.14, fx=af(.7)); P('pano_2', BOL + .4, .13, d=.7)
     [P('crianca_1', t, .012, .4, d=2.0, ent=.4, sai=1.0, fx=lp(700)) for t in (12.0,) if tem('crianca_1')]
+    # v5: o terraço vivo entre as falas (rajada, lona batendo, rua lá embaixo, roupa e cadeira de quem se mexe)
+    [P('vento_%d' % (2 + i % 2), t, .62, (-1) ** i * .4, a=1.0, d=5.0, ent=1.8, sai=2.4, fx=lp(1300)) for i, t in enumerate((6.5, 20.5, 26.0, 46.5, 64.0, 85.0, 103.0, 118.5, 143.0, 161.0))]
+    [P('lona_%d' % (1 + i % 3), t, .15, (-1) ** i * .6, d=1.6, ent=.15, sai=.7, fx=lp(1600)) for i, t in enumerate((8.2, 28.6, 48.2, 65.8, 86.8, 104.6, 120.0, 144.8, 150.6))]
+    [P('carro_%d' % (1 + i % 3), t, .12, (-1) ** i * .6, d=3.0, ent=1.0, sai=1.5, fx=lp(750)) for i, t in enumerate((10.5, 41.0, 73.0, 88.5, 111.5, 124.0, 147.0, 164.0))]
+    [P('crianca_1', t, .04, .45, d=2.4, ent=.5, sai=1.1, fx=lp(850)) for t in (31.0, 71.5, 106.5, 131.0) if tem('crianca_1')]; A('mar_1', 14, FIM - 14, .16, ent=4, sai=3, fx=lp(1200))
+    [P('pano_%d' % (1 + i % 3), t, .20, q, d=.7) for i, (t, q) in enumerate(((9.9, -.12), (14.5, .12), (29.2, -.12), (33.4, .12), (39.5, .12), (61.6, -.12), (68.7, .12), (76.9, .12), (84.6, -.12), (97.0, .12), (100.4, -.12), (110.6, .12), (115.8, -.12), (121.4, -.12), (126.7, .12), (129.2, -.12), (136.8, .12)))]
+    [P('raspa_2', t, .10, q, a=.1, d=.45, sai=.2, fx=af(.8, lp(2200))) for t, q in ((36.0, -.12), (61.2, -.12), (110.2, .12), (128.9, -.12))]; [P('respira_%d' % (1 + i % 3), t, .11, q, d=1.2, sai=.4) for i, (t, q) in enumerate(((18.6, .12), (44.0, .12), (76.0, -.12), (90.2, -.12), (99.5, .12), (124.6, -.12)))]
     M_ = [(0, 62), (.9, 69), (1.8, 66), (2.7, 74), (4.0, 73), (5.2, 69), (6.4, 66)]; [nota('piano', .5 + t, 4, n, 42) for t, n in M_]; C.cama(.3, 8.2, (38, 45, 54), 30, .7)
     [nota('piano', RI1 + 2.6 + t, 4, n, 44) for t, n in [(0, 66), (.9, 69), (1.8, 74), (3.2, 78), (4.8, 76), (6.4, 74), (8.4, 69), (10.6, 66)]]; C.cama(RI1 + 1.6, e(10) - RI1 - 1.0, (38, 45, 54), 34, .8)
     C.cama(e(10) + .5, e(13) - e(10), (35, 42), 34, .8); [nota('cello', e(10) + 2 + 2.6 * i, 2.7, n, 42) for i, n in enumerate([54, 52, 50, 47])]; [nota('piano', e(12) + t, 4, n, 34) for t, n in [(0, 66), (2.2, 62), (4.4, 59)]]

@@ -80,7 +80,6 @@ window.SETUP = async () => { const K = await CN.abrir('c04v3', { fundo: '#bcd8e8
     [CHEG + 6.7, (u, t) => fx([7.35, 1.52, -.10], [8.7, 1.50, .55], 34, { chave: 'igor', intLuz: .3 })],
     [e(1) + .6, (u, t) => { const x = K.pos('dom', t).x; return fx([x + 1.9, 1.62, 1.25 - .04 * u], [x - .1, 1.52, -.05], 38, { chave: 'dom', chaveLuz: false }); }],
     [e(1) + 4.6, (u, t) => { const x = K.pos('mobos', t).x; return fx([x + 1.35, 1.62, -1.15], [x, 1.60, .42], 33, { chave: 'mobos', intLuz: .3 }); }],
-    [e(1) + 7.2, (u, t) => fx([7.25, 1.46, -.42], [8.68, 1.36, .5], 36, { chave: 'igor', intLuz: .3 })],
     [PARA - .3, (u, t) => fx([8.85 - .08 * u, 1.68, -.62 + .03 * u], [2.6, 1.40, .1], 36)],
     [OMB - .35, (u, t) => fx([6.3, 1.5, .98], [X0, 1.32, .06], 15.5 - .5 * u)],
     [RI + .15, (u, t, t0) => K.close('igor', t, { t0, ang: -.55, dist: 1.6, fov: 32, intLuz: .35 })],

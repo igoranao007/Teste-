@@ -47,7 +47,7 @@ class Cena:
     def vozes(s, sala=None, alvo=.17):
         V = np.zeros((s.N, 2))
         for id, q in s.F.items():
-            x = ler(f'{s.pasta}/{id}.wav')[:, 0]; x = filt(x, 'high', 75); dq = q['q'] == 'dom' and s.id[0] == 'q'; x = presenca(x) if dq else x; y = x * alvo * VOL.get(id, 1) * (1.34 if dq else .74 if q['q'] == 'dom' and s.id != 'c02' else 1) / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); y = np.tanh(y * 1.25) / 1.25; i, k = (sala or {}).get(id, (SALA, .10)); por(V, rev(st(borda(st(y), .005, .03)), i, k), q['t'])
+            x = ler(f'{s.pasta}/{id}.wav')[:, 0]; x = filt(x, 'high', 75); dq = q['q'] == 'dom'; x = presenca(x) if dq else x; y = x * alvo * VOL.get(id, 1) * (1.34 if dq and s.id[0] == 'q' else 1.08 if dq else 1) / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); y = np.tanh(y * 1.25) / 1.25; i, k = (sala or {}).get(id, (SALA, .10)); por(V, rev(st(borda(st(y), .005, .03)), i, k), q['t'])
         return V
     def fecha(s, saida, sala=None, GM=.8, GE=.55, cortes=(), fv=None, fm=None):          # fv(voz) e fm(música, efeitos): filtros da cena (fita, rádio…)
         for k, ns in s.I.items():
@@ -76,7 +76,7 @@ class Cena:
         open(ass, 'w', encoding='utf-8').write(LEG + ''.join(f"Dialogue: 0,{h(a)},{h(min(z + .25, next((q[0] for q in L if q[0] > a + .01), 9e9)))},L,,0,0,0,,{{\\c{cor(n)}}}{NOMES.get(n, n)}: {tx}\n" for a, z, n, tx in L))
 # cor da legenda pelo LADO do personagem (diretor, 24/12): verde = Igor e aliados · amarelo = lado do Dom · branco = neutro. Caixa escura e nome, como no EP1
 LADO = {**{q: '&H6AFF39&' for q in ('IGOR', 'GAUL', 'GUSTA', 'ADRYAN', 'NICOLAS')}, **{q: '&H3CD8FF&' for q in ('DOM', 'PEDRO', 'PHANTOM', 'LUAN', 'OLIVEIRA')}}; cor = lambda n: LADO.get(n, '&HFFFFFF&')
-NOMES = {'REPORTER': 'REPÓRTER', 'CELIA': 'DONA CÉLIA', 'FUNCIONARIA': 'FUNCIONÁRIA'}
+NOMES = {'TORC1': 'TORCEDOR', 'TORC2': 'TORCEDOR', 'TORC3': 'TORCEDOR', 'REPORTER': 'REPÓRTER', 'CELIA': 'DONA CÉLIA', 'FUNCIONARIA': 'FUNCIONÁRIA'}
 LEG = '''[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920

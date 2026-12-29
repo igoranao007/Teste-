@@ -21,5 +21,6 @@ C.cama(.4, e(3) - .4, (38, 45), 34, .7); nota('violT', 2.0, 3.6, 81, 30); [nota(
 C.cama(e(4), f(4) - e(4) + 1.5, (36, 43), 38, .8); [nota('piano', e(4) + t, 4, n, 32) for t, n in [(.8, 62), (2.6, 65), (4.6, 60)]]
 C.cama(f(4) + .5, BATE - f(4) - .5, (33, 40), 52, 1.1); [nota('cello', e(5) + t, 2.3, n, 52) for t, n in [(0, 45), (2.2, 48), (4.4, 52), (6.4, 51)]]; nota('violT', f(5), 5.6, 76, 40); [nota('piano', TCHAU + t, 4, n, 36) for t, n in [(.3, 69), (1.4, 65)]]
 C.cresc(BATE, 2.0, .24)
+A('vento_1', BATE + 1.3, FIM - BATE - 1.3, .26, ent=1.4, sai=.05, fx=lp(1500)); A('mar_1', BATE + 1.6, FIM - BATE - 1.6, .22, a=2, ent=1.4, sai=.05, fx=lp(1600))          # v5: o cartão TRÊS MESES já chega com o ar do terraço
 ab = lambda v: filt(filt(v, 'low', 2300, 1), 'high', 140, 1) * 1.15          # vozes do lado de lá do vidro
 C.fecha(sys.argv[3], sala={f'c03_{i:02d}': (SALA, .28) for i in range(1, 6)}, fv=ab, GE=.9)

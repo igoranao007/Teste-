@@ -43,7 +43,7 @@ def c08v3():
     for i, t in enumerate(PG): P('raspa_1', t + .1, .06, .2, d=.35, fx=lp(2200)); P('papel_%d' % (1 + i % 3), t + .25, .06, .2, d=.6); P('clunk_2', t + 1.15, .11, .2, d=.28, fx=af(.85, lp(2200)))
     [P('papel_%d' % (1 + i % 3), t, .10, -.15, d=.8) for i, t in enumerate((f(3) + 1.2, e(6) + 4.15, e(6) + 5.6, e(7) + .3))]; P('raspa_2', LEV + .2, .18, -.1, d=1.0, fx=lp(1800)); P('pano_3', LEV + .3, .18, d=.9); passos(LEV + 2.1, LEV + 3.4, .13, .7, .84); P('clunk_3', LARGA + .42, .40, .2, d=.5, fx=eco(.5)); P('papel_2', LARGA + .5, .2, .2, d=.6)
     # "Nove e dezessete": seis segundos em que só o relógio da parede existe
-    REL0 = f(12) + .1; REL1 = e(13) - .4; tiquetaque(REL0 + .3, REL1 + .2, .24, .8); P('respira_3', REL1 - 1.6, .10, .2, d=1.4)
+    REL0 = f(12) + .1; REL1 = e(13) - .4; tiquetaque(REL0 + .3, REL1 + .2, .40, .8); P('respira_3', REL1 - 1.6, .10, .2, d=1.4)
     for i, t in enumerate(np.arange(REL1, CAI, .82)): k = min(1, (t - REL1) / 9); por(C.X, grave(.22, 62, 40, 14), t, .08 + .17 * k); por(C.X, grave(.18, 55, 38, 16), t + .25, .05 + .10 * k)
     [P('monitor_1', e(13) + 1.03 + .46 * i, .035 + .0025 * i, (-1) ** i * .4, d=.22, sai=.05, fx=af(.9 + .05 * (i % 4), eco(.5, SALAO))) for i in range(int((CAI - e(13) - 1.2) / .46))]; A('vibra_1', REL1, CAI - REL1, .15, ent=7, sai=.3); A('zumbido_1', e(13) + 2.58, CAI - e(13) - 2.58, .12, ent=6, sai=.15)
     P('riser_1', FLUT - .6, .18, d=min(4, CAI - FLUT + .6), ent=1, sai=.1, fx=lp(2600)); A('enxame_2', FLUT, CAI - FLUT, .12, ent=1.2, sai=.2, fx=lp(3200)); [P('papel_%d' % (1 + i % 3), FLUT + .3 + .6 * i, .16, (-1) ** i * .5, d=.7) for i in range(int((CAI - FLUT) / .6))]; P('desliga_1', CAI - .05, .16, d=.8); [P('papel_%d' % (1 + i % 3), CAI + .1 + .10 * i, .20, (-1) ** i * .5, d=.6) for i in range(7)]; por(C.X, grave(1.8, 66, 28, 2.4), CAI, .42); P('respira_2', CAI + .6, .18, d=1.8)
@@ -51,7 +51,7 @@ def c08v3():
     [nota('piano', e(4) + t, 4, n, 36) for t, n in [(.4, 60), (2.4, 63), (4.6, 67), (7.0, 65)]]; C.cama(e(4), f(5) - e(4) + 1, (36, 43), 32, .6); C.cama(e(6) + 3.89, LEV - e(6) - 3.62, (32, 39), 40, .8); nota('violT', e(10) + 1.32, LARGA - e(10) - 1.32, 75, 40); [nota('cello', e(10) + .66 + 2.3 * i, 2.4, n, 46) for i, n in enumerate([48, 47, 44, 43])]
     C.cama(REL1, CAI - REL1, (29, 36), 60, 1.2); [nota('celloS', e(13) - .4 + 2.2 * i, 2.4, n, 48 + 5 * i) for i, n in enumerate([41, 43, 44, 48, 51, 53, 55])]; nota('viol', e(13) + 3.44, CAI - e(13) - 3.44, 72, 60); nota('violT', e(14) - .2, CAI - e(14), 80, 72); C.cresc(CAI, 2.0, .26)
     C.cama(CAI + 2.2, LE - CAI - 1.6, (32, 39), 34, .7); [nota('piano', JUNTA + t, 4, n, 36) for t, n in [(.4, 67), (2.8, 63), (4.6, 60)]]; C.golpe(VE, .26, 4, 'gongHit_mf'); C.cama(VE, FIM - VE - .4, (25, 32), 58, 1.1); nota('violT', VE + .2, FIM - VE - .6, 73, 46)
-    W = lambda x, p: x * np.interp(np.arange(len(x)) / SR, [0, f(12), REL0 + .3, REL1 - .2, REL1 + .3, 1e4], [1, 1, p, p, 1, 1])[:, None]; rel = np.zeros_like(C.X); C.X, X0 = rel, C.X; tiquetaque(REL0 + .3, REL1 + .2, .24, .8); C.X = X0 - rel; fm = lambda m, x: (W(m, 0), W(x, .12) + rel)
+    W = lambda x, p: x * np.interp(np.arange(len(x)) / SR, [0, f(12), REL0 + .3, REL1 - .2, REL1 + .3, 1e4], [1, 1, p, p, 1, 1])[:, None]; rel = np.zeros_like(C.X); C.X, X0 = rel, C.X; tiquetaque(REL0 + .3, REL1 + .2, .40, .8); C.X = X0 - rel; fm = lambda m, x: (W(m, 0), W(x, .12) + rel)
     sala = {i: (SALA, .16) for i in C.F}
 
 def c8bv3():
