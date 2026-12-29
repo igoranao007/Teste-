@@ -1,13 +1,13 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <!-- CARTAZ DA PARTE 1: figuras da tapeçaria (t=0 Quazin e o menino · t=1 Luan no planador · t=2 Dom de costas) e o Dom em OBJ pro Blender (window.__obj) -->
-<script>VIDEO={w:1920,h:1080,fps:30,dur:4}</script><script src="../../lib/boot.js"></script>
+<script>VIDEO={w:1920,h:1080,fps:30,dur:12}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as PN from '../../lib/planador.js';
 const { THREE } = P, { v3 } = E2, H2 = Math.PI / 2, SG = [['L', 1], ['R', -1]];
-const MASC = location.search.includes('masc');
+const FICHA = location.search.includes('ficha'), MASC = location.search.includes('masc');
 window.SETUP = async () => {
-  const K = await CN.abrir('c13l', { fundo: '#000000', nevoa: MASC ? { cor: '#ffffff', perto: .01, longe: .02 } : { cor: '#000000', perto: 80, longe: 200 }, luz: { keyDir: [-.25, .85, .45], keyCor: '#f4f4f4', fillDir: [.8, .1, .3], fillCor: '#4a4a4a', amb: '#3c3c3c' } }), { cena } = K; cena.background = new THREE.Color('#000');
+  const K = await CN.abrir('c13l', { fundo: FICHA ? '#a4a9b0' : '#000000', nevoa: MASC ? { cor: '#ffffff', perto: .01, longe: .02 } : { cor: '#000000', perto: 80, longe: 200 }, luz: { keyDir: [-.25, .85, .45], keyCor: '#f4f4f4', fillDir: [.8, .1, .3], fillCor: '#4a4a4a', amb: '#3c3c3c' } }), { cena } = K; cena.background = new THREE.Color(FICHA ? '#a4a9b0' : '#000');
   for (const n of ['quazin', 'menino', 'luan', 'dom']) await K.ator(n, { acessorios: true, rota: [[0, 0, 0, 0], [99, 0, 0, 0]] });
   const E = K.el, Q = E.quazin.C, M = E.menino.C, U = E.luan.C, D = E.dom.C, V = await PN.planador(cena);
   K.cada = t => { const k = Math.min(2, Math.floor(t + .01)); E.quazin.obj.visible = E.menino.obj.visible = k === 0; E.luan.obj.visible = V.g.visible = k === 1; E.dom.obj.visible = k === 2;
@@ -19,6 +19,9 @@ window.SETUP = async () => {
     D.em(0, 0, 0); D.base('m_idle_neutral', .4); D.cabeca([-.10, 0, 0]); for (const [q, sg] of SG) D.mao(q, D.W('upper_arm.' + q).add(v3(sg * .20, -.52, .02)), { dedos: [sg * .1, -1, .1], indice: [0, 0, 1], polo: [sg, 0, -.6], fecha: .75 }, 1); };
   K.depois = () => {}; { const some = []; V.g.traverse(m => { if (m.isSprite || m.material?.blending === THREE.AdditiveBlending || (m.isMesh && m.material?.uniforms && m.material.transparent)) some.push(m); }); const c0 = K.cada; K.cada = t => { c0(t); some.forEach(m => { m.visible = false; }); }; }
   K.planos = [[0, () => ({ p: [0, 1.32, 5], a: [.04, 1.30, 0], fov: 13.5, tr: 0 })], [1, () => ({ p: [3.4, 1.6, 4.2], a: [0, .8, 0], fov: 32, tr: 0 })], [2, () => ({ p: [0, 1.0, -5], a: [0, 1.05, 0], fov: 28, tr: 0 })]];
+  // fichas dos modelos (?ficha): um por quadro, parado e inteiro: 4 Dom costas · 5 Dom frente · 6 Quazin · 7 menino · 8 Luan · 9 Luan no planador · 10 o abraço
+  if (FICHA) { const c1 = K.cada, so = n => { for (const k in E) E[k].obj.visible = k === n; }; K.cada = t => { const k = Math.floor(t + .01); c1(k === 9 ? 1 : k === 10 ? 0 : k === 4 || k === 5 ? 2 : 3); if (k < 4 || k > 8) return; const n = ['dom', 'dom', 'quazin', 'menino', 'luan'][k - 4]; so(n); V.g.visible = false; if (n !== 'dom') { const C = E[n].C; C.em(0, 0, .35); C.base('m_idle_neutral', .4); C.cabeca([0, 0, 0]); } };
+    K.planos = [[0, () => ({ p: [0, 1.05, -6], a: [0, 1.0, 0], fov: 23, tr: 0 })], [5, () => ({ p: [0, 1.05, 6], a: [0, .98, 0], fov: 23, tr: 0 })], [7, () => ({ p: [0, .8, 6], a: [0, .68, 0], fov: 16, tr: 0 })], [8, () => ({ p: [0, 1.0, 6], a: [0, .88, 0], fov: 21, tr: 0 })], [9, () => ({ p: [3.4, 1.6, 4.2], a: [0, .8, 0], fov: 32, tr: 0 })], [10, () => ({ p: [0, 1.32, 5], a: [.04, 1.30, 0], fov: 13.5, tr: 0 })]]; }
   window.__obj = () => { const V3 = new THREE.Vector3(); let o = '', b = 1; E.dom.obj.updateMatrixWorld(true); const W = []; E.dom.obj.traverse(m => { let p = m, vis = true; while (p) { vis &&= p.visible; p = p.parent; } if (!m.isMesh || !vis) return; const g = m.geometry, n = g.attributes.position.count, id = (m.name || 'malha') + '_' + b; W.push(id + ':' + n); o += `o ${id}\n`; for (let i = 0; i < n; i++) { V3.fromBufferAttribute(g.attributes.position, i); if (m.isSkinnedMesh) m.applyBoneTransform(i, V3); V3.applyMatrix4(m.matrixWorld); o += `v ${V3.x.toFixed(5)} ${V3.y.toFixed(5)} ${V3.z.toFixed(5)}\n`; } const I = g.index ? g.index.array : [...Array(n).keys()]; for (let i = 0; i < I.length; i += 3) o += `f ${I[i] + b} ${I[i + 1] + b} ${I[i + 2] + b}\n`; b += n; }); return [o, W.join(' ')]; };
 };
 </script></body></html>
