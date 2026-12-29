@@ -37,3 +37,14 @@
 - [ ] D14 Casa do Phantom maior
 - [ ] D15 Piada do Phantom: atacar o Dom ainda é suicídio
 - [ ] D16 Refazer na qualidade do EP2 o trecho que veio do EP1
+
+
+## Pedidos seguintes (29/12, depois do clipe da luta nova)
+> "Mas cadê o roteirista hein tipo quazin vai ajudar sabem que o cara matou o pai do mlk pra nada / Pensa claude / Gostei dos negócios visuais dá pra colocar em confrontos"
+
+- [x] E01 Final do terraço: o Quazin não ajuda. Arranca o Luan pela gola pra ele descer e contar pro menino ("Levanta! Tu vai descer lá comigo." / "O moleque vai me perguntar quem foi, e tu vai contar!" / "Conta tu!")
+- [x] E02 Efeitos da luta do terraço nos outros confrontos (`lib/pancada.js`): escritório, parede, planador, Oliveira × Quazin, Phantom × Dom, cabana (em verde, sem amarelo)
+
+> "Acho que no momento que o Quazin ataca no rosto do Olivera deveria aparecer o escudo né protegendo ele / Previamente na cena do invencível que fizemos"
+
+- [x] E03 No voo entre os prédios, o escudo de hexágonos abre na frente do rosto do Oliveira em cada facada; na terceira a lâmina fica travada nele

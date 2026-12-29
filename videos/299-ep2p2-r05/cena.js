@@ -1,5 +1,5 @@
 // R05 · EM CIMA DA CIDADE. Tempo em segundos, metros no mundo. O planador voa pra −x na avenida (z = 0 é a fachada do prédio do escritório e das sacadas), sobe, vira pra −z por cima do telhado das antenas e do letreiro, dá a volta no alto e cai no terraço.
-export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO, RU, VV, TR_, adaga }) {
+export async function cena5({ PC, P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO, RU, VV, TR_, adaga }) {
   const { THREE } = P, { v3, hsh } = E2, s = P.suave, H2 = Math.PI / 2, L = P.lerp, PI = Math.PI, sen = Math.sin, s2 = PW.s2, SG = [['L', 1], ['R', -1]], QE = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ')), cl = P.clamp, vt = VV.vento, bump = (t, a, b, c, d) => s(a, b, t) * (1 - s(c, d, t));
   const K = await CN.abrir('r05', PR.LUZ16), { cena, S, vx } = K; S.camera.far = 1500; S.camera.near = .05; S.camera.updateProjectionMatrix();
   // ═══ marcas ═══
@@ -194,4 +194,8 @@ export async function cena5({ P, E2, CN, FX, PR, VO, PW, PN, TE, GU, LV, LA, BNO
     [CH + .45, (u, t) => W(tp(3.1, .42, 2.9), tp(-1.0, .55, -1.4), 56)],
     [CH + 2.4, (u, t) => W(tp(-5.2, 3.0 + .08 * u, 7.3), tp(-1.2, .25, .4), 46)]];
   K.depois = t => { const kv = s(16, 30, voo(t).vel) * (S.camera.position.distanceTo(V.g.position) < 9 ? 1 : 0); VO.riscos(vx, t, kv); FX.vinheta(vx, .40, '8,2,2'); if (t > FB) K.preto(.75 * Math.exp(-(t - FB) * 5), '255,200,130'); if (t > TQ) K.preto(.25 * Math.exp(-(t - TQ) * 7), '200,220,235'); };
+  // efeitos da luta do terraço (pedido do diretor, 29/12)
+  { const PN = (q, a = .9) => () => KZ.ponta(q, a), LM = (t0, t1, q) => ({ t0, t1, a: PN(q, .25), b: PN(q, 1), cor: [1, .42, .26], k: 1, min: 2.5 }), MD = () => LU.C.W('hand.R'), naV = (x, y, z) => () => v3(x, y, z).applyMatrix4(V.g.matrixWorld);
+    PC.liga(S, { golpes: [{ t: EN, p: naV(0, .1, 0), tam: 1.3, cor: '#ffd090' }, { t: BLD, p: PN('R', 1), tam: .9, cor: '#ffd090' }, { t: B2, p: PN('L', 1), tam: .9, cor: '#ffd090' }, { t: G1 + .02, p: naV(-.08, .40, -.42), tam: .8, cor: '#ffd890' }, { t: G2 + .01, p: PN('R', .4), tam: 1.1, cor: '#ffd890' }, { t: G3 + .01, p: PN('R', .4), tam: 1.2, cor: '#ffd890', bw: 1 }, { t: KL + .01, p: () => LU.C.W('hand.R'), tam: .9, cor: '#ff3020', corCl: '#ff3020', cl: .22 }, { t: TU, p: naV(-.15, .05, -.48), tam: 1.4, bw: 1, cor: '#ffb060', cl: .4 }, { t: TQ, p: tp(-4.2, 3.4, -6.2).toArray(), tam: 2.6, cor: '#ffc070', cl: .4 }, { t: CH, p: tp(-2.3, .3, -4.0).toArray(), tam: 2.4, bw: 1, cor: '#ffc070', chao: TP[1], cl: .4 }],
+      fitas: [LM(G2 - .3, G2 + .3, 'R'), LM(G2 - .3, G2 + .3, 'L'), LM(G3 - .3, G3 + .3, 'R'), LM(G3 - .3, G3 + .3, 'L'), LM(TU - .3, TU + .06, 'R'), ...[G1, G2, G3].map(g => ({ t0: g - .25, t1: g + .1, a: () => LU.C.W('forearm.R'), b: MD, cor: [1, .82, .25], k: 1 }))] }); }
 }

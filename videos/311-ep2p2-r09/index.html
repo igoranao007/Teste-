@@ -3,7 +3,7 @@
 <script>VIDEO={w:1920,h:1080,fps:30,dur:84}</script><script src="../../lib/boot.js"></script>
 <style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
 <script type="module">
-import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js'; import * as LT from '../../lib/luta_tec.js'; import * as LF from '../../lib/luta_fx.js'; import * as MC from '../../lib/mocap.js'; import * as TH_ from '../../lib/telhado.js'; import * as FL from '../../lib/falas.js'; import { fim, MK } from './fim.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
+import * as P from '../../lib/ps1.js'; import * as PCD from '../../lib/pancada.js'; import * as E2 from '../../lib/ep2.js'; import * as TE from '../../lib/terraco.js'; import * as VV from '../../lib/vivo.js'; import * as LU from '../../lib/luta.js'; import * as LT from '../../lib/luta_tec.js'; import * as LF from '../../lib/luta_fx.js'; import * as MC from '../../lib/mocap.js'; import * as TH_ from '../../lib/telhado.js'; import * as FL from '../../lib/falas.js'; import { fim, MK } from './fim.js'; import { CENAS, DUR, acao, real, cenaEm } from './cenas.js';
 const { THREE } = P, { v3, cam, hsh } = E2, s = P.suave, L = P.lerp, ch = VV.chaves, cl = P.clamp, OURO = [1, .72, .2], RUBRO = [1, .42, .26];
 window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TH_.LUZT });
   // ── efeitos de todas as cenas no relógio geral; pontos com nome ('hQ', 'xm'…) são medidos na pose daquele instante
@@ -164,5 +164,6 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
     for (const [h, k, on] of [[hO, 1.35, OB.visible], [hQ, .8, QB.visible]]) if (on) { const d = S.camera.position.clone().sub(h).setY(0).normalize(); lz.push({ pos: h.clone().addScaledVector(d, 1.0).add(v3(0, .35, 0)).toArray(), cor: '#ffb878', raio: 2.2, int: k }); }
     if (OB.visible) { const d = S.camera.position.clone().sub(hO).setY(0).normalize(); lz.push({ pos: hO.clone().addScaledVector(d, -.95).add(v3(0, .5, 0)).toArray(), cor: '#ffc850', raio: 2.4, int: 1.1 }); }
     for (const [n, mt, cor] of brilhoO) mt.uniforms.uCor.value.copy(cor).multiplyScalar(brO);
-    A.luzes(t, lz.slice(-6)); }; const H2 = Math.PI / 2, xO = () => OB.position.x; };
+    A.luzes(t, lz.slice(-6)); }; const H2 = Math.PI / 2, xO = () => OB.position.x;
+  PCD.liga(S, { golpes: [{ t: 9.22, p: [-14, -36, -330], tam: 16, on: 2.4, es_: 0, cor: '#ffb050', fa: 0, li: .5, cl: .75, corCl: '#fff0d0', ab: .5, tr: .12 }] }); };
 </script></body></html>
