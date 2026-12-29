@@ -131,13 +131,13 @@ window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40,
       if (u < 2.35) { V([hO.x - .55, hO.y + .18, .95 - .03 * u], [hO.x + 1.1, hO.y + .02, -.15], 50); quente([hO.x + .3, hO.y + .3, .9], 1, 1.8); }                                                      // o rosto dele, e o Quazin vindo lá no fundo, sem parar
       else if (a < 3.10) { V([hO.x + 1.25, hO.y - .02, 1.25], [hO.x, hO.y - .08, 0], 42); quente([hO.x + .6, hO.y + .4, 1], .9, 1.8); }
       else if (a < 3.74) { V([P3.x - .35, 1.05, 2.15], [P3.x + .35, 1.22, 0], 44, .003); lin = .35; linP = P3; quente([P3.x + .4, 1.7, 1], .9, 2); }
-      else V([-5.2, .72, 1.25], [xQ.x, 1.02, 0], 44, .006); if (a > 3.74) { lin = .5; linP = pQ; } }
+      else V([-5.0, .78, 2.75], [Math.max(xQ.x, -4.6), 1.04, 0], 46, .006); if (a > 3.74) { lin = .5; linP = pQ; } }
 
     if (N === 'acabou') { const lj = s(4.5, 6.2, a); if (lj > 0) lz.push({ pos: [-7.6, 2.6, -1], cor: '#ffa050', raio: 6, int: 2.6 * lj * (.85 + .2 * hsh(f30)) }); claro = Math.max(claro, .55 * s(6.2, 6.6, a));
       if (u < .42) V([xQ.x - 1.4, .5, 2.7], [xQ.x - .5, 1.0, 0], 50, .006);
       else if (a < .92) { V([xQ.x - 1.3, .45, 2.0], [xQ.x - .1, xQ.y + 1.0, 0], 54, .003, .07); lin = .5; linP = pQ; }
       else if (a < 1.95) { V([M.x + .1, 1.15, 2.7], [M.x + (a > 1.36 ? 0 : 0), 1.12 + .5 * jan(a, 1.42, 1.6, .06, .25), 0], 47, .004); lin = a > 1.04 && a < 1.2 ? .8 : 0; linP = M; lz.push({ pos: [M.x, 1.6, .9], cor: '#ffd070', raio: 3, int: .5 + 2.2 * Math.exp(-Math.max(0, a - 1.05) * 5) * (a > 1.04) }); }
-      else if (a < 3.35) { V([hO.x + .75, hO.y + .30, 1.95 - .06 * (a - 1.95)], [hO.x + .62, hO.y + .22, 0], 44, .002); quente([hO.x + .4, hO.y + .6, 1.1], 1.1, 2); }                                      // a ponta na garganta
+      else if (a < 3.35) { V([hO.x + .85, hO.y + .42, 2.55 - .06 * (a - 1.95)], [hO.x + .78, hO.y + .42, 0], 46, .002); quente([hO.x + .4, hO.y + .6, 1.1], 1.1, 2); }                                      // a ponta na garganta
       else if (a < 4.55) { V([hQ.x - 1.05, hQ.y - .32, .62], [hQ.x, hQ.y - .02, 0], 40, .003 + .004 * VOZ('quazin', t)); quente([hQ.x - .8, hQ.y, .9], 1, 1.8); }
       else { V([-3.1, 1.15, 3.0], [-6.0, 1.45 + .35 * s(4.9, 5.8, a), -1.0], 52, .003 + .006 * lj); } }
 
