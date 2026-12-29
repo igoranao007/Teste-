@@ -1,5 +1,17 @@
 """EP2 · PARTE 2 (roteiro v2, 25/12) — todas as falas. (id, quem, legenda, como falar pro programa de voz, jeito em inglês [vox] ou (exaggeration, cfg, temp) [cb: igor e dom])"""
 P2 = [
+ # ═══ v4 (lista F do diretor): pós-créditos sem o menino; o Metalis fala dele
+ ('v4_01', 'ittu', 'Dia oitocentos e vinte e seis. Ele acordou sozinho de novo.', None, 'flat, clinical, dictating to a recorder, calm'),
+ ('v4_02', 'quazin', 'Onde é que eu tô? O que aconteceu?', None, 'lost his voice from screaming, raspy hoarse broken whisper, exhausted, drugged, confused'),
+ ('v4_03', 'ittu', 'Debaixo da terra. Isso eu posso te falar, não muda nada.', None, 'flat, clinical, calm, indifferent'),
+ ('v4_04', 'quazin', 'Eu tava lutando... eu caí lá de cima. Foi ontem, não foi?', None, 'lost his voice, raspy hoarse whisper, trying to remember, confused, scared'),
+ ('v4_05', 'ittu', 'Foi em noventa e um. A gente tá em noventa e três. Abre a mão, por favor.', None, 'flat, clinical, polite, calm'),
+ ('v4_06', 'quazin', 'Dois anos...?', None, 'raspy hoarse whisper, stunned, breath running out'),
+ ('v4_07', 'ittu', 'Tu caiu de um prédio e levantou. Caiu de outro, levantou. Nunca achou isso estranho, Quazin?', None, 'flat, curious, quiet, calm'),
+ ('v4_08', 'quazin', 'Como é que tu sabe o meu nome?!', None, 'lost his voice, raspy hoarse, voice cracking, tries to shout but the voice fails, fear and rage'),
+ ('v4_10', 'metalis', 'Os outros passam direto. Eu podia cair morto naquele posto, que eles iam desviar de mim pra abastecer.', None, 'chatty, bitter underneath, quiet, creepy calm'),
+ ('v4_11', 'metalis', 'Aí a pessoa começa a sofrer... e olha pra mim. Olha de verdade, igual tu tá olhando agora.', None, 'quiet, confessing, creepy, slow, almost tender'),
+ ('v4_12b', 'metalis', 'É feio falar isso, eu sei. Mas é a melhor parte do meu dia.', None, 'whispering, confessing, smiling, creepy'),
  # ═══ v3 (29/12, lista D01–D16 do diretor): falas novas
  ('v3_01', 'quazin', 'Tu acreditou nele, né?', 'Tu... tu acreditou nele, né?', 'dying, almost no voice left, very weak, breathless whisper, sad, slow'),
  ('v3_02', 'oliveira', 'Eu ainda acredito.', None, 'low, quiet, a slight hesitation, trying to convince himself'),
