@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- EP2 · PARTE 2 v3 · R10 A · O CORREDOR. A passagem que faltava entre a vitória dele e a sala do Dom (diretor: "ganhou a luta puff vai pra cena do Dom… coloca uma porta").
+     Ele sai do elevador, a armadura vai apagando no caminho, a mão direita fechada; para na porta, respira, põe a palma no leitor, a porta corre e a manhã queimada entra. -->
+<script>VIDEO={w:1920,h:1080,fps:30,dur:16}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as E2 from '../../lib/ep2.js'; import * as CN from '../../lib/cena.js'; import * as FX from '../../lib/fxcena.js'; import * as PG from '../../lib/pega.js'; import * as SV from '../../lib/sala_vidro.js'; import * as PD from '../../lib/porta_dom.js'; import * as OV from '../../lib/oliveira_vivo.js';
+const { THREE } = P, { v3, hsh } = E2, PI = Math.PI, H2 = PI / 2, L = P.lerp, cl = P.clamp, sen = Math.sin, s2 = x => { x = cl(x); return x * x * (3 - 2 * x); }, golpe = (t, a, k = 8) => t < a ? 0 : Math.exp(-(t - a) * k);
+window.SETUP = async () => { const K = await CN.abrir('q10a', SV.LUZ), { cena, S, dur, vx } = K; S.camera.far = 1500; S.camera.near = .05; S.camera.updateProjectionMatrix();
+  const PARA = 9.3, OLHA = 9.9, PALMA = 11.5, OK = 12.5, ABRE = 12.75, ENTRA = 14.0; K.M = { PARA, OLHA, PALMA, OK, ABRE, ENTRA, FIM: dur };
+  const V = await SV.salaVidro(cena, { ruina: .88, porta: true }), PT = await PD.porta(cena, { corredor: true }), Z = -2.45, XP = 6.62; { const r = SV.radio(); r.g.position.set(.80, V.TAM, .50); r.g.rotation.y = .25; cena.add(r.g); r.liga(0, 0); }
+  await K.ator('dom', { acessorios: true, aura: true, rota: [[0, -.55, -.18, .10], [dur, -.55, -.18, .10]] });
+  await K.ator('oliveira', { rota: [[0, 16.6, Z + .10, -H2], [PARA - .1, XP, Z + .56, -H2, 'chega'], [ENTRA, XP, Z + .56, -H2], [dur + .6, 4.9, Z + .1, -H2, 'sai']] }); const O = K.el.oliveira;
+  // a armadura apagando: o amarelo de força morre aos trancos; o olho não apaga nunca
+  const AM = []; { const vis = new Set(); O.A.obj.traverse(m => { if (!m.isMesh) return; for (const q of [m.material].flat()) { const c = q?.uniforms?.uCor?.value; if (c && !vis.has(q) && (c.r > .7 && c.g > .5 && c.b < .5 || c.r > .9 && c.g > .85 && c.b < .8)) { vis.add(q); AM.push([c, c.clone()]); } } }); } const CZ = new THREE.Color('#3a382c'), forca = t => { const b = 1 - s2((t - 1.2) / 6.2); return cl(b * (hsh(Math.floor(t * 13)) > .25 + .6 * (1 - b) ? 1 : .25)); };
+  const po = FX.poeira(cena, { n: 170, caixa: [6.3, .1, -3.6, 18, 2.8, -1.3], cor: '#8a98b0', tam: .007, sobe: -.03 }), FA = FX.faiscas(cena, 120), cai = FX.poeira(cena, { n: 40, caixa: [8, 0, -3.4, 14, 2.8, -1.5], cor: '#a8a090', tam: .012, sobe: -.55 });
+  const lamp = (t, i) => (hsh(Math.floor(t * 12) + i * 31) > [.96, .80, .60][i] ? .30 : 1) * (1 - .5 * golpe(t, 4.9, 3) * (hsh(Math.floor(t * 20) + i) > .4 ? 1 : 0)), pk = t => s2((t - ABRE) / .95);
+  K.cada = t => { V.em(t); const k = pk(t); PT.abre(k); PT.leitor(.4 + .25 * sen(t * 3) + .8 * s2((t - PALMA - .55) / .2), t > OK ? 1 : 0); PT.luz(.95 * lamp(t, 1)); PT.vidro('#ffae84', 1.0); const F = forca(t); AM.forEach(([c, c0]) => c.copy(CZ).lerp(c0, F)); const w = 1 - k * .0;
+    P.luz({ ...SV.LUZ.luz, keyCor: '#' + new THREE.Color('#e89a78').multiplyScalar(.10 + .90 * s2((t - ABRE) / 1.0)).getHexString(), fillCor: '#' + new THREE.Color('#4c5674').multiplyScalar(.85 + .15 * k).getHexString(), amb: '#' + new THREE.Color('#4a4458').multiplyScalar(.95 + .05 * k).getHexString() });
+    K.vive('dom', t, { curva: .05, ar: 1.3, foco: [[0, () => v3(0, -1, 9)]], maoL: [], maoR: [] }); K.aura('dom', t, .10, .55); K.el.dom.AU.halo.visible = K.el.dom.AU.faiscas.visible = false;
+    const v = K.pos('oliveira', t).v, par = 1 - cl(v * 3), mostra = s2((t - OLHA) / .7) * (1 - s2((t - PALMA + .35) / .6)), pal = s2((t - PALMA) / .55) * (1 - s2((t - OK - .35) / .6)), susp = s2((t - PALMA + .9) / .5) * (1 - s2((t - PALMA + .1) / .5));
+    K.vive('oliveira', t, { curva: .10 + .05 * mostra - .06 * susp, ar: 2.8, queixo: .06 + .10 * mostra - .05 * susp, foco: [[0, () => v3(4, 1.35, Z)], [5.2, () => v3(12, 2.9, Z), .35], [6.1, () => v3(4, 1.4, Z), .5], [OLHA - .1, () => PG.palma(O.C, 'R'), .5], [PALMA - .5, () => v3(6, 1.62, Z), .5], [PALMA + .05, () => PT.LEITOR[1].clone(), .3], [OK + .1, () => v3(-.5, 1.5, -.2), .5]], maoL: [], maoR: [], pos: E => { const C = E.C; OV.vida(C, t, { voz: .0, k: par * .8 }); C.tronco([.05 * (1 - par) * Math.abs(sen((K.pos('oliveira', t).d ?? 0) * 2.2)), 0, .05 * (1 - par) * sen((K.pos('oliveira', t).d ?? 0) * 2.2)]);
+        const p0 = C.W('upper_arm.R').add(C.dir(-.10, -.55, .10 + .10 * (1 - par) * sen((K.pos('oliveira', t).d ?? 0) * 4.4))), p1 = C.W('spine.003').add(C.dir(-.12, -.06, .40)); C.mao('R', p0.lerp(p1, mostra), { mundo: true, dedos: C.dir(.05, -1, .1).lerp(C.dir(.75, .10, .65), mostra).toArray(), indice: C.dir(.2, .1, .97).lerp(C.dir(-.55, .15, .8), mostra).toArray(), polo: C.dir(-1, -.6, -.2).toArray(), fecha: 1 }, 1);
+        if (pal > 0) PG.segura(C, 'L', PT.LEITOR[1].clone().add(v3(.012, -.01, 0)), { mundo: true, dedos: [-.25, .95, 0], indice: [0, .1, -1], polo: [.3, -.9, .5], fecha: .02 }, pal); if (pal > .9) PG.mede('leitor', C, 'L', PT.b.obj); } });
+    FA.em(t, [1.6, 3.1, 4.2, 5.9, 7.3].map((a, i) => { const p = K.pos('oliveira', a); return { t: a, p: [p.x - .1, 1.0 + .3 * hsh(i), p.z + (i % 2 ? .22 : -.22)], n: 16, v: 1.7, dur: .8, w: .006, cor: '#ffc040' }; }), S.camera); po.em(t, S.camera, .8); cai.em(t, S.camera, .9 * golpe(t, 4.9, .9)); };
+  K.base = t => { const p = K.pos('oliveira', t), k = pk(t), ls = [[7.7, 0], [11.6, 1], [15.6, 2]].map(([x, i]) => ({ pos: [x, 2.35, Z], cor: '#b8cff0', raio: 4.0, int: 2.3 * lamp(t, i) })); return [{ pos: [p.x - .5, 1.25, p.z + .1], cor: '#ffd040', raio: 1.8, int: 1.4 * forca(t) }, ...(t > PALMA - 2 ? [{ pos: [6.45, 1.25, Z + 1.0], cor: t > OK ? '#ffd070' : '#ff9a40', raio: 1.4, int: .7 }] : []), ...(k > 0 ? [{ pos: [5.6, 1.5, Z + .1], cor: '#ffa070', raio: 4.2, int: 2.2 * k }] : []), ...ls].slice(0, 6); }; K.intLuz = .85; K.corLuz = '#c8d8f0';
+  const fx = K.fixo, OP = t => K.pos('oliveira', t);
+  K.planos = [
+    [0, (u, t) => fx([7.0 + .10 * u, 1.28, Z + .72], [16, 1.22, Z - .05], 40)],
+    [3.7, (u, t) => { const p = OP(t); return fx([p.x - 1.75, .40, Z - .52], [p.x + .10, .66, p.z], 46); }],
+    [6.0, (u, t) => { const p = OP(t); return fx([Math.max(6.5, p.x - 1.55 + .05 * u), 1.52, Z - .34], [p.x + .1, 1.52, p.z], 38, { abalo: .004 }); }],
+    [PARA - 1.95, (u, t) => fx([9.5 - .05 * u, 1.78, Z - .82], [6.15, 1.26, Z + .12], 48)],
+    [OLHA + .15, (u, t) => { const h = PG.palma(O.C, 'R'); return fx([6.24, 1.20, Z - .42], [L(XP, h.x, .5), L(1.62, h.y, .40), L(Z + .56, h.z, .6)], 50); }],
+    [PALMA - .25, (u, t) => { const q = PT.LEITOR[1]; return fx([q.x + .60 - .02 * u, 1.98, q.z + .10], [q.x + .02, 1.20, q.z - .10], 44); }],
+    [OK + .10, (u, t) => fx([9.3 - .20 * u, 1.60, Z - .88], [3.0, 1.36, -1.25], 42)]];
+  K.depois = t => { FX.vinheta(vx, .46, '4,5,12'); const k = 1 - s2(t / .7); if (k > 0) K.preto(k); }; window.__K = K; K.X = { PT, V };
+};
+</script></body></html>
