@@ -1,5 +1,16 @@
 """EP2 · PARTE 2 (roteiro v2, 25/12) — todas as falas. (id, quem, legenda, como falar pro programa de voz, jeito em inglês [vox] ou (exaggeration, cfg, temp) [cb: igor e dom])"""
 P2 = [
+ # ═══ v3 (29/12, lista D01–D16 do diretor): falas novas
+ ('v3_01', 'quazin', 'Tu acreditou nele, né?', 'Tu... tu acreditou nele, né?', 'dying, almost no voice left, very weak, breathless whisper, sad, slow'),
+ ('v3_02', 'oliveira', 'Eu ainda acredito.', None, 'low, quiet, a slight hesitation, trying to convince himself'),
+ ('v3_03', 'quazin', 'Olha lá... ainda tem uma luz acesa.', None, 'dying, almost no voice left, very weak whisper, small relief, fading'),
+ ('v3_10', 'quazin', 'Então olha lá.', 'Então olha lá. Olha lá.', 'dying, almost no voice left, very weak whisper, sad, pointing'),
+ ('v3_04', 'metalis', 'Rápido... tu acha que aquilo era rápido?', None, 'hoarse, trembling, breathless, low, wounded pride, menacing'),
+ ('v3_05', 'metalis', 'Eu tava indo devagar.', 'Eu tava indo devagar. Eu tava indo devagar.', 'deep monstrous growl, slow, terrifying, whispered'),
+ ('v3_06', 'phantom', 'Tá. Tá, vi, entendi. Te atacar ainda é suicídio.', None, 'hands up, giving up, nervous joke, talking fast, funny'),
+ ('v3_07', 'quazin', 'O menino... cadê o menino? Ele tá na farmácia.', None, 'lost his voice from screaming, raspy hoarse broken whisper, exhausted, drugged, confused'),
+ ('v3_08', 'quazin', 'Não. Ele tava lá dentro. Era o lugar seguro, eu deixei ele no lugar seguro...', None, 'lost his voice from screaming, raspy hoarse broken whisper, denial, starting to cry'),
+ ('v3_09', 'quazin', 'Como é que tu sabe o nome dele?!', None, 'lost his voice, raspy hoarse, voice cracking, tries to shout but the voice fails, rage and tears'),
  # ═══ REFEITA (roteiro v3): falas novas
  ('r02_01', 'menino', 'Pai?', 'Pai? Cadê tu, pai?', 'small scared voice, calling softly, unsure'),
  ('r02_03', 'menino', 'Pai?', 'Pai? Me responde, pai.', 'scared, voice trembling, a bit louder, calling'),
