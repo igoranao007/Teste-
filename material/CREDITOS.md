@@ -218,3 +218,8 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 
 ## EP2 — sala do Gaul e enfermaria
 - Objetos `material/modelos/lab2/*.glb` e texturas `material/ep2/tx/*.png`: Poly Haven (https://polyhaven.com), CC0, reduzidos pro visual PS1.
+
+## Vídeo do espaço, parte 3 · LUZ VELHA (30/12)
+- Músicas, todas **CC0** no OpenGameArt: "Exploration Theme", de megaconde (https://opengameart.org/content/exploration-theme) · "The Magnificent Cosmos", de Tsorthan Grove (https://opengameart.org/content/the-magnificent-cosmos) · "Steller Dreams", de MedicineStorm (https://opengameart.org/content/steller-dreams).
+- Dinossauros `material/esp3/*.json` e texturas, todos **CC0** no OpenGameArt: "Low Spec Triceratops", de FiveBrosStopMosYT (https://opengameart.org/content/low-spec-triceratops) · "Albertosaurus", de Raymond Eternal (https://opengameart.org/content/albertosaurus) · "Brontosaurus", de Supergeek (https://opengameart.org/content/brontosaurus). Modificados: reduzidos pro visual PS1; o andar, o rabo e o pescoço são feitos por código, e a pele do brontossauro também.
+- Bichos, plantas, planetas e cenários dos outros mundos: feitos aqui, por código.
