@@ -27,7 +27,7 @@ for t, r, p in ((C1 + 5.0, .55, .4), (C2 + 1.2, .5, .3), (C2 + 3.2, .62, -.3)): 
 [P('tombo_1', float(q), .05, .2, d=.4, fx=af(.6, lp(260))) for q in np.arange(C2, C3 - .3, .52)]
 A('esp7_esp', C3, P_ - C3, .16, ent=.8, sai=.6); [P('liga_%d' % (1 + i % 3), C3 + q, .05, float(rng.uniform(-.6, .6)), d=.3, fx=af(1.4)) for i, q in enumerate((1.2, 1.7, 2.3, 2.8, 3.6, 4.4))]
 # ── recuo até 66 milhões ──
-P('riser_2', P_ + .8, .24, 0, ent=.8, sai=.5, fx=lp(3000)); [P('whoosh_1', P_ + q, .20, 0, d=1.4, ent=.3, sai=.8, fx=af(.6, lp(1800))) for q in (1.6, 2.6, 3.6, 4.8)]; [P('tique_1', P_ + q, .14, 0, d=.15) for q in (.3, 1.9, 2.9, 3.9, 5.1, 6.1)]; por(X, grave(4, 60, 28, .7), R - .1, .4); P('clunk_2', R + .02, .16, 0, d=.4)
+P('riser_2', P_ + .8, .24, 0, ent=.8, sai=.5, fx=lp(3000)); [P('whoosh_1', P_ + q, .20, 0, d=1.4, ent=.3, sai=.8, fx=af(.6, lp(1800))) for q in (1.6, 2.6, 3.6, 4.8)]; [P('tique_1', P_ + q, .14, 0, d=.15) for q in (.3, 1.7, 2.6, 3.4, 5.1, 6.1)]; por(X, grave(4, 60, 28, .7), R - .1, .4); P('clunk_2', R + .02, .16, 0, d=.4)
 # ── dinossauro ── passo que treme o chão, urro, inseto
 A('sonho_esp', R, IMP - R, .20, ent=.5, sai=.02, a=8); A('passaros_esp', R, R4 - R, .16, ent=.5, sai=.8, fx=af(.5, lp(2400))); A('vento_1', R, IMP - R, .16, ent=.5, sai=.02, fx=lp(1300))
 for q in np.arange(R + .6, R3, 1.18): por(X, grave(.9, 52, 26, 5), float(q), .24); P('tombo_2', float(q), .10, .3, d=.6, fx=af(.5, lp(400)))
@@ -35,6 +35,7 @@ P('leao_1', R + 1.0, .16, .5, d=2.6, ent=.3, sai=1.0, fx=af(.45, lp(1400))); P('
 for q in np.arange(R3 + .1, R3 + 5.2, .90): por(X, grave(1.0, 60, 27, 4.5), float(q), .40); P('tombo_1', float(q), .22, 0, d=.6, fx=af(.55, lp(600)))
 P('dino_1', R3 + 2.2, .50, .1, ent=.02, sai=.8, fx=af(.72)); P('rosnado_2', R3 + .5, .20, -.2, d=1.6, ent=.2, sai=.6, fx=af(.6, lp(1500)))
 # ── o meteoro ──
+u = tm(4.8); y = filt(rng.normal(size=(len(u), 2)), "low", 520, 2); por(X, borda(y / rms(y) * (np.minimum(1, u / 3.6) ** 1.6)[:, None] * .5, .01, .5), IMP + .4, .55)
 n = tm(IMP - R4 - .2); w = (n / n[-1]) ** 2; y = filt(rng.normal(size=(len(n), 2)), 'low', 900, 2); por(X, y / rms(y) * w[:, None] * .5, R4 + .2, .42); P('dino_2', R4 + 2.4, .16, .3, sai=.8, fx=af(.7, lp(2000)))
 P('expl_g_1', IMP + .02, .85, 0, sai=1.5, fx=af(.7)); P('expl_g_2', IMP + .1, .55, 0, sai=1.5, fx=af(.5, lp(1500))); por(X, grave(5, 70, 20, .7), IMP, 1.0); u = tm(4.6); por(X, st(np.sin(2 * np.pi * 3100 * u) * np.minimum(1, u * 3) * np.clip((4.6 - u) / 2.5, 0, 1)), IMP + .3, .012)
 # ── a plateia ──
