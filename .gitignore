@@ -102,3 +102,5 @@ material/ep2/mort/
 
 # EP2 inteiro: grande demais pro repositório (e a cadeira do Corsa toca clipe de terceiro)
 entrega/ep2/video/EP2_PARTE*.mp4
+# Diabo Sun: o esqueleto é o da base JashiPSX — refazer com tools/blender/diabo_sun.py <modelo original>
+material/producao/personagens/diabo_sun/exports/

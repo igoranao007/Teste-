@@ -227,3 +227,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 ## THE GREEN PATH · FINAL DESCARTADO (videos/331-incursao)
 - Música: balada original composta para o vídeo (`tools/som_incursao.py`), tocada com amostras do VSCO 2 CE (CC0). Não é a gravação de "The End of the World".
 - Fogo: "Ground Fire 03" (CGHEVEN, CC0). Carros: GGBot. Demais modelos e sons: os mesmos do EP2, listados acima.
+
+## Diabo Sun (30/12)
+- Modelo de base: "Scarlet the Demoness", de **SAB64** (Sketchfab) · **CC BY 4.0** · modificado: reduzido de mais de 80 mil pra 4,6 mil triângulos, textura repintada em 15 bits, roupa fechada, casaco, ombreiras, braçadeiras, joelheiras, cauda e olhos novos (`tools/blender/diabo_sun.py`), esqueleto do elenco.
