@@ -408,3 +408,8 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 - Legenda: verde = Igor e aliados · amarelo = lado do Dom · branco = neutro.
 - **Diabo Sun**: lado do Igor → verde. Voz a escolher.
 - **Roraima**: entre o lado do Dom e o neutro, "como se fosse aliado" do Dom (não é soldado dele) → amarelo. Adulto. Voz a escolher.
+- **Lucas** (31/12): lado do Igor → verde. Modelo feminino, continua feminino. Camisa do Central de Caruaru; número 19 é escolha nossa (fundação, 1919).
+- **Ermac** (31/12): lado do Dom → amarelo. Modelo feminino, continua feminino.
+- **Afton** (31/12): neutro dos dois lados → branco. Político, uns 30 anos.
+- **Mifi** (31/12): lado do Igor → verde. Camisa 9; vermelho/preto e cabelo castanho são escolha nossa (a referência é em preto e branco).
+- Os quatro: vozes a escolher. Vídeo: `videos/336` a `339` + `lib/quarteto.js`; ficha: `videos/335-quarteto`.

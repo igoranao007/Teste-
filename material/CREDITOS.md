@@ -235,3 +235,11 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - Corpo, cabeça, cabelo, roupa e chinelo: modelados do zero neste projeto (`tools/blender/roraima.py`), a partir do desenho da ficha do EP1. Só o esqueleto e as animações são os da base do elenco (JashiPSX), por isso o GLB fica fora do git.
 - Facão: "PBR MACHETE (CC0)", de **Lucian Pavel** (OpenGameArt) · **CC0** · modificado: 300 triângulos, lâmina alargada, ponta cortada na diagonal, textura nova.
 - Camisa: desenhada à mão a partir de fotos de jogo do São Raimundo-RR (escudo, patrocinadores e listras); nenhuma foto está no projeto. Escudo e marcas pertencem aos donos; uso de fã, sem monetizar.
+
+## Lucas, Ermac, Afton e Mifi (31/12)
+- **Mifi**: base "Isagi free fire original rig", de **rocklee.ff** (Sketchfab) · **CC BY 4.0** · modificado: malha reduzida, textura repintada em 15 bits, cabelo, olhos, uniforme e munhequeira novos (`tools/blender/mifi.py`), esqueleto do elenco.
+- **Lucas**: base "Frieren T-pose" (MediaFire, enviado pelo diretor) · **autor e licença não identificados** · camisa e saia refeitas (`tools/blender/lucas.py`). Modelo fora do repositório.
+- **Ermac**: base "Rukia" (zip enviado pelo diretor) · **autor e licença não identificados** · rosto pintado, faixa, hakama e calçado feitos aqui (`tools/blender/ermac.py`). Modelo fora do repositório.
+- **Afton**: modelagem própria (`tools/blender/afton.py`).
+- Esqueleto dos quatro: base JashiPSX (não redistribuir).
+- Sons do vídeo de apresentação (freesound, todos CC0): 678542 e 678541 (torcida), 518090 (vento), 36429 (rua).

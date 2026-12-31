@@ -107,3 +107,9 @@ material/producao/personagens/diabo_sun/exports/
 # Roraima: o esqueleto é o da base JashiPSX — refazer com tools/blender/roraima.py <facao.npz>
 material/producao/personagens/roraima/exports/
 entrega/roraima/*.mp4
+# Lucas, Ermac, Afton e Mifi: esqueleto da base JashiPSX e (menos o Afton) malha de modelo de terceiro — refazer com tools/blender/<nome>.py
+material/producao/personagens/lucas/
+material/producao/personagens/ermac/
+material/producao/personagens/afton/
+material/producao/personagens/mifi/
+entrega/personagens/*.mp4
