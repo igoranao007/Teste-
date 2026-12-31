@@ -250,11 +250,14 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 
 ## Terra 6161 (videos/344-terra-6161, 31/12)
 - **Músicas**, de **Kevin MacLeod** (incompetech.com), licença **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), cortadas e com velocidade alterada: "Come Play with Me", "Unseen Horrors", "Local Forecast - Elevator", "Zombie Chase" e "Ghostpocalypse - 7 Master".
-- **Menina-boneca**: montada com fotos de duas bonecas de madeira do Metropolitan Museum of Art (objetos 11.60.323 e 11.60.322), **domínio público (CC0)**; recortadas, esticadas e redesenhadas aqui.
-- **Bocas e narizes** recortados de retratos pintados antigos do Met, **CC0** (objetos 435581, 437843, 436749, 437387, 437954). Capa do Oliveira: peça do Met 86892, **CC0**.
+- **Menina-boneca**: rosto = foto de boneca do Pixnio (https://pixnio.com), **CC0**, com rachadura de foto de parede (Pixnio, **CC0**); vestido, braços e pernas = boneca de madeira do Metropolitan Museum of Art (objetos 11.60.323 e 11.60.322), **CC0**.
+- **Criatura (ossos)**: escaneamentos 3D da **Smithsonian Institution** (https://3d.si.edu): crânio de *Canis dirus*, mandíbula de *Mesocyon* sp., pata dianteira de veado-de-cauda-branca, vértebra e costela de *Odocoileus hemionus*, molde de antebraço e mão. O **macacão do zelador** é o traje de voo da Amelia Earhart, também escaneado. Alguns desses arquivos dizem "(c) Smithsonian Institution. All rights reserved" e a liberação CC0 não foi confirmada: uso de fã, sem monetizar, e as imagens ficam fora do git (`recorte/`).
+- **Memes do celular** (Openclipart 146953, 130081, 130411, 162547, 166561, 178436, 220391): arquivos do Openclipart, mas o trollface é criação do Carlos Ramirez e tem dono; uso de fã, sem monetizar, fora do git. **Bocas** do Igor e do Afton: Openclipart 154771 e 322766.
+- **Girassol, fósforo, chama e olho de gato** da tela: fotos do Pixnio, **CC0**.
+- **Bocas e narizes** dos outros: retratos pintados antigos do Met, **CC0** (objetos 435581, 437843, 436749, 437387, 437954). Oliveira: o modelo da série, com foto de olho de gato.
 - **Olhos**: feitos aqui com uma foto macro de íris e a textura de uma máscara de plástico, ambas do Pixnio, **CC0** (https://pixnio.com).
 - **Cenários**: modelados aqui (`tools/blender/terra6161.py`); texturas e móveis do **Poly Haven** (https://polyhaven.com) e **ambientCG** (https://ambientcg.com), **CC0**. Celular, coxinha, controle e mochila: feitos aqui no Blender.
 - **Mãos**: fotos do Pixnio, **CC0**. Letra Comic Neue: **SIL OFL** (`lib/fonts/ComicNeue-OFL.txt`).
-- **Sons** (freesound, todos CC0): 733737, 733736, 733738, 778502, 588509, 93766, 390123, 275640, 697839, 368385, 714563, 578382, 696438, 368615, 842984, mais os já listados acima. Estalos de madeira, bipes e código morse sintetizados aqui.
+- **Sons** (freesound, todos CC0): 733737, 733736, 733738, 778502, 588509, 93766, 390123, 275640, 697839, 368385, 714563, 578382, 696438, 368615, 842984, mais os já listados acima. Ossos: 145363, 872378, 869107, 621977, 774962, 147993; rugidos 476083 e 489901, mordida 540128, zunido 365956. Bipes e código morse sintetizados aqui.
 - **Vozes** desenhadas do zero no VoxCPM2 (OpenBMB, Apache 2.0): nenhuma é voz de gente real nem a do episódio.
 - Os recortes do elenco (`cenario/terra6161/recorte/`) saem dos nossos modelos e ficam fora do git (base JashiPSX não pode ser redistribuída).
