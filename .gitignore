@@ -104,3 +104,6 @@ material/ep2/mort/
 entrega/ep2/video/EP2_PARTE*.mp4
 # Diabo Sun: o esqueleto é o da base JashiPSX — refazer com tools/blender/diabo_sun.py <modelo original>
 material/producao/personagens/diabo_sun/exports/
+# Roraima: o esqueleto é o da base JashiPSX — refazer com tools/blender/roraima.py <facao.npz>
+material/producao/personagens/roraima/exports/
+entrega/roraima/*.mp4

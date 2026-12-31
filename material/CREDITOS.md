@@ -230,3 +230,8 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 
 ## Diabo Sun (30/12)
 - Modelo de base: "Scarlet the Demoness", de **SAB64** (Sketchfab) · **CC BY 4.0** · modificado: reduzido de mais de 80 mil pra 4,6 mil triângulos, textura repintada em 15 bits, roupa fechada, casaco, ombreiras, braçadeiras, joelheiras, cauda e olhos novos (`tools/blender/diabo_sun.py`), esqueleto do elenco.
+
+## Roraima (30/12)
+- Corpo, cabeça, cabelo, roupa e chinelo: modelados do zero neste projeto (`tools/blender/roraima.py`), a partir do desenho da ficha do EP1. Só o esqueleto e as animações são os da base do elenco (JashiPSX), por isso o GLB fica fora do git.
+- Facão: "PBR MACHETE (CC0)", de **Lucian Pavel** (OpenGameArt) · **CC0** · modificado: 300 triângulos, lâmina alargada, ponta cortada na diagonal, textura nova.
+- Camisa: desenhada à mão a partir de fotos de jogo do São Raimundo-RR (escudo, patrocinadores e listras); nenhuma foto está no projeto. Escudo e marcas pertencem aos donos; uso de fã, sem monetizar.
