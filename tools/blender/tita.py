@@ -44,6 +44,12 @@ def novo(n, p, pai, t=(0, 0, .4)): b = eb.new(n); b.head = V3(p); b.tail = V3(p)
 dh = Hc - eb['Head'].head; eb['Head'].use_connect = False; eb['Head'].translate(dh)
 novo('Queixo', Hc + V3((0, .02, .04)), 'Head'); novo('Halo', (0, 1.12, 4.55), 'Chest')
 for s, k in (('L', 1), ('R', -1)): novo('Orelha.' + s, Hc + V3((.27 * k, .14, .52)) * KH, 'Head'); novo('Torre.' + s, (1.02 * k, .55, 5.02), 'Chest')
+for s, k in (('L', 1), ('R', -1)): novo('Casulo.' + s, (.62 * k, 1.02, 4.62), 'Chest')
+for n, p in (('PetalaU', (0, -1.02, 5.04)), ('PetalaD', (0, -1.02, 3.56))): novo(n, p, 'Chest', (0, 0, .2))
+novo('PetalaL', (.54, -1.02, 4.30), 'Chest', (0, 0, .2)); novo('PetalaR', (-.54, -1.02, 4.30), 'Chest', (0, 0, .2))
+_a, _h = eb['LowerArm.L'].head.copy(), eb['PalmR.L'].head.copy(); PUN = _a + (_h - _a) * .62 + V3((0, -.62, .02))
+for i in range(7): novo('Leque%d' % i, PUN, 'LowerArm.L', (0, 0, .3))
+_a, _h = eb['LowerArm.R'].head.copy(), eb['PalmR.R'].head.copy(); LAM = _a + (_h - _a) * .80 + V3((0, 0, .34)); novo('Lamina', LAM, 'LowerArm.R', (0, 0, .3))
 bpy.ops.object.mode_set(mode='OBJECT')
 # ── peças
 MS, PC = [], []                                                            # PC: (verts, faces, material, pesos por vértice, uvs ou None, destaque por face)
@@ -180,6 +186,20 @@ def perna(s, _):
 dois(perna)
 def saia(s, _): cx('Torso', 'verde', (.50, -.02, 2.66), (.20, .86, .62), (0, -14, 0), .05); cx('Torso', 'aco', (.44, -.52, 2.42), (.30, .12, .52), (10, 0, 0), .03)
 dois(saia); prisma('Torso', 'verde', [(-.30, 2.80), (.30, 2.80), (.24, 2.34), (0, 2.04), (-.24, 2.34)], -.48, -.74, .04, .9); prisma('Torso', 'brilho_linha', [(-.07, 2.54), (0, 2.66), (.07, 2.54), (0, 2.38)], -.73, -.765)
+# ── ARMAS (31/12, "coloca todos aí"): pétalas do núcleo, casulo de míssil, leque do escudo, lâminas da garra (corrente, serra, raio e rugido são do motor: lib/tita_armas.js)
+for n, q in (('PetalaU', [(0, .74), (.27, .37), (0, .14), (-.27, .37)]), ('PetalaD', [(0, -.74), (-.27, -.37), (0, -.14), (.27, -.37)]), ('PetalaL', [(.54, 0), (.27, .37), (.10, 0), (.27, -.37)]), ('PetalaR', [(-.54, 0), (-.27, -.37), (-.10, 0), (-.27, .37)])):
+    prisma(n, 'verde', [(x, 4.30 + z) for x, z in q], -1.11, -1.19, .012, .9)
+def casulo(s, _):
+    b = 'Casulo.' + s; o = V3((.62, 1.02, 4.62)); cx(b, 'verde', o + V3((0, .02, .36)), (.60, .52, .84), b=.05); cx(b, 'aco', o + V3((0, -.02, -.12)), (.42, .30, .30), b=.03); [cx(b, 'aco', o + V3((q, -.02, -.95)), (.09, .12, 1.7), b=.02) for q in (-.14, .14)]; cx(b, 'preto', o + V3((0, -.02, -.95)), (.16, .08, 1.6), b=0); cx(b, 'preto', o + V3((0, .02, .785)), (.52, .44, .02), b=0)
+    for i in range(3):
+        for j in range(3): c = o + V3((-.165 + .165 * i, -.12 + .14 * j, .76)); cil(b, 'aco', c, c + V3((0, 0, .06)), .072, .072, 6); cil(b, 'brilho_linha', c + V3((0, 0, .045)), c + V3((0, 0, .065)), .045, .045, 6)
+dois(casulo)
+for i in range(7):                                                         # fechado = as sete placas empilhadas; o motor gira cada uma em volta do Y
+    y = -.02 - .018 * abs(i - 3); w = .30; P_ = [(-.10, .12), (.10, .12), (.52, 1.0), (.44, 1.48), (0, 1.66), (-.44, 1.48), (-.52, 1.0)]; m = Matrix.Translation(PUN); prisma('Leque%d' % i, 'verde', P_, y + .045, y, .015, .96, m); prisma('Leque%d' % i, 'brilho_linha', [(-.17, 1.24), (.17, 1.24), (.12, 1.44), (0, 1.52), (-.12, 1.44)], y + .01, y - .012, 0, 1, m); prisma('Leque%d' % i, 'aco', [(-.03, .2), (.03, .2), (.05, 1.18), (-.05, 1.18)], y + .01, y - .02, 0, 1, m)
+cil('LowerArm.L', 'aco', PUN + V3((0, .28, 0)), PUN + V3((0, -.12, 0)), .15, .13, 8); cil('LowerArm.L', 'brilho_linha', PUN + V3((0, -.12, 0)), PUN + V3((0, -.14, 0)), .08, .08, 8)
+for k in (-1, 0, 1): # três lâminas que correm pra frente (braço direito aponta pra -X); no motor a escala X vai de 0 a 1
+    m = Matrix.Translation(LAM + V3((0, .20 * k, 0))); loft('Lamina', 'osso', [[(.25, -.03, -.09), (.25, .03, -.09), (.25, .02, .09), (.25, -.02, .09)], [(-.9, -.025, -.10), (-.9, .025, -.10), (-.9, .015, .07), (-.9, -.015, .07)], [(-1.75, -.01, -.24), (-1.75, .01, -.24), (-1.75, .005, -.20), (-1.75, -.005, -.20)]], tm=m); loft('Lamina', 'brilho_garra', [[(.2, -.012, -.125), (.2, .012, -.125), (.2, .034, -.075), (.2, -.034, -.075)], [(-.9, -.012, -.135), (-.9, .012, -.135), (-.9, .03, -.085), (-.9, -.03, -.085)], [(-1.8, -.008, -.27), (-1.8, .008, -.27), (-1.8, .012, -.23), (-1.8, -.012, -.23)]], tm=m)
+cx('LowerArm.R', 'aco', LAM + V3((.12, 0, 0)), (.42, .62, .24), b=.04)
 # ── junta, uv em caixa, sombra de contato (raio) e brilho de quina na cor do vértice
 VV, FF, FM, WW, FU, FD = [], [], [], [], [], []; mats = []
 for vs, fs, mt, w, uv, dst, _ in PC:
@@ -197,7 +217,7 @@ for p in me.polygons:
         uvl.data[l].uv = q_
         if nm.startswith('brilho'): col.data[l].color = (1, 1, 1, 1); continue
         v = VV[me.loops[l].vertex_index].lerp(c, .12) + n * .02; oc = sum((bv.ray_cast(v, d if d.dot(n) > 0 else -d, .9)[0] is not None) for d in DIR) / 18; k = (1 - .72 * oc) * (.80 if not FD[p.index] else 1.0); col.data[l].color = (k, k, k, 1)
-COR = {'brilho_olho': (.80, 1, .60), 'brilho_nucleo': (.62, 1, .50), 'brilho_linha': (.20, .95, .28), 'brilho_boca': (.20, .85, .26), 'brilho_halo': (.22, .95, .32)}
+COR = {'brilho_olho': (.80, 1, .60), 'brilho_nucleo': (.62, 1, .50), 'brilho_linha': (.20, .95, .28), 'brilho_boca': (.20, .85, .26), 'brilho_halo': (.22, .95, .32), 'brilho_garra': (.55, 1, .50)}
 for n in mats:
     m = bpy.data.materials.new(n); m.use_nodes = True; bs = m.node_tree.nodes['Principled BSDF']; me.materials.append(m)
     if n.startswith('brilho'): c = COR.get(n, (.74, 1, .66)); bs.inputs['Base Color'].default_value = (*c, 1); continue

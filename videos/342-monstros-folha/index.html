@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><script>VIDEO={w:1920,h:1080,fps:30,dur:10}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div><script type="module">
+import * as P from '../../lib/ps1.js'; import { monstro } from '../../lib/monstros.js'; const {THREE}=P;
+window.SETUP=async()=>{const q=new URLSearchParams(location.search),n=(k,d)=>q.has(k)?+q.get(k):d;const L=(q.get('m')||'chicken,yeti,cthulhu,crab,demon,cyclops,mushroom,cactus,penguin,slime').split(','),D=n('d',3);
+const S=P.palco({divisor:2,tremor:0,fov:30,cam:[0,3,18],alvo:[0,3,0],fundo:'#20262a',nevoa:{cor:'#20262a',perto:60,longe:99},luz:{keyDir:[-.35,.8,.55],keyCor:'#e8e4d8',fillDir:[.8,.1,.3],fillCor:'#5c6a74',amb:'#5a5c60'}});
+S.scene.add(P.caixa(60,.02,30,P.mat({cor:'#3a4046'}),{pos:[0,-.02,0]}));const X=[];for(const [i,k] of L.entries()){const m=await monstro(S.scene,k,n('h',2));const c=Math.min(5,L.length);m.g.position.set(((i%c)-(c-1)/2)*D,0,-(i/c|0)*4);m.g.rotation.y=n('ry',25)*Math.PI/180;X.push(m);}window.X=X;
+S.camera.position.set(0,n('y',2.6),n('z',14));S.camera.lookAt(0,n('ay',1.2),-1);
+S.update=t=>X.forEach(m=>{const c=q.get('c');m.pose(m.clip[c]?c:m.clip.Walk?'Walk':m.clip.Flying?'Flying':'Idle',t);});};
+</script></body></html>
