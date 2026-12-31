@@ -1,15 +1,19 @@
 # ELENCO NOVO DO EP2 (Mobos, Dona Célia, o menino e a repórter) na MESMA BASE do Gusta/Gaul/Ittu (Simple PSX Character, JashiPSX). Rostos pintados à mão, nenhuma foto.
-#   python tools/blender/elenco_ep2.py mobos|celia|menino|reporter   → material/producao/personagens/<nome>/exports/{<nome>_anim_v2,<nome>_rosto_v1}.glb — FORA do git (licença da base)
+#   python tools/blender/elenco_ep2.py mobos|celia|menino|reporter|afton   → material/producao/personagens/<nome>/exports/{<nome>_anim_v2,<nome>_rosto_v1}.glb — FORA do git (licença da base)
 # O paletó do Mobos e o blazer da repórter são o jaleco do Ittu recortado: a própria malha do corpo com gola, lapela e aba.
 import sys, os
 QUEM = sys.argv[1]; _a = sys.argv; sys.argv = ['x', 'nada.glb']; _ne = __name__; __name__ = 'ittu_lib'
 FI_ = open('tools/blender/ittu.py').read()
 def troca(s, a, b): assert a in s, a[:80]; return s.replace(a, b)
-if QUEM in ('mobos', 'reporter'):                                         # jaleco → paletó
+if QUEM in ('mobos', 'reporter', 'afton'):                                         # jaleco → paletó
     FI_ = troca(FI_, 'zs = [1.000, .955, .90, .83, .74, .65, .56]', 'zs = [1.000, .955, .93, .905, .88, .855, .83]'); FI_ = troca(FI_, 'a0 = math.asin(.085 / .20)', 'a0 = .05'); FI_ = troca(FI_, 'k = max(0, (.955 - z) / .395)', 'k = max(0, (.955 - z) / .30)')
     FI_ = troca(FI_, '[adesivo(s * .150, .79, .088, .115, P_BOLSO, w_saia, sj) for s in (1, -1)]', '[adesivo(s * .135, .905, .085, .030, P_BOLSO, w_saia, sj) for s in (1, -1)]')
     FI_ = troca(FI_, 'mt_ = tr_ & (ax < .085) & (np.abs(z - 1.085) < .020)', 'return_ = 0; mt_ = tr_ & (ax < -1)'); FI_ = troca(FI_, "for q in ([(-.085, 1.105), (.085, 1.105)], [(-.085, 1.065), (.085, 1.065)], [(-.085, 1.065), (-.085, 1.105)], [(.085, 1.065), (.085, 1.105)])]", 'for q in ()]'); FI_ = troca(FI_, 'im[tr_ & (np.hypot(ax - .068, z - 1.085) < .007)] = (118, 122, 132)', '0')
     FI_ = troca(FI_, '(118, 122, 132)) for zb in (1.225, 1.12, 1.015)]', 'BOTAO) for zb in (1.215, 1.095)]')
+if QUEM == 'afton':                                                       # bóton maior na lapela; gravata de listra larga
+    FI_ = troca(FI_, '(img_cracha(), -.140, 1.405, .062, .083)', '(img_cracha(), -.134, 1.425, .074, .074)'); FI_ = troca(FI_, '.16 * (np.sin((x * .7 + z) * 210) > .72)', '.55 * (np.sin((x * .8 + z) * 130) > .72)')
+    FI_ = troca(FI_, '[.50, .95, 1.10, 1.30, 1.50, 1.62, 1.70], [.110, .078, .066, .062, .058, .052, .046]', '[.50, .95, 1.10, 1.21, 1.32, 1.50, 1.62, 1.70], [.05, .004, .003, .008, .036, .056, .054, .046]')      # paletó abotoado
+    FI_ = troca(FI_, 'gv = tor & fr & (z > .994)', 'gv = tor & fr & (ax < A_ - .004) & (z > .994)'); FI_ = troca(FI_, 'im[pes_] = PELE * .80; vd', 'im[pes_] = CAM * .92; vd')
 exec(FI_)
 FC_ = open('tools/blender/gaul_cabeca.py').read(); FC_ = troca(FC_, 'math.exp(-(x / nw) ** 2 * .75)', 'NARIZ * math.exp(-(x / nw) ** 2 * .75)')
 FC_ = troca(FC_, 'zs = [1.806, 1.828', 'zs = ZCAB + [1.806, 1.828'); FC_ = troca(FC_, "O_[i, j] = p + e * (-.007 + (alto + .007) * k)", "alto = alto * CHEIO + float(ALTO(p, r_)); O_[i, j] = p + e * (-.007 + (alto + .007) * k)")
@@ -26,6 +30,14 @@ if QUEM == 'mobos':                                                       # pres
     ANEIS = esc_an(lambda z: (1.07 if z < 1.84 else 1.03, 1.03 if z < 1.80 else 1.)); NARIZ = 1.12; img_cracha = NADA; img_bolso = lenco; ESC = 1.02
     linha = lambda x, z: (lambda ax, t: (-.020 - .010 * ss(1.95, 1.99, z) + .014 * ss(1.90, 1.88, z)) * (1 - t) + (-.024 + .012 * ss(.022, .060, ax)) * t)(np.abs(x), ss(1.995, 2.030, z)); CHEIO = .62
     FIOS = lambda p, a, on, gr: .62 + .30 * np.sin(np.where(p[..., 2] > 1.99, p[..., 0] * 900, (p[..., 2] - .25 * p[..., 1]) * 760) + 4 * gr(20)) * .8 + .30 * (rng.random((TC, TC)) - .5)
+elif QUEM == 'afton':                                                     # político de uns 30 anos (diretor, 31/12: na base do Gusta): terno azul-marinho, gravata roxa listrada, barba, bóton "VOTE AFTON". Partido nenhum
+    JAL, JAL_S, CAM, GRAV, CAL, SAP = C3(38, 46, 78), C3(24, 30, 52), C3(238, 238, 242), C3(88, 38, 118), C3(34, 41, 70), C3(66, 38, 24); SK, SK_S, SK_L, CAB_, GRI_ = C3(222, 168, 136), C3(166, 108, 82), C3(242, 198, 168), C3(72, 44, 28), C3(120, 76, 48); PELE = SK
+    ANEIS = esc_an(lambda z: (.90 if z < 1.74 else .93 if z < 1.80 else .955, 1.)); NARIZ = .82; ESC = .985; CHEIO = .95; GRISALHO = .8; ZCAB = [1.782]
+    linha = lambda x, z: (lambda ax, t: (-.040 - .012 * ss(1.94, 1.985, z) + .012 * ss(1.90, 1.88, z)) * (1 - t) + (-.066 + .010 * ss(.030, .065, ax)) * t)(np.abs(x), ss(1.975, 2.010, z))
+    ALTO = lambda p, r: .020 * float(ss(1.985, 2.03, p[2]) * ss(.03, -.05, p[1])) * (1 + .5 * float(ss(-.05, .05, p[0]))) + .005 * float(ss(1.93, 1.98, p[2]))      # topete penteado pro lado
+    FIOS = lambda p, a, on, gr: .52 + .34 * np.sin(np.where(p[..., 2] > 1.985, (p[..., 1] + .55 * p[..., 0]) * 620, (p[..., 2] - .45 * p[..., 1]) * 640) + 4 * gr(24)) + .38 * np.exp(-((p[..., 2] - 2.012) / .014) ** 2) + .28 * (rng.random((TC, TC)) - .5); img_bolso = lenco
+    def img_cracha():                                                     # bóton de lapela, desenho próprio
+        from PIL import ImageFont; f_ = lambda t: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', t); i = Image.new('RGBA', (300, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(i); d.ellipse((4, 4, 296, 296), fill=(222, 186, 84, 255)); d.ellipse((22, 22, 278, 278), fill=(98, 44, 142, 255)); d.rectangle((22, 118, 278, 206), fill=(246, 244, 238, 255)); d.text((150, 78), 'VOTE', font=f_(62), fill=(255, 255, 255, 255), anchor='mm'); d.text((150, 162), 'AFTON', font=f_(64), fill=(70, 26, 108, 255), anchor='mm'); d.polygon([(150 + (30 if k % 2 == 0 else 13) * math.sin(k * math.pi / 5), 242 - (30 if k % 2 == 0 else 13) * math.cos(k * math.pi / 5)) for k in range(10)], fill=(240, 204, 90, 255)); return np.array(i)
 elif QUEM == 'reporter':
     JAL, JAL_S, CAM, GRAV, CAL, SAP = C3(150, 40, 48), C3(100, 24, 30), C3(232, 226, 214), C3(232, 226, 214), C3(34, 34, 42), C3(24, 20, 20); SK, SK_S, SK_L, CAB_, GRI_ = C3(176, 116, 84), C3(126, 74, 52), C3(204, 144, 110), C3(46, 28, 20), C3(94, 58, 38); PELE = SK
     ANEIS = esc_an(lambda z: (.70 if z < 1.74 else .86 if z < 1.80 else .93, 1.)); NARIZ = .68; img_bolso = img_cracha = NADA; ESC = .93; ZCAB = [1.700, 1.725, 1.752, 1.780]
@@ -41,7 +53,7 @@ else:
     JAL, CAM, CAL, SAP = C3(28, 108, 62), C3(236, 236, 230), C3(40, 52, 92), C3(210, 206, 200); SK, SK_S, SK_L, CAB_, GRI_ = C3(134, 86, 60), C3(92, 54, 38), C3(166, 112, 80), C3(26, 20, 18), C3(48, 36, 30); PELE = SK
     ANEIS = esc_an(lambda z: (.62 if z < 1.74 else .84 if z < 1.80 else .96, .98)); NARIZ = .62; ESC = .74; CHEIO = .55; GRISALHO = .5
     linha = lambda x, z: (lambda ax, t: (-.050 - .010 * ss(1.94, 1.985, z) + .016 * ss(1.90, 1.88, z)) * (1 - t) + (-.070 + .004 * ss(.022, .050, ax)) * t)(np.abs(x), ss(1.955, 1.995, z))
-OLHO = dict(x=.0365, z=1.9010, rx=.0150, rz=dict(mobos=.0056, celia=.0056, reporter=.0074, menino=.0082)[QUEM]); BOCA = dict(z=1.8130, hw=dict(mobos=.0270, celia=.0235, reporter=.0230, menino=.0215)[QUEM])
+OLHO = dict(x=.0365, z=1.9010, rx=.0150, rz=dict(mobos=.0056, celia=.0056, reporter=.0074, menino=.0082, afton=.0066)[QUEM]); BOCA = dict(z=1.8130, hw=dict(mobos=.0270, celia=.0235, reporter=.0230, menino=.0215, afton=.0245)[QUEM])
 # ── rosto pintado: os pincéis do Gaul (rosto2), traços próprios
 _r = open('tools/blender/gaul_cabeca.py').read(); _r = _r[_r.index('def rosto2'):_r.index('def pintar_cabeca')]
 exec(_r[:_r.index('    # grandes volumes')].replace('def rosto2():', 'def pinceis():') + '    return im, mancha, bola, fio, D2, B2, q_\n')
@@ -57,22 +69,28 @@ def rosto2():
     e = OLHO
     for s in (1, -1):
         fm = [(s * (e['x'] + e['rx'] * a), e['z'] + e['rz'] * b) for a, b in ((-1, -.35), (-.55, .55), (.0, .85), (.55, .55), (1, -.15), (.45, -.80), (-.35, -.85))]; m = Image.new('L', im.size, 0); ImageDraw.Draw(m).polygon([q_(*p) for p in bez(fm + [fm[0]], 8)], fill=255)
-        ol = Image.new('RGB', im.size, (206, 198, 190)); d = ImageDraw.Draw(ol); X, Y = q_(s * e['x'], e['z'] + .0004); iris = dict(mobos=((58, 74, 84), (104, 128, 136))).get(QUEM, ((44, 26, 18), (78, 48, 30)))
+        ol = Image.new('RGB', im.size, (206, 198, 190)); d = ImageDraw.Draw(ol); X, Y = q_(s * e['x'], e['z'] + .0004); iris = dict(mobos=((58, 74, 84), (104, 128, 136)), afton=((50, 66, 44), (98, 124, 78))).get(QUEM, ((44, 26, 18), (78, 48, 30)))
         for r, c in ((.0066, iris[0]), (.0051, iris[1]), (.0028, (12, 9, 9))): r *= K; d.ellipse((X - r, Y - r, X + r, Y + r), fill=c)
         r = .0012 * K; d.ellipse((X - r - 9, Y - r - 7, X + r - 9, Y + r - 7), fill=(245, 245, 245)); im.paste(ol, mask=m.filter(ImageFilter.GaussianBlur(1.5)))
         fio([fm[0], fm[1], fm[2], fm[3], (s * (e['x'] + .0170), e['z'] - .0005)], (30, 18, 16), .0046 if mulher else .0034, .0004, 1, .5); fio([fm[0], fm[6], fm[5], fm[4]], linh, .0012, .0004, .7)
-        cor = dict(mobos=(168, 164, 158), celia=(112, 106, 104), reporter=(40, 24, 18), menino=(26, 18, 16))[QUEM]; esp = dict(mobos=.0092, celia=.0046, reporter=.0044, menino=.0056)[QUEM]; zb = 1.9215 if velho else 1.9255
+        cor = dict(mobos=(168, 164, 158), celia=(112, 106, 104), reporter=(40, 24, 18), menino=(26, 18, 16), afton=(58, 34, 22))[QUEM]; esp = dict(mobos=.0092, celia=.0046, reporter=.0044, menino=.0056, afton=.0078)[QUEM]; zb = 1.9215 if velho else 1.9255
         fio([(s * .0170, zb - .002), (s * .027, zb + .0010), (s * .041, zb + .0020), (s * .054, zb - .0010), (s * .0640, zb - .0065)], cor, esp, .0009, .95, .4)
     fio([(-.0060, 1.917), (-.0045, 1.908)], som, .0018, .0009, .3)
     k = NARIZ; D2(mancha, [(.0080, 1.906), (.0115, 1.885), (.0205 * k ** .5, 1.866), (.0230 * k ** .5, 1.851), (.0160, 1.852), (.0090, 1.872)], m_(SK, som, .8), .0026, .7); mancha([(-.0045, 1.908), (.0045, 1.908), (.0062, 1.868), (-.0062, 1.868)], luz, .0024, .7); bola(0, 1.861, .012, .009, m_(luz, C3(226, 130, 104), .25), .0028, .8); bola(-.002, 1.864, .004, .0032, m_(luz, C3(255, 255, 255), .4), .0016, .8)
     D2(fio, [(.0205 * k ** .5, 1.8625), (.0245 * k ** .5, 1.8550), (.0215 * k ** .5, 1.8475)], linh, .0020, .0006, .7); B2(.0100, 1.8475, .0048, .0020, linh * .6, .0008, .9); fio([(-.016, 1.843), (0, 1.841), (.016, 1.843)], som, .0036, .002, .5)
     if velho: D2(fio, [(.0270, 1.8520), (.0345, 1.8390), (.0385, 1.8220), (.0390, 1.8060)], linh, .0034, .0014, .75)
-    b, h = BOCA['z'], BOCA['hw']; lab = dict(mobos=C3(172, 96, 82), celia=C3(136, 72, 62), reporter=C3(176, 40, 48), menino=C3(128, 68, 58))[QUEM]
+    b, h = BOCA['z'], BOCA['hw']; lab = dict(mobos=C3(172, 96, 82), celia=C3(136, 72, 62), reporter=C3(176, 40, 48), menino=C3(128, 68, 58), afton=C3(182, 104, 92))[QUEM]
     mancha([(-h * .92, b), (-.009, b + .0066), (0, b + .0050), (.009, b + .0066), (h * .92, b), (0, b - .0005)], lab * .9, .0009, .95); mancha([(-h * .85, b - .0005), (0, b + .0002), (h * .85, b - .0005), (.012, b - .0090), (0, b - .0102), (-.012, b - .0090)], lab * 1.12, .0011, .95); bola(-.002, b - .0050, .008, .002, tuple(np.minimum(255, lab * 1.4)), .0014, .6)
     c_ = .0018; fio([(-h - .001, b + c_), (-.013, b - .0004), (0, b - .0008), (.013, b - .0004), (h + .001, b + c_)], (62, 24, 22), .0028, .0004, 1, .5); D2(fio, [(h + .001, b + .003), (h + .005, b - .002)], som, .0026, .0012, .6); fio([(-.014, b - .0135), (0, b - .0150), (.014, b - .0135)], som, .0034, .0014, .7)
     if QUEM == 'mobos':                                                   # bigode cheio, aparado em cima do lábio
         D2(mancha, [(.0, 1.8405), (.012, 1.8420), (.026, 1.8370), (.0385, 1.8225), (.0350, 1.8195), (.020, 1.8225), (.0, 1.8240)], (188, 184, 178), .0012, 1); r = np.random.default_rng(3)
         for _ in range(90): x = r.uniform(-.034, .034); z0 = 1.8405 - abs(x) * .36; fio([(x, z0), (x * 1.06, z0 - .007), (x * 1.13, z0 - .0145 + abs(x) * .16)], (226, 224, 218) if r.random() > .45 else (134, 128, 124), .0013, .0003, .8)
+    if QUEM == 'afton':                                                   # barba curta e cheia, bigode ligado: base macia + fio por fio; olheira nenhuma, testa lisa
+        r = np.random.default_rng(8); ba = m_(SK, CAB_, .80); mancha([(-.092, 1.872), (-.082, 1.846), (-.062, 1.824), (-.044, 1.829), (-.030, 1.838), (-.012, 1.8430), (0, 1.8410), (.012, 1.8430), (.030, 1.838), (.044, 1.829), (.062, 1.824), (.082, 1.846), (.092, 1.872), (.098, 1.800), (.070, 1.752), (0, 1.742), (-.070, 1.752), (-.098, 1.800)], ba, .0030, .92)
+        for _ in range(900):
+            x = r.uniform(-.092, .092); z = r.uniform(1.750, 1.870); ax = abs(x); topo = float(np.interp(ax, [0, .012, .030, .044, .062, .082, .092], [1.841, 1.843, 1.838, 1.829, 1.824, 1.846, 1.872]))
+            if z < topo - .001: fio([(x, z), (x * 1.01, z - .004), (x * 1.03 + r.uniform(-.001, .001), z - .008)], CAB_ * r.uniform(.55, 1.5), .0011, .0002, .7)
+        mancha([(-.0235, b - .001), (-.009, b + .0062), (0, b + .0048), (.009, b + .0062), (.0235, b - .001), (.012, b - .0098), (0, b - .0110), (-.012, b - .0098)], lab, .0008, 1); fio([(-h, b + .0012), (-.012, b - .0004), (0, b - .0009), (.012, b - .0004), (h, b + .0012)], (62, 24, 22), .0026, .0004, 1, .5); bola(-.002, b - .0055, .008, .002, tuple(np.minimum(255, lab * 1.3)), .0014, .6)
     if QUEM == 'menino': [bola(s * x, z, .0011, .0011, som, .0004, .55) for s in (1, -1) for x, z in ((.030, 1.872), (.041, 1.876), (.048, 1.868), (.024, 1.880))]
     if QUEM == 'reporter': B2(.0365, 1.9135, .014, .003, (150, 70, 84), .0024, .6)
     return np.array(im.filter(ImageFilter.GaussianBlur(2))).astype(float)
@@ -131,7 +149,7 @@ def bola_malha(X, c, r, uvp, n=8, m=5):
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m) for j in range(n)]; X.junta(v, f, [[uvp] * 4 for _ in f], lambda p: {'spine.005': 1.})
 BRASAO = 'material/producao/minisserie/times/irmandade_fc.png'
 if __name__ == '__main__':
-    A, O = base_nova(); terno = QUEM in ('mobos', 'reporter'); tx, M = (pintar_corpo if terno else pinta_simples)(O); mb = material(QUEM + '_corpo', tx)
+    A, O = base_nova(); terno = QUEM in ('mobos', 'reporter', 'afton'); tx, M = (pintar_corpo if terno else pinta_simples)(O); mb = material(QUEM + '_corpo', tx)
     for o in O.values(): o.data.materials.clear(); o.data.materials.append(mb); [setattr(p, 'material_index', 0) for p in o.data.polygons]
     if terno: X, tx2 = jaleco(A, O, M); W2 = (NJ, NJ)
     elif QUEM == 'celia': X, tx2, W2 = saia(A, O, M)

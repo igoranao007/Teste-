@@ -15,7 +15,7 @@ def junta(*pp):                                                           # (nom
 PR, BRO, ESC = A3(34, 33, 42), (242, 240, 244), (26, 24, 34); cabeca = lambda c: (c[:, 2] > 1.305) & (np.abs(c[:, 0]) < np.where(c[:, 2] < 1.36, .050, .115))
 De = junta(('body', pele_t, cabeca), ('eyesocket', BRO, None), ('eyes.001', olho_t, None), ('eye folds.001', (150, 104, 92), None), ('eyelashes.001', ESC, None), ('EYE BROWS.001', ESC, None), ('mouth outline', (120, 78, 88), None), ('head.003', (196, 140, 124), None), ('eye shine', (255, 255, 255), None))
 B = Boneco('ermac', R0 + '/material/producao/personagens/ermac', {'spine': (0, 0, .90), 'spine.001': (0, 0, .97), 'spine.002': (0, 0, 1.06), 'spine.003': (0, .005, 1.17), 'spine.004': (0, .010, 1.325), 'spine.005': (0, .014, 1.375), 'thigh.L': (.070, 0, .82), 'shin.L': (.082, 0, .44), 'foot.L': (.092, .002, .085), 'toe.L': (.100, -.125, .025)})
-S, E, H = B.braco((.115, .016, 1.246), .205, .178, .60); PELE = De.frente([(s * .03, -.04, 1.415) for s in (1, -1)]).mean(0); print('pele', PELE)
+S, E, H = B.braco((.115, .016, 1.246), .205, .184, .67); PELE = De.frente([(s * .03, -.04, 1.415) for s in (1, -1)]).mean(0); print('pele', PELE)
 def esp(z): zs = (.90, .97, 1.06, 1.17, 1.325, 1.375); ns = ('spine', 'spine.001', 'spine.002', 'spine.003', 'spine.004', 'spine.005'); i = int(np.clip(np.searchsorted(zs, z) - 1, 0, 4)); k = float(np.clip((z - zs[i]) / (zs[i + 1] - zs[i]), 0, 1)); return {ns[i]: 1 - k, ns[i + 1]: k}
 def w_tor(p): k = float(ss(.055, .115, abs(p[0])) * ss(1.15, 1.23, p[2])) * .85; return mist(*[(o, q * (1 - k)) for o, q in esp(p[2]).items()], ('shoulder.' + ('L' if p[0] > 0 else 'R'), k))
 def w_perna(p, topo=.88, base=.62, mx=.95, lx=.06):
@@ -24,6 +24,12 @@ def w_perna(p, topo=.88, base=.62, mx=.95, lx=.06):
     return mist(*r)
 # ── rosto e pescoço
 v, f = reduz(De.V, np.concatenate([De.F[[i for i, c in enumerate(De.cor) if c[0] < 0 and De.qual[i] == 0 or tuple(c) == BRO]]]), 1500, solda=.0006); t = arvore(v, f); m = v[f].mean(1); face = (np.abs(m[:, 0]) < .066) & (m[:, 2] > 1.372) & (m[:, 1] < .02)
+def frente_y(x, z): h = t.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)))[0]; return h.y if h else None
+for q in v:                                                               # o olho do modelo fica num buraco fundo (de 3/4 a íris sumia): sobe o fundo até a linha entre a sobrancelha e a bochecha
+    if .012 < abs(q[0]) < .060 and 1.428 < q[2] < 1.486 and q[1] < .0:
+        a_, b_ = frente_y(q[0], 1.427), frente_y(q[0], 1.488)
+        if a_ is not None and b_ is not None: k = (q[2] - 1.427) / .061; q[1] = min(q[1], a_ * (1 - k) + b_ * k + .0035)
+t = arvore(v, f)
 def cor_rosto(p, n): fr = (n[:, 1] < -.15) & (p[:, 2] > 1.365); r = np.zeros((len(p), 3)); r[fr] = De.frente(p[fr]); r[~fr] = PELE * (.84 + .11 * ss(1.335, 1.385, p[~fr][:, 2:])); return r * .97
 B.peca('rosto', v, f, lambda p: {'spine.005': 1} if p[2] > 1.375 else esp(p[2]), cor_rosto, plano=.2, alvo=(face, 2.8), ao=.35, liso=lambda p: (.85 * float(ss(1.372, 1.385, p[2])), p - A3(0, .055, 1.44)))
 # ── cabelo: preto com brilho azulado da referência
@@ -44,6 +50,7 @@ def fora(pts, folga=.009):                                                # empu
             c = A3(np.clip(p[0], -.06, .06), .0, min(p[2], 1.30)); d = p - c + (1e-5, 2e-5, 0); r = np.linalg.norm(d); d /= r; h = tc.ray_cast(Vector(c + d * .4), Vector(-d), .4)[0]
             if h is not None: l[i] = c + d * max(r, np.linalg.norm(np.array(h) - c) + folga)
     return pts
+v = v.copy(); v[:, 0] -= np.sign(v[:, 0]) * .012 * ss(.052, .070, np.abs(v[:, 0])); v[:, 1] *= 1 - .16 * ss(.046, .066, np.abs(v[:, 0])) * ss(1.31, 1.27, v[:, 2])      # por baixo do haori a camiseta encolhe (furava o pano)
 B.peca('camiseta', v, f, w_tor, lambda p, n: PR * (.85 + .4 * ruido(p, 70))[:, None], dens=.8)
 # ── hakama: um pano só com pregas, peso repartido nas pernas
 an = np.linspace(0, 2 * math.pi, 32, False); Zh = [1.030, .985, .93, .84, .70, .54, .38, .24, .105]; RX = [.112, .122, .140, .158, .176, .192, .206, .217, .226]; RY = [.098, .106, .120, .132, .144, .154, .163, .170, .176]
@@ -60,11 +67,11 @@ V, F = laco([(.006, yf + .001, 1.008), (.016, yf - .010, .965), (.024, yf - .017
 # ── haori branco, vestido, aberto na frente
 HA = lambda p, n: A3(233, 233, 242) * (.86 + .16 * ruido(p * (1, 1, .30), 55) + .05 * np.sin(np.arctan2(p[:, 0], -p[:, 1]) * 22) * ss(1.2, .8, p[:, 2]))[:, None]
 Zc = [.66, .74, .84, .94, 1.04, 1.13, 1.20, 1.255, 1.292, 1.318, 1.335]; RX = [.200, .194, .186, .176, .166, .156, .160, .158, .128, .085, .060]; RY = [.178, .174, .170, .164, .158, .150, .150, .128, .100, .072, .056]; AB = [.46, .44, .42, .42, .46, .52, .58, .66, .74, .80, .85]; CY = [-.008] * 5 + [-.010, -.006, .002, .010, .014, .016]
-def casaco(k): return fora(np.array([anel(z, rx - k, ry - k, cy, np.linspace(ab, 2 * math.pi - ab, 21), 2.3) for z, rx, ry, ab, cy in zip(Zc, RX, RY, AB, CY)]), .010 - k)
+def casaco(k): return fora(np.array([anel(z, rx - k, ry - k, cy, np.linspace(ab, 2 * math.pi - ab, 21), 2.3) for z, rx, ry, ab, cy in zip(Zc, RX, RY, AB, CY)]), .015 - k)
 w_ha = lambda p: w_tor(p) if p[2] > .97 else w_perna(p, .97, .66, .80, .10); pf = casaco(0); V, F = grade(pf, False); F = orienta(V, F, lambda m: A3(0, 0, m[2])); B.peca('haori', V, F, w_ha, HA, dens=1.1); B.peca('haorid', casaco(.006).reshape(-1, 3), F[:, ::-1], w_ha, lambda p, n: HA(p, n) * .62, dens=.4, ao=False)
-bd = pf[:, 0]; tan = np.array([(.022, -.004, 0)] * len(bd)); q = np.stack([bd + (0, .004, 0), bd + (0, -.007, 0), bd - tan * .5 + (0, -.010, 0), bd - tan + (0, -.004, 0), bd - tan + (0, .006, 0)], 1); V, F = grade(q, False); B.par('barra', V, orienta(V, F, lambda m: m + A3(0, .1, 0)), w_ha, lambda p, n: A3(214, 213, 228) * (.94 + .1 * ruido(p, 60))[:, None])
+bd = pf[:, 0]; tan = np.array([(.022, -.004, 0)] * len(bd)); q = np.stack([bd + tan * .28 + (0, .003, 0), bd + tan * .20 + (0, -.0045, 0), bd - tan * .5 + (0, -.010, 0), bd - tan + (0, -.004, 0), bd - tan + (0, .006, 0)], 1); V, F = grade(q, False); B.par('barra', V, orienta(V, F, lambda m: m + A3(0, .1, 0)), w_ha, lambda p, n: A3(214, 213, 228) * (.94 + .1 * ruido(p, 60))[:, None])
 pts = np.array([anel(z, r, r * .95, .016, np.linspace(.75, 2 * math.pi - .75, 13), 2) for z, r in ((1.318, .080), (1.350, .066), (1.352, .058), (1.325, .056))]); V, F = grade(pts, False); B.peca('golah', V, orienta(V, F, lambda m: m * (0, 0, 1) + (0, .016, -.02)), lambda p: esp(1.32), lambda p, n: np.tile(A3(214, 213, 228), (len(p), 1)))
-d1, d2 = (E - S) / np.linalg.norm(E - S), (H - E) / np.linalg.norm(H - E); dn = A3(0, .25, -1) / np.linalg.norm((0, .25, -1)); cs = [S - d1 * .040, S, S + d1 * .07, S + d1 * .15, E, E + d2 * .07, H - d2 * .028, H - d2 * .026]; lar = [(.050, .040), (.056, .052), (.056, .058), (.060, .066), (.064, .074), (.070, .084), (.074, .094), (.066, .086)]; cai = [0, 0, .006, .012, .020, .030, .040, .040]
+d1, d2 = (E - S) / np.linalg.norm(E - S), (H - E) / np.linalg.norm(H - E); dn = A3(0, .25, -1) / np.linalg.norm((0, .25, -1)); cs = [S - d1 * .040, S, S + d1 * .07, S + d1 * .15, E, E + d2 * .045, E + d2 * .096, E + d2 * .098]; lar = [(.050, .040), (.056, .052), (.056, .058), (.060, .066), (.060, .070), (.062, .076), (.066, .082), (.058, .074)]; cai = [0, 0, .006, .010, .015, .020, .026, .026]
 pm = np.array([tubo([c + dn * k - d * .01, c + dn * k, c + dn * k + d * .01], [r] * 3, 12)[1] for c, k, r, d in zip(cs, cai, lar, [d1] * 5 + [d2] * 3)]); wm = [mist(('spine.003', .3), ('shoulder.L', .7)), mist(('shoulder.L', .45), ('upper_arm.L', .55)), {'upper_arm.L': 1}, {'upper_arm.L': 1}, mist(('upper_arm.L', .5), ('forearm.L', .5))] + [{'forearm.L': 1}] * 3
 V, F = grade(pm, tampa=(1, 0)); F = orienta(V, F, eixo_de(pm)); W = [w for w in wm for _ in range(12)]; B.par('manga', V, F, W, HA, dens=1.1); pi_ = pm.copy(); ce = pi_.mean(1, keepdims=True); pi_ = ce + (pi_ - ce) * .93; V, F = grade(pi_[3:]); B.par('mangad', V, orienta(V, F, eixo_de(pi_[3:]))[:, ::-1], W[36:], lambda p, n: HA(p, n) * .55, dens=.4, ao=False)
 br = tubo([E - d1 * .02, E, E + d2 * .06, H - d2 * .03, H + d2 * .006], [.023, .0235, .0245, .0185, (.0190, .0155)], 9); V, F = grade(br); B.par('braco', V, orienta(V, F, eixo_de(br)), [w for w in [mist(('upper_arm.L', .6), ('forearm.L', .4)), mist(('upper_arm.L', .5), ('forearm.L', .5)), {'forearm.L': 1}, {'forearm.L': 1}, mist(('forearm.L', .5), ('hand.L', .5))] for _ in range(9)], lambda p, n: np.tile(PELE, (len(p), 1)))

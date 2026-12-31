@@ -15,7 +15,7 @@ PELE = Dc.perto([(s * .02, -.09, 1.43) for s in (1, -1)]).mean(0); print('pele',
 # ── cabeça, cabelo, orelhas e brincos: do modelo
 v, f = reduz(V, T[cab], 2900); m = v[f].mean(1); face = (np.abs(m[:, 0]) < .072) & (m[:, 2] > 1.385) & (m[:, 2] < 1.535) & (m[:, 1] < -.02); t = arvore(v, f)
 def w_cab(p): k = float(ss(1.37, 1.06, p[2])) * .85; return mist(('spine.005', 1 - k), ('spine.003', k))
-def cor_cab(p, n): fr = (n[:, 1] < -.2) & (np.abs(p[:, 0]) < .085) & (p[:, 2] > 1.38); r = np.zeros((len(p), 3)); r[fr] = Dc.frente(p[fr]); r[~fr] = Dc.perto(p[~fr]); e = (p[:, 2] < 1.36) & (r.max(1) < 135); r[e] = A3(196, 188, 203) * (.9 + .15 * ruido(p[e], 80))[:, None]; return r * .93   # fiapo de forro da capa no cabelo
+def cor_cab(p, n): fr = (n[:, 1] < -.2) & (np.abs(p[:, 0]) < .085) & (p[:, 2] > 1.38); r = np.zeros((len(p), 3)); r[fr] = Dc.frente(p[fr]); r[~fr] = Dc.perto(p[~fr]); e = (p[:, 2] < 1.40) & (np.abs(p[:, 0]) > .060) & (r.max(1) < np.interp(p[:, 2], (1.30, 1.38), (182, 135))) & (r.max(1) - r.min(1) < 60); r[e] = A3(196, 188, 203) * (.9 + .15 * ruido(p[e], 80))[:, None]; return r * .93   # fiapo de forro da capa no cabelo
 B.peca('cabeca', v, f, w_cab, cor_cab, dens=1.15, plano=.25, alvo=(face, 2.6), ao=.45, liso=lambda p: (.85 * float(ss(1.525, 1.50, p[2]) * ss(-.030, -.050, p[1]) * ss(.080, .066, abs(p[0]))), p - A3(0, .05, 1.45)))
 # ── saia, cinto, meia-calça e botas: do modelo
 from mathutils.bvhtree import BVHTree; from mathutils import Vector
@@ -62,6 +62,11 @@ def escudo():
 def lwga(c=(20, 20, 24, 255)): i = Image.new('RGBA', (300, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(i); [d.line(l, fill=k, width=w_, joint='curve') for k, w_ in (((240, 240, 242, 255), 58), (c, 24)) for l in ([(20, 60), (80, 150), (140, 60), (100, 24), (60, 84)], [(150, 60), (200, 150), (276, 60), (226, 24), (180, 90)])]; return i
 num = letra('19', (212, 162, 66, 255), 'i', 300, 14, (20, 18, 16, 255)); nome = letra('LUCAS', (212, 162, 66, 255), 'i', 150, 8, (20, 18, 16, 255)); esc, lw = escudo(), lwga()
 Z = [1.075, 1.105, 1.140, 1.180, 1.220, 1.255, 1.285, 1.312, 1.334, 1.350]; RX = [.080, .083, .090, .099, .107, .112, .108, .092, .066, .052]; RY = [.074, .075, .080, .087, .089, .084, .075, .062, .052, .047]; CY = [-.040, -.038, -.034, -.029, -.024, -.016, -.008, 0, .005, .008]; an = np.linspace(0, 2 * math.pi, 20, False)
+for s in (1, -1):                                                        # o modelo tem a mecha rasgada na altura da manga: uma mecha lisa por cima, no mesmo caminho
+    cs, rs = [], []; hv = V[np.unique(T[cab])]
+    for i, z_ in enumerate(np.linspace(1.36, 1.03, 10)): q = hv[(hv[:, 0] * s > .066) & (np.abs(hv[:, 2] - z_) < .016)]; a_, b_ = np.percentile(q, 8, 0), np.percentile(q, 92, 0); cs.append((a_ + b_) / 2 + (0, -.003, 0)); rs.append(((b_[0] - a_[0]) * .46, (b_[1] - a_[1]) * .46 + .002))
+    cs, rs = ndi.gaussian_filter1d(np.array(cs), 1., axis=0, mode='nearest'), ndi.gaussian_filter1d(np.array(rs), 1.2, axis=0, mode='nearest') * np.array([.55, .85, 1, 1, 1, .95, .86, .72, .45, .10])[:, None]; print('mecha', s, np.round(cs[[0, 5, 9]], 3).tolist(), np.round(rs[[0, 5]], 3).tolist())
+    q = tubo(cs, [tuple(r) for r in rs], 9, up=(0, 1, 0)); V1, F1 = grade(q, tampa=(1, 1)); B.peca('mechaL' if s > 0 else 'mechaR', V1, orienta(V1, F1, eixo_de(q)), w_cab, lambda p, n: A3(206, 199, 212) * (.90 + .14 * ruido(p * (1.6, 1.6, .12), 130) - .10 * (np.sin(np.arctan2(n[:, 0], -n[:, 1]) * 7 + 3 * ruido(p * (1, 1, .2), 40)) > .86))[:, None], ao=.35)
 S, E, W_ = B.braco((.104, .004, 1.268), .222, .200, .62)
 def esp(z): zs = (.93, 1.02, 1.12, 1.22, 1.33, 1.38); ns = ('spine', 'spine.001', 'spine.002', 'spine.003', 'spine.004', 'spine.005'); i = int(np.clip(np.searchsorted(zs, z) - 1, 0, 4)); k = float(np.clip((z - zs[i]) / (zs[i + 1] - zs[i]), 0, 1)); return {ns[i]: 1 - k, ns[i + 1]: k}
 def w_tor(p): k = float(ss(.045, .105, abs(p[0])) * ss(1.20, 1.28, p[2])) * .85; return mist(*[(o, q * (1 - k)) for o, q in esp(p[2]).items()], ('shoulder.' + ('L' if p[0] > 0 else 'R'), k))
@@ -73,7 +78,7 @@ for i, k in ((-1, .034), (-2, .020), (-3, .006)): pts[i][:, 2] -= k * np.maximum
 V1, F1 = grade(pts); B.peca('camisa', V1, orienta(V1, F1, eixo_de(pts)), w_tor, cor_camisa, dens=1.9, plano=.3)
 q = np.array([np.concatenate([[0], np.linspace(.35, 2 * math.pi - .35, 15)])]).ravel(); go = [np.array(anel(1.350, .055, .050, .008, q, 2)), np.array(anel(1.362, .056, .051, .009, q, 2)), np.array(anel(1.352, .062, .057, .008, q, 2))]
 for r_, dz in zip(go, (.036, .037, .044)): r_[:, 2] -= dz * np.maximum(0, np.cos(q)) ** 2.6
-V1, F1 = grade(go); B.peca('gola', V1, orienta(V1, F1, lambda m: m * (0, 0, 1) + (0, .008, 0)), lambda p: w_tor((0, p[1], 1.33)), lambda p, n: np.where((np.hypot(p[:, 0], p[:, 1] - .008) > .0585)[:, None], PR, BR), dens=1.6)
+V1, F1 = grade(go); B.peca('gola', V1, orienta(V1, F1, lambda m: m * (0, 0, 1) + (0, .008, 0)), lambda p: w_tor((0, p[1], 1.33)), lambda p, n: BR * (.95 + .08 * ruido(p, 90))[:, None], dens=1.6)
 pts = [anel(z_, r_, r_ * 1.02, c_, np.linspace(0, 2 * math.pi, 10, False), 2) for z_, r_, c_ in ((1.300, .046, .002), (1.335, .041, .008), (1.370, .038, .010), (1.405, .040, .008))]; V1, F1 = grade(pts); B.peca('pescoco', V1, orienta(V1, F1, eixo_de(pts)), lambda p: esp(p[2]), lambda p, n: np.tile(PELE * .80, (len(p), 1)))
 dB = (E - S) / np.linalg.norm(E - S); ts = [-.062, -.036, 0, .035, .075, .112, .124, .121]; rs = [.022, .040, .050, .050, .051, .054, .054, .036]; pm = tubo([S + dB * t_ + A3(0, 0, -.004) for t_ in ts], rs, 12); wm = [mist(('spine.003', .3), ('shoulder.L', .7)), mist(('shoulder.L', .75), ('upper_arm.L', .25)), mist(('shoulder.L', .25), ('upper_arm.L', .75))] + [{'upper_arm.L': 1}] * 5
 def cor_manga(p, n): t_ = np.abs(p[:, 0]) - S[0]; c = np.tile(BR, (len(p), 1)); c[(n[:, 2] > .25) & (n[:, 1] < .75) & (t_ < .100)] = PR; c[t_ > .114] = PR; return c * (.93 + .10 * ruido(p, 90))[:, None]

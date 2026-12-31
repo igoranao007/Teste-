@@ -240,6 +240,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - **Mifi**: base "Isagi free fire original rig", de **rocklee.ff** (Sketchfab) · **CC BY 4.0** · modificado: malha reduzida, textura repintada em 15 bits, cabelo, olhos, uniforme e munhequeira novos (`tools/blender/mifi.py`), esqueleto do elenco.
 - **Lucas**: base "Frieren T-pose" (MediaFire, enviado pelo diretor) · **autor e licença não identificados** · camisa e saia refeitas (`tools/blender/lucas.py`). Modelo fora do repositório.
 - **Ermac**: base "Rukia" (zip enviado pelo diretor) · **autor e licença não identificados** · rosto pintado, faixa, hakama e calçado feitos aqui (`tools/blender/ermac.py`). Modelo fora do repositório.
-- **Afton**: modelagem própria (`tools/blender/afton.py`).
+- **Afton**: base **Simple PSX Character**, de **JashiPSX** (a mesma do Gusta, Gaul, Ittu e Mobos; pode usar e modificar, **não pode redistribuir**, por isso os arquivos dele ficam fora do git) · rosto, barba, cabelo, terno e bóton feitos aqui (`tools/blender/elenco_ep2.py afton`). A primeira versão, modelada do zero (`tools/blender/afton.py`), foi trocada a pedido do diretor.
 - Esqueleto dos quatro: base JashiPSX (não redistribuir).
 - Sons do vídeo de apresentação (freesound, todos CC0): 678542 e 678541 (torcida), 518090 (vento), 36429 (rua).

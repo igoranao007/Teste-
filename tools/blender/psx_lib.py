@@ -3,7 +3,7 @@
 import bpy, bmesh, math, os, logging, numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
-from scipy import ndimage as ndi
+from scipy import ndimage as ndi; from scipy.spatial import cKDTree; from scipy.interpolate import PchipInterpolator
 from PIL import Image, ImageDraw, ImageFont
 logging.disable(50); R0 = os.getcwd(); GUSTA = R0 + '/material/producao/modelos-pagos/simple_character_psx/gusta_anim_v2.glb'; F_ = '/usr/share/fonts/'
 FT = lambda n, t: ImageFont.truetype({'i': F_ + 'opentype/inter/Inter-ExtraBold.otf', 's': F_ + 'truetype/liberation/LiberationSans-Bold.ttf', 'r': F_ + 'truetype/dejavu/DejaVuSerif-Bold.ttf'}[n], t)
@@ -75,6 +75,21 @@ def casca(C, R, z0, nseg=18, nr=6):                                       # cour
     an = np.linspace(0, 2 * math.pi, nseg, False); r = []
     for k in np.linspace(.12, 1, nr): r.append([(lambda e, a: (C[0] + R[0] * math.cos(e) * math.sin(a), C[1] - R[1] * math.cos(e) * math.cos(a), C[2] + R[2] * math.sin(e)))(math.pi / 2 + (math.asin(np.clip((z0(a) - C[2]) / R[2], -.95, .95)) - math.pi / 2) * k, a) for a in an])
     V, F = grade(np.array(r), tampa=(1, 0)); return V, orienta(V, F, lambda m: A3(*C))
+def madeixas(C, R, L, ns=9):                                             # cabelo desenhado mecha a mecha. L: ([(az, el, folga)…], largura, espessura, onda em graus). Devolve V, F e tinta(p, base, risco, brilho): traço de nanquim na borda, fio e luz por mecha
+    C, R = A3(*C), A3(*R); Vs, Fs, b, KP, KW, KI = [], [], 0, [], [], []; pf = np.interp(np.linspace(0, 1, ns), [0, .12, .35, .6, .8, .92, 1], [.50, .85, 1, .92, .66, .36, .02])
+    def ponto(az, el, k): a = math.radians(az); e = math.radians(el); q = A3(math.sin(a), -math.cos(a), 0); return C + (R + k) * (q * math.cos(e) + A3(0, 0, math.sin(e))) if e >= 0 else C + (R + k) * q * (1 - .06 * e * e) + A3(0, 0, R[2] * e * 1.25)
+    for im, (ct, lg, es, on) in enumerate(L):
+        ct = np.array(ct, float); t0 = np.linspace(0, 1, len(ct)); tt = np.linspace(0, 1, ns); g = np.stack([PchipInterpolator(t0, ct[:, k])(tt) for k in range(3)], 1); P = np.array([ponto(a + on * math.sin(k * 7.5 + im * 1.7) * k, e, f) for (a, e, f), k in zip(g, tt)]); r = []
+        for i, p in enumerate(P):
+            t = P[min(i + 1, ns - 1)] - P[max(i - 1, 0)]; t /= np.linalg.norm(t) + 1e-9; n = (p - C) * (1, 1, .7 if p[2] > C[2] else 0); n -= t * (n @ t); n /= np.linalg.norm(n) + 1e-9; w = np.cross(t, n); l = lg * pf[i]; r.append([p - w * l / 2, p - w * l * .22 + n * es * pf[i] * .8, p + w * l * .16 + n * es * pf[i], p + w * l / 2, p - n * es * .4 * pf[i]])
+            KP.append(p); KW.append((*w, max(l, .004))); KI.append((im, tt[i]))
+        V, F = grade(np.array(r), tampa=(1, 0)); F = orienta(V, F, eixo_de(r)); Vs.append(V); Fs.append(F + b); b += len(V)
+    KP, KW, KI = map(np.array, (KP, KW, KI)); tr = cKDTree(np.concatenate([KP[:-1] * (1 - q) + KP[1:] * q for q in (0, .25, .5, .75)])); m_ = len(KP) - 1
+    def tinta(p, base, risco, brilho, onde=.34, larg=.085):
+        _, i = tr.query(p); i = i % m_; u = np.einsum('ij,ij->i', p - KP[i], KW[i][:, :3]) / KW[i][:, 3]; k = KI[i, 1]; im = KI[i, 0]; h = np.modf(np.abs(np.sin(im * 12.98)) * 43.7)[0]; f = ruido(np.stack([u * 1.4 + im * 3.1, k * .5, im * .77], 1), 6)
+        c = np.asarray(base, float) * (.80 + .26 * h + .26 * (f - .5) + .16 * np.clip(1 - np.abs(u + .12) * 3, 0, 1))[:, None]; q = (((np.abs(u) > .40) | (np.abs(u - .20 + .1 * h) < .030) & (k > .30)) & (k > .16))[:, None]; c = np.where(q, np.asarray(risco, float), c)
+        l = (np.abs(k - onde - .10 * (h - .5) - .05 * np.sin(u * 9)) < larg * (.35 + f)) & (np.abs(u) < .36) & (np.sin(u * 46 + im) > -.35); return np.where(l[:, None], np.asarray(brilho, float), c)
+    return np.concatenate(Vs), np.concatenate(Fs), tinta
 class Boneco:
     def __init__(s, nome, pasta, J):                                      # J: juntas novas (só .L; o .R espelha)
         s.nome, s.D, s.P = nome, pasta, []; os.makedirs(pasta + '/texturas', exist_ok=True); os.makedirs(pasta + '/exports', exist_ok=True); g = importar(GUSTA); s.ga = next(o for o in g if o.type == 'ARMATURE'); [bpy.data.objects.remove(o) for o in g if o is not s.ga]

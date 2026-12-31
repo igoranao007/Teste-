@@ -3,7 +3,7 @@
 <script>VIDEO={w:1920,h:1080,fps:30,dur:32}</script><script src="../../lib/boot.js"></script></head><body><div id="stage"></div>
 <script type="module">
 import * as P from '../../lib/ps1.js'; import * as E4 from '../../lib/elenco4.js'; import * as R from '../../lib/rosto.js';
-const { THREE } = P, ALT = { lucas: 1.60, ermac: 1.60, afton: 1.80, mifi: 1.78 };
+const { THREE } = P, ALT = { lucas: 1.60, ermac: 1.60, afton: 1.80, mifi: 1.78, mobos: 1.83 };
 window.SETUP = async () => {
   const q = new URLSearchParams(location.search), n = k => q.has(k) ? +q.get(k) : undefined, quem = q.get('q') || 'lucas', H = ALT[quem];
   const S = P.palco({ divisor: 2, tremor: 0, fov: 26, cam: [0, 1, 5], alvo: [0, .95, 0], fundo: '#4b4f55', luz: { keyDir: [-.35, .8, .55], keyCor: '#dcd8d0', fillDir: [.8, .1, .3], fillCor: '#50525a', amb: '#66666c' } });
