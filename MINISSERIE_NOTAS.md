@@ -403,3 +403,8 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 - **Conferir mão de perto SEMPRE antes de mostrar** (pedido do diretor): objeto na mão, dedo atravessando, nada flutuando.
 - `window.__cam = [px,py,pz, ax,ay,az, fov]` dá câmera livre pra conferência em toda cena que usa `E2.cam`.
 - **Mudança grande em personagem ou visual aprovado: PERGUNTAR ao diretor antes** (24/12). Mostrar o antes e o depois e só aplicar com o ok dele. Conserto de bug pode seguir; trocar malha, roupa, mão, proporção ou estilo, não.
+
+## Personagens novos: lado e legenda (diretor, 30/12)
+- Legenda: verde = Igor e aliados · amarelo = lado do Dom · branco = neutro.
+- **Diabo Sun**: lado do Igor → verde. Voz a escolher.
+- **Roraima**: entre o lado do Dom e o neutro, "como se fosse aliado" do Dom (não é soldado dele) → amarelo. Adulto. Voz a escolher.
