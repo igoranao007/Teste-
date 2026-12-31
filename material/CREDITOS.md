@@ -237,7 +237,7 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - Camisa: desenhada à mão a partir de fotos de jogo do São Raimundo-RR (escudo, patrocinadores e listras); nenhuma foto está no projeto. Escudo e marcas pertencem aos donos; uso de fã, sem monetizar.
 
 ## Lucas, Ermac, Afton e Mifi (31/12)
-- **Mifi**: base "Isagi free fire original rig", de **rocklee.ff** (Sketchfab) · **CC BY 4.0** · modificado: malha reduzida, textura repintada em 15 bits, cabelo, olhos, uniforme e munhequeira novos (`tools/blender/mifi.py`), esqueleto do elenco.
+- **Mifi**: base "Isagi free fire original rig", de **rocklee.ff** (Sketchfab) · **CC BY 4.0** · modificado: malha reduzida, textura repintada em 15 bits, cabelo, olhos e uniforme novos (`tools/blender/mifi.py`), esqueleto do elenco. Visual desenhado a partir da foto que o diretor mandou (Sae Itoshi, de *Blue Lock*; modelo 3D de **risqi26**, DeviantArt): nada do arquivo dele foi usado, só a imagem como referência.
 - **Lucas**: base "Frieren T-pose" (MediaFire, enviado pelo diretor) · **autor e licença não identificados** · camisa e saia refeitas (`tools/blender/lucas.py`). Modelo fora do repositório.
 - **Ermac**: base "Rukia" (zip enviado pelo diretor) · **autor e licença não identificados** · rosto pintado, faixa, hakama e calçado feitos aqui (`tools/blender/ermac.py`). Modelo fora do repositório.
 - **Afton**: base **Simple PSX Character**, de **JashiPSX** (a mesma do Gusta, Gaul, Ittu e Mobos; pode usar e modificar, **não pode redistribuir**, por isso os arquivos dele ficam fora do git) · rosto, barba, cabelo, terno e bóton feitos aqui (`tools/blender/elenco_ep2.py afton`). A primeira versão, modelada do zero (`tools/blender/afton.py`), foi trocada a pedido do diretor.

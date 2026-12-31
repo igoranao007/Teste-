@@ -411,5 +411,5 @@ Personagem novo do diretor: cientista, homem, rosto e cabelo iguais ao modelo en
 - **Lucas** (31/12): lado do Igor → verde. Modelo feminino, continua feminino. Camisa do Central de Caruaru; número 19 é escolha nossa (fundação, 1919).
 - **Ermac** (31/12): lado do Dom → amarelo. Modelo feminino, continua feminino.
 - **Afton** (31/12): neutro dos dois lados → branco. Político, uns 30 anos. Corpo na base do Gusta (pedido do diretor), barba, terno azul, gravata roxa, bóton VOTE AFTON. Clipes que servem nele: `talk`, `m_idle_neutral`, `idle`, `walk`, `wave`; os `u_Idle_*` deixam ele agachado.
-- **Mifi** (31/12): lado do Igor → verde. Camisa 9; vermelho/preto e cabelo castanho são escolha nossa (a referência é em preto e branco).
+- **Mifi** (31/12): lado do Igor → verde. Visual definitivo pela foto que o diretor achou: cabelo rosa espetado com risca do lado, olho verde-água caído, camisa 10 branca de gola rosa, segunda pele preta até a mão, meião e chuteira brancos. A versão camisa 9 vermelha ficou guardada (`tools/blender/mifi_camisa9.py`).
 - Os quatro: vozes a escolher. Vídeo: `videos/336` a `339` + `lib/quarteto.js`; ficha: `videos/335-quarteto`.
