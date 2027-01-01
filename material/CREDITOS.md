@@ -263,4 +263,4 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - Os recortes do elenco (`cenario/terra6161/recorte/`) saem dos nossos modelos e ficam fora do git (base JashiPSX não pode ser redistribuída).
 
 ## Logo The Day of the Legendary Battle (01/01/2027)
-- Letras: **Bungee** e **Press Start 2P**, SIL OFL (`lib/fonts/*-OFL.txt`). Fundo: o terraço da cidade destruída do EP2 (`videos/346-logo-batalha`), sem personagem.
+- Letras: **Knewave** (Tyler Finck), **New Rocker** (Impallari, Gallo, Fuenzalida) e **Press Start 2P**, SIL OFL (`lib/fonts/*-OFL.txt`). Fundo: o terraço da cidade destruída do EP2 (`videos/346-logo-batalha`), sem personagem.
