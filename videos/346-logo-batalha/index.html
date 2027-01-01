@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Fundo da logo "Toca do Anão: The Day of the Legendary Battle": o terraço e a cidade destruída da luta do EP2, vazios (sem personagem). Cada segundo é um enquadramento; tools/logo_batalha.py monta a imagem. -->
+<script>VIDEO={w:960,h:540,fps:30,dur:6}</script><script src="../../lib/boot.js"></script>
+<style>#stage{background:#000;overflow:hidden}.layer{position:absolute;inset:0;width:100%;height:100%}</style></head><body><div id="stage"></div>
+<script type="module">
+import * as P from '../../lib/ps1.js'; import * as LU from '../../lib/luta.js'; import * as TH from '../../lib/telhado.js'; import * as E2 from '../../lib/ep2.js';
+window.SETUP = async () => { const S = P.palco({ divisor: 2, tremor: 0, fov: 40, cam: [0, 2, 6], alvo: [0, 1, 0], ...TH.LUZT });
+  const A = await LU.arena(S, { luzExp: .5, casa: false, misseis: [] }), T = await TH.telhado(A, S, { misseis: [] }); window.__T = T;
+  for (const o of [A.K.G.obj, A.K.Q.obj, A.K.mask, A.Ol.obj, A.anel]) o.visible = false;
+  const V = [[[0, 1.5, 9], [0, 3.2, 0], 42], [[0, 2.2, 7], [0, 4.2, -6], 46], [[-3, 1.6, 9], [1, 3.4, -4], 46], [[6, 2, 8], [-4, 4, -8], 46], [[0, 4, 6], [0, 5, -20], 40], [[3, 1.4, 10], [0, 4, -6], 44]];
+  S.update = t => { const v = V[Math.min(5, Math.floor(t))]; E2.cam(S, ...v); A.comeca(1); T.em(20.3, S.camera); T.verde(.9); T.sangue(0); A.luzes(20.3, [{ pos: [-3, 3, 4], cor: '#ffb070', raio: 9, int: .8 }, { pos: [4, 3, 4], cor: '#ff9050', raio: 9, int: .8 }]); A.K.G.obj.visible = A.Ol.obj.visible = A.anel.visible = false; }; return S; };
+</script></body></html>

@@ -261,3 +261,6 @@ Baixados do itch.io (gratuitos; `bash tools/baixar-itch.sh` baixa de novo):
 - **Sons** (freesound, todos CC0): 733737, 733736, 733738, 778502, 588509, 93766, 390123, 275640, 697839, 368385, 714563, 578382, 696438, 368615, 842984, mais os já listados acima. Ossos: 145363, 872378, 869107, 621977, 774962, 147993; rugidos 476083 e 489901, mordida 540128, zunido 365956. Bipes e código morse sintetizados aqui.
 - **Vozes** desenhadas do zero no VoxCPM2 (OpenBMB, Apache 2.0): nenhuma é voz de gente real nem a do episódio.
 - Os recortes do elenco (`cenario/terra6161/recorte/`) saem dos nossos modelos e ficam fora do git (base JashiPSX não pode ser redistribuída).
+
+## Logo The Day of the Legendary Battle (01/01/2027)
+- Letras: **Bungee** e **Press Start 2P**, SIL OFL (`lib/fonts/*-OFL.txt`). Fundo: o terraço da cidade destruída do EP2 (`videos/346-logo-batalha`), sem personagem.
